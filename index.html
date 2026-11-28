@@ -12,7 +12,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución.">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
@@ -38,7 +38,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section>
   <h2>Cómo usar este curso</h2>
   <div class="prose">
-    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 18 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
+    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 20 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
     <p><b>Para quién es.</b> Cualquier persona de un operador de telecomunicaciones que necesite ver el conjunto: ventas, finanzas, atención, sistemas, red, proyectos o dirección. Cada sistema entra con una analogía y llega hasta las decisiones de diseño: fuente de verdad, integración, eventos y migración. Las dos primeras partes no piden formación técnica; para la integración ayuda saber qué es una API. Conviene haber leído la Parte 4 de «Cómo funciona un telco»; desde aquí se salta al curso especializado de cada sistema.</p>
     <p><b>Cómo está hecho.</b> Fibra Ejemplo, el proveedor de internet por fibra de los cursos de OLT, BNG, RADIUS, CRM y servicio en campo, recorre todo el curso con el barrio Las Acacias de 512 casas, la central Norte y sus planes de 200 y 500 Mbps con televisión y telefonía. Su mapa interactivo de sistemas crece capítulo a capítulo: sigues un flujo y ves qué sistema se enciende, qué dato cruza cada flecha y qué pasa si un sistema se cae. Las prácticas levantan un bus de eventos local, simulan un alta con mensajes, siguen una traza entre servicios y dibujan el mapa con C4 y Mermaid. Los productos del mercado (OZMap, SmartOLT, GenieACS, FreeRADIUS, NetBox, Zabbix, Odoo y otros) aparecen solo como ejemplos públicos.</p>
   </div>
@@ -72,7 +72,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="mods">
     <div class="mod soon" data-id="apis-eventos-y-buses"><span class="n">09</span><b>Cómo se hablan los sistemas: APIs, eventos y buses</b><p>Síncrono y asíncrono, pedir y avisar, punto a punto, ESB, iPaaS y bus de eventos: qué conviene en cada frontera del mapa.</p></div>
     <div class="mod soon" data-id="orquestacion-y-sagas"><span class="n">10</span><b>Un pedido que cruza seis sistemas: orquestación, sagas y órdenes atascadas</b><p>Orquestación y coreografía, idempotencia, consistencia eventual, sagas con compensaciones y el *fallout*: diseñar para que una orden a medias no se pierda.</p></div>
-    <div class="mod soon" data-id="tm-forum-y-contratos"><span class="n">11</span><b>El idioma común: TM Forum, eTOM, SID, ODA y las Open APIs</b><p>El mapa de procesos, el diccionario de datos, la arquitectura por componentes y las interfaces con número, usados para dibujar y negociar la arquitectura de Fibra Ejemplo.</p></div>
+    <div class="mod soon" data-id="tm-forum-y-contratos"><span class="n">11</span><b>El idioma común: TM Forum, eTOM, SID, ODA, las Open APIs y los demás estándares del sector</b><p>El mapa de procesos, el diccionario de datos, la arquitectura por componentes y las interfaces con número, usados para dibujar y negociar la arquitectura de Fibra Ejemplo.</p></div>
   </div>
 </details>
 
@@ -87,9 +87,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <details class="stage" id="parte-5" open><summary><h2><span class="pn">Parte 5</span> Decidir y cambiar</h2><span class="cuenta" data-etapa-cuenta="5"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="arquitectura-empresarial"><span class="n">16</span><b>Arquitectura empresarial práctica: capacidades, decisiones y gobierno</b><p>El mapa de capacidades y el de aplicaciones, comprar, construir o usar SaaS, la suite de un proveedor frente a componentes, la deuda técnica y los registros de decisiones.</p></div>
-    <div class="mod soon" data-id="migrar-sin-dejar-de-operar"><span class="n">17</span><b>Cambiar un sistema sin apagar el operador: estrangulamiento, convivencia y migración de datos</b><p>Cómo reemplazar la facturación, el CRM o el orquestador mientras el operador sigue vendiendo, instalando y cobrando.</p></div>
-    <div class="mod soon" data-id="proyecto-final"><span class="n">18</span><b>Proyecto final: la arquitectura completa de Fibra Ejemplo</b><p>Diseñar de punta a punta los sistemas de Fibra Ejemplo: mapa, fuentes de verdad, integraciones, flujos, decisiones y plan de evolución.</p></div>
+    <div class="mod soon" data-id="marcos-de-arquitectura"><span class="n">16</span><b>Los marcos de arquitectura empresarial: TOGAF, ArchiMate, Zachman e ISO/IEC 42010</b><p>Cómo se ordena el trabajo de arquitectura con un método conocido, cómo se dibuja en una notación que todos leen y cómo se adaptan esos marcos a un operador.</p></div>
+    <div class="mod soon" data-id="gestion-de-servicios-y-gobierno"><span class="n">17</span><b>Gestionar y gobernar la tecnología: ITIL 4, COBIT, ISO/IEC 20000, 27001, 22301 y NIST CSF</b><p>Los marcos que ordenan cómo se operan, se cambian, se protegen y se auditan los sistemas, y cómo se cruzan con los procesos del operador.</p></div>
+    <div class="mod soon" data-id="arquitectura-empresarial"><span class="n">18</span><b>Arquitectura empresarial práctica: capacidades, decisiones y gobierno</b><p>El mapa de capacidades y el de aplicaciones, comprar, construir o usar SaaS, la suite de un proveedor frente a componentes, la deuda técnica y los registros de decisiones.</p></div>
+    <div class="mod soon" data-id="migrar-sin-dejar-de-operar"><span class="n">19</span><b>Cambiar un sistema sin apagar el operador: estrangulamiento, convivencia y migración de datos</b><p>Cómo reemplazar la facturación, el CRM o el orquestador mientras el operador sigue vendiendo, instalando y cobrando.</p></div>
+    <div class="mod soon" data-id="proyecto-final"><span class="n">20</span><b>Proyecto final: la arquitectura completa de Fibra Ejemplo</b><p>Diseñar de punta a punta los sistemas de Fibra Ejemplo: mapa, fuentes de verdad, integraciones, flujos, decisiones y plan de evolución.</p></div>
   </div>
 </details>
 
