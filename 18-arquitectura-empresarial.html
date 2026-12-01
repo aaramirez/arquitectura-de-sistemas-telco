@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arquitectura empresarial · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="arquitectura-empresarial">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 18 DE 20</span><h1>Arquitectura empresarial práctica: capacidades, decisiones y gobierno</h1><p class="lede">Fernando tiene sobre la mesa tres propuestas de proveedores, una planilla con cuarenta sistemas y la sospecha de que algunos hacen lo mismo. Silvana le propone cambiar la pregunta: antes de hablar de sistemas, qué tiene que saber hacer Fibra Ejemplo. Con esa lista, el mapa de capacidades y unas cuantas decisiones escritas, la arquitectura deja de ser la suma de lo que se fue comprando.</p></header>
+<section><div class="prose"><p>Fibra Ejemplo creció como crecen casi todos los operadores: primero un sistema que hacía un poco de todo, después un CRM porque ventas lo pidió, después un orquestador porque las altas a mano no daban abasto, después una planilla que copia pagos a las órdenes porque «era urgente». Cada decisión tuvo sentido en su momento. El resultado, visto desde arriba, es un mapa con huecos, con datos repetidos y con alguna integración que nadie sabe quién mantiene.</p><p>Este capítulo es la caja de herramientas de Silvana para ordenar eso sin detener la operación: el <b>mapa de capacidades</b> para saber qué tiene que hacer el operador, el <b>mapa de aplicaciones</b> para ver qué sistema lo hace, los criterios para <b>comprar, construir o contratar</b>, la <b>deuda técnica</b> de arquitectura y los <b>registros de decisiones</b>, con el <b>gobierno</b> que decide quién aprueba qué. Es la parte práctica del método del capítulo 16.</p></div></section>
+<section><h2>Capacidades de negocio: qué tiene que saber hacer el operador</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un restaurante. Tiene que saber <b>comprar insumos</b>, <b>cocinar</b>, <b>atender mesas</b>, <b>cobrar</b> y <b>mantener la cocina limpia</b>. Eso es igual con un chef o con otro, con una cocina a gas o eléctrica, con caja registradora o con cobro por el celular. Las personas, los aparatos y los métodos cambian; lo que el restaurante tiene que saber hacer cambia muy poco. Si mañana decide vender por aplicación, aparece una capacidad nueva («entregar a domicilio») y recién entonces se pregunta con qué la hará.</p></div><div class="prose"><p>Una <b>capacidad de negocio</b> (<i>business capability</i>) es justamente eso: algo que la empresa tiene que saber hacer para cumplir su propósito, descrito <b>sin decir cómo ni con qué</b>. «Facturar» es una capacidad; «el módulo de facturación del proveedor X» no. Se escriben con verbos de negocio, se ordenan en dos o tres niveles y se dibujan en un <b>mapa de capacidades</b> (<i>capability map</i>), una sola página que casi no cambia de un año a otro.</p><p>La gran ventaja del mapa de capacidades es que <b>todos lo entienden</b>: ventas, finanzas y red reconocen «consultar factibilidad» o «cobrar y conciliar» sin saber qué es un IPAM. Y es estable: los sistemas se reemplazan, las capacidades quedan. Por eso es la base para decidir inversiones, comparar proveedores y medir huecos.</p></div><figure class="fig fig-esquema" id="18-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" role="img" style="min-width:860px" aria-label="El mapa de capacidades de Fibra Ejemplo, en siete columnas de primer nivel con sus capacidades de segundo nivel. Vender: prospectos y clientes, consultar factibilidad, ofertas y precios, tomar pedidos, atender por los canales, registrar interacciones y mantener el plan de cada cliente. Entregar: planta y direcciones, inventariar recursos, asignar direcciones IP, gestionar órdenes, activar servicios e instalar en campo. Cobrar: tarificar el uso, facturar, cobrar y conciliar, y mora y corte. Atender y asegurar: incidentes y reclamos, vigilar la red, impacto en clientes y diagnosticar a distancia. Gestionar la empresa: contabilidad y compras, stock de equipos, contratos con proveedores, y riesgos y cumplimiento. Aprender: guardar la historia, y tableros y predicciones. Proteger y operar la TI: identidades y accesos, observar las aplicaciones, configuración de sistemas, integrar los sistemas, gestionar la arquitectura y continuidad del negocio. Ninguna caja nombra un sistema.">
+<rect x="10" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="76.5" y="40" text-anchor="middle" class="t t-b">Vender</text>
+<rect x="10" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="88" text-anchor="middle" class="t t-s">Prospectos y</text>
+<text x="76.5" y="102" text-anchor="middle" class="t t-s">clientes</text>
+<rect x="10" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="138" text-anchor="middle" class="t t-s">Consultar</text>
+<text x="76.5" y="152" text-anchor="middle" class="t t-s">factibilidad</text>
+<rect x="10" y="170" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="188" text-anchor="middle" class="t t-s">Ofertas y</text>
+<text x="76.5" y="202" text-anchor="middle" class="t t-s">precios</text>
+<rect x="10" y="220" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="238" text-anchor="middle" class="t t-s">Tomar</text>
+<text x="76.5" y="252" text-anchor="middle" class="t t-s">pedidos</text>
+<rect x="10" y="270" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="288" text-anchor="middle" class="t t-s">Atender por</text>
+<text x="76.5" y="302" text-anchor="middle" class="t t-s">los canales</text>
+<rect x="10" y="320" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="338" text-anchor="middle" class="t t-s">Registrar</text>
+<text x="76.5" y="352" text-anchor="middle" class="t t-s">interacciones</text>
+<rect x="10" y="370" width="133" height="42" rx="7" class="caja"/>
+<text x="76.5" y="388" text-anchor="middle" class="t t-s">Mantener el plan</text>
+<text x="76.5" y="402" text-anchor="middle" class="t t-s">de cada cliente</text>
+<rect x="151" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="217.5" y="40" text-anchor="middle" class="t t-b">Entregar</text>
+<rect x="151" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="217.5" y="88" text-anchor="middle" class="t t-s">Planta y</text>
+<text x="217.5" y="102" text-anchor="middle" class="t t-s">direcciones</text>
+<rect x="151" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="217.5" y="138" text-anchor="middle" class="t t-s">Inventariar</text>
+<text x="217.5" y="152" text-anchor="middle" class="t t-s">recursos</text>
+<rect x="151" y="170" width="133" height="42" rx="7" class="caja"/>
+<text x="217.5" y="188" text-anchor="middle" class="t t-s">Asignar</text>
+<text x="217.5" y="202" text-anchor="middle" class="t t-s">direcciones IP</text>
+<rect x="151" y="220" width="133" height="42" rx="7" class="caja"/>
+<text x="217.5" y="238" text-anchor="middle" class="t t-s">Gestionar</text>
+<text x="217.5" y="252" text-anchor="middle" class="t t-s">órdenes</text>
+<rect x="151" y="270" width="133" height="42" rx="7" class="caja"/>
+<text x="217.5" y="288" text-anchor="middle" class="t t-s">Activar</text>
+<text x="217.5" y="302" text-anchor="middle" class="t t-s">servicios</text>
+<rect x="151" y="320" width="133" height="42" rx="7" class="caja"/>
+<text x="217.5" y="338" text-anchor="middle" class="t t-s">Instalar</text>
+<text x="217.5" y="352" text-anchor="middle" class="t t-s">en campo</text>
+<rect x="292" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="358.5" y="40" text-anchor="middle" class="t t-b">Cobrar</text>
+<rect x="292" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="358.5" y="88" text-anchor="middle" class="t t-s">Tarificar</text>
+<text x="358.5" y="102" text-anchor="middle" class="t t-s">el uso</text>
+<rect x="292" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="358.5" y="145" text-anchor="middle" class="t t-s">Facturar</text>
+<rect x="292" y="170" width="133" height="42" rx="7" class="caja"/>
+<text x="358.5" y="188" text-anchor="middle" class="t t-s">Cobrar y</text>
+<text x="358.5" y="202" text-anchor="middle" class="t t-s">conciliar</text>
+<rect x="292" y="220" width="133" height="42" rx="7" class="caja"/>
+<text x="358.5" y="238" text-anchor="middle" class="t t-s">Mora y</text>
+<text x="358.5" y="252" text-anchor="middle" class="t t-s">corte</text>
+<rect x="433" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="499.5" y="31" text-anchor="middle" class="t t-b">Atender y</text>
+<text x="499.5" y="47" text-anchor="middle" class="t t-b">asegurar</text>
+<rect x="433" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="499.5" y="88" text-anchor="middle" class="t t-s">Incidentes y</text>
+<text x="499.5" y="102" text-anchor="middle" class="t t-s">reclamos</text>
+<rect x="433" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="499.5" y="138" text-anchor="middle" class="t t-s">Vigilar</text>
+<text x="499.5" y="152" text-anchor="middle" class="t t-s">la red</text>
+<rect x="433" y="170" width="133" height="42" rx="7" class="caja"/>
+<text x="499.5" y="188" text-anchor="middle" class="t t-s">Impacto en</text>
+<text x="499.5" y="202" text-anchor="middle" class="t t-s">clientes</text>
+<rect x="433" y="220" width="133" height="42" rx="7" class="caja"/>
+<text x="499.5" y="238" text-anchor="middle" class="t t-s">Diagnosticar</text>
+<text x="499.5" y="252" text-anchor="middle" class="t t-s">a distancia</text>
+<rect x="574" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="640.5" y="31" text-anchor="middle" class="t t-b">Gestionar</text>
+<text x="640.5" y="47" text-anchor="middle" class="t t-b">la empresa</text>
+<rect x="574" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="640.5" y="88" text-anchor="middle" class="t t-s">Contabilidad</text>
+<text x="640.5" y="102" text-anchor="middle" class="t t-s">y compras</text>
+<rect x="574" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="640.5" y="138" text-anchor="middle" class="t t-s">Stock de</text>
+<text x="640.5" y="152" text-anchor="middle" class="t t-s">equipos</text>
+<rect x="574" y="170" width="133" height="42" rx="7" class="caja"/>
+<text x="640.5" y="188" text-anchor="middle" class="t t-s">Contratos con</text>
+<text x="640.5" y="202" text-anchor="middle" class="t t-s">proveedores</text>
+<rect x="574" y="220" width="133" height="42" rx="7" class="caja"/>
+<text x="640.5" y="238" text-anchor="middle" class="t t-s">Riesgos y</text>
+<text x="640.5" y="252" text-anchor="middle" class="t t-s">cumplimiento</text>
+<rect x="715" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="781.5" y="40" text-anchor="middle" class="t t-b">Aprender</text>
+<rect x="715" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="781.5" y="88" text-anchor="middle" class="t t-s">Guardar la</text>
+<text x="781.5" y="102" text-anchor="middle" class="t t-s">historia</text>
+<rect x="715" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="781.5" y="138" text-anchor="middle" class="t t-s">Tableros y</text>
+<text x="781.5" y="152" text-anchor="middle" class="t t-s">predicciones</text>
+<rect x="856" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="922.5" y="31" text-anchor="middle" class="t t-b">Proteger y</text>
+<text x="922.5" y="47" text-anchor="middle" class="t t-b">operar la TI</text>
+<rect x="856" y="70" width="133" height="42" rx="7" class="caja"/>
+<text x="922.5" y="88" text-anchor="middle" class="t t-s">Identidades</text>
+<text x="922.5" y="102" text-anchor="middle" class="t t-s">y accesos</text>
+<rect x="856" y="120" width="133" height="42" rx="7" class="caja"/>
+<text x="922.5" y="138" text-anchor="middle" class="t t-s">Observar las</text>
+<text x="922.5" y="152" text-anchor="middle" class="t t-s">aplicaciones</text>
+<rect x="856" y="170" width="133" height="42" rx="7" class="caja"/>
+<text x="922.5" y="188" text-anchor="middle" class="t t-s">Configuración</text>
+<text x="922.5" y="202" text-anchor="middle" class="t t-s">de sistemas</text>
+<rect x="856" y="220" width="133" height="42" rx="7" class="caja"/>
+<text x="922.5" y="238" text-anchor="middle" class="t t-s">Integrar los</text>
+<text x="922.5" y="252" text-anchor="middle" class="t t-s">sistemas</text>
+<rect x="856" y="270" width="133" height="42" rx="7" class="caja"/>
+<text x="922.5" y="288" text-anchor="middle" class="t t-s">Gestionar la</text>
+<text x="922.5" y="302" text-anchor="middle" class="t t-s">arquitectura</text>
+<rect x="856" y="320" width="133" height="42" rx="7" class="caja"/>
+<text x="922.5" y="338" text-anchor="middle" class="t t-s">Continuidad</text>
+<text x="922.5" y="352" text-anchor="middle" class="t t-s">del negocio</text>
+<text x="500" y="438" text-anchor="middle" class="t t-s t-m">Qué tiene que saber hacer el operador, sin decir con qué sistema</text>
+</svg></div><figcaption><b>El mapa de capacidades de Fibra Ejemplo.</b> Siete columnas, una por capacidad de primer nivel: vender, entregar, cobrar, atender y asegurar, gestionar la empresa, aprender, y proteger y operar la tecnología. Debajo de cada una, sus capacidades de segundo nivel en cajas: por ejemplo, en vender, gestionar prospectos y clientes, consultar factibilidad, definir ofertas y precios, tomar pedidos y atender por los canales; en entregar, gestionar la planta, inventariar recursos, asignar direcciones IP, gestionar órdenes, activar servicios e instalar en campo. Ninguna caja nombra un sistema: el mapa dice qué, no con qué.</figcaption></figure></section>
+<section><h2>El mapa de aplicaciones: qué sistema cubre cada capacidad</h2><div class="prose"><p>El paso siguiente es poner los sistemas encima. Para cada capacidad se pregunta <b>qué sistema del mapa la cubre</b> y se pinta según la respuesta. El resultado es un <b>mapa de calor</b> (<i>heat map</i>) que muestra tres situaciones:</p><ul><li><b>Ningún sistema</b>: un <b>hueco</b>. La capacidad se hace a mano, en planillas, o no se hace. En Fibra Ejemplo, gestionar los riesgos y el cumplimiento, llevar la arquitectura misma y la continuidad del negocio no tienen sistema: viven en documentos sueltos.</li><li><b>Un sistema</b>: lo sano. Hay un dueño claro.</li><li><b>Dos o más sistemas</b>: hay que mirar de cerca, porque puede ser una de dos cosas muy distintas. Puede estar <b>repartido</b>: cada sistema hace una parte con una frontera clara, como activar un servicio, donde el gestor de OLT configura la OLT, el ACS la ONT y RADIUS la sesión. O puede estar <b>duplicado</b>: dos sistemas hacen lo mismo y nadie decidió cuál manda, como el perfil de velocidad, que aparece en el catálogo, en el pedido y en RADIUS con nombres distintos.</li></ul></div><figure class="fig fig-comparacion" id="18-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" style="min-width:860px" aria-label="El mapa de aplicaciones de Fibra Ejemplo coloreado por cobertura. Cada capacidad de segundo nivel lleva debajo los sistemas que la cubren. En verde, las cubiertas por un solo sistema, como facturar con la facturación o vigilar la red con el NMS. En azul, las repartidas entre varios con frontera clara: atender por los canales (web, app, centro de contacto y tiendas), activar servicios (orquestador, gestor de OLT, ACS y RADIUS), mora y corte (pagos y órdenes), diagnosticar a distancia, stock de equipos (ERP e inventario) e integrar los sistemas (APIs y bus). Con borde rojo y un signo de advertencia, las duplicadas: registrar interacciones en el CRM y en el centro de contacto, y mantener el plan de cada cliente en el catálogo, el pedido y RADIUS. Vacías con borde rojo punteado, los huecos sin sistema: riesgos y cumplimiento, gestionar la arquitectura y continuidad del negocio. Abajo, la leyenda y el recuento: treinta y tres capacidades, tres huecos y dos duplicados.">
+<rect x="10" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="76.5" y="40" text-anchor="middle" class="t t-b">Vender</text>
+<rect x="10" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="18" y="85" class="t t-s t-b">Prospectos y clientes</text>
+<text x="18" y="102" class="t t-xs">CRM</text>
+<rect x="10" y="150" width="133" height="76" rx="7" class="c-enl"/>
+<text x="18" y="167" class="t t-s t-b">Consultar</text>
+<text x="18" y="180" class="t t-s t-b">factibilidad</text>
+<text x="18" y="195" class="t t-xs">Factibilidad</text>
+<rect x="10" y="232" width="133" height="76" rx="7" class="c-enl"/>
+<text x="18" y="249" class="t t-s t-b">Ofertas y precios</text>
+<text x="18" y="266" class="t t-xs">Catálogo</text>
+<rect x="10" y="314" width="133" height="76" rx="7" class="c-enl"/>
+<text x="18" y="331" class="t t-s t-b">Tomar pedidos</text>
+<text x="18" y="348" class="t t-xs">Pedido</text>
+<rect x="10" y="396" width="133" height="76" rx="7" class="c-red"/>
+<text x="18" y="413" class="t t-s t-b">Atender por</text>
+<text x="18" y="426" class="t t-s t-b">los canales</text>
+<text x="18" y="441" class="t t-xs">Web, App,</text>
+<text x="18" y="453" class="t t-xs">Centro de contacto,</text>
+<text x="18" y="465" class="t t-xs">Tiendas</text>
+<rect x="10" y="478" width="133" height="76" rx="7" class="caja" style="stroke:var(--warm);stroke-width:2.5"/>
+<text x="18" y="495" class="t t-s t-b">Registrar</text>
+<text x="18" y="508" class="t t-s t-b">interacciones</text>
+<text x="135" y="495" text-anchor="end" class="t t-b k-warm">⚠</text>
+<text x="18" y="523" class="t t-xs">CRM,</text>
+<text x="18" y="535" class="t t-xs">Centro de contacto</text>
+<rect x="10" y="560" width="133" height="76" rx="7" class="caja" style="stroke:var(--warm);stroke-width:2.5"/>
+<text x="18" y="577" class="t t-s t-b">Mantener el plan</text>
+<text x="18" y="590" class="t t-s t-b">de cada cliente</text>
+<text x="135" y="577" text-anchor="end" class="t t-b k-warm">⚠</text>
+<text x="18" y="605" class="t t-xs">Catálogo, Pedido,</text>
+<text x="18" y="617" class="t t-xs">RADIUS</text>
+<rect x="151" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="217.5" y="40" text-anchor="middle" class="t t-b">Entregar</text>
+<rect x="151" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="159" y="85" class="t t-s t-b">Planta y direcciones</text>
+<text x="159" y="102" class="t t-xs">GIS</text>
+<rect x="151" y="150" width="133" height="76" rx="7" class="c-enl"/>
+<text x="159" y="167" class="t t-s t-b">Inventariar recursos</text>
+<text x="159" y="184" class="t t-xs">Inventario</text>
+<rect x="151" y="232" width="133" height="76" rx="7" class="c-enl"/>
+<text x="159" y="249" class="t t-s t-b">Asignar</text>
+<text x="159" y="262" class="t t-s t-b">direcciones IP</text>
+<text x="159" y="277" class="t t-xs">IPAM</text>
+<rect x="151" y="314" width="133" height="76" rx="7" class="c-enl"/>
+<text x="159" y="331" class="t t-s t-b">Gestionar órdenes</text>
+<text x="159" y="348" class="t t-xs">Órdenes</text>
+<rect x="151" y="396" width="133" height="76" rx="7" class="c-red"/>
+<text x="159" y="413" class="t t-s t-b">Activar servicios</text>
+<text x="159" y="430" class="t t-xs">Orquestador,</text>
+<text x="159" y="442" class="t t-xs">Gestor de OLT, ACS,</text>
+<text x="159" y="454" class="t t-xs">RADIUS</text>
+<rect x="151" y="478" width="133" height="76" rx="7" class="c-enl"/>
+<text x="159" y="495" class="t t-s t-b">Instalar en campo</text>
+<text x="159" y="512" class="t t-xs">FSM</text>
+<rect x="292" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="358.5" y="40" text-anchor="middle" class="t t-b">Cobrar</text>
+<rect x="292" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="300" y="85" class="t t-s t-b">Tarificar el uso</text>
+<text x="300" y="102" class="t t-xs">Mediación</text>
+<rect x="292" y="150" width="133" height="76" rx="7" class="c-enl"/>
+<text x="300" y="167" class="t t-s t-b">Facturar</text>
+<text x="300" y="184" class="t t-xs">Facturación</text>
+<rect x="292" y="232" width="133" height="76" rx="7" class="c-enl"/>
+<text x="300" y="249" class="t t-s t-b">Cobrar y conciliar</text>
+<text x="300" y="266" class="t t-xs">Pagos y cobranza</text>
+<rect x="292" y="314" width="133" height="76" rx="7" class="c-red"/>
+<text x="300" y="331" class="t t-s t-b">Mora y corte</text>
+<text x="300" y="348" class="t t-xs">Pagos y cobranza,</text>
+<text x="300" y="360" class="t t-xs">Órdenes</text>
+<rect x="433" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="499.5" y="31" text-anchor="middle" class="t t-b">Atender y</text>
+<text x="499.5" y="47" text-anchor="middle" class="t t-b">asegurar</text>
+<rect x="433" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="441" y="85" class="t t-s t-b">Incidentes y reclamos</text>
+<text x="441" y="102" class="t t-xs">Tickets</text>
+<rect x="433" y="150" width="133" height="76" rx="7" class="c-enl"/>
+<text x="441" y="167" class="t t-s t-b">Vigilar la red</text>
+<text x="441" y="184" class="t t-xs">NMS</text>
+<rect x="433" y="232" width="133" height="76" rx="7" class="c-enl"/>
+<text x="441" y="249" class="t t-s t-b">Impacto en clientes</text>
+<text x="441" y="266" class="t t-xs">Gestión de servicio</text>
+<rect x="433" y="314" width="133" height="76" rx="7" class="c-red"/>
+<text x="441" y="331" class="t t-s t-b">Diagnosticar</text>
+<text x="441" y="344" class="t t-s t-b">a distancia</text>
+<text x="441" y="359" class="t t-xs">ACS, Gestor de OLT,</text>
+<text x="441" y="371" class="t t-xs">RADIUS</text>
+<rect x="574" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="640.5" y="31" text-anchor="middle" class="t t-b">Gestionar</text>
+<text x="640.5" y="47" text-anchor="middle" class="t t-b">la empresa</text>
+<rect x="574" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="582" y="85" class="t t-s t-b">Contabilidad</text>
+<text x="582" y="98" class="t t-s t-b">y compras</text>
+<text x="582" y="113" class="t t-xs">ERP</text>
+<rect x="574" y="150" width="133" height="76" rx="7" class="c-red"/>
+<text x="582" y="167" class="t t-s t-b">Stock de equipos</text>
+<text x="582" y="184" class="t t-xs">ERP, Inventario</text>
+<rect x="574" y="232" width="133" height="76" rx="7" class="c-enl"/>
+<text x="582" y="249" class="t t-s t-b">Contratos con</text>
+<text x="582" y="262" class="t t-s t-b">proveedores</text>
+<text x="582" y="277" class="t t-xs">ERP</text>
+<rect x="574" y="314" width="133" height="76" rx="7" class="caja" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4"/>
+<text x="582" y="331" class="t t-s t-b">Riesgos y</text>
+<text x="582" y="344" class="t t-s t-b">cumplimiento</text>
+<text x="582" y="359" class="t t-xs k-warm">ningún sistema</text>
+<rect x="715" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="781.5" y="40" text-anchor="middle" class="t t-b">Aprender</text>
+<rect x="715" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="723" y="85" class="t t-s t-b">Guardar la historia</text>
+<text x="723" y="102" class="t t-xs">Lago de datos</text>
+<rect x="715" y="150" width="133" height="76" rx="7" class="c-enl"/>
+<text x="723" y="167" class="t t-s t-b">Tableros y</text>
+<text x="723" y="180" class="t t-s t-b">predicciones</text>
+<text x="723" y="195" class="t t-xs">BI e IA</text>
+<rect x="856" y="12" width="133" height="46" rx="8" class="d-inet"/>
+<text x="922.5" y="31" text-anchor="middle" class="t t-b">Proteger y</text>
+<text x="922.5" y="47" text-anchor="middle" class="t t-b">operar la TI</text>
+<rect x="856" y="68" width="133" height="76" rx="7" class="c-enl"/>
+<text x="864" y="85" class="t t-s t-b">Identidades y accesos</text>
+<text x="864" y="102" class="t t-xs">Identidad</text>
+<rect x="856" y="150" width="133" height="76" rx="7" class="c-enl"/>
+<text x="864" y="167" class="t t-s t-b">Observar las</text>
+<text x="864" y="180" class="t t-s t-b">aplicaciones</text>
+<text x="864" y="195" class="t t-xs">Observabilidad</text>
+<rect x="856" y="232" width="133" height="76" rx="7" class="c-enl"/>
+<text x="864" y="249" class="t t-s t-b">Configuración</text>
+<text x="864" y="262" class="t t-s t-b">de sistemas</text>
+<text x="864" y="277" class="t t-xs">CMDB</text>
+<rect x="856" y="314" width="133" height="76" rx="7" class="c-red"/>
+<text x="864" y="331" class="t t-s t-b">Integrar los sistemas</text>
+<text x="864" y="348" class="t t-xs">APIs, Bus de eventos</text>
+<rect x="856" y="396" width="133" height="76" rx="7" class="caja" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4"/>
+<text x="864" y="413" class="t t-s t-b">Gestionar la</text>
+<text x="864" y="426" class="t t-s t-b">arquitectura</text>
+<text x="864" y="441" class="t t-xs k-warm">ningún sistema</text>
+<rect x="856" y="478" width="133" height="76" rx="7" class="caja" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4"/>
+<text x="864" y="495" class="t t-s t-b">Continuidad</text>
+<text x="864" y="508" class="t t-s t-b">del negocio</text>
+<text x="864" y="523" class="t t-xs k-warm">ningún sistema</text>
+<rect x="14" y="657" width="26" height="18" rx="4" class="c-enl"/>
+<text x="48" y="671" class="t t-s">un sistema</text>
+<rect x="150" y="657" width="26" height="18" rx="4" class="c-red"/>
+<text x="184" y="671" class="t t-s">repartida con frontera clara</text>
+<rect x="380" y="657" width="26" height="18" rx="4" class="caja" style="stroke:var(--warm);stroke-width:2.5"/>
+<text x="414" y="671" class="t t-s">duplicada ⚠</text>
+<rect x="520" y="657" width="26" height="18" rx="4" class="caja" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4"/>
+<text x="554" y="671" class="t t-s">hueco</text>
+<text x="986" y="671" text-anchor="end" class="t t-s t-b">33 capacidades · 3 huecos · 2 duplicadas</text>
+</svg></div><figcaption><b>El mapa de aplicaciones de Fibra Ejemplo, coloreado por cobertura.</b> Las mismas capacidades de la figura anterior, ahora con el nombre de los sistemas que las cubren debajo de cada una y un color según cuántos son: verde, un sistema; azul, dos o más con la tarea repartida; rojo con un signo de advertencia, dos o más que se pisan (el perfil de velocidad en catálogo, pedido y RADIUS; las interacciones con el cliente en el CRM y en el centro de contacto); y rojo vacío, ningún sistema (riesgos y cumplimiento, la arquitectura, la continuidad). A la derecha, la leyenda y el recuento: treinta y tres capacidades, tres huecos y dos duplicados.</figcaption></figure><div class="prose"><p>El mapa de aplicaciones responde preguntas que la lista de sistemas no responde: si se retira tal sistema, ¿qué capacidades quedan sin cubrir? Si compramos esta suite, ¿qué capacidades cubre que ya teníamos cubiertas? ¿Dónde invertir primero?</p></div><div class="lab" id="18-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mapa de capacidades de Fibra Ejemplo</h3></div><p class="hint">Cada capacidad se pinta según cuántos sistemas la cubren. Toca una para ver en el mapa qué sistemas la cubren y si la tarea está repartida o duplicada. Después retira un sistema y mira qué capacidades se quedan sin cubrir.</p><style>
+[id="18-lab-1"] .opciones label{grid-column:1/-1}
+[id="18-lab-1"] .a18a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+[id="18-lab-1"] .a18a-col{display:grid;gap:6px;align-content:start}
+[id="18-lab-1"] .a18a-l1{font:700 .82rem var(--f-display);text-align:center;padding:6px 4px;border-radius:7px;background:var(--d-inet-s);border:1px solid var(--d-inet)}
+[id="18-lab-1"] .a18a-c{font:600 .78rem/1.25 var(--f-display);text-align:left;padding:6px 7px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;gap:2px}
+[id="18-lab-1"] .a18a-c small{font-weight:400;color:var(--muted)}
+[id="18-lab-1"] .a18a-c.uno{background:var(--c-enl-s);border-color:var(--c-enl)}
+[id="18-lab-1"] .a18a-c.rep{background:var(--c-red-s);border-color:var(--c-red)}
+[id="18-lab-1"] .a18a-c.dup{border-color:var(--warm);border-width:2.5px}
+[id="18-lab-1"] .a18a-c.hueco{border-color:var(--warm);border-style:dashed}
+[id="18-lab-1"] .a18a-c.sel{outline:3px solid var(--accent);outline-offset:1px}
+[id="18-lab-1"] .a18a-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .82rem var(--f-display)}
+[id="18-lab-1"] .a18a-ley i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:5px;vertical-align:middle;border:1.5px solid var(--line)}
+[id="18-lab-1"] .a18a-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Retirar un sistema del mapa
+    <select id="a18a-ret"><option value="">Ninguno: el mapa como está hoy</option></select></label>
+</div>
+<div class="a18a-ley">
+  <span><i style="background:var(--c-enl-s);border-color:var(--c-enl)"></i>un sistema</span>
+  <span><i style="background:var(--c-red-s);border-color:var(--c-red)"></i>repartida con frontera clara</span>
+  <span><i style="border-color:var(--warm);border-width:2.5px"></i>duplicada ⚠</span>
+  <span><i style="border-color:var(--warm);border-style:dashed"></i>hueco: ningún sistema</span>
+</div>
+<div class="a18a-grid"></div>
+<div class="readout texto" aria-live="polite"></div>
+<div class="a18a-mapa"></div>
+<p class="hint">Toca una capacidad para ver en el mapa qué sistemas la cubren. Las capacidades y los sistemas son los del mapa de aplicaciones del capítulo (figura «El mapa de aplicaciones de Fibra Ejemplo»).</p>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Comprar, construir o SaaS</h2><div class="prose"><p>Cada caja del mapa se puede conseguir de tres maneras:</p><ul><li><b>Comprar</b> un producto (con licencia, instalado en los servidores propios o en una nube contratada) y configurarlo.</li><li><b>Construir</b>: desarrollarlo con un equipo propio o contratado, muchas veces sobre piezas de código abierto (FreeRADIUS, GenieACS, NetBox, un motor de procesos como Camunda o Temporal).</li><li>Contratar un <b>SaaS</b> (<i>Software as a Service</i>, software como servicio): el proveedor lo opera en su nube y se paga una suscripción por uso.</li></ul><p>No hay una respuesta buena para todo. Hay cuatro criterios que conviene poner en la mesa siempre, porque cada opción gana en unos y pierde en otros:</p><ul><li><b>Costo</b>: no solo el precio, sino el <b>costo total de propiedad</b> (<i>total cost of ownership</i>, TCO) a cinco años: licencias o suscripción, infraestructura, personas, soporte y actualizaciones.</li><li><b>Plazo</b>: cuánto tarda en estar en servicio. Un SaaS puede estar listo en semanas; construir lleva meses.</li><li><b>Diferenciación y control</b>: ¿esta capacidad distingue a Fibra Ejemplo de la competencia? Lo que diferencia conviene controlarlo; lo que todos hacen igual (la contabilidad, el correo) conviene comprarlo.</li><li><b>Riesgo y salida</b>: qué pasa si el proveedor sube el precio, cierra o deja de evolucionar, y cuánto cuesta irse (sacar los datos, reemplazar las integraciones). Es el riesgo de quedar <b>atado al proveedor</b> (<i>vendor lock-in</i>).</li></ul></div><figure class="fig fig-comparacion" id="18-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" role="img" style="min-width:760px" aria-label="Dónde cae cada sistema de Fibra Ejemplo en un plano de dos ejes. Hacia la derecha, cuánto diferencia la capacidad al operador; hacia arriba, cuán particular es el proceso de un telco. Abajo a la izquierda, lo común y genérico, para comprar o contratar como SaaS: ERP, identidad y BI. Arriba a la izquierda, lo propio del sector pero igual en todos los operadores, para comprar a un especialista: facturación, mediación, CRM, FSM y tickets. A la derecha, lo que distingue a Fibra Ejemplo, donde construir sobre piezas abiertas da control: la app de clientes, el orquestador y el gestor de OLT. En el medio, RADIUS y el ACS, donde el código abierto hace que construir cueste poco.">
+<defs><marker id="f183-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="80" y="30" width="380" height="210" rx="10" class="caja" style="stroke-dasharray:4 4"/>
+<rect x="80" y="250" width="380" height="210" rx="10" class="caja" style="stroke-dasharray:4 4"/>
+<rect x="470" y="30" width="400" height="430" rx="10" class="caja" style="stroke-dasharray:4 4"/>
+<text x="92" y="52" class="t t-b k-sis">Comprar a un especialista</text>
+<text x="92" y="272" class="t t-b k-sis">Comprar o contratar SaaS</text>
+<text x="858" y="52" text-anchor="end" class="t t-b k-red">Construir sobre piezas abiertas</text>
+<line x1="80" y1="470" x2="870" y2="470" class="ln" marker-end="url(#f183-muted)" style="stroke-width:2"/>
+<line x1="70" y1="460" x2="70" y2="34" class="ln" marker-end="url(#f183-muted)" style="stroke-width:2"/>
+<text x="870" y="492" text-anchor="end" class="t t-s t-m">más diferencia al operador →</text>
+<text x="80" y="492" class="t t-s t-m">común a todas las empresas</text>
+<text x="60" y="34" text-anchor="end" class="t t-s t-m" transform="rotate(-90 60 34)">propio de un telco</text>
+<rect x="110" y="80" width="120" height="36" rx="8" class="d-sis"/>
+<text x="170" y="103" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="250" y="80" width="120" height="36" rx="8" class="d-sis"/>
+<text x="310" y="103" text-anchor="middle" class="t t-b">Mediación</text>
+<rect x="110" y="140" width="120" height="36" rx="8" class="d-sis"/>
+<text x="170" y="163" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="250" y="140" width="120" height="36" rx="8" class="c-red"/>
+<text x="310" y="163" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="180" y="190" width="120" height="36" rx="8" class="c-red"/>
+<text x="240" y="213" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="110" y="300" width="120" height="36" rx="8" class="d-sis"/>
+<text x="170" y="323" text-anchor="middle" class="t t-b">ERP</text>
+<rect x="250" y="300" width="120" height="36" rx="8" class="c-apl"/>
+<text x="310" y="323" text-anchor="middle" class="t t-b">Identidad</text>
+<rect x="180" y="360" width="120" height="36" rx="8" class="c-enl"/>
+<text x="240" y="383" text-anchor="middle" class="t t-b">BI e IA</text>
+<rect x="500" y="170" width="120" height="36" rx="8" class="c-red"/>
+<text x="560" y="193" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="500" y="230" width="120" height="36" rx="8" class="c-red"/>
+<text x="560" y="253" text-anchor="middle" class="t t-b">ACS</text>
+<rect x="700" y="110" width="120" height="36" rx="8" class="c-red"/>
+<text x="760" y="133" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="700" y="170" width="120" height="36" rx="8" class="c-red"/>
+<text x="760" y="193" text-anchor="middle" class="t t-b t-s">Gestor de OLT</text>
+<rect x="700" y="330" width="120" height="36" rx="8" class="d-casa"/>
+<text x="760" y="353" text-anchor="middle" class="t t-b">App</text>
+<text x="492" y="290" class="t t-s t-m">En el medio: código abierto</text>
+<text x="492" y="305" class="t t-s t-m">(FreeRADIUS, GenieACS)</text>
+<text x="492" y="320" class="t t-s t-m">hace que construir cueste poco</text>
+<text x="700" y="392" class="t t-s t-m">La experiencia del cliente</text>
+<text x="700" y="407" class="t t-s t-m">distingue: se construye</text>
+</svg></div><figcaption><b>Dónde cae cada sistema de Fibra Ejemplo.</b> Un plano con dos ejes: hacia la derecha, cuánto diferencia la capacidad al operador; hacia arriba, cuán particular es el proceso de un telco. Abajo a la izquierda, lo común y genérico: ERP, correo e identidad, que se compran o se contratan como SaaS. Arriba a la izquierda, lo propio del sector pero igual en todos los operadores: facturación, mediación, CRM y FSM, que se compran a especialistas. A la derecha, lo que distingue a Fibra Ejemplo: la app de clientes, el orquestador y el gestor de OLT, donde construir sobre piezas abiertas gana control. En el medio, RADIUS y el ACS, donde el código abierto (FreeRADIUS, GenieACS) hace que construir cueste poco. Cada caja lleva su color de capa.</figcaption></figure><div class="prose"><p>La matriz de la figura es una guía, no una ley. El gestor de OLT es el mejor ejemplo: muchos operadores lo compran (SmartOLT o el del fabricante, ejemplos del mercado) y les va bien; Fibra Ejemplo decidió construirlo, como cuenta el curso <a href="https://aaramirez.github.io/gestores-de-olt/temario.html" target="_blank" rel="noopener">Gestores de OLT</a>, porque tiene OLT de dos marcas y quería controlar la automatización. La misma capacidad, dos respuestas razonables según los pesos que le dé cada operador.</p></div><div class="lab" id="18-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Comprar o construir</h3></div><p class="hint">Cuatro sistemas de Fibra Ejemplo (CRM, facturación, orquestador y gestor de OLT) y tres opciones para cada uno. Mueve los pesos del costo, el plazo, la diferenciación y el riesgo y mira cómo cambia la opción ganadora de cada sistema.</p><style>
+[id="18-lab-2"] .a18b-sis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+[id="18-lab-2"] .a18b-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:6px;align-content:start}
+[id="18-lab-2"] .a18b-card h4{margin:0;font:700 .95rem var(--f-display)}
+[id="18-lab-2"] .a18b-fila{display:grid;grid-template-columns:76px 1fr 34px;align-items:center;gap:6px;font:500 .8rem var(--f-display)}
+[id="18-lab-2"] .a18b-barra{height:12px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+[id="18-lab-2"] .a18b-barra i{display:block;height:100%;background:var(--muted);transition:width .25s}
+[id="18-lab-2"] .a18b-fila.gana .a18b-barra i{background:var(--good)}
+[id="18-lab-2"] .a18b-fila.gana{font-weight:700}
+[id="18-lab-2"] .a18b-fila b{font-family:var(--f-mono);text-align:right}
+[id="18-lab-2"] .a18b-dec{font:700 .85rem var(--f-display);color:var(--good)}
+[id="18-lab-2"] .a18b-nota{font-size:.82rem;color:var(--muted);margin:0}
+@media (prefers-reduced-motion: reduce){[id="18-lab-2"] .a18b-barra i{transition:none}}
+</style>
+<div class="ctls">
+  <label class="ctl">Costo total a cinco años <output id="a18b-v0">3</output><input type="range" id="a18b-p0" min="0" max="5" step="1" value="3" aria-label="Peso del costo"></label>
+  <label class="ctl">Plazo hasta estar en servicio <output id="a18b-v1">3</output><input type="range" id="a18b-p1" min="0" max="5" step="1" value="3" aria-label="Peso del plazo"></label>
+  <label class="ctl">Diferenciación y control <output id="a18b-v2">3</output><input type="range" id="a18b-p2" min="0" max="5" step="1" value="3" aria-label="Peso de la diferenciación"></label>
+  <label class="ctl">Riesgo y costo de salida <output id="a18b-v3">3</output><input type="range" id="a18b-p3" min="0" max="5" step="1" value="3" aria-label="Peso del riesgo"></label>
+</div>
+<div class="btns" role="group" aria-label="Pesos de ejemplo">
+  <button type="button" data-p="3,3,3,3">Todo igual</button>
+  <button type="button" data-p="5,4,1,3">Operador chico que necesita ahorrar</button>
+  <button type="button" data-p="2,1,5,4">Operador que compite por experiencia</button>
+</div>
+<div class="a18b-sis"></div>
+<div class="readout texto" aria-live="polite"></div>
+<p class="hint">Cada opción tiene una nota de 1 a 5 en cada criterio (más es mejor: más barato, más rápido, más control, menos riesgo). Las notas son un ejemplo razonado para Fibra Ejemplo, no una medición; lo que importa es ver cómo los pesos cambian la decisión.</p></div></section>
+<section><h2>La suite de un proveedor frente a componentes</h2><div class="prose"><p>Al comprar aparece una segunda decisión: ¿una <b>suite</b> de un solo proveedor que trae CRM, catálogo, pedido y facturación integrados, o <b>componentes</b> de proveedores distintos (lo que en inglés se llama <i>best of breed</i>, el mejor de cada clase) que se integran por APIs y por el bus?</p><p><b>La suite</b> trae la integración resuelta: los datos de cliente, producto y factura ya están conectados, hay un solo contrato, un solo soporte y un solo plan de versiones. A cambio, el operador queda atado a ese proveedor en varias capacidades a la vez, y si un módulo es flojo (por ejemplo, el CRM) no lo puede cambiar sin tocar todo lo demás.</p><p><b>Los componentes</b> permiten elegir lo mejor para cada capacidad y cambiar una pieza sin tocar las otras. A cambio, la integración es trabajo propio: contratos, bus de eventos, orquestación, pruebas entre sistemas y un equipo que mantenga todo eso. Los capítulos 9 a 11 son, en el fondo, el costo de esta libertad.</p></div><figure class="fig fig-comparacion" id="18-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" style="min-width:800px" aria-label="Suite o componentes para el mismo pedazo del mapa. A la izquierda, una suite de un solo proveedor: un bloque que contiene CRM, catálogo, pedido y facturación, unidos por dentro, con una sola puerta hacia el resto del mapa. Gana: integración incluida, un contrato y un soporte. Paga: atadura al proveedor en varias capacidades y módulos flojos que no se pueden cambiar por separado. A la derecha, componentes de cuatro proveedores distintos, cada uno con su contrato publicado, unidos por la pasarela de APIs y el bus de eventos. Gana: libertad de cambio y lo mejor de cada clase. Paga: la integración queda a cargo del operador.">
+<defs><marker id="f184-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="240" y="30" text-anchor="middle" class="t t-b">Suite de un proveedor</text>
+<rect x="30" y="46" width="420" height="220" rx="14" class="d-sis" style="stroke-width:2.5"/>
+<rect x="60" y="76" width="160" height="50" rx="8" class="caja"/>
+<text x="140" y="106" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="250" y="76" width="160" height="50" rx="8" class="caja"/>
+<text x="330" y="106" text-anchor="middle" class="t t-b">Catálogo</text>
+<rect x="60" y="176" width="160" height="50" rx="8" class="caja"/>
+<text x="140" y="206" text-anchor="middle" class="t t-b">Pedido</text>
+<rect x="250" y="176" width="160" height="50" rx="8" class="caja"/>
+<text x="330" y="206" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="220" y1="101" x2="250" y2="101" class="ln"/>
+<line x1="220" y1="201" x2="250" y2="201" class="ln"/>
+<line x1="140" y1="126" x2="140" y2="176" class="ln"/>
+<line x1="330" y1="126" x2="330" y2="176" class="ln"/>
+<text x="240" y="252" text-anchor="middle" class="t t-xs t-m">integración por dentro</text>
+<line x1="240" y1="266" x2="240" y2="296" class="ln" marker-end="url(#f184-muted)"/>
+<rect x="150" y="298" width="180" height="34" rx="8" class="caja ln-d"/>
+<text x="240" y="320" text-anchor="middle" class="t t-s">resto del mapa</text>
+<text x="720" y="30" text-anchor="middle" class="t t-b">Componentes</text>
+<rect x="510" y="56" width="100" height="56" rx="8" class="d-sis"/>
+<text x="560" y="80" text-anchor="middle" class="t t-b t-s">CRM</text>
+<text x="560" y="98" text-anchor="middle" class="t t-xs t-m">proveedor 1</text>
+<line x1="560" y1="112" x2="560" y2="152" class="ln" marker-end="url(#f184-muted)"/>
+<line x1="560" y1="190" x2="560" y2="220" class="ln ln-d" marker-end="url(#f184-muted)"/>
+<rect x="618" y="56" width="100" height="56" rx="8" class="d-sis"/>
+<text x="668" y="80" text-anchor="middle" class="t t-b t-s">Catálogo</text>
+<text x="668" y="98" text-anchor="middle" class="t t-xs t-m">proveedor 2</text>
+<line x1="668" y1="112" x2="668" y2="152" class="ln" marker-end="url(#f184-muted)"/>
+<line x1="668" y1="190" x2="668" y2="220" class="ln ln-d" marker-end="url(#f184-muted)"/>
+<rect x="726" y="56" width="100" height="56" rx="8" class="d-sis"/>
+<text x="776" y="80" text-anchor="middle" class="t t-b t-s">Pedido</text>
+<text x="776" y="98" text-anchor="middle" class="t t-xs t-m">proveedor 3</text>
+<line x1="776" y1="112" x2="776" y2="152" class="ln" marker-end="url(#f184-muted)"/>
+<line x1="776" y1="190" x2="776" y2="220" class="ln ln-d" marker-end="url(#f184-muted)"/>
+<rect x="834" y="56" width="100" height="56" rx="8" class="d-sis"/>
+<text x="884" y="80" text-anchor="middle" class="t t-b t-s">Facturación</text>
+<text x="884" y="98" text-anchor="middle" class="t t-xs t-m">proveedor 4</text>
+<line x1="884" y1="112" x2="884" y2="152" class="ln" marker-end="url(#f184-muted)"/>
+<line x1="884" y1="190" x2="884" y2="220" class="ln ln-d" marker-end="url(#f184-muted)"/>
+<rect x="510" y="152" width="424" height="36" rx="8" class="c-tra"/>
+<text x="722" y="175" text-anchor="middle" class="t t-b t-s">Pasarela de APIs (contratos publicados)</text>
+<rect x="510" y="222" width="424" height="36" rx="8" class="c-tra"/>
+<text x="722" y="245" text-anchor="middle" class="t t-b t-s">Bus de eventos</text>
+<text x="722" y="284" text-anchor="middle" class="t t-xs t-m">la integración la hace el operador</text>
+<rect x="30" y="350" width="420" height="104" rx="10" class="caja"/>
+<text x="46" y="374" class="t t-s t-b k-enl">Gana</text>
+<text x="46" y="394" class="t t-s">integración incluida</text>
+<text x="46" y="411" class="t t-s">un contrato y un soporte</text>
+<text x="250" y="374" class="t t-s t-b k-warm">Paga</text>
+<text x="250" y="394" class="t t-s">atadura en varias capacidades</text>
+<text x="250" y="411" class="t t-s">módulos flojos que no se cambian</text>
+<rect x="510" y="350" width="424" height="104" rx="10" class="caja"/>
+<text x="526" y="374" class="t t-s t-b k-enl">Gana</text>
+<text x="526" y="394" class="t t-s">libertad de cambio</text>
+<text x="526" y="411" class="t t-s">lo mejor de cada clase</text>
+<text x="730" y="374" class="t t-s t-b k-warm">Paga</text>
+<text x="730" y="394" class="t t-s">integración, contratos y pruebas</text>
+<text x="730" y="411" class="t t-s">a cargo del operador</text>
+</svg></div><figcaption><b>Suite o componentes, el mismo pedazo del mapa.</b> A la izquierda, una suite: un solo bloque de un proveedor cubre CRM, catálogo, pedido y facturación, con la integración por dentro y una sola puerta hacia el resto del mapa. A la derecha, componentes: cuatro cajas de proveedores distintos, cada una con su contrato publicado, unidas por la pasarela de APIs y el bus de eventos. Debajo de cada lado, lo que gana y lo que paga: la suite gana integración incluida, un contrato y un soporte, y paga atadura y módulos flojos que no se pueden cambiar; los componentes ganan libertad de cambio y lo mejor de cada clase, y pagan la integración, que queda a cargo del operador.</figcaption></figure><div class="prose"><p>Las Open APIs de TM Forum (capítulo 11) achican la diferencia: si la suite expone TMF620, TMF622 y TMF638, reemplazar un módulo deja de ser imposible. Por eso una buena práctica al comprar una suite es <b>exigir que sus módulos hablen entre sí por las mismas APIs que publica hacia afuera</b>, y no por atajos internos.</p></div></section>
+<section><h2>Las plataformas de gestión de ISP todo en uno</h2><div class="prose"><p>Para operadores chicos existe una tercera vía: las <b>plataformas de gestión de ISP</b> (<i>Internet Service Provider</i>, proveedor de servicios de Internet) todo en uno. Productos como Splynx, Sonar o UISP (ejemplos del mercado) combinan, en distinta medida, clientes, planes, facturación, cobros, un servidor RADIUS o la integración con uno, tickets, un portal para el cliente y algo de gestión de la red. Un operador de pocos miles de clientes puede funcionar con una sola de ellas y un par de sistemas al lado.</p><p><b>Cuándo bastan:</b> un solo tipo de servicio (Internet residencial), pocas marcas de equipos, procesos simples, un equipo de sistemas chico. La plataforma es, en la práctica, una suite pequeña con la red incluida.</p><p><b>Cuándo se quedan chicas:</b> cuando el operador suma televisión y voz con su propio aprovisionamiento, varias centrales con miles de clientes cada una, clientes empresariales con acuerdos de servicio, varias marcas de OLT, un centro de contacto tercerizado que necesita APIs, o reguladores que piden informes que la plataforma no sabe generar. Ahí empieza a aparecer la deuda: planillas al costado, integraciones con la base de datos de la plataforma y procesos que se hacen afuera.</p></div><figure class="fig fig-esquema" id="18-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" role="img" style="min-width:780px" aria-label="Qué cubre una plataforma de gestión de ISP todo en uno sobre el mapa de Fibra Ejemplo. Resaltados, los sistemas que suele cubrir: la web y la app del cliente, el CRM básico, el catálogo de planes, la facturación, los pagos, los tickets y RADIUS. Atenuados, los que quedan afuera: el orquestador, el gestor de OLT de varias marcas, el FSM, el GIS de planta, el inventario, el NMS, el lago de datos, el bus de eventos y los demás. Abajo, una barra que crece con los clientes: con unos pocos miles, la plataforma basta; con decenas de miles, televisión, voz y pymes, se queda chica; con cien mil clientes en ocho centrales, como Fibra Ejemplo, el mapa completo se justifica.">
+<rect x="21.4" y="20.2" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="21.4" y="67.3" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="21.4" y="114.4" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="21.4" y="161.6" width="463.8" height="71.9" rx="6" class="caja"/>
+<rect x="21.4" y="278.1" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="492.6" y="20.2" width="71.9" height="301.3" rx="6" class="caja"/>
+<rect x="21.4" y="237.2" width="463.8" height="37.2" rx="6" class="caja" style="stroke-dasharray:3 3"/>
+<rect x="27.6" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa" style="stroke-width:2.5"/>
+<text x="58.0" y="49.7" text-anchor="middle" class="t t-xs t-b">Web</text>
+<rect x="92.7" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa" style="stroke-width:2.5"/>
+<text x="123.1" y="49.7" text-anchor="middle" class="t t-xs t-b">App</text>
+<rect x="157.8" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa" opacity="0.3"/>
+<text x="188.2" y="49.7" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Centro</text>
+<rect x="222.9" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa" opacity="0.3"/>
+<text x="253.3" y="49.7" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Tiendas</text>
+<rect x="353.1" y="33.8" width="60.8" height="24.8" rx="5" class="caja ln-d" opacity="0.3"/>
+<text x="383.5" y="49.7" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Técnico</text>
+<rect x="418.2" y="33.8" width="60.8" height="24.8" rx="5" class="caja ln-d" opacity="0.3"/>
+<text x="448.6" y="49.7" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Cliente</text>
+<rect x="27.6" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" style="stroke-width:2.5"/>
+<text x="58.0" y="96.9" text-anchor="middle" class="t t-xs t-b">CRM</text>
+<rect x="92.7" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" style="stroke-width:2.5"/>
+<text x="123.1" y="96.9" text-anchor="middle" class="t t-xs t-b">Catálogo</text>
+<rect x="157.8" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" opacity="0.3"/>
+<text x="188.2" y="96.9" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Pedido</text>
+<rect x="222.9" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" opacity="0.3"/>
+<text x="253.3" y="96.9" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Mediación</text>
+<rect x="288.0" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" style="stroke-width:2.5"/>
+<text x="318.4" y="96.9" text-anchor="middle" class="t t-xs t-b">Facturación</text>
+<rect x="353.1" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" style="stroke-width:2.5"/>
+<text x="383.5" y="96.9" text-anchor="middle" class="t t-xs t-b">Pagos</text>
+<rect x="418.2" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis" opacity="0.3"/>
+<text x="448.6" y="96.9" text-anchor="middle" class="t t-xs t-b" opacity="0.3">ERP</text>
+<rect x="27.6" y="128.1" width="60.8" height="24.8" rx="5" class="c-tra" opacity="0.3"/>
+<text x="58.0" y="144.0" text-anchor="middle" class="t t-xs t-b" opacity="0.3">APIs</text>
+<rect x="92.7" y="128.1" width="386.3" height="24.8" rx="5" class="c-tra" opacity="0.3"/>
+<text x="285.9" y="144.0" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Bus</text>
+<rect x="27.6" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="58.0" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">GIS</text>
+<rect x="92.7" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="123.1" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Inventario</text>
+<rect x="157.8" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="188.2" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Factibilidad</text>
+<rect x="222.9" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="253.3" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">IPAM</text>
+<rect x="288.0" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="318.4" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Órdenes</text>
+<rect x="353.1" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="383.5" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Orquestador</text>
+<rect x="418.2" y="175.2" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="448.6" y="191.1" text-anchor="middle" class="t t-xs t-b" opacity="0.3">FSM</text>
+<rect x="27.6" y="203.7" width="60.8" height="24.8" rx="5" class="c-red" style="stroke-width:2.5"/>
+<text x="58.0" y="219.6" text-anchor="middle" class="t t-xs t-b">Tickets</text>
+<rect x="92.7" y="203.7" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="123.1" y="219.6" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Gestión</text>
+<rect x="157.8" y="203.7" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="188.2" y="219.6" text-anchor="middle" class="t t-xs t-b" opacity="0.3">NMS</text>
+<rect x="222.9" y="203.7" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="253.3" y="219.6" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Gestor</text>
+<rect x="288.0" y="203.7" width="60.8" height="24.8" rx="5" class="c-red" opacity="0.3"/>
+<text x="318.4" y="219.6" text-anchor="middle" class="t t-xs t-b" opacity="0.3">ACS</text>
+<rect x="353.1" y="203.7" width="60.8" height="24.8" rx="5" class="c-red" style="stroke-width:2.5"/>
+<text x="383.5" y="219.6" text-anchor="middle" class="t t-xs t-b">RADIUS</text>
+<rect x="222.9" y="250.8" width="60.8" height="19.8" rx="5" class="d-inet" opacity="0.3"/>
+<text x="253.3" y="264.2" text-anchor="middle" class="t t-xs t-b" opacity="0.3">OLT</text>
+<rect x="288.0" y="250.8" width="60.8" height="19.8" rx="5" class="d-inet" opacity="0.3"/>
+<text x="318.4" y="264.2" text-anchor="middle" class="t t-xs t-b" opacity="0.3">ONT</text>
+<rect x="353.1" y="250.8" width="60.8" height="19.8" rx="5" class="d-inet" opacity="0.3"/>
+<text x="383.5" y="264.2" text-anchor="middle" class="t t-xs t-b" opacity="0.3">BNG</text>
+<rect x="27.6" y="291.8" width="125.9" height="24.8" rx="5" class="c-enl" opacity="0.3"/>
+<text x="90.6" y="307.7" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Lago</text>
+<rect x="157.8" y="291.8" width="60.8" height="24.8" rx="5" class="c-enl" opacity="0.3"/>
+<text x="188.2" y="307.7" text-anchor="middle" class="t t-xs t-b" opacity="0.3">BI e IA</text>
+<rect x="496.4" y="45.0" width="64.5" height="29.8" rx="5" class="c-apl" opacity="0.3"/>
+<text x="528.6" y="63.4" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Identidad</text>
+<rect x="496.4" y="144.2" width="64.5" height="29.8" rx="5" class="c-apl" opacity="0.3"/>
+<text x="528.6" y="162.6" text-anchor="middle" class="t t-xs t-b" opacity="0.3">Observabilidad</text>
+<rect x="496.4" y="243.4" width="64.5" height="29.8" rx="5" class="c-apl" opacity="0.3"/>
+<text x="528.6" y="261.8" text-anchor="middle" class="t t-xs t-b" opacity="0.3">CMDB</text>
+<text x="598" y="40" class="t t-b">Lo que suele cubrir una</text>
+<text x="598" y="58" class="t t-b">plataforma todo en uno</text>
+<text x="598" y="84" class="t t-s">canales del cliente, CRM básico,</text>
+<text x="598" y="100" class="t t-s">planes, facturación y pagos,</text>
+<text x="598" y="116" class="t t-s">tickets y RADIUS</text>
+<text x="598" y="150" class="t t-b">Lo que queda afuera</text>
+<text x="598" y="176" class="t t-s">activación de varias marcas,</text>
+<text x="598" y="192" class="t t-s">campo, planta, NMS, inventario,</text>
+<text x="598" y="208" class="t t-s">datos e integración</text>
+<text x="598" y="240" class="t t-s t-m">Ejemplos del mercado: Splynx,</text>
+<text x="598" y="256" class="t t-s t-m">Sonar, UISP</text>
+<text x="20" y="372" class="t t-s t-b">Clientes →</text>
+<rect x="20" y="382" width="274" height="40" rx="8" class="c-enl"/>
+<text x="157.0" y="407" text-anchor="middle" class="t t-s t-b">pocos miles: basta</text>
+<rect x="300" y="382" width="294" height="40" rx="8" class="c-red"/>
+<text x="447.0" y="407" text-anchor="middle" class="t t-s t-b">decenas de miles con TV, voz y pymes: se queda chica</text>
+<rect x="600" y="382" width="294" height="40" rx="8" class="d-sis"/>
+<text x="747.0" y="407" text-anchor="middle" class="t t-s t-b">100.000 en ocho centrales: el mapa completo</text>
+<text x="20" y="450" class="t t-s t-m">La salida ordenada sigue el capítulo 19: se sacan capacidades de a una, detrás de una fachada.</text>
+</svg></div><figcaption><b>Qué cubre una plataforma de ISP todo en uno y dónde se queda chica.</b> El mapa de Fibra Ejemplo en pequeño, con un marco que encierra lo que suele cubrir una plataforma todo en uno: la web y la app del cliente, el CRM básico, el catálogo de planes, la facturación y los pagos, los tickets y RADIUS. Fuera del marco quedan el orquestador, el gestor de OLT de varias marcas, el FSM, el GIS de planta, el NMS, el lago de datos y el bus. Abajo, una barra que crece con los clientes: con unos pocos miles, la plataforma basta; con decenas de miles, televisión, voz y pymes, se queda chica; con cien mil clientes en ocho centrales, como Fibra Ejemplo, el mapa completo se justifica.</figcaption></figure><div class="prose"><p>La salida ordenada de una plataforma todo en uno sigue el patrón del capítulo 19: no se reemplaza de golpe, sino que se van sacando capacidades una por una (primero la activación, después la facturación) detrás de una fachada.</p></div></section>
+<section><h2>La deuda técnica de arquitectura</h2><div class="prose"><p>La <b>deuda técnica</b> (<i>technical debt</i>) es el costo futuro de un atajo de hoy: algo que funciona, pero que cada vez cuesta más mantener, cambiar o explicar. En el código se ve como funciones enredadas; en la arquitectura se ve en el mapa, y casi siempre toma una de estas formas:</p><ul><li><b>Integraciones ocultas</b>: un lote nocturno, una planilla o un script que conecta dos sistemas por fuera de la pasarela y del bus, y que nadie dibujó. El lote de cobranza <code>LOTE-COB-1129</code> que cortó a Raquel Montes un lunes a las 8:02, aunque había pagado a las 7:40, es una de ellas: leía los pagos con horas de atraso (lo cuenta el curso <a href="https://aaramirez.github.io/automatizacion-del-bng/temario.html" target="_blank" rel="noopener">Automatizar el BNG</a>).</li><li><b>Accesos por fuera del flujo</b>: alguien que cambia la red directo, sin orden, como el CoA mandado a mano desde un portátil que suspendió a Óscar Villalba en lugar de a su vecino.</li><li><b>Datos duplicados</b>: el mismo dato en dos o tres sistemas sin una regla de quién manda. El perfil de velocidad es el ejemplo de este curso.</li><li><b>Copias que se volvieron fuente</b>: la web que muestra el saldo desde la copia nocturna del lago de datos, y no desde la facturación.</li><li><b>Sistemas sin dueño</b>: la mediación sin dueño de seguridad del capítulo 17, o un servidor que «siempre estuvo ahí».</li></ul></div><figure class="fig fig-mapa" id="18-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img" style="min-width:840px" aria-label="La deuda técnica de Fibra Ejemplo marcada sobre el mapa con cinco banderas rojas. Uno, una integración oculta: el lote de cobranza entre pagos y órdenes, por fuera del bus. Dos, un acceso por fuera del flujo: un CoA mandado a mano desde un portátil directo a RADIUS y al BNG, sin pasar por órdenes ni por el orquestador. Tres, un dato duplicado: el perfil de velocidad en el catálogo, el pedido y RADIUS. Cuatro, una copia que se volvió fuente: la web que lee el saldo del lago de datos. Cinco, un sistema sin dueño: la mediación. A la derecha, cómo se paga cada una: publicar el pago como evento en el bus, que todo CoA salga de una orden, escribir quién es dueño del perfil, leer el saldo por la pasarela de APIs y nombrar un dueño.">
+<defs><marker id="f186-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="21.4" y="20.2" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="21.4" y="67.3" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="21.4" y="114.4" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="21.4" y="161.6" width="463.8" height="71.9" rx="6" class="caja"/>
+<rect x="21.4" y="278.1" width="463.8" height="43.4" rx="6" class="caja"/>
+<rect x="492.6" y="20.2" width="71.9" height="301.3" rx="6" class="caja"/>
+<rect x="21.4" y="237.2" width="463.8" height="37.2" rx="6" class="caja" style="stroke-dasharray:3 3"/>
+<rect x="27.6" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa"/>
+<text x="58.0" y="49.7" text-anchor="middle" class="t t-xs t-b">Web</text>
+<rect x="92.7" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa"/>
+<text x="123.1" y="49.7" text-anchor="middle" class="t t-xs t-b">App</text>
+<rect x="157.8" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa"/>
+<text x="188.2" y="49.7" text-anchor="middle" class="t t-xs t-b">Centro</text>
+<rect x="222.9" y="33.8" width="60.8" height="24.8" rx="5" class="d-casa"/>
+<text x="253.3" y="49.7" text-anchor="middle" class="t t-xs t-b">Tiendas</text>
+<rect x="353.1" y="33.8" width="60.8" height="24.8" rx="5" class="caja ln-d"/>
+<text x="383.5" y="49.7" text-anchor="middle" class="t t-xs t-b">Técnico</text>
+<rect x="418.2" y="33.8" width="60.8" height="24.8" rx="5" class="caja ln-d"/>
+<text x="448.6" y="49.7" text-anchor="middle" class="t t-xs t-b">Cliente</text>
+<rect x="27.6" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="58.0" y="96.9" text-anchor="middle" class="t t-xs t-b">CRM</text>
+<rect x="92.7" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="123.1" y="96.9" text-anchor="middle" class="t t-xs t-b">Catálogo</text>
+<rect x="157.8" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="188.2" y="96.9" text-anchor="middle" class="t t-xs t-b">Pedido</text>
+<rect x="222.9" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="253.3" y="96.9" text-anchor="middle" class="t t-xs t-b">Mediación</text>
+<rect x="288.0" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="318.4" y="96.9" text-anchor="middle" class="t t-xs t-b">Facturación</text>
+<rect x="353.1" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="383.5" y="96.9" text-anchor="middle" class="t t-xs t-b">Pagos</text>
+<rect x="418.2" y="81.0" width="60.8" height="24.8" rx="5" class="d-sis"/>
+<text x="448.6" y="96.9" text-anchor="middle" class="t t-xs t-b">ERP</text>
+<rect x="27.6" y="128.1" width="60.8" height="24.8" rx="5" class="c-tra"/>
+<text x="58.0" y="144.0" text-anchor="middle" class="t t-xs t-b">APIs</text>
+<rect x="92.7" y="128.1" width="386.3" height="24.8" rx="5" class="c-tra"/>
+<text x="285.9" y="144.0" text-anchor="middle" class="t t-xs t-b">Bus</text>
+<rect x="27.6" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="58.0" y="191.1" text-anchor="middle" class="t t-xs t-b">GIS</text>
+<rect x="92.7" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="123.1" y="191.1" text-anchor="middle" class="t t-xs t-b">Inventario</text>
+<rect x="157.8" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="188.2" y="191.1" text-anchor="middle" class="t t-xs t-b">Factibilidad</text>
+<rect x="222.9" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="253.3" y="191.1" text-anchor="middle" class="t t-xs t-b">IPAM</text>
+<rect x="288.0" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="318.4" y="191.1" text-anchor="middle" class="t t-xs t-b">Órdenes</text>
+<rect x="353.1" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="383.5" y="191.1" text-anchor="middle" class="t t-xs t-b">Orquestador</text>
+<rect x="418.2" y="175.2" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="448.6" y="191.1" text-anchor="middle" class="t t-xs t-b">FSM</text>
+<rect x="27.6" y="203.7" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="58.0" y="219.6" text-anchor="middle" class="t t-xs t-b">Tickets</text>
+<rect x="92.7" y="203.7" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="123.1" y="219.6" text-anchor="middle" class="t t-xs t-b">Gestión</text>
+<rect x="157.8" y="203.7" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="188.2" y="219.6" text-anchor="middle" class="t t-xs t-b">NMS</text>
+<rect x="222.9" y="203.7" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="253.3" y="219.6" text-anchor="middle" class="t t-xs t-b">Gestor</text>
+<rect x="288.0" y="203.7" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="318.4" y="219.6" text-anchor="middle" class="t t-xs t-b">ACS</text>
+<rect x="353.1" y="203.7" width="60.8" height="24.8" rx="5" class="c-red"/>
+<text x="383.5" y="219.6" text-anchor="middle" class="t t-xs t-b">RADIUS</text>
+<rect x="222.9" y="250.8" width="60.8" height="19.8" rx="5" class="d-inet"/>
+<text x="253.3" y="264.2" text-anchor="middle" class="t t-xs t-b">OLT</text>
+<rect x="288.0" y="250.8" width="60.8" height="19.8" rx="5" class="d-inet"/>
+<text x="318.4" y="264.2" text-anchor="middle" class="t t-xs t-b">ONT</text>
+<rect x="353.1" y="250.8" width="60.8" height="19.8" rx="5" class="d-inet"/>
+<text x="383.5" y="264.2" text-anchor="middle" class="t t-xs t-b">BNG</text>
+<rect x="27.6" y="291.8" width="125.9" height="24.8" rx="5" class="c-enl"/>
+<text x="90.6" y="307.7" text-anchor="middle" class="t t-xs t-b">Lago</text>
+<rect x="157.8" y="291.8" width="60.8" height="24.8" rx="5" class="c-enl"/>
+<text x="188.2" y="307.7" text-anchor="middle" class="t t-xs t-b">BI e IA</text>
+<rect x="496.4" y="45.0" width="64.5" height="29.8" rx="5" class="c-apl"/>
+<text x="528.6" y="63.4" text-anchor="middle" class="t t-xs t-b">Identidad</text>
+<rect x="496.4" y="144.2" width="64.5" height="29.8" rx="5" class="c-apl"/>
+<text x="528.6" y="162.6" text-anchor="middle" class="t t-xs t-b">Observabilidad</text>
+<rect x="496.4" y="243.4" width="64.5" height="29.8" rx="5" class="c-apl"/>
+<text x="528.6" y="261.8" text-anchor="middle" class="t t-xs t-b">CMDB</text>
+<path d="M383.5 105.4 C383.5 153.4 338.4 127.6 326.4 175.6" class="ln ln-d s-warm" marker-end="url(#f186-warm)" style="stroke-width:2.5"/>
+<circle cx="361.5" cy="133.4" r="10" style="fill:var(--warm)"/>
+<text x="361.5" y="137.9" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">1</text>
+<rect x="410" y="340" width="66" height="24" rx="5" class="caja ln-d" style="stroke:var(--warm)"/>
+<text x="443" y="356" text-anchor="middle" class="t t-xs t-b k-warm">portátil</text>
+<line x1="450" y1="340" x2="393.5" y2="224.1" class="ln ln-d s-warm" marker-end="url(#f186-warm)" style="stroke-width:2"/>
+<line x1="436" y1="340" x2="387.5" y2="268.8" class="ln ln-d s-warm" marker-end="url(#f186-warm)" style="stroke-width:2"/>
+<circle cx="396" cy="352" r="10" style="fill:var(--warm)"/>
+<text x="396" y="356.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">2</text>
+<circle cx="149.1" cy="81.4" r="10" style="fill:var(--warm)"/>
+<text x="149.1" y="85.9" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">3</text>
+<circle cx="214.2" cy="81.4" r="10" style="fill:var(--warm)"/>
+<text x="214.2" y="85.9" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">3</text>
+<circle cx="409.5" cy="204.1" r="10" style="fill:var(--warm)"/>
+<text x="409.5" y="208.6" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">3</text>
+<path d="M50.599999999999994 292.2 C20.599999999999994 154.2 18.0 126.2 44.0 58.2" class="ln ln-d s-warm" marker-end="url(#f186-warm)" style="stroke-width:2"/>
+<circle cx="32" cy="200" r="10" style="fill:var(--warm)"/>
+<text x="32" y="204.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">4</text>
+<circle cx="279.3" cy="81.4" r="10" style="fill:var(--warm)"/>
+<text x="279.3" y="85.9" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">5</text>
+<circle cx="620" cy="36" r="10" style="fill:var(--warm)"/>
+<text x="620" y="40.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">1</text>
+<text x="640" y="41" class="t t-b">Integración oculta</text>
+<text x="640" y="61" class="t t-s">lote de cobranza fuera del bus</text>
+<text x="640" y="80" class="t t-s k-enl">pagar: el pago se publica como evento</text>
+<circle cx="620" cy="122" r="10" style="fill:var(--warm)"/>
+<text x="620" y="126.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">2</text>
+<text x="640" y="127" class="t t-b">Acceso por fuera del flujo</text>
+<text x="640" y="147" class="t t-s">CoA a mano desde un portátil</text>
+<text x="640" y="166" class="t t-s k-enl">pagar: todo CoA sale de una orden</text>
+<circle cx="620" cy="208" r="10" style="fill:var(--warm)"/>
+<text x="620" y="212.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">3</text>
+<text x="640" y="213" class="t t-b">Dato duplicado</text>
+<text x="640" y="233" class="t t-s">perfil de velocidad en tres lugares</text>
+<text x="640" y="252" class="t t-s k-enl">pagar: un ADR que diga quién es dueño</text>
+<circle cx="620" cy="294" r="10" style="fill:var(--warm)"/>
+<text x="620" y="298.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">4</text>
+<text x="640" y="299" class="t t-b">Copia que se volvió fuente</text>
+<text x="640" y="319" class="t t-s">la web lee el saldo del lago</text>
+<text x="640" y="338" class="t t-s k-enl">pagar: leer por la pasarela de APIs</text>
+<circle cx="620" cy="380" r="10" style="fill:var(--warm)"/>
+<text x="620" y="384.5" text-anchor="middle" class="t t-s t-b" style="fill:var(--card)">5</text>
+<text x="640" y="385" class="t t-b">Sistema sin dueño</text>
+<text x="640" y="405" class="t t-s">la mediación</text>
+<text x="640" y="424" class="t t-s k-enl">pagar: nombrar un dueño (la A del RACI)</text>
+</svg></div><figcaption><b>La deuda técnica de Fibra Ejemplo, marcada sobre el mapa.</b> El mapa por capas en pequeño con cinco banderas rojas numeradas. ① Una integración oculta: el lote de cobranza entre pagos y órdenes, por fuera del bus. ② Un acceso por fuera del flujo: un CoA a mano desde un portátil directo a RADIUS y al BNG, sin pasar por órdenes ni por el orquestador. ③ Un dato duplicado: el perfil de velocidad en catálogo, pedido y RADIUS. ④ Una copia que se volvió fuente: la web que lee el saldo del lago de datos. ⑤ Un sistema sin dueño: la mediación. Al costado, para cada bandera, cómo se paga: publicar el pago como evento en el bus, que todo CoA salga de una orden, escribir quién es dueño del perfil, leer el saldo por la pasarela de APIs y nombrar un dueño.</figcaption></figure><div class="prose"><p>La deuda de arquitectura no se paga toda de una vez. Se <b>hace visible</b> (marcarla en el mapa, como en la figura), se <b>prioriza</b> por riesgo (el lote de cobranza corta clientes que pagaron: va primero) y se paga de a poco, <b>aprovechando cada proyecto</b> que toca esa parte del mapa. Y, sobre todo, se deja de crear: para eso sirven los registros de decisiones y el gobierno de las próximas secciones.</p></div></section>
+<section><h2>Registros de decisiones: el ADR</h2><div class="prose"><p>Las decisiones de arquitectura se toman en reuniones, y las reuniones se olvidan. Dos años después, alguien pregunta por qué el perfil de velocidad vive en RADIUS y no en el catálogo, y nadie lo recuerda. El <b>ADR</b> (<i>Architecture Decision Record</i>, registro de decisión de arquitectura) resuelve eso con un documento corto, uno por decisión, guardado junto al código o en el repositorio de arquitectura.</p><p>La plantilla más usada la propuso Michael Nygard en 2011, en su artículo <a href="https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">«Documenting Architecture Decisions»</a>. Tiene cinco partes:</p><ul><li><b>Título</b>: un número y una frase corta que nombra la decisión.</li><li><b>Estado</b>: propuesta, aceptada, obsoleta o reemplazada (con el número del ADR que la reemplaza).</li><li><b>Contexto</b>: las fuerzas en juego, contadas con neutralidad: qué pasa, qué restricciones hay, qué opciones se miraron.</li><li><b>Decisión</b>: lo que se decidió, en voz activa: «Haremos…».</li><li><b>Consecuencias</b>: lo que pasa después de decidir, lo bueno y lo malo. Esta es la parte que más enseña.</li></ul><p>Los ADR se conectan con el capítulo 16: viven en el <b>registro de gobierno</b> del repositorio de arquitectura y <b>citan los principios</b> que aplican («por el principio <i>un dato, un dueño</i>…»). Un ADR nunca se borra ni se edita para cambiar la decisión: si cambia, se escribe uno nuevo que <b>reemplaza</b> al anterior, y así queda la historia. Cómo se escriben y se revisan como parte del trabajo de un equipo de software está en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/temario.html" target="_blank" rel="noopener">Ingeniería de software</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Tres ADR para Fibra Ejemplo</h3></div><p>Vas a escribir tres registros de decisión en Markdown con la plantilla de Michael Nygard, en una carpeta <code>adr</code>. Solo necesitas un editor de texto (el Bloc de notas, TextEdit o Visual Studio Code) y, si quieres verlos con formato, cualquier visor de Markdown. Crea la carpeta y los tres archivos vacíos:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item 0001-donde-vive-el-perfil-de-velocidad.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item 0002-orquestador-propio-o-de-proveedor.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item 0003-bus-de-eventos-o-punto-a-punto.md</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch 0001-donde-vive-el-perfil-de-velocidad.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch 0002-orquestador-propio-o-de-proveedor.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch 0003-bus-de-eventos-o-punto-a-punto.md</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Usa esta plantilla en cada archivo. El primero trae el contexto empezado como ejemplo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># 1. El perfil de velocidad vive en ...</span>
+<span class="ln"></span>
+<span class="ln">## Estado</span>
+<span class="ln"></span>
+<span class="ln">Propuesta</span>
+<span class="ln"></span>
+<span class="ln">## Contexto</span>
+<span class="ln"></span>
+<span class="ln">El plan «Hogar 500» aparece en cuatro lugares: el catálogo lo vende como</span>
+<span class="ln">oferta, el pedido lo guarda como producto contratado, RADIUS le entrega al BNG</span>
+<span class="ln">la política PLAN-500 y la OLT tiene el perfil acceso-500-250 de la ONT. Cuando</span>
+<span class="ln">Elena subió de 200 a 500 (OS-80455), el cambio tuvo que llegar a los cuatro. Hay que decidir cuál es el</span>
+<span class="ln">dueño de la velocidad que se aplica en la red y cómo se enteran los demás.</span>
+<span class="ln">Opciones: ...</span>
+<span class="ln"></span>
+<span class="ln">## Decisión</span>
+<span class="ln"></span>
+<span class="ln">Haremos ...</span>
+<span class="ln"></span>
+<span class="ln">## Consecuencias</span>
+<span class="ln"></span>
+<span class="ln">- ...</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Completa el ADR 1: ¿quién es el dueño de la velocidad que se aplica en la red (el catálogo define la oferta, RADIUS la aplica) y cómo se traduce una cosa en la otra? Cita el principio «un dato, un dueño» del capítulo 16 y el capítulo 2.</span></li><li><span>Escribe el ADR 2: ¿el orquestador se construye sobre un motor abierto o se compra un producto? Usa los criterios del laboratorio «Comprar o construir» y lo que viste en el capítulo 10.</span></li><li><span>Escribe el ADR 3: ¿los sistemas se avisan por el bus de eventos o se llaman punto a punto? Usa los capítulos 9 y 13 y lo que pasó con el lote de cobranza.</span></li><li><span>En cada uno, escribe al menos tres consecuencias, y que al menos una sea mala.</span></li></ol><p><b>Qué observar:</b> al escribir las consecuencias aparecen cosas que no salían en la conversación: quién mantiene la tabla que traduce «Hogar 500» en <code>PLAN-500</code>, quién se despierta si el bus se cae a las tres de la mañana, qué pasa con los clientes cuyo perfil quedó distinto en RADIUS y en el pedido. Si una consecuencia te incomoda, el ADR está funcionando. En el proyecto final (capítulo 20) entregarás tus ADR junto con el resto de la arquitectura.</p></div></section>
+<section><h2>Gobierno: quién aprueba qué</h2><div class="prose"><p>Un mapa, unos principios y unos ADR no sirven si cualquiera puede agregar un sistema o una integración sin pasar por nadie. El <b>gobierno de arquitectura</b> es el acuerdo sobre <b>quién decide qué</b> y <b>cómo</b>. En un operador como Fibra Ejemplo alcanza con tres reglas:</p><div class="tbl"><table><thead><tr><th>Qué se quiere hacer</th><th>Quién lo aprueba</th><th>Qué queda escrito</th></tr></thead><tbody><tr><td>Un <b>sistema nuevo</b> o reemplazar uno</td><td>El comité de arquitectura: Fernando, Silvana, el dueño de la capacidad, finanzas y seguridad</td><td>Un ADR, el mapa y la CMDB actualizados</td></tr><tr><td>Una <b>integración nueva</b> entre sistemas</td><td>Silvana con los dueños de los dos sistemas</td><td>Un ADR corto, si se aparta de los principios; el contrato publicado y la flecha en el mapa</td></tr><tr><td>Un <b>cambio de contrato</b>: una versión mayor de una API o una cláusula con un proveedor</td><td>Para una API, el dueño del sistema con sus consumidores; para un proveedor, Fernando con compras</td><td>La versión nueva, su plan de convivencia y el aviso a los consumidores</td></tr></tbody></table></div></div><figure class="fig fig-flujo" id="18-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" role="img" style="min-width:860px" aria-label="Cómo se aprueba un cambio de arquitectura en Fibra Ejemplo. Un proyecto pide un sistema, una integración o un cambio de contrato. Silvana hace la revisión de arquitectura contra los principios y el mapa. Si el cambio es menor y cumple los principios, se registra y el proyecto sigue. Si es mayor o se aparta de un principio, se escribe un ADR en estado propuesta y lo revisa el comité de Fernando, Silvana y los dueños: puede pedir cambios, rechazarlo o aceptarlo. Un ADR aceptado se guarda en el registro de gobierno, el mapa y la CMDB se actualizan y recién entonces el proyecto construye. Abajo, la vida de un ADR: propuesta, aceptada y, años después, reemplazada por un ADR nuevo, sin borrar el viejo.">
+<defs><marker id="f187-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="14" y="40" width="150" height="60" rx="8" class="caja ln-d"/>
+<text x="89.0" y="67.0" text-anchor="middle" class="t t-b t-s">Un proyecto pide</text>
+<text x="89.0" y="83.0" text-anchor="middle" class="t t-xs t-m">sistema o integración</text>
+<rect x="196" y="40" width="160" height="60" rx="8" class="c-tra"/>
+<text x="276.0" y="67.0" text-anchor="middle" class="t t-b t-s">Revisión de arquitectura</text>
+<text x="276.0" y="83.0" text-anchor="middle" class="t t-xs t-m">Silvana: principios y mapa</text>
+<path d="M450 30 L510 70 L450 110 L390 70 Z" class="caja"/>
+<text x="450" y="66" text-anchor="middle" class="t t-xs t-b">¿Mayor o se</text>
+<text x="450" y="79" text-anchor="middle" class="t t-xs t-b">aparta?</text>
+<rect x="380" y="160" width="140" height="54" rx="8" class="c-enl"/>
+<text x="450.0" y="191.0" text-anchor="middle" class="t t-b t-s">Se registra y sigue</text>
+<rect x="548" y="40" width="130" height="60" rx="8" class="caja"/>
+<text x="613.0" y="67.0" text-anchor="middle" class="t t-b t-s">ADR «propuesta»</text>
+<text x="613.0" y="83.0" text-anchor="middle" class="t t-xs t-m">contexto y opciones</text>
+<rect x="712" y="40" width="120" height="60" rx="8" class="d-sis"/>
+<text x="772.0" y="67.0" text-anchor="middle" class="t t-b t-s">Comité</text>
+<text x="772.0" y="83.0" text-anchor="middle" class="t t-xs t-m">Fernando y Silvana</text>
+<rect x="860" y="40" width="126" height="60" rx="8" class="c-apl"/>
+<text x="923.0" y="67.0" text-anchor="middle" class="t t-b t-s">Registro de</text>
+<text x="923.0" y="83.0" text-anchor="middle" class="t t-xs t-m">gobierno</text>
+<rect x="712" y="160" width="120" height="54" rx="8" class="caja"/>
+<text x="772.0" y="184.0" text-anchor="middle" class="t t-b t-s">Rechazado</text>
+<text x="772.0" y="200.0" text-anchor="middle" class="t t-xs t-m">queda anotado</text>
+<rect x="860" y="160" width="126" height="54" rx="8" class="c-apl"/>
+<text x="923.0" y="184.0" text-anchor="middle" class="t t-b t-s">Mapa y CMDB</text>
+<text x="923.0" y="200.0" text-anchor="middle" class="t t-xs t-m">al día</text>
+<rect x="860" y="262" width="126" height="50" rx="8" class="c-red"/>
+<text x="923.0" y="291.0" text-anchor="middle" class="t t-b t-s">El proyecto construye</text>
+<line x1="164" y1="70" x2="194" y2="70" class="ln" marker-end="url(#f187-muted)"/>
+<line x1="356" y1="70" x2="388" y2="70" class="ln" marker-end="url(#f187-muted)"/>
+<line x1="450" y1="110" x2="450" y2="158" class="ln" marker-end="url(#f187-muted)"/>
+<text x="458" y="138" class="t t-s t-m">no</text>
+<line x1="510" y1="70" x2="546" y2="70" class="ln" marker-end="url(#f187-muted)"/>
+<text x="520" y="62" class="t t-s t-m">sí</text>
+<line x1="678" y1="70" x2="710" y2="70" class="ln" marker-end="url(#f187-muted)"/>
+<line x1="832" y1="70" x2="858" y2="70" class="ln" marker-end="url(#f187-muted)"/>
+<text x="846" y="32" text-anchor="middle" class="t t-xs t-m">acepta</text>
+<line x1="772" y1="100" x2="772" y2="158" class="ln" marker-end="url(#f187-muted)"/>
+<text x="780" y="134" class="t t-xs t-m">rechaza</text>
+<path d="M740 40 C740 8 640 8 618 38" class="ln ln-d" marker-end="url(#f187-muted)"/>
+<text x="680" y="14" text-anchor="middle" class="t t-xs t-m">pide cambios</text>
+<line x1="923" y1="100" x2="923" y2="158" class="ln" marker-end="url(#f187-muted)"/>
+<line x1="923" y1="214" x2="923" y2="260" class="ln" marker-end="url(#f187-muted)"/>
+<path d="M450 214 L450 287 L858 287" class="ln" marker-end="url(#f187-muted)"/>
+<text x="14" y="350" class="t t-b">La vida de un ADR</text>
+<rect x="14" y="366" width="200" height="44" rx="8" class="caja"/>
+<text x="114.0" y="393" text-anchor="middle" class="t t-b t-s">Propuesta</text>
+<line x1="214" y1="388" x2="242" y2="388" class="ln" marker-end="url(#f187-muted)"/>
+<rect x="244" y="366" width="200" height="44" rx="8" class="c-enl"/>
+<text x="344.0" y="393" text-anchor="middle" class="t t-b t-s">Aceptada</text>
+<line x1="444" y1="388" x2="472" y2="388" class="ln" marker-end="url(#f187-muted)"/>
+<rect x="474" y="366" width="260" height="44" rx="8" class="caja ln-d"/>
+<text x="604.0" y="393" text-anchor="middle" class="t t-b t-s">Reemplazada por un ADR nuevo</text>
+<text x="986" y="393" text-anchor="end" class="t t-s t-m">un ADR nunca se borra ni se edita</text>
+</svg></div><figcaption><b>Cómo se aprueba un cambio de arquitectura en Fibra Ejemplo.</b> Un flujo de izquierda a derecha. Un proyecto pide un sistema, una integración o un cambio de contrato. Silvana hace la revisión de arquitectura contra los principios y el mapa. Si es menor y cumple los principios, se registra y sigue. Si es mayor o se aparta de un principio, se escribe un ADR con estado «propuesta», el comité lo revisa y lo acepta, lo rechaza o pide cambios. Un ADR aceptado se guarda en el registro de gobierno, y el mapa y la CMDB se actualizan antes de que el proyecto construya. Debajo, la vida de un ADR: propuesta, aceptada y, años después, reemplazada por uno nuevo, sin borrar el viejo.</figcaption></figure><div class="prose"><p>El gobierno tiene que ser <b>liviano</b>, o la gente lo esquiva. Una revisión de media hora para los cambios mayores y un registro simple para los menores bastan. Lo importante es que <b>nada entre al mapa sin pasar por ahí</b>, porque cada integración que se salta la revisión es la deuda técnica del próximo año.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región compró en cinco años tres sistemas que cubrían la misma capacidad, el registro de casos de atención: uno vino con la plataforma de ISP del principio, otro con el centro de contacto tercerizado y el tercero con un CRM nuevo. Cada compra la aprobó un área distinta, con buenas razones. Cuando dibujaron por primera vez el mapa de capacidades, el duplicado saltó a la vista: tres historias del mismo cliente, ninguna completa. Crearon un comité de arquitectura mensual con una regla única: ningún sistema nuevo sin mostrar en el mapa qué capacidad cubre y cuál deja de cubrir otro. En el primer año, el comité rechazó dos compras y retiró uno de los tres sistemas de casos.</p></div><div class="ml"><b>En la práctica</b><p>Para empezar: un mapa de capacidades de una página con dos niveles; el mapa de aplicaciones encima, pintado por cobertura, revisado cada seis meses; una carpeta <code>adr</code> en el repositorio de arquitectura con una plantilla y las decisiones que ya se tomaron, escritas aunque sea tarde; una lista visible de la deuda técnica, marcada en el mapa y priorizada por riesgo; y un comité mensual corto, con la tabla de quién aprueba qué. Con eso, las conversaciones con los proveedores empiezan por la capacidad y no por la demostración del producto.</p></div><div class="prose"><p>Lo que te llevas de este capítulo: <b>la arquitectura se gobierna con un mapa de capacidades y decisiones escritas, no con la lista de sistemas que se fueron comprando.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre una capacidad de negocio y un sistema?</summary><p>La capacidad es lo que la empresa tiene que saber hacer (facturar, consultar factibilidad), sin decir cómo ni con qué; el sistema es una de las formas de hacerlo y se puede reemplazar. Las capacidades cambian poco; los sistemas, más.</p></details><details><summary>En el mapa de aplicaciones, una capacidad cubierta por tres sistemas, ¿es siempre un problema?</summary><p>No. Si cada sistema hace una parte con una frontera clara (activar un servicio: gestor de OLT, ACS y RADIUS), está repartida y es sano. Es un problema si los tres hacen lo mismo sin una regla de quién manda: eso es un duplicado.</p></details><details><summary>¿Qué cuatro criterios conviene pesar al decidir entre comprar, construir o contratar un SaaS?</summary><p>Costo total de propiedad, plazo, diferenciación y control, y riesgo y salida (cuánto cuesta irse del proveedor).</p></details><details><summary>¿Qué gana y qué paga una suite frente a componentes?</summary><p>Gana integración incluida, un solo contrato y un solo soporte; paga atadura a un proveedor en varias capacidades y módulos que no se pueden cambiar por separado.</p></details><details><summary>¿Cuáles son las cinco partes de un ADR según Michael Nygard?</summary><p>Título, estado, contexto, decisión y consecuencias.</p></details><details><summary>Si una decisión registrada en un ADR cambia, ¿qué se hace con el ADR viejo?</summary><p>No se borra ni se edita: se escribe un ADR nuevo y el viejo pasa a estado «reemplazado», con el número del que lo reemplaza.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el método de mapas de Wardley y cómo ayuda a decidir qué construir y qué comprar?<small>Pista: busca «Wardley mapping evolución génesis producto commodity».</small></li><li>¿Cómo se calcula el costo total de propiedad (TCO) de un sistema y qué costos se suelen olvidar?<small>Pista: busca «total cost of ownership software costos ocultos».</small></li><li>¿Qué es un modelo de referencia de capacidades del sector, como el que publica TM Forum, y cómo se usa para no empezar de cero?<small>Pista: busca «TM Forum business capability map».</small></li><li>¿Qué cláusulas de un contrato de SaaS protegen la salida del cliente (portabilidad de datos, aviso de fin de servicio)?<small>Pista: busca «SaaS exit clause data portability».</small></li><li>¿Qué otras plantillas de ADR existen además de la de Nygard, como MADR, y qué agregan?<small>Pista: busca en adr.github.io.</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Documenting Architecture Decisions, Michael Nygard (inglés) <small>lectura</small></a><a class="vid" href="https://adr.github.io/" target="_blank" rel="noopener">Architectural Decision Records: plantillas y herramientas (inglés) <small>referencia</small></a><a class="vid" href="https://github.com/joelparkerhenderson/architecture-decision-record" target="_blank" rel="noopener">Ejemplos y plantillas de ADR, Joel Parker Henderson (inglés) <small>referencia</small></a><a class="vid" href="16-marcos-de-arquitectura.html" target="_blank" rel="noopener">Los marcos de arquitectura empresarial: TOGAF, ArchiMate, Zachman e ISO/IEC 42010, capítulo 16 de este curso <small>lectura</small></a><a class="vid" href="19-migrar-sin-dejar-de-operar.html" target="_blank" rel="noopener">Cambiar un sistema sin apagar el operador, capítulo 19 de este curso <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="18-lab-1"]');
+  var CAPS=[
+    ['Vender',[
+      ['Prospectos y clientes',['crm'],'uno',''],['Consultar factibilidad',['factibilidad'],'uno',''],['Ofertas y precios',['catalogo'],'uno',''],['Tomar pedidos',['pedido'],'uno',''],
+      ['Atender por los canales',['web','app','contacto','tiendas'],'rep','Cada canal atiende a su público; todos piden por la pasarela de APIs y ninguno guarda datos propios del cliente.'],
+      ['Registrar interacciones',['crm','contacto'],'dup','El CRM y el centro de contacto guardan cada uno su historia del cliente. Regla para pagarlo: el CRM es el dueño de las interacciones y el centro de contacto le manda la tipificación de cada llamada.'],
+      ['Mantener el plan de cada cliente',['catalogo','pedido','radius'],'dup','La velocidad del plan aparece en el catálogo (oferta), en el pedido (producto contratado) y en RADIUS (perfil PLAN-500) sin una regla escrita de quién manda. Es el ADR 1 de la práctica.']]],
+    ['Entregar',[
+      ['Planta y direcciones',['gis'],'uno',''],['Inventariar recursos',['inventario'],'uno',''],['Asignar direcciones IP',['ipam'],'uno',''],['Gestionar órdenes',['ordenes'],'uno',''],
+      ['Activar servicios',['orquestador','gestor_olt','acs','radius'],'rep','El orquestador coordina; el gestor de OLT configura la OLT, el ACS la ONT y RADIUS la sesión. Cada uno es dueño de un pedazo distinto.'],
+      ['Instalar en campo',['fsm'],'uno','']]],
+    ['Cobrar',[
+      ['Tarificar el uso',['mediacion'],'uno',''],['Facturar',['facturacion'],'uno',''],['Cobrar y conciliar',['pagos'],'uno',''],
+      ['Mora y corte',['pagos','ordenes'],'rep','Pagos y cobranza decide la mora; el gestor de órdenes ejecuta el corte. La frontera es la orden de suspensión.']]],
+    ['Atender y asegurar',[
+      ['Incidentes y reclamos',['tickets'],'uno',''],['Vigilar la red',['nms'],'uno',''],['Impacto en clientes',['servicio'],'uno',''],
+      ['Diagnosticar a distancia',['acs','gestor_olt','radius'],'rep','Cada sistema mira su parte: el ACS el equipo de la casa, el gestor de OLT la señal y RADIUS la sesión.']]],
+    ['Gestionar la empresa',[
+      ['Contabilidad y compras',['erp'],'uno',''],
+      ['Stock de equipos',['erp','inventario'],'rep','El ERP sabe qué hay en la bodega; el inventario, qué está instalado en cada casa. La frontera es la instalación.'],
+      ['Contratos con proveedores',['erp'],'uno',''],['Riesgos y cumplimiento',[],'hueco','Se lleva en planillas y documentos sueltos: ningún sistema del mapa la cubre.']]],
+    ['Aprender',[
+      ['Guardar la historia',['lago'],'uno',''],['Tableros y predicciones',['bi'],'uno','']]],
+    ['Proteger y operar la TI',[
+      ['Identidades y accesos',['identidad'],'uno',''],['Observar las aplicaciones',['observabilidad'],'uno',''],['Configuración de sistemas',['cmdb'],'uno',''],
+      ['Integrar los sistemas',['apis','bus'],'rep','La pasarela atiende los pedidos (API) y el bus reparte los avisos (eventos).'],
+      ['Gestionar la arquitectura',[],'hueco','El mapa, los principios y los ADR viven en documentos sueltos: no hay repositorio de arquitectura (capítulo 16).'],
+      ['Continuidad del negocio',[],'hueco','No hay plan de continuidad ni análisis de impacto (capítulo 17).']]]
+  ];
+  var grid=raiz.querySelector('.a18a-grid'), out=raiz.querySelector('.readout'), ret=raiz.querySelector('#a18a-ret');
+  var usados={};CAPS.forEach(function(g){g[1].forEach(function(c){c[1].forEach(function(id){usados[id]=1;});});});
+  Object.keys(usados).sort(function(a,b){return MapaFibra.sistema(a).corto.localeCompare(MapaFibra.sistema(b).corto);}).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=MapaFibra.sistema(id).corto;ret.appendChild(o);});
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a18a-mapa'),{ficha:'breve',conexiones:false,titulo:'Mapa de Fibra Ejemplo con los sistemas que cubren la capacidad elegida'});
+  var sel=null;
+  function estado(c){var r=ret.value,ids=c[1].filter(function(x){return x!==r;});var t=ids.length===0?'hueco':(ids.length===1?'uno':c[2]);return {ids:ids,t:t,perdio:r&&c[1].indexOf(r)>=0};}
+  function nom(ids){return ids.map(function(id){return MapaFibra.sistema(id).corto;}).join(', ');}
+  function pintar(){
+    var h='',n={uno:0,rep:0,dup:0,hueco:0},nuevos=[];
+    CAPS.forEach(function(g,gi){h+='<div class="a18a-col"><div class="a18a-l1">'+g[0]+'</div>';
+      g[1].forEach(function(c,ci){var e=estado(c);n[e.t]++;if(e.t==='hueco'&&c[1].length)nuevos.push(c[0]);
+        h+='<button type="button" class="a18a-c '+e.t+(sel&&sel[0]===gi&&sel[1]===ci?' sel':'')+'" data-g="'+gi+'" data-c="'+ci+'">'+c[0]+(e.t==='dup'?' ⚠':'')+'<small>'+(e.ids.length?nom(e.ids):'ningún sistema')+'</small></button>';});
+      h+='</div>';});
+    grid.innerHTML=h;
+    var txt='<p style="margin:0">33 capacidades: <b>'+n.uno+'</b> con un sistema, <b>'+n.rep+'</b> repartidas, <b>'+n.dup+'</b> duplicadas y <b>'+n.hueco+'</b> huecos.';
+    if(ret.value)txt+=' Al retirar <b>'+MapaFibra.sistema(ret.value).corto+'</b>'+(nuevos.length?', quedan sin cubrir: <span class="warn">'+nuevos.join(', ')+'</span>. Antes de retirarlo, otro sistema tiene que hacerse cargo.':', ninguna capacidad queda sin cubrir: otro sistema ya hacía su parte.');
+    txt+='</p>';
+    if(sel){var c=CAPS[sel[0]][1][sel[1]],e=estado(c);
+      txt+='<p style="margin:6px 0 0"><b>'+c[0]+'</b>: '+(e.ids.length?'la cubre'+(e.ids.length>1?'n ':' ')+nom(e.ids)+'.':'ningún sistema la cubre.')+' '+(c[3]||(e.t==='uno'?'Un solo dueño: lo sano.':''))+'</p>';
+      mapa.resaltar(e.ids);}
+    else mapa.resaltar([]);
+    mapa.apagados(ret.value?[ret.value]:[]);
+    out.innerHTML=txt;
+  }
+  grid.addEventListener('click',function(e){var b=e.target.closest('.a18a-c');if(!b)return;sel=[+b.dataset.g,+b.dataset.c];pintar();var f=grid.querySelector('.sel');if(f)f.focus();});
+  ret.addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="18-lab-2"]');
+  var CRIT=['costo','plazo','diferenciación','riesgo'];
+  var OP=['Comprar','Construir','SaaS'];
+  var S=[
+    {n:'CRM',m:[[3,3,2,3],[1,1,3,2],[4,5,2,3]],nota:'Todos los operadores gestionan clientes parecido: el mercado lo resuelve bien (Salesforce, Dynamics 365, Odoo CRM, ejemplos del mercado).'},
+    {n:'Facturación',m:[[3,3,2,4],[1,1,3,1],[4,4,2,3]],nota:'Construir una facturación es caro y riesgoso (impuestos, prorrateos, auditoría); casi siempre se compra o se contrata.'},
+    {n:'Orquestador',m:[[2,3,3,3],[3,2,5,3],[3,4,2,2]],nota:'Sobre un motor abierto (Camunda o Temporal, ejemplos del mercado) el orquestador refleja los procesos propios del operador.'},
+    {n:'Gestor de OLT',m:[[3,4,2,3],[2,2,5,3],[4,5,2,2]],nota:'Con OLT de dos marcas, Fibra Ejemplo decidió construirlo (curso Gestores de OLT); con una sola marca, comprarlo suele bastar.'}
+  ];
+  var cont=raiz.querySelector('.a18b-sis'), out=raiz.querySelector('.readout');
+  function pesos(){return [0,1,2,3].map(function(i){return +raiz.querySelector('#a18b-p'+i).value;});}
+  function pintar(){
+    var p=pesos(), tot=p.reduce(function(a,b){return a+b;},0)||1, res=[];
+    p.forEach(function(v,i){raiz.querySelector('#a18b-v'+i).textContent=v;});
+    cont.innerHTML=S.map(function(s){
+      var pts=s.m.map(function(m){return m.reduce(function(a,v,i){return a+v*p[i];},0)/tot;});
+      var g=pts.indexOf(Math.max.apply(null,pts)), emp=pts.filter(function(x){return Math.abs(x-pts[g])<0.05;}).length>1;
+      res.push({n:s.n,op:OP[g],emp:emp});
+      return '<div class="a18b-card"><h4>'+s.n+'</h4>'+pts.map(function(x,i){return '<div class="a18b-fila'+(i===g?' gana':'')+'"><span>'+OP[i]+'</span><span class="a18b-barra"><i style="width:'+(x/5*100).toFixed(0)+'%"></i></span><b>'+x.toFixed(1)+'</b></div>';}).join('')+
+        '<span class="a18b-dec">'+(emp?'Empate: decide otro criterio':'Gana: '+OP[g])+'</span><p class="a18b-nota">'+s.nota+'</p></div>';
+    }).join('');
+    var dif=p[2]>=4?' Con la diferenciación pesando mucho, lo propio del operador (orquestador, gestor de OLT) se inclina a construir.':(p[0]>=4||p[1]>=4?' Con el costo o el plazo pesando mucho, SaaS gana casi todo: rápido y sin equipo propio, a cambio de depender del proveedor.':'');
+    out.innerHTML='<p style="margin:0">'+res.map(function(r){return '<b>'+r.n+'</b>: '+(r.emp?'empate':(r.op==='SaaS'?'SaaS':r.op.toLowerCase()));}).join(' · ')+'.'+dif+(res.every(function(r){return r.op===res[0].op&&!r.emp;})?' Con estos pesos gana lo mismo en los cuatro: revisa si de verdad ninguna de estas capacidades distingue al operador.':' La opción cambia de un sistema a otro: se decide por capacidad, no para toda la empresa.')+'</p>';
+  }
+  raiz.querySelectorAll('input[type=range]').forEach(function(r){r.addEventListener('input',pintar);});
+  raiz.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){b.dataset.p.split(',').forEach(function(v,i){raiz.querySelector('#a18b-p'+i).value=v;});pintar();});});
+  pintar();
+})();
+</script>
+</body>
+</html>

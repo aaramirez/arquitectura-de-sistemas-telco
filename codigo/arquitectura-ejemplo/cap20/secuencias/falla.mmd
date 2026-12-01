@@ -1,0 +1,19 @@
+sequenceDiagram
+    %% Falla por reclamo: la luz roja de Carmen (flujo «falla-reclamo» del mapa de Fibra Ejemplo)
+    %% Flecha continua (->>) = API: pide y espera. Discontinua con punta abierta (--)) = evento por el bus. Discontinua (-->>) = lote.
+    autonumber
+    actor cliente as Cliente
+    participant contacto as Centro de contacto
+    participant crm as CRM
+    participant tickets as Tickets
+    participant servicio as Gestión de servicio
+    participant gestor_olt as Gestor de OLT
+    participant radius as RADIUS
+    participant acs as ACS
+    participant fsm as FSM
+    actor tecnico as Técnico
+    participant facturacion as Facturación
+    cliente->>contacto: «No tengo internet», línea (02) 555-0148
+    contacto->>crm: teléfono → Carmen Díaz, casa 214
+    crm->>tickets: ticket nuevo: servicio de 0/5/3/5
+    %% TODO: completa los pasos que faltan (10 en el flujo del curso) y los que agrega tu arquitectura.

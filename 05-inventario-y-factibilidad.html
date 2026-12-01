@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventario y factibilidad · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="inventario-y-factibilidad">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 20</span><h1>Saber qué hay y dónde: inventario, GIS, factibilidad y direcciones IP</h1><p class="lede">Antes de vender una conexión, alguien tiene que saber si hay fibra en la calle, una caja con un puerto libre y una dirección IP para la casa. Este capítulo presenta los cuatro sistemas que responden «¿se puede?» y «¿con qué?», y la reserva que impide prometer dos veces el mismo puerto.</p></header>
+<section><div class="prose"><p>Carmen Díaz escribe por WhatsApp a Contacto Uno: quiere fibra en la casa 214 de Las Acacias. Lucía, la agente, tiene que contestarle en menos de un minuto si se puede, y no lo sabe de memoria. Detrás de su pantalla hay cuatro sistemas que se reparten la respuesta. Uno sabe por dónde pasa la fibra en la calle. Otro sabe qué puertos de la OLT y de cada caja están ocupados. Un tercero junta esas dos respuestas y le contesta a ventas. Y un cuarto sabe qué dirección IP le va a tocar a la casa.</p><p>En los capítulos anteriores el mapa de Fibra Ejemplo creció con los canales, el CRM y todo lo que vende y cobra. Ahora entra la primera parte de la capa de operación: los sistemas que saben <b>qué hay y dónde</b>. Son los que evitan la peor promesa de un operador, la que no se puede cumplir.</p></div><figure class="fig fig-mapa" id="05-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" style="min-width:720px" aria-label="Mapa de los sistemas de Fibra Ejemplo, versión 4. Encendidos, en la capa de operación, los cuatro sistemas de este capítulo: GIS de planta, inventario de red, factibilidad e IPAM. Atenuados, los demás sistemas, que se presentan en otros capítulos. Una flecha continua va del CRM a la factibilidad con la pregunta «¿hay cobertura en la casa 214?», y una nota abajo resume que estos cuatro sistemas responden «¿se puede?» y «¿con qué?».">
+<defs><marker id="f05a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05a-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05a-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05a-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05a-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05a-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05a-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05a-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="10.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="25.0" class="t t-b t-s k-casa">CANALES</text>
+<rect x="12.0" y="86.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="101.0" class="t t-b t-s k-sis">NEGOCIO</text>
+<rect x="12.0" y="162.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="177.0" class="t t-b t-s k-tra">INTEGRACIÓN</text>
+<rect x="12.0" y="238.0" width="748.0" height="116.0" rx="10" class="caja"/>
+<text x="22.0" y="253.0" class="t t-b t-s k-red">OPERACIÓN</text>
+<rect x="12.0" y="426.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="441.0" class="t t-b t-s k-enl">DATOS</text>
+<rect x="772.0" y="10.0" width="116.0" height="486.0" rx="10" class="caja"/>
+<text x="782.0" y="25.0" class="t t-b t-s k-apl">Transversales</text>
+<rect x="12.0" y="360.0" width="748.0" height="60.0" rx="10" class="caja ln-d"/>
+<text x="22.0" y="375.0" class="t t-b t-s k-inet">LA RED</text>
+<g class="apagado">
+<rect x="22.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="71.0" y="56.5" text-anchor="middle" class="t t-b">Web</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="176.0" y="56.5" text-anchor="middle" class="t t-b">App</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="281.0" y="49.5" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="281.0" y="63.5" text-anchor="middle" class="t t-b">contacto</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="386.0" y="56.5" text-anchor="middle" class="t t-b">Tiendas</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="56.5" text-anchor="middle" class="t t-b">Técnico</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="701.0" y="56.5" text-anchor="middle" class="t t-b">Cliente</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="71.0" y="132.5" text-anchor="middle" class="t t-b">CRM</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="176.0" y="132.5" text-anchor="middle" class="t t-b">Catálogo</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="281.0" y="132.5" text-anchor="middle" class="t t-b">Pedido</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="386.0" y="132.5" text-anchor="middle" class="t t-b">Mediación</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="491.0" y="132.5" text-anchor="middle" class="t t-b">Facturación</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="596.0" y="125.5" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="596.0" y="139.5" text-anchor="middle" class="t t-b">cobranza</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="701.0" y="132.5" text-anchor="middle" class="t t-b">ERP</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="184.0" width="98.0" height="40.0" rx="8" class="c-tra"/>
+<text x="71.0" y="208.5" text-anchor="middle" class="t t-b">APIs</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="184.0" width="623.0" height="40.0" rx="8" class="c-tra"/>
+<text x="438.5" y="208.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+</g>
+<g>
+<rect x="22.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="71.0" y="284.5" text-anchor="middle" class="t t-b">GIS</text>
+</g>
+<g>
+<rect x="127.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="176.0" y="284.5" text-anchor="middle" class="t t-b">Inventario</text>
+</g>
+<g>
+<rect x="232.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="281.0" y="284.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+</g>
+<g>
+<rect x="337.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="386.0" y="284.5" text-anchor="middle" class="t t-b">IPAM</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="491.0" y="284.5" text-anchor="middle" class="t t-b">Órdenes</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="596.0" y="284.5" text-anchor="middle" class="t t-b">Orquestador</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="701.0" y="284.5" text-anchor="middle" class="t t-b">FSM</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="71.0" y="330.5" text-anchor="middle" class="t t-b">Tickets</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="176.0" y="323.5" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="176.0" y="337.5" text-anchor="middle" class="t t-b">servicio</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="281.0" y="330.5" text-anchor="middle" class="t t-b">NMS</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="323.5" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="386.0" y="337.5" text-anchor="middle" class="t t-b">OLT</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="491.0" y="330.5" text-anchor="middle" class="t t-b">ACS</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="596.0" y="330.5" text-anchor="middle" class="t t-b">RADIUS</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="386.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">OLT-NORTE-1</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="491.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">ONT</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">BNG-NORTE-1/2</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="448.0" width="203.0" height="40.0" rx="8" class="c-enl"/>
+<text x="123.5" y="472.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="448.0" width="98.0" height="40.0" rx="8" class="c-enl"/>
+<text x="281.0" y="472.5" text-anchor="middle" class="t t-b">BI e IA</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="50.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="78.5" text-anchor="middle" class="t t-b">Identidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="210.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="238.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="370.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="398.5" text-anchor="middle" class="t t-b">CMDB</text>
+</g>
+<path d="M100 148 C 150 205, 230 205, 262 258" class="ln s-red" marker-end="url(#f05a-red)" style="stroke-width:2"/>
+<rect x="150.0" y="188.0" width="215.0" height="22.0" rx="6" class="caja"/>
+<text x="257.0" y="203.0" text-anchor="middle" class="t t-s">¿hay cobertura en la casa 214?</text>
+<rect x="12.0" y="512.0" width="748.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="537.0" text-anchor="middle" class="t t-b">Este capítulo: los sistemas que responden «¿se puede?» y «¿con qué?» antes de vender</text>
+</svg></div><figcaption><b>El mapa de Fibra Ejemplo, versión 4.</b> Las seis capas de siempre, con los sistemas en las mismas posiciones que en todo el curso. Encendidos, en la capa de operación (azul), los cuatro de este capítulo: GIS, inventario, factibilidad e IPAM. Atenuados, los que vienen después. La flecha continua del CRM a la factibilidad es la primera pregunta de toda venta: «¿hay cobertura en la casa 214?». Es continua porque el CRM pide y espera la respuesta.</figcaption></figure></section>
+<section><h2>La analogía de la bodega con su plano</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en una ferretería grande con una bodega atrás. El vendedor del mostrador no promete un taladro sin mirar la pantalla: el sistema de la bodega le dice cuántos quedan, en qué estante y si alguno ya está apartado para otro cliente. Detrás de ese sistema hay un plano de la bodega con los pasillos y los estantes, y un inventario con lo que hay en cada uno. Cuando el vendedor cobra, el taladro queda apartado a nombre del cliente; cuando el cliente lo retira, sale del inventario. Si alguien sacó un taladro sin registrarlo, el plano y el inventario dicen una cosa y el estante dice otra, y el próximo vendedor promete algo que no existe.</p></div><div class="prose"><p>En un operador de fibra, la bodega es la red y lo que se vende es un camino de luz desde la central hasta la casa. El plano de la bodega es el <b>GIS</b> de planta; el inventario de los estantes es el <b>inventario de red</b>; el vendedor que mira la pantalla le pregunta a la <b>factibilidad</b>; y las direcciones IP, que también se acaban, las lleva el <b>IPAM</b>. Cada uno tiene su trabajo, y el capítulo los presenta con la ficha de siempre: qué hace, qué no hace, de qué datos es dueño, con quién habla, quién lo usa, ejemplos del mercado y dónde se estudia a fondo.</p></div><figure class="fig fig-comparacion" id="05-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 486" role="img" style="min-width:760px" aria-label="Fichas de los cuatro sistemas del capítulo, con la forma fija de siete partes. Cuatro columnas, todas del color de la capa de operación: GIS de planta, inventario de red, factibilidad e IPAM con DHCP y DNS. Siete filas: qué hace, qué no hace, de qué datos es dueño (con estrella), con quién habla, quién lo usa, ejemplos del mercado y a fondo en. Por ejemplo, el GIS es dueño de la planta externa y de las direcciones normalizadas; el inventario, de los recursos y los servicios instalados; la factibilidad, de sus respuestas y de las reservas temporales; el IPAM, de los pools, las direcciones y los nombres.">
+<defs><marker id="f05b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05b-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05b-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05b-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05b-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05b-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05b-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05b-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05b-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="162.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="262.0" y="38.5" text-anchor="middle" class="t t-b">GIS de planta</text>
+<rect x="370.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="470.0" y="38.5" text-anchor="middle" class="t t-b">Inventario de red</text>
+<rect x="578.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="678.0" y="38.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<rect x="786.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="886.0" y="38.5" text-anchor="middle" class="t t-b">IPAM, DHCP y DNS</text>
+<rect x="12.0" y="70.0" width="142.0" height="74.0" rx="6" class="caja"/>
+<text x="22.0" y="89.0" class="t t-b">Qué hace</text>
+<rect x="162.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="170.0" y="89.0" class="t" style="font-size:12px">Dibuja la planta sobre el mapa:</text>
+<text x="170.0" y="104.0" class="t" style="font-size:12px">postes, cables, cajas NAP,</text>
+<text x="170.0" y="119.0" class="t" style="font-size:12px">splitters y fibras, y normaliza</text>
+<text x="170.0" y="134.0" class="t" style="font-size:12px">las direcciones</text>
+<rect x="370.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="378.0" y="89.0" class="t" style="font-size:12px">Registra OLT, tarjetas, puertos</text>
+<text x="378.0" y="104.0" class="t" style="font-size:12px">PON, ONT, VLAN y servicios, y</text>
+<text x="378.0" y="119.0" class="t" style="font-size:12px">une cada servicio con sus</text>
+<text x="378.0" y="134.0" class="t" style="font-size:12px">recursos</text>
+<rect x="578.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="586.0" y="89.0" class="t" style="font-size:12px">Con la dirección busca la caja</text>
+<text x="586.0" y="104.0" class="t" style="font-size:12px">NAP, un puerto libre y</text>
+<text x="586.0" y="119.0" class="t" style="font-size:12px">capacidad en el puerto PON, y le</text>
+<text x="586.0" y="134.0" class="t" style="font-size:12px">responde a ventas</text>
+<rect x="786.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="794.0" y="89.0" class="t" style="font-size:12px">Reparte los pools por zona, las</text>
+<text x="794.0" y="104.0" class="t" style="font-size:12px">IP fijas y las direcciones de</text>
+<text x="794.0" y="119.0" class="t" style="font-size:12px">gestión, y publica los nombres</text>
+<text x="794.0" y="134.0" class="t" style="font-size:12px">DNS</text>
+<rect x="12.0" y="150.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="169.0" class="t t-b">Qué no hace</text>
+<rect x="162.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="169.0" class="t" style="font-size:12px">No sabe qué cliente usa cada</text>
+<text x="170.0" y="184.0" class="t" style="font-size:12px">puerto PON; no configura</text>
+<text x="170.0" y="199.0" class="t" style="font-size:12px">equipos</text>
+<rect x="370.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="169.0" class="t" style="font-size:12px">No configura la OLT (eso es del</text>
+<text x="378.0" y="184.0" class="t" style="font-size:12px">gestor de OLT); no sabe de</text>
+<text x="378.0" y="199.0" class="t" style="font-size:12px">precios</text>
+<rect x="578.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="169.0" class="t" style="font-size:12px">No vende ni dibuja la planta:</text>
+<text x="586.0" y="184.0" class="t" style="font-size:12px">pregunta al GIS y al inventario</text>
+<rect x="786.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="169.0" class="t" style="font-size:12px">No abre sesiones (eso es del</text>
+<text x="794.0" y="184.0" class="t" style="font-size:12px">BNG con RADIUS); no sabe de</text>
+<text x="794.0" y="199.0" class="t" style="font-size:12px">clientes</text>
+<rect x="12.0" y="215.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="234.0" class="t t-b k-warm">★ Dueño de</text>
+<rect x="162.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="234.0" class="t" style="font-size:12px">Planta externa · direcciones</text>
+<text x="170.0" y="249.0" class="t" style="font-size:12px">normalizadas</text>
+<rect x="370.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="234.0" class="t" style="font-size:12px">Recursos (puertos, ONT, VLAN)</text>
+<text x="378.0" y="249.0" class="t" style="font-size:12px">· servicios instalados y sus</text>
+<text x="378.0" y="264.0" class="t" style="font-size:12px">recursos</text>
+<rect x="578.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="234.0" class="t" style="font-size:12px">Respuestas de factibilidad ·</text>
+<text x="586.0" y="249.0" class="t" style="font-size:12px">reservas temporales</text>
+<rect x="786.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="234.0" class="t" style="font-size:12px">Pools y direcciones IP ·</text>
+<text x="794.0" y="249.0" class="t" style="font-size:12px">nombres DNS</text>
+<rect x="12.0" y="280.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="299.0" class="t t-b">Con quién habla</text>
+<rect x="162.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="299.0" class="t" style="font-size:12px">Factibilidad, inventario, ERP,</text>
+<text x="170.0" y="314.0" class="t" style="font-size:12px">FSM</text>
+<rect x="370.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="299.0" class="t" style="font-size:12px">GIS, factibilidad, IPAM,</text>
+<text x="378.0" y="314.0" class="t" style="font-size:12px">orquestador, gestor de OLT,</text>
+<text x="378.0" y="329.0" class="t" style="font-size:12px">gestión de servicio, ERP</text>
+<rect x="578.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="299.0" class="t" style="font-size:12px">GIS, inventario, CRM, APIs,</text>
+<text x="586.0" y="314.0" class="t" style="font-size:12px">catálogo</text>
+<rect x="786.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="299.0" class="t" style="font-size:12px">Inventario, orquestador,</text>
+<text x="794.0" y="314.0" class="t" style="font-size:12px">RADIUS, BNG</text>
+<rect x="12.0" y="345.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="364.0" class="t t-b">Quién lo usa</text>
+<rect x="162.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="364.0" class="t" style="font-size:12px">Ingeniería de planta,</text>
+<text x="170.0" y="379.0" class="t" style="font-size:12px">proyectos, técnicos</text>
+<rect x="370.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="364.0" class="t" style="font-size:12px">Ingeniería, aprovisionamiento,</text>
+<text x="378.0" y="379.0" class="t" style="font-size:12px">NOC</text>
+<rect x="578.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="364.0" class="t" style="font-size:12px">Ventas, tiendas, canales</text>
+<text x="586.0" y="379.0" class="t" style="font-size:12px">digitales</text>
+<rect x="786.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="364.0" class="t" style="font-size:12px">Ingeniería de red,</text>
+<text x="794.0" y="379.0" class="t" style="font-size:12px">aprovisionamiento</text>
+<rect x="12.0" y="395.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="414.0" class="t t-b">Ejemplos del</text>
+<text x="22.0" y="429.0" class="t t-b">mercado</text>
+<rect x="162.0" y="395.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="414.0" class="t" style="font-size:12px">OZMap, QGIS, 3-GIS</text>
+<rect x="370.0" y="395.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="414.0" class="t" style="font-size:12px">NetBox, módulos de inventario</text>
+<text x="378.0" y="429.0" class="t" style="font-size:12px">de suites OSS</text>
+<rect x="578.0" y="395.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="414.0" class="t" style="font-size:12px">OZMap (factibilidad), módulos</text>
+<text x="586.0" y="429.0" class="t" style="font-size:12px">de suites OSS</text>
+<rect x="786.0" y="395.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="414.0" class="t" style="font-size:12px">NetBox, phpIPAM, Kea DHCP,</text>
+<text x="794.0" y="429.0" class="t" style="font-size:12px">BIND</text>
+<rect x="12.0" y="445.0" width="142.0" height="29.0" rx="6" class="caja"/>
+<text x="22.0" y="464.0" class="t t-b">A fondo en</text>
+<rect x="162.0" y="445.0" width="200.0" height="29.0" rx="6" class="caja"/>
+<text x="170.0" y="464.0" class="t" style="font-size:12px">OSS, cap. 3 · GPON (la planta)</text>
+<rect x="370.0" y="445.0" width="200.0" height="29.0" rx="6" class="caja"/>
+<text x="378.0" y="464.0" class="t" style="font-size:12px">OSS, caps. 3 y 4</text>
+<rect x="578.0" y="445.0" width="200.0" height="29.0" rx="6" class="caja"/>
+<text x="586.0" y="464.0" class="t" style="font-size:12px">OSS, cap. 5</text>
+<rect x="786.0" y="445.0" width="200.0" height="29.0" rx="6" class="caja"/>
+<text x="794.0" y="464.0" class="t" style="font-size:12px">OSS, cap. 4 · BNG, cap. 7</text>
+</svg></div><figcaption><b>Las cuatro fichas, lado a lado.</b> Una columna por sistema y una fila por cada parte de la ficha. Léela por filas para comparar: en «Qué no hace» se ve que ninguno de los cuatro configura equipos ni vende; en «★ Dueño de», que cada dato tiene un solo dueño (la planta es del GIS, los puertos del inventario, las respuestas de la factibilidad y las direcciones del IPAM). La última fila dice en qué capítulo de qué curso se estudia cada uno a fondo.</figcaption></figure></section>
+<section><h2>Ficha del GIS de planta</h2><div class="prose"><p>Un <b>GIS</b> (<i>Geographic Information System</i>, sistema de información geográfica) es un programa que guarda objetos con su posición sobre la Tierra y los dibuja en un mapa. En un operador de fibra, el GIS de planta es el plano de la <b>planta externa</b> (<i>outside plant</i>): todo lo que está fuera de la central, en postes, ductos y fachadas. Para Las Acacias tiene la troncal de unos 3 km desde la central Norte hasta el armario <code>ARM-ACA-01</code> de la entrada, los cables de distribución que recorren las 32 manzanas y la caja de cada manzana.</p><p>Esas cajas son las <b>NAP</b> (<i>Network Access Point</i>, punto de acceso a la red), la caja de la calle donde se conecta la acometida de cada casa. En Las Acacias se llaman <code>NAP-ACA-NN</code>, con NN el número de la manzana, y tienen dos <b>splitters</b> (divisores ópticos) de 1:8, uno por cada mitad de la manzana. El GIS sabe dónde está cada caja, qué fibra la alimenta y qué splitter del armario está más arriba. Sabe, por ejemplo, que la casa 214 queda frente a la <code>NAP-ACA-14</code>.</p><p>El GIS también es dueño de algo que parece de otro mundo: <b>las direcciones</b>. La misma casa puede llegar escrita como «Las Acacias 214», «Acacias mz 14 casa 214» o «Urb. Las Acacias, manzana catorce». El GIS tiene la lista oficial de direcciones del barrio, cada una con su punto en el mapa, y <b>normaliza</b>: convierte cualquier forma de escribirla en una sola, con un identificador estable. El capítulo 2 explicó por qué esa dirección normalizada es un dato maestro (<a href="02-fuente-de-verdad.html">De quién es cada dato</a>).</p><ul><li><b>Qué hace:</b> dibuja y documenta la planta externa (postes, cables, cajas NAP, splitters y fibras), normaliza las direcciones y diseña las redes nuevas, de donde sale la lista de materiales.</li><li><b>Qué no hace:</b> no sabe qué cliente usa cada puerto de la OLT, porque eso es del inventario de red, y no configura ningún equipo.</li><li><b>★ Dueño de:</b> la planta externa y las direcciones normalizadas.</li><li><b>Con quién habla:</b> la factibilidad, que le pregunta qué caja atiende una dirección; el inventario, con el que comparte el punto donde la fibra entra a la OLT; el ERP, al que le pasa la lista de materiales de una obra; y el FSM, que le lleva al técnico el plano del tramo.</li><li><b>Quién lo usa:</b> ingeniería de planta, proyectos y los técnicos en la calle.</li><li><b>Ejemplos del mercado:</b> OZMap, QGIS y 3-GIS.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/03-inventario-fisico.html" target="_blank" rel="noopener">OSS, cap. 3 «Inventario físico»</a> para la planta en el mapa, y el curso <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON</a> para los splitters, las pérdidas y las potencias, que son su dueño.</li></ul></div></section>
+<section><h2>Ficha del inventario de red</h2><div class="prose"><p>Si el GIS es el plano de la calle, el <b>inventario de red</b> es el registro de todo lo que hay dentro de la central y de cada casa, y de quién lo usa. Guarda dos clases de cosas. Los <b>recursos físicos</b> (<i>physical resources</i>), que se pueden tocar: la <code>OLT-NORTE-1</code>, su tarjeta 5, sus 8 puertos <b>PON</b> (<i>Passive Optical Network</i>, red óptica pasiva, el árbol de fibra que sale de cada puerto) y cada <b>ONT</b> (<i>Optical Network Terminal</i>, terminal de red óptica), el equipo en casa del cliente. Y los <b>recursos lógicos</b> (<i>logical resources</i>), que no se tocan pero se acaban: las <b>VLAN</b> (<i>Virtual LAN</i>, red local virtual), los carriles separados por donde viaja cada servicio, y los números de ONT dentro de cada puerto PON.</p><p>Lo que lo hace indispensable es la tercera cosa que guarda: <b>la relación entre cada servicio y sus recursos</b>. El servicio de Internet de Carmen, con el perfil <code>acceso-500-250</code>, usa la ONT 5 del puerto <code>0/5/3</code> (<code>0/5/3/5</code>), con serie <code>EJMP0002D214</code>, la VLAN 100 de Internet y la C-VLAN 1305 hacia el BNG. Con esa relación se contesta, en las dos direcciones, «¿qué usa el servicio de Carmen?» y «¿a quién afecta si se cae el puerto <code>0/5/3</code>?».</p></div><figure class="fig fig-arquitectura" id="05-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" style="min-width:760px" aria-label="La casa 214 seguida por tres sistemas. Tres columnas. En el GIS de planta: la dirección normalizada de la casa 214, la caja NAP-ACA-14 con su puerto 6, el splitter del armario ARM-ACA-01 y el puerto PON 0/5/3 de la OLT-NORTE-1. En el inventario de red: el puerto PON 0/5/3, la ONT 5 (0/5/3/5) con su serie EJMP0002D214 y el servicio acceso-500-250 con la VLAN 100 y la C-VLAN 1305. En el IPAM: el pool de Las Acacias 100.64.12.0/22 y la dirección 100.64.12.142 anotada para la línea 0/5/3:5. Entre columnas, flechas que muestran la clave compartida: el puerto 0/5/3 une el GIS con el inventario y la línea 0/5/3:5 une el inventario con el IPAM.">
+<defs><marker id="f05c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05c-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05c-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05c-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05c-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05c-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05c-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05c-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05c-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="12.0" width="280.0" height="446.0" rx="12" class="caja"/>
+<rect x="32.0" y="24.0" width="256.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="160.0" y="44.0" text-anchor="middle" class="t t-b">GIS de planta</text>
+<text x="160.0" y="58.0" text-anchor="middle" class="t t-m t-s">lo físico, sobre la calle</text>
+<rect x="340.0" y="12.0" width="280.0" height="446.0" rx="12" class="caja"/>
+<rect x="352.0" y="24.0" width="256.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="480.0" y="44.0" text-anchor="middle" class="t t-b">Inventario de red</text>
+<text x="480.0" y="58.0" text-anchor="middle" class="t t-m t-s">lo físico y lo lógico del equipo</text>
+<rect x="660.0" y="12.0" width="280.0" height="446.0" rx="12" class="caja"/>
+<rect x="672.0" y="24.0" width="256.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="800.0" y="44.0" text-anchor="middle" class="t t-b">IPAM</text>
+<text x="800.0" y="58.0" text-anchor="middle" class="t t-m t-s">las direcciones</text>
+<rect x="50.0" y="92.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="160.0" y="117.0" text-anchor="middle" class="t t-b t-mono">Casa 214, manzana 14</text>
+<text x="160.0" y="131.0" text-anchor="middle" class="t t-m t-s">dirección normalizada</text>
+<line x1="160.0" y1="148.0" x2="160.0" y2="180.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="50.0" y="184.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="160.0" y="209.0" text-anchor="middle" class="t t-b">NAP-ACA-14, puerto 6</text>
+<text x="160.0" y="223.0" text-anchor="middle" class="t t-m t-s">caja de la manzana</text>
+<line x1="160.0" y1="240.0" x2="160.0" y2="272.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="50.0" y="276.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="160.0" y="301.0" text-anchor="middle" class="t t-b">Splitter del ARM-ACA-01</text>
+<text x="160.0" y="315.0" text-anchor="middle" class="t t-m t-s">armario de la entrada</text>
+<line x1="160.0" y1="332.0" x2="160.0" y2="364.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="50.0" y="368.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="160.0" y="393.0" text-anchor="middle" class="t t-b">Puerto PON 0/5/3</text>
+<text x="160.0" y="407.0" text-anchor="middle" class="t t-m t-s">donde llega la fibra</text>
+<rect x="370.0" y="92.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="480.0" y="117.0" text-anchor="middle" class="t t-b">OLT-NORTE-1, tarjeta 5</text>
+<text x="480.0" y="131.0" text-anchor="middle" class="t t-m t-s">8 puertos GPON</text>
+<line x1="480.0" y1="148.0" x2="480.0" y2="180.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="370.0" y="184.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="480.0" y="209.0" text-anchor="middle" class="t t-b">Puerto PON 0/5/3</text>
+<text x="480.0" y="223.0" text-anchor="middle" class="t t-m t-s">manzanas 13 a 16</text>
+<line x1="480.0" y1="240.0" x2="480.0" y2="272.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="370.0" y="276.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="480.0" y="301.0" text-anchor="middle" class="t t-b t-mono">ONT 5: 0/5/3/5</text>
+<text x="480.0" y="315.0" text-anchor="middle" class="t t-m t-s">serie EJMP0002D214</text>
+<line x1="480.0" y1="332.0" x2="480.0" y2="364.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="370.0" y="368.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="480.0" y="393.0" text-anchor="middle" class="t t-b">Servicio acceso-500-250</text>
+<text x="480.0" y="407.0" text-anchor="middle" class="t t-m t-s">VLAN 100 · C-VLAN 1305</text>
+<rect x="690.0" y="92.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="800.0" y="117.0" text-anchor="middle" class="t t-b t-mono">Pool 100.64.12.0/22</text>
+<text x="800.0" y="131.0" text-anchor="middle" class="t t-m t-s">Las Acacias, en el BNG</text>
+<line x1="800.0" y1="148.0" x2="800.0" y2="180.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="690.0" y="184.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="800.0" y="209.0" text-anchor="middle" class="t t-b t-mono">100.64.12.142</text>
+<text x="800.0" y="223.0" text-anchor="middle" class="t t-m t-s">anotada para 0/5/3:5</text>
+<line x1="800.0" y1="240.0" x2="800.0" y2="272.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="690.0" y="276.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="800.0" y="301.0" text-anchor="middle" class="t t-b">Red de gestión 10.10.0.0/16</text>
+<text x="800.0" y="315.0" text-anchor="middle" class="t t-m t-s">VLAN 50 de gestión</text>
+<line x1="800.0" y1="332.0" x2="800.0" y2="364.0" class="ln" marker-end="url(#f05c-a)"/>
+<rect x="690.0" y="368.0" width="220.0" height="56.0" rx="8" class="caja"/>
+<text x="800.0" y="393.0" text-anchor="middle" class="t t-b">Sin nombre DNS</text>
+<text x="800.0" y="407.0" text-anchor="middle" class="t t-m t-s">las líneas de casa no lo llevan</text>
+<line x1="250.0" y1="396.0" x2="370.0" y2="212.0" class="ln s-red" marker-end="url(#f05c-red)" style="stroke-width:1.8"/>
+<rect x="262.0" y="300.0" width="96.0" height="22.0" rx="6" class="c-red"/>
+<text x="310.0" y="315.0" text-anchor="middle" class="t t-b t-mono">0/5/3</text>
+<line x1="570.0" y1="304.0" x2="690.0" y2="212.0" class="ln s-red" marker-end="url(#f05c-red)" style="stroke-width:1.8"/>
+<rect x="582.0" y="238.0" width="96.0" height="22.0" rx="6" class="c-red"/>
+<text x="630.0" y="253.0" text-anchor="middle" class="t t-b t-mono">0/5/3:5</text>
+</svg></div><figcaption><b>La casa 214 en tres sistemas.</b> Tres columnas, una por sistema, y en cada una lo que ese sistema sabe de la misma casa, de arriba abajo. El GIS va de la dirección normalizada a la caja <code>NAP-ACA-14</code>, al splitter del armario y al puerto PON <code>0/5/3</code> donde llega la fibra. El inventario va de la tarjeta 5 de la OLT al puerto <code>0/5/3</code>, a la ONT 5 y al servicio con sus VLAN. El IPAM va del pool de Las Acacias a la dirección <code>100.64.12.142</code>. Las dos flechas entre columnas llevan la <b>clave compartida</b>: el puerto <code>0/5/3</code> une el GIS con el inventario y la línea <code>0/5/3:5</code> une el inventario con el IPAM. Sin esas claves, cada sistema sabría su parte y nadie podría unirlas.</figcaption></figure><div class="prose"><ul><li><b>Qué hace:</b> registra los recursos físicos y lógicos, asigna y reserva puertos, y une cada servicio con los recursos que usa.</li><li><b>Qué no hace:</b> no configura la OLT (eso lo hace el gestor de OLT, capítulo 6) y no sabe de precios ni de facturas.</li><li><b>★ Dueño de:</b> los recursos (puertos, ONT, VLAN) y los servicios instalados con sus recursos.</li><li><b>Con quién habla:</b> el GIS, la factibilidad, el IPAM, el orquestador (que confirma las reservas durante el alta), el gestor de OLT (del que recibe lo que la red dice que existe), la gestión de servicio (que le pregunta a quién afecta una falla) y el ERP (que lleva el costo de cada equipo).</li><li><b>Quién lo usa:</b> ingeniería, aprovisionamiento y el NOC.</li><li><b>Ejemplos del mercado:</b> NetBox y los módulos de inventario de las suites OSS.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/03-inventario-fisico.html" target="_blank" rel="noopener">OSS, cap. 3 «Inventario físico»</a> y <a href="https://aaramirez.github.io/oss/04-inventario-logico.html" target="_blank" rel="noopener">cap. 4 «Inventario lógico y de servicios»</a>.</li></ul><p>Una aclaración que evita confusiones: el inventario de red <b>no es</b> la <b>CMDB</b> (<i>Configuration Management Database</i>, base de datos de gestión de la configuración), el inventario de los sistemas informáticos y los servidores donde corren. La CMDB sabe en qué servidor corre el RADIUS; el inventario de red sabe qué ONT tiene Carmen. Las dos son inventarios, pero de mundos distintos, y la CMDB aparece en el capítulo 17.</p></div></section>
+<section><h2>Ficha de la factibilidad</h2><div class="prose"><p>La <b>factibilidad</b> (<i>service qualification</i>, calificación del servicio) es la respuesta a la pregunta de ventas: «¿le puedo vender esto a esta dirección?». No es un dato que alguien guarde de antemano, sino una cuenta que se hace en el momento con lo que saben los otros dos. Por eso en muchos operadores es un módulo pequeño, y en otros es una función dentro del GIS o del inventario. En el mapa de Fibra Ejemplo es una caja propia porque tiene una frontera clara: recibe una dirección y devuelve un «sí» o un «no» con su motivo, y nada más.</p><p>Para contestar, la factibilidad hace tres preguntas en orden:</p><ol class="steps"><li><span><b>¿Qué caja atiende la dirección?</b> Se lo pregunta al GIS, que normaliza la dirección y busca la caja NAP más cercana por recorrido real.</span></li><li><span><b>¿Hay un puerto libre en esa caja y espacio en el puerto PON?</b> Se lo pregunta al inventario. No basta con la caja: el puerto PON de la OLT del que cuelga también tiene un límite de ONT y de capacidad.</span></li><li><span><b>¿Qué se puede vender ahí?</b> Esa no la contesta la factibilidad: el CRM se la pregunta al catálogo, que sabe qué planes se ofrecen en cada zona.</span></li></ol></div><figure class="fig fig-flujo" id="05-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 538" role="img" style="min-width:820px" aria-label="Diagrama de secuencia de la factibilidad de la casa 214. Participantes arriba: Carmen, Contacto Uno, el CRM, la factibilidad, el GIS, el inventario y el catálogo; el tiempo corre hacia abajo. Carmen pide fibra; Lucía registra el prospecto; el CRM pregunta a la factibilidad si hay cobertura; la factibilidad le pregunta al GIS qué caja atiende la dirección y recibe NAP-ACA-14; le pregunta al inventario por un puerto libre y recibe el puerto 6 con espacio en el puerto PON 0/5/3; aparta el puerto 6 por unas horas y le responde al CRM que es factible. Al final el CRM le pide al catálogo las ofertas de esa dirección. A la derecha, las fases: pedido, la pregunta al GIS, la pregunta al inventario y la oferta.">
+<defs><marker id="f05d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05d-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05d-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05d-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05d-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05d-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05d-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05d-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="25.0" y="14.0" width="114.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="82.0" y="37.5" text-anchor="middle" class="t t-b">Carmen</text>
+<rect x="149.0" y="14.0" width="114.0" height="40.0" rx="8" class="d-casa"/>
+<text x="206.0" y="37.5" text-anchor="middle" class="t t-b">Contacto Uno</text>
+<rect x="273.0" y="14.0" width="114.0" height="40.0" rx="8" class="d-sis"/>
+<text x="330.0" y="37.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="397.0" y="14.0" width="114.0" height="40.0" rx="8" class="c-red"/>
+<text x="454.0" y="37.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<rect x="521.0" y="14.0" width="114.0" height="40.0" rx="8" class="c-red"/>
+<text x="578.0" y="37.5" text-anchor="middle" class="t t-b">GIS</text>
+<rect x="645.0" y="14.0" width="114.0" height="40.0" rx="8" class="c-red"/>
+<text x="702.0" y="37.5" text-anchor="middle" class="t t-b">Inventario</text>
+<rect x="769.0" y="14.0" width="114.0" height="40.0" rx="8" class="d-sis"/>
+<text x="826.0" y="37.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="82.0" y1="54.0" x2="82.0" y2="524.0" class="vida"/>
+<line x1="206.0" y1="54.0" x2="206.0" y2="524.0" class="vida"/>
+<line x1="330.0" y1="54.0" x2="330.0" y2="524.0" class="vida"/>
+<line x1="454.0" y1="54.0" x2="454.0" y2="524.0" class="vida"/>
+<line x1="578.0" y1="54.0" x2="578.0" y2="524.0" class="vida"/>
+<line x1="702.0" y1="54.0" x2="702.0" y2="524.0" class="vida"/>
+<line x1="826.0" y1="54.0" x2="826.0" y2="524.0" class="vida"/>
+<line x1="85.0" y1="88.0" x2="203.0" y2="88.0" class="ln" marker-end="url(#f05d-a)" style="stroke-width:1.8"/>
+<rect x="62.5" y="68.0" width="163.1" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="144.0" y="80.0" text-anchor="middle" class="t t-s">① quiero fibra en la casa 214</text>
+<line x1="209.0" y1="128.0" x2="327.0" y2="128.0" class="ln" marker-end="url(#f05d-a)" style="stroke-width:1.8"/>
+<rect x="205.0" y="108.0" width="125.9" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="268.0" y="120.0" text-anchor="middle" class="t t-s">② prospecto: casa 214</text>
+<line x1="333.0" y1="168.0" x2="451.0" y2="168.0" class="ln" marker-end="url(#f05d-a)" style="stroke-width:1.8"/>
+<rect x="312.6" y="148.0" width="158.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="392.0" y="160.0" text-anchor="middle" class="t t-s">③ ¿hay cobertura? (TMF645)</text>
+<line x1="457.0" y1="208.0" x2="575.0" y2="208.0" class="ln s-red" marker-end="url(#f05d-red)" style="stroke-width:1.8"/>
+<rect x="448.1" y="188.0" width="135.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="516.0" y="200.0" text-anchor="middle" class="t t-s">④ dirección → ¿qué caja?</text>
+<line x1="575.0" y1="248.0" x2="457.0" y2="248.0" class="ln s-red" marker-end="url(#f05d-red)" style="stroke-width:1.8"/>
+<rect x="472.6" y="228.0" width="86.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="516.0" y="240.0" text-anchor="middle" class="t t-s">⑤ NAP-ACA-14</text>
+<line x1="457.0" y1="288.0" x2="699.0" y2="288.0" class="ln s-red" marker-end="url(#f05d-red)" style="stroke-width:1.8"/>
+<rect x="505.2" y="268.0" width="145.5" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="578.0" y="280.0" text-anchor="middle" class="t t-s">⑥ ¿puerto libre en la caja?</text>
+<line x1="699.0" y1="328.0" x2="457.0" y2="328.0" class="ln s-red" marker-end="url(#f05d-red)" style="stroke-width:1.8"/>
+<rect x="480.4" y="308.0" width="195.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="578.0" y="320.0" text-anchor="middle" class="t t-s">⑦ puerto 6 libre, 0/5/3 con espacio</text>
+<line x1="457.0" y1="368.0" x2="699.0" y2="368.0" class="ln s-red" marker-end="url(#f05d-red)" style="stroke-width:1.8"/>
+<rect x="488.1" y="348.0" width="179.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="578.0" y="360.0" text-anchor="middle" class="t t-s">⑧ apartar el puerto 6 unas horas</text>
+<line x1="451.0" y1="408.0" x2="333.0" y2="408.0" class="ln s-red" marker-end="url(#f05d-red)" style="stroke-width:1.8"/>
+<rect x="299.8" y="388.0" width="184.4" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="392.0" y="400.0" text-anchor="middle" class="t t-s">⑨ factible: NAP-ACA-14, puerto 6</text>
+<line x1="333.0" y1="448.0" x2="823.0" y2="448.0" class="ln" marker-end="url(#f05d-a)" style="stroke-width:1.8"/>
+<rect x="485.1" y="428.0" width="185.9" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="578.0" y="440.0" text-anchor="middle" class="t t-s">⑩ ¿qué ofertas hay ahí? (TMF620)</text>
+<line x1="823.0" y1="488.0" x2="333.0" y2="488.0" class="ln" marker-end="url(#f05d-a)" style="stroke-width:1.8"/>
+<rect x="488.3" y="468.0" width="179.4" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="578.0" y="480.0" text-anchor="middle" class="t t-s">⑪ Hogar 200, 500 y 1000 (+ Voz)</text>
+<rect x="908.0" y="74.0" width="8.0" height="104.0" rx="4" class="d-sis"/>
+<text x="924.0" y="124.0" class="t t-b">Pedido</text>
+<text x="924.0" y="141.0" class="t t-m t-s">3 mensajes</text>
+<rect x="908.0" y="194.0" width="8.0" height="64.0" rx="4" class="c-red"/>
+<text x="924.0" y="224.0" class="t t-b">¿Qué caja?</text>
+<text x="924.0" y="241.0" class="t t-m t-s">GIS: 2</text>
+<rect x="908.0" y="274.0" width="8.0" height="144.0" rx="4" class="c-red"/>
+<text x="924.0" y="344.0" class="t t-b">¿Qué puerto?</text>
+<text x="924.0" y="361.0" class="t t-m t-s">Inventario: 4</text>
+<rect x="908.0" y="434.0" width="8.0" height="64.0" rx="4" class="d-sis"/>
+<text x="924.0" y="464.0" class="t t-b">¿Qué se vende?</text>
+<text x="924.0" y="481.0" class="t t-m t-s">Catálogo: 2</text>
+</svg></div><figcaption><b>La factibilidad de la casa 214, mensaje por mensaje.</b> Participantes arriba, el tiempo hacia abajo. ① y ② son el pedido de Carmen y el prospecto que registra Lucía. En ③ el CRM le pregunta a la factibilidad; en el mundo TM Forum esa pregunta tiene contrato propio, la Open API TMF645. En ④ y ⑤ la factibilidad le pregunta al GIS qué caja atiende la dirección. De ⑥ a ⑧ habla con el inventario: puerto libre, espacio en el PON y el apartado del puerto por unas horas. En ⑨ contesta «factible», y en ⑩ y ⑪ el CRM le pide al catálogo las ofertas (TMF620). A la derecha, las fases: la mitad de los mensajes son del inventario.</figcaption></figure><div class="prose"><p>La respuesta tiene <b>fecha de vencimiento</b>. Entre el «sí» y el momento en que Carmen firma pueden pasar minutos u horas, y en ese tiempo otro vendedor puede tomar el puerto. Por eso la factibilidad hace algo más que contestar: <b>aparta</b> el puerto por unas horas. La sección «Reservar y confirmar» cuenta qué pasa con ese apartado.</p><ul><li><b>Qué hace:</b> busca la caja NAP más cercana a la dirección, verifica que haya un puerto libre y capacidad, y aparta el puerto por unas horas.</li><li><b>Qué no hace:</b> no vende (le responde al canal o al CRM) y no dibuja la planta (la consulta en el GIS).</li><li><b>★ Dueño de:</b> las respuestas de factibilidad y las reservas temporales.</li><li><b>Con quién habla:</b> el GIS, el inventario, el CRM, la pasarela de <b>APIs</b> (<i>Application Programming Interfaces</i>, interfaces de programación: las puertas por donde un programa le pide datos a otro), por donde preguntan la web y la app y el catálogo.</li><li><b>Quién lo usa:</b> ventas, tiendas y los canales digitales, cuando el cliente escribe su dirección en la web.</li><li><b>Ejemplos del mercado:</b> la función de factibilidad de OZMap y los módulos de factibilidad de las suites OSS.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/05-factibilidad-y-asignacion.html" target="_blank" rel="noopener">OSS, cap. 5 «Factibilidad, reserva y asignación de recursos»</a>.</li></ul><p>Míralo con cinco casas distintas. Fíjate en qué sistema contesta cada pregunta y en que una respuesta negativa también lleva su motivo.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 4</h3></div><p class="hint">Elige una de las cinco casas de Las Acacias (o una de Los Robles) y mira en el mapa qué sistema contesta cada pregunta de la factibilidad, con el dato escrito sobre cada flecha. La estrella marca al dueño de la respuesta y el rombo a los que consultó. Compara la casa 214 con la dirección mal escrita, con la que ya tiene servicio y con la del barrio sin red.</p><style>
+[id="05-lab-1"] .a5a-mapa{min-width:0}
+[id="05-lab-1"] .a5a-pasos{margin:0;padding-left:1.3em;display:grid;gap:4px;font-family:var(--f-body)}
+[id="05-lab-1"] .a5a-pasos b{font-family:var(--f-display)}
+[id="05-lab-1"] .a5a-si{color:var(--good);font-weight:700}
+[id="05-lab-1"] .a5a-no{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Casa que pide fibra
+    <select id="a5a-casa">
+      <option value="214">Casa 214, manzana 14 (Carmen Díaz)</option>
+      <option value="126">«Acasias mz 8 c/126» (dirección mal escrita)</option>
+      <option value="231">Casa 231, manzana 15</option>
+      <option value="310">Local de la casa 310, manzana 20 (pyme con IP fija)</option>
+      <option value="robles">Una casa del barrio Los Robles</option>
+    </select></label>
+</div>
+<div class="a5a-mapa"></div>
+<div class="readout texto" id="a5a-out" aria-live="polite"></div>
+<p class="hint">Toca o enfoca un sistema del mapa para ver su ficha. Las flechas rojas son respuestas negativas.</p>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Ficha del IPAM, DHCP y DNS</h2><div class="prose"><p>Las direcciones IP también se acaban, y alguien tiene que llevar la cuenta. Ese es el <b>IPAM</b> (<i>IP Address Management</i>, gestión de direcciones IP): el registro de qué bloques de direcciones tiene el operador, cómo se reparten entre zonas y qué dirección tiene cada cosa. A su lado viven dos servicios clásicos de Internet. El <b>DHCP</b> (<i>Dynamic Host Configuration Protocol</i>, protocolo de configuración dinámica de equipos) entrega una dirección a cada equipo que la pide al conectarse. El <b>DNS</b> (<i>Domain Name System</i>, sistema de nombres de dominio) traduce nombres como <code>radius-1</code> a direcciones.</p><p>En Fibra Ejemplo el IPAM lleva tres repartos que conviene distinguir:</p><ul><li><b>Los pools de clientes.</b> Un <b>pool</b> (conjunto de direcciones) es un bloque que se reparte a medida que las casas se conectan. El de Las Acacias es <code>100.64.12.0/22</code>, dentro del bloque <code>100.64.0.0/16</code> del <code>BNG-NORTE-1</code>. Carmen tiene <code>100.64.12.142</code> y Elena, <code>100.64.12.37</code>. El IPAM sabe qué pool usa cada barrio; la dirección exacta de cada sesión la entrega el BNG con RADIUS, como explica el curso <a href="https://aaramirez.github.io/bng/07-asignacion-de-ip.html" target="_blank" rel="noopener">BNG, cap. 7 «Asignación de IP»</a>.</li><li><b>Las IP fijas.</b> Las pymes que necesitan siempre la misma dirección la reciben del bloque <code>198.51.100.0/25</code>. La Farmacia Las Acacias tiene <code>198.51.100.30</code>. Aquí el IPAM sí asigna una por una, porque una IP fija repetida deja a dos clientes sin servicio.</li><li><b>La red de gestión.</b> Las OLT, los BNG y los servidores se administran por una red separada de la de los clientes, <code>10.10.0.0/16</code>, con la VLAN 50 en las casas. Sus direcciones y sus nombres DNS también son del IPAM.</li></ul><ul><li><b>Qué hace:</b> administra pools y prefijos, asigna las IP fijas y las direcciones de gestión, y publica los nombres en el DNS.</li><li><b>Qué no hace:</b> no abre sesiones (eso lo hace el BNG con RADIUS) y no sabe de clientes: solo de direcciones.</li><li><b>★ Dueño de:</b> los pools, las direcciones IP asignadas y los nombres DNS.</li><li><b>Con quién habla:</b> el inventario, el orquestador (que le pide una dirección durante el alta), RADIUS y el BNG.</li><li><b>Quién lo usa:</b> ingeniería de red y aprovisionamiento.</li><li><b>Ejemplos del mercado:</b> NetBox y phpIPAM como IPAM; Kea como servidor DHCP y BIND como servidor DNS.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/04-inventario-logico.html" target="_blank" rel="noopener">OSS, cap. 4 «Inventario lógico y de servicios»</a> y <a href="https://aaramirez.github.io/bng/07-asignacion-de-ip.html" target="_blank" rel="noopener">BNG, cap. 7</a>.</li></ul><p>NetBox es un buen ejemplo para ver dónde termina cada sistema, porque hace a la vez de inventario y de IPAM. Pruébalo con los datos de la central Norte.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Carga la central Norte en NetBox y pregúntale por su API</h3></div><p>Vas a usar la demostración pública de <b>NetBox</b>, un inventario de red e IPAM de código abierto, en <code>demo.netbox.dev</code>. Es una instancia compartida para pruebas: creas un usuario de demostración en un clic, sin correo, y los datos se borran cada noche a las 04:00 UTC. No instalas nada. Como otros visitantes cargan datos a la vez, agrega tus iniciales (aquí, <code>XX</code>) a los nombres para no chocar.</p><ol class="steps"><li><span>Entra a <a href="https://demo.netbox.dev/" target="_blank" rel="noopener">demo.netbox.dev</a>, toca el enlace para crear una cuenta (<i>Create a Personal Demo Account</i>) y deja que genere el usuario y la clave.</span></li><li><span>En <i>Organization → Sites</i>, agrega el sitio <code>Central Norte XX</code>. En <i>Devices</i>, crea un fabricante <code>Marca A XX</code>, un tipo de equipo <code>OLT-A XX</code> de ese fabricante y un rol <code>OLT</code>. Después agrega el equipo <code>OLT-NORTE-1-XX</code>, con ese tipo, ese rol y ese sitio.</span></li><li><span>En la página del equipo, usa <i>Add Components → Interfaces</i> y crea las interfaces <code>pon 0/5/[0-7]</code> de tipo <i>GPON</i>: el rango entre corchetes crea las ocho de una vez. Si tu versión no acepta el rango, crea al menos <code>pon 0/5/3</code>. En su descripción escribe <code>Las Acacias, manzanas 13 a 16</code>.</span></li><li><span>En <i>IPAM → Prefixes</i>, agrega <code>100.64.12.0/22</code> con la descripción <code>Pool Las Acacias XX</code>. En <i>IPAM → IP Addresses</i>, agrega <code>100.64.12.142/22</code> con la descripción <code>casa 214 XX, linea 0/5/3:5</code>. Si NetBox avisa que el prefijo o la dirección ya existen (otro visitante los cargó), crea antes una <b>VRF</b> (<i>Virtual Routing and Forwarding</i>, enrutamiento y reenvío virtual), un espacio de direcciones aparte, llamada <code>FIBRA-XX</code>, en <i>IPAM → VRFs</i> y elígela en los dos formularios.</span></li><li><span>En el menú de tu usuario, arriba a la derecha, abre <i>API Tokens</i>, crea un token y cópialo: NetBox lo muestra una sola vez. Empieza con <code>nbt_</code>.</span></li><li><span>En la terminal, guarda el token en una variable (reemplaza el texto entre comillas) y haz las tres consultas. Cambia <code>XX</code> por tus iniciales.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:NB = "pega-aqui-tu-token"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s -H "Authorization: Bearer $env:NB" -H "Accept: application/json; indent=4" "https://demo.netbox.dev/api/dcim/interfaces/?device=OLT-NORTE-1-XX&amp;name=pon%200/5/3"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s -H "Authorization: Bearer $env:NB" -H "Accept: application/json; indent=4" "https://demo.netbox.dev/api/ipam/ip-addresses/?q=casa%20214%20XX"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s -H "Authorization: Bearer $env:NB" -H "Accept: application/json; indent=4" "https://demo.netbox.dev/api/ipam/prefixes/?q=Pool%20Las%20Acacias%20XX"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>export NB="pega-aqui-tu-token"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s -H "Authorization: Bearer $NB" -H "Accept: application/json; indent=4" "https://demo.netbox.dev/api/dcim/interfaces/?device=OLT-NORTE-1-XX&amp;name=pon%200/5/3"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s -H "Authorization: Bearer $NB" -H "Accept: application/json; indent=4" "https://demo.netbox.dev/api/ipam/ip-addresses/?q=casa%20214%20XX"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s -H "Authorization: Bearer $NB" -H "Accept: application/json; indent=4" "https://demo.netbox.dev/api/ipam/prefixes/?q=Pool%20Las%20Acacias%20XX"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="7" style="counter-reset:st 6"><li><span>Con la sesión abierta en el navegador, abre también <code>https://demo.netbox.dev/api/</code>: es la misma API, navegable con clics.</span></li></ol><p><b>Qué observar:</b> cada respuesta es un objeto <b>JSON</b> (<i>JavaScript Object Notation</i>, notación de objetos de JavaScript), texto con pares de nombre y valor, con su <code>id</code>, su <code>url</code> y los campos que cargaste; el puerto trae su <code>device</code> y su <code>type</code> (<code>gpon</code>), y la dirección trae su <code>address</code> y su <code>description</code>. NetBox modela bien la parte de <b>adentro</b> de la central: sitio, equipo, tarjetas y puertos, prefijos y direcciones, con una <b>API REST</b> (<i>Representational State Transfer</i>, transferencia de estado representacional), una dirección web por cada tipo de objeto, para cada uno. Pero fíjate en lo que tuviste que escribir a mano en una descripción: que la línea <code>0/5/3:5</code> es la casa 214 y que el puerto <code>0/5/3</code> atiende las manzanas 13 a 16. La planta óptica (el armario, las cajas NAP, los splitters, la fibra por la calle) y la dirección normalizada no tienen un lugar natural aquí: son del GIS. Es la misma frontera de las fichas: un sistema para lo que hay en los equipos y otro para lo que hay en la calle, unidos por el puerto. Si tu versión de NetBox muestra otros nombres de menú, búscalos por el objeto (<i>Sites</i>, <i>Devices</i>, <i>Interfaces</i>, <i>Prefixes</i>). Los datos se borran solos esa noche.</p></div></section>
+<section><h2>Reservar y confirmar</h2><div class="prose"><p>Volvamos al apartado que la factibilidad hizo para Carmen. La venta de un alta de fibra no ocurre en un instante: entre la consulta y la instalación pasan horas y días, y en ese tiempo el puerto 6 de la <code>NAP-ACA-14</code> puede quedar prometido a otra persona. La solución es dar la vida del puerto en pasos, cada uno con su dueño y su vencimiento.</p><ol class="steps"><li><span><b>Apartado</b> (unas horas). Cuando la factibilidad responde «sí» a una venta en curso, le pide al inventario que aparte el puerto. Si Carmen no firma en ese plazo, el apartado expira solo y el puerto vuelve a estar libre.</span></li><li><span><b>Reservado</b> (15 días). Cuando Carmen firma y el CRM crea el pedido <code>PC-48213</code>, el apartado se convierte en una reserva a nombre del pedido, con un plazo que alcanza para agendar e instalar. En Fibra Ejemplo son 15 días, como en el curso OSS.</span></li><li><span><b>Asignado.</b> Cuando Jorge instala la ONT y carga en su app la serie <code>EJMP0002D214</code> y la potencia, el orquestador le confirma al inventario la reserva: el puerto pasa a estar en uso por el servicio de Carmen.</span></li><li><span><b>Liberado.</b> Si la venta se cae en cualquier punto, alguien tiene que devolver el puerto. Y cuando un servicio se da de baja, el puerto pasa un tiempo en cuarentena antes de volver a ofrecerse.</span></li></ol></div><figure class="fig fig-esquema" id="05-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" role="img" style="min-width:760px" aria-label="Los estados de un puerto de caja NAP. Seis cajas en fila: libre, apartado (por la factibilidad, unas horas), reservado (por el pedido, 15 días), asignado (instalado y confirmado por el técnico) y en cuarentena tras la baja; aparte, bloqueado por daño u obra. Flechas hacia adelante con el evento que las provoca: consulta con intención de compra, pedido firmado, instalación confirmada y baja. Flechas de regreso a libre, en verde: el apartado que expira, la venta que se cae o la reserva que vence, y el fin de la cuarentena.">
+<defs><marker id="f05e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05e-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05e-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05e-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05e-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05e-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05e-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05e-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05e-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="110.0" width="150.0" height="58.0" rx="8" class="caja" style="stroke-width:2"/>
+<text x="95.0" y="136.0" text-anchor="middle" class="t t-b">Libre</text>
+<text x="95.0" y="150.0" text-anchor="middle" class="t t-m t-s">disponible para vender</text>
+<rect x="212.0" y="110.0" width="150.0" height="58.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="287.0" y="136.0" text-anchor="middle" class="t t-b">Apartado</text>
+<text x="287.0" y="150.0" text-anchor="middle" class="t t-m t-s">factibilidad · horas</text>
+<rect x="404.0" y="110.0" width="150.0" height="58.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="479.0" y="136.0" text-anchor="middle" class="t t-b">Reservado</text>
+<text x="479.0" y="150.0" text-anchor="middle" class="t t-m t-s">pedido · 15 días</text>
+<rect x="596.0" y="110.0" width="150.0" height="58.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="671.0" y="136.0" text-anchor="middle" class="t t-b">Asignado</text>
+<text x="671.0" y="150.0" text-anchor="middle" class="t t-m t-s">en uso por un servicio</text>
+<rect x="788.0" y="110.0" width="150.0" height="58.0" rx="8" class="caja" style="stroke-width:2"/>
+<text x="863.0" y="136.0" text-anchor="middle" class="t t-b">En cuarentena</text>
+<text x="863.0" y="150.0" text-anchor="middle" class="t t-m t-s">tras la baja</text>
+<line x1="172.0" y1="139.0" x2="210.0" y2="139.0" class="ln s-red" marker-end="url(#f05e-red)" style="stroke-width:1.8"/>
+<text x="191.0" y="100.0" text-anchor="middle" class="t t-s">el cliente elige</text>
+<line x1="364.0" y1="139.0" x2="402.0" y2="139.0" class="ln s-red" marker-end="url(#f05e-red)" style="stroke-width:1.8"/>
+<text x="383.0" y="100.0" text-anchor="middle" class="t t-s">pedido firmado</text>
+<line x1="556.0" y1="139.0" x2="594.0" y2="139.0" class="ln s-red" marker-end="url(#f05e-red)" style="stroke-width:1.8"/>
+<text x="575.0" y="100.0" text-anchor="middle" class="t t-s">técnico confirma</text>
+<line x1="748.0" y1="139.0" x2="786.0" y2="139.0" class="ln s-red" marker-end="url(#f05e-red)" style="stroke-width:1.8"/>
+<text x="767.0" y="100.0" text-anchor="middle" class="t t-s">baja</text>
+<path d="M287 170 C 287 215, 95 215, 95 172" class="ln s-enl" marker-end="url(#f05e-good)" style="stroke-width:1.8"/>
+<text x="231.0" y="219.8" text-anchor="start" class="t t-s k-enl">expira el apartado</text>
+<path d="M479 170 C 479 290, 95 290, 95 172" class="ln s-enl" marker-end="url(#f05e-good)" style="stroke-width:1.8"/>
+<text x="327.0" y="276.0" text-anchor="start" class="t t-s k-enl">la venta se cae o la reserva vence</text>
+<path d="M863 108 C 863 30, 95 30, 95 108" class="ln s-enl" marker-end="url(#f05e-good)" style="stroke-width:1.8"/>
+<text x="470.0" y="44.0" text-anchor="middle" class="t t-s k-enl">fin de la cuarentena</text>
+<rect x="700.0" y="250.0" width="200.0" height="46.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="800.0" y="270.0" text-anchor="middle" class="t t-b">Bloqueado</text>
+<text x="800.0" y="284.0" text-anchor="middle" class="t t-m t-s">daño u obra, desde cualquiera</text>
+</svg></div><figcaption><b>La vida de un puerto de caja.</b> Cinco estados en fila, con el evento que provoca cada paso escrito sobre la flecha: el cliente elige (apartado), firma el pedido (reservado), el técnico confirma (asignado) y la baja (cuarentena). Las flechas verdes son las que devuelven el puerto a «libre»: el apartado que expira, la venta que se cae o la reserva que vence, y el fin de la cuarentena. Son las que más se olvidan. Aparte, «bloqueado», al que se llega desde cualquier estado por daño u obra.</figcaption></figure><div class="prose"><p>Fíjate en quién hace cada paso: la factibilidad aparta, el pedido convierte el apartado en reserva, el orquestador confirma y el inventario guarda el estado de todos. Ninguno de los cuatro sistemas del capítulo decide la venta, pero sin ellos dos vendedores pueden prometer el mismo puerto. El laboratorio lo muestra con el último puerto libre de una caja.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La reserva que expira</h3></div><p class="hint">La caja <code>NAP-ACA-11</code> tiene un solo puerto libre en su mitad norte y dos ventas lo quieren: Andrés en la tienda y una venta por la web. Prueba primero sin reserva y mira dónde aparece el choque. Después activa el apartado y mueve su plazo y la hora en que Andrés firma: busca el caso en que el apartado vence y Andrés pierde la venta.</p><style>
+[id="05-lab-2"] .a5b-lienzo{overflow-x:auto}
+[id="05-lab-2"] svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="05-lab-2"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="05-lab-2"] svg .tx{fill:var(--muted);font-size:12px}
+[id="05-lab-2"] svg .tb{fill:var(--ink);font-size:13px;font-weight:700}
+[id="05-lab-2"] svg .carril{fill:var(--paper);stroke:var(--line)}
+[id="05-lab-2"] svg .apart{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.5}
+[id="05-lab-2"] svg .reser{fill:var(--c-red);opacity:.75}
+[id="05-lab-2"] svg .ok{fill:var(--good)}
+[id="05-lab-2"] svg .mal{fill:var(--warm)}
+[id="05-lab-2"] svg .vence{stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4}
+[id="05-lab-2"] .a5b-res{font-family:var(--f-body)}
+[id="05-lab-2"] .a5b-res b{font-family:var(--f-display)}
+</style>
+<div class="btns" role="group" aria-label="Cómo trabaja el inventario">
+  <button type="button" id="a5b-sin" aria-pressed="false">Sin reserva</button>
+  <button type="button" id="a5b-con" aria-pressed="true">Con apartado y reserva</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Plazo del apartado <output id="a5b-pv">4 h</output><input type="range" id="a5b-p" min="1" max="24" step="1" value="4" aria-label="Plazo del apartado en horas"></label>
+  <label class="ctl">Andrés firma el contrato a las <output id="a5b-av">+2 h</output><input type="range" id="a5b-a" min="1" max="60" step="1" value="4" aria-label="Horas hasta que Andrés firma el contrato"></label>
+  <label class="ctl">La venta web llega a las <output id="a5b-wv">+1 h</output><input type="range" id="a5b-w" min="1" max="60" step="1" value="2" aria-label="Horas hasta que llega la venta web"></label>
+</div>
+<div class="a5b-lienzo"><svg id="a5b-svg" viewBox="0 0 640 210" role="img" aria-label="Línea de tiempo del último puerto de la caja NAP-ACA-11: el apartado y la reserva de cada venta"></svg></div>
+<div class="readout texto a5b-res" id="a5b-out" aria-live="polite"></div>
+<p class="hint">La caja NAP-ACA-11 tiene un solo puerto libre en su mitad norte. Andrés consulta la factibilidad de la casa 170 en la tienda a las 0 h; la venta web es de la casa 172, en la misma mitad.</p></div><div class="prose"><p>El laboratorio deja una lección que no es técnica: el plazo del apartado lo decide el negocio. Muy corto, y el vendedor que tarda en cerrar pierde el puerto; muy largo, y los puertos quedan apartados para clientes que nunca firman. Lo técnico es que el plazo exista y que alguien lo haga cumplir.</p></div></section>
+<section><h2>Cuando el mapa no coincide con la calle</h2><div class="prose"><p>Todo lo anterior funciona si los sistemas dicen la verdad. En la práctica, la planta cambia todos los días: un técnico conecta una casa en el puerto 7 porque el 6 está dañado y lo anota después, o no lo anota; una cuadrilla reemplaza un tramo de cable y el plano de lo construido llega una semana tarde; una ONT se cambia en una reparación y la serie nueva nunca llega al inventario. A esa distancia entre lo documentado y lo real se le llama <b>deuda de documentación</b> (<i>documentation debt</i>), y crece en silencio hasta que una venta choca con ella.</p><p>El caso clásico de Fibra Ejemplo es la casa 231, en el puerto 2 de la <code>NAP-ACA-15</code>. La ONT instalada es la <code>EJMP0002E531</code>, pero la orden se cargó con la <code>EJMP0002E351</code>: dos cifras invertidas. El inventario dice una serie; la red, otra. Mientras nadie compare, todo parece estar bien.</p><p>La defensa es la <b>reconciliación</b> (<i>reconciliation</i>): comparar periódicamente lo que dicen los sistemas con lo que dice la red, y tratar cada diferencia. La red habla a través del gestor de OLT, que lee qué ONT están conectadas en cada puerto y con qué serie. El técnico habla a través del FSM, con las fotos y las lecturas de su visita. Y lo documentado está en el GIS y el inventario.</p></div><figure class="fig fig-esquema" id="05-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:760px" aria-label="La reconciliación del inventario. A la izquierda, tres fuentes: lo documentado en el GIS y el inventario, lo que la red dice a través del gestor de OLT, y lo que el técnico vio y cargó en el FSM. En el centro, el comparador, que cruza las tres por el puerto y la serie. A la derecha, tres diferencias de ejemplo y su salida: la casa 231 tiene en el inventario la serie EJMP0002E351 y en la red la EJMP0002E531, y se corrige el inventario con la lectura de la red; el puerto 4 de una caja figura libre en el GIS y el técnico encontró un cliente conectado, y se abre una orden de trabajo para verificarlo; un puerto sigue reservado para un pedido cancelado, y se libera. Abajo, la regla: se corrige con evidencia y la historia no se borra.">
+<defs><marker id="f05f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05f-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05f-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05f-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05f-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05f-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05f-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05f-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05f-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="40.0" width="190.0" height="62.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="115.0" y="68.0" text-anchor="middle" class="t t-b">GIS e inventario</text>
+<text x="115.0" y="82.0" text-anchor="middle" class="t t-m t-s">lo documentado</text>
+<line x1="212.0" y1="71.0" x2="318.0" y2="168.0" class="ln s-red" marker-end="url(#f05f-red)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<rect x="20.0" y="160.0" width="190.0" height="62.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="115.0" y="188.0" text-anchor="middle" class="t t-b">Gestor de OLT</text>
+<text x="115.0" y="202.0" text-anchor="middle" class="t t-m t-s">lo que la red dice</text>
+<line x1="212.0" y1="191.0" x2="318.0" y2="190.0" class="ln s-red" marker-end="url(#f05f-red)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<rect x="20.0" y="280.0" width="190.0" height="62.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="115.0" y="308.0" text-anchor="middle" class="t t-b">FSM</text>
+<text x="115.0" y="322.0" text-anchor="middle" class="t t-m t-s">lo que el técnico vio</text>
+<line x1="212.0" y1="311.0" x2="318.0" y2="212.0" class="ln s-red" marker-end="url(#f05f-red)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<rect x="320.0" y="150.0" width="170.0" height="84.0" rx="8" class="c-tra" style="stroke-width:2"/>
+<text x="405.0" y="189.0" text-anchor="middle" class="t t-b">Comparar</text>
+<text x="405.0" y="203.0" text-anchor="middle" class="t t-m t-s">por puerto y por serie</text>
+<rect x="560.0" y="30.0" width="400.0" height="96.0" rx="10" class="caja"/>
+<text x="574.0" y="54.0" class="t t-b">Casa 231: serie E351 en el inventario, E531 en la red</text>
+<text x="574.0" y="108.0" class="t k-enl t-b">→ corregir el inventario con la lectura de la red</text>
+<line x1="492.0" y1="192.0" x2="558.0" y2="78.0" class="ln" marker-end="url(#f05f-a)" style="stroke-width:1.8"/>
+<rect x="560.0" y="158.0" width="400.0" height="96.0" rx="10" class="caja"/>
+<text x="574.0" y="182.0" class="t t-b">Puerto 4 de una caja: libre en el GIS, ocupado en la calle</text>
+<text x="574.0" y="236.0" class="t k-enl t-b">→ orden de trabajo para verificar</text>
+<line x1="492.0" y1="192.0" x2="558.0" y2="206.0" class="ln" marker-end="url(#f05f-a)" style="stroke-width:1.8"/>
+<rect x="560.0" y="286.0" width="400.0" height="96.0" rx="10" class="caja"/>
+<text x="574.0" y="310.0" class="t t-b">Puerto reservado para un pedido cancelado</text>
+<text x="574.0" y="364.0" class="t k-enl t-b">→ liberar y registrar la causa</text>
+<line x1="492.0" y1="192.0" x2="558.0" y2="334.0" class="ln" marker-end="url(#f05f-a)" style="stroke-width:1.8"/>
+<text x="490.0" y="450.0" text-anchor="middle" class="t t-b k-warm">Regla: se corrige con evidencia, se deja la causa y la historia no se borra.</text>
+</svg></div><figcaption><b>La reconciliación del inventario.</b> A la izquierda, las tres fuentes: lo documentado (GIS e inventario), lo que la red dice (gestor de OLT) y lo que el técnico vio (FSM), unidas al comparador con flechas de puntos porque la comparación corre por lotes, de noche. En el centro, el comparador cruza las tres por el puerto y por la serie. A la derecha, tres diferencias típicas con su salida: una serie distinta se corrige con la lectura de la red; un puerto que figura libre pero está ocupado se verifica con una orden de trabajo; una reserva de un pedido cancelado se libera. Abajo, la regla que vale para las tres.</figcaption></figure><div class="prose"><p>Dos reglas hacen que la reconciliación ayude en lugar de crear más desorden. La primera: <b>cada diferencia tiene un sentido de corrección.</b> Para lo que está conectado, la red manda: si el gestor de OLT ve la <code>EJMP0002E531</code> en <code>0/5/3/6</code>, esa es la ONT, y se corrige el inventario. Para lo que está en la calle, manda la visita: si el GIS dice que el puerto 4 de una caja está libre y el técnico encontró un cliente conectado, se verifica antes de vender. La segunda: <b>se corrige sin borrar la historia.</b> La corrección queda registrada con su causa, su fecha y su evidencia, porque la próxima vez que algo no cuadre alguien va a preguntar quién cambió qué.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía una tasa de instalaciones fallidas que nadie lograba bajar: los técnicos llegaban a casas vendidas como factibles y encontraban la caja llena. Al revisar, el problema no estaba en la factibilidad, que respondía bien con los datos que tenía, sino en los datos: las reparaciones cambiaban puertos y nadie actualizaba el inventario. La solución fue doble. Por un lado, una reconciliación nocturna entre las lecturas de las OLT y el inventario, con una bandeja de diferencias que un equipo pequeño revisaba cada mañana. Por el otro, la app del técnico dejó de permitir cerrar una visita sin escanear la serie de la ONT y elegir el puerto en la caja. La lección: una factibilidad es tan buena como el inventario que consulta, y el inventario se mantiene en la misma operación diaria, no con campañas de limpieza.</p></div></section>
+<section><h2>El detalle está en OSS y en GPON</h2><div class="prose"><p>Estos cuatro sistemas son, en el lenguaje del capítulo 1, parte del <b>OSS</b> (<i>Operations Support System</i>, sistema de soporte de operaciones). El curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a> los desarrolla a fondo: el inventario físico, con las jerarquías de nombres y el ciclo de vida de cada equipo, en el capítulo 3; el inventario lógico, el IPAM y el análisis de impacto en el capítulo 4; y la factibilidad, la reserva, las reglas de asignación y la concurrencia entre dos vendedores en el capítulo 5. La planta óptica, con sus splitters, sus pérdidas y el cálculo de potencia de la casa más lejana, es del curso <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON</a>. Y el recorrido de un técnico por el mapa de la planta está contado en <a href="https://aaramirez.github.io/telco/37-la-planta-en-el-mapa.html" target="_blank" rel="noopener">La planta en el mapa, capítulo 37 de Cómo funciona un telco</a>.</p><p>Lo que este curso agrega es la vista del conjunto: quién es dueño de cada dato y quién solo lo consulta. La matriz lo resume.</p></div><figure class="fig fig-comparacion" id="05-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 518" role="img" style="min-width:760px" aria-label="Matriz de dueños de los datos del capítulo. Filas: dirección normalizada, planta, puertos libres de una caja, respuesta y apartado de horas, reserva del puerto, puerto PON y ONT del servicio, VLAN de cada servicio, configuración aplicada en la OLT, IP de la línea y pools, y nombres DNS. Columnas: GIS, inventario, factibilidad, IPAM, gestor de OLT, orquestador y CRM. Cada fila tiene una sola estrella, el dueño, y rombos para los que solo consultan. El GIS es dueño de la dirección y la planta; el inventario, de los puertos, la reserva, las ONT y las VLAN; la factibilidad, de su respuesta; el IPAM, de las direcciones y los nombres; el gestor de OLT, de la configuración aplicada.">
+<defs><marker id="f05g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05g-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f05g-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f05g-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f05g-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f05g-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f05g-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f05g-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f05g-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="263.0" y="14.0" width="90.0" height="44.0" rx="8" class="c-red"/>
+<text x="308.0" y="39.5" text-anchor="middle" class="t t-b">GIS</text>
+<rect x="359.0" y="14.0" width="90.0" height="44.0" rx="8" class="c-red"/>
+<text x="404.0" y="39.5" text-anchor="middle" class="t t-b">Inventario</text>
+<rect x="455.0" y="14.0" width="90.0" height="44.0" rx="8" class="c-red"/>
+<text x="500.0" y="39.5" text-anchor="middle" class="t t-b t-s">Factibilidad</text>
+<rect x="551.0" y="14.0" width="90.0" height="44.0" rx="8" class="c-red"/>
+<text x="596.0" y="39.5" text-anchor="middle" class="t t-b">IPAM</text>
+<rect x="647.0" y="14.0" width="90.0" height="44.0" rx="8" class="c-red"/>
+<text x="692.0" y="32.0" text-anchor="middle" class="t t-b t-s">Gestor de</text>
+<text x="692.0" y="47.0" text-anchor="middle" class="t t-b t-s">OLT</text>
+<rect x="743.0" y="14.0" width="90.0" height="44.0" rx="8" class="c-red"/>
+<text x="788.0" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="839.0" y="14.0" width="90.0" height="44.0" rx="8" class="d-sis"/>
+<text x="884.0" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="12.0" y="66.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="89.0" class="t t-b">Dirección normalizada</text>
+<text x="308.0" y="91.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="500.0" y="91.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<text x="884.0" y="91.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="108.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="131.0" class="t t-b">Planta: cables, cajas, splitters</text>
+<text x="308.0" y="133.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="404.0" y="133.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<text x="500.0" y="133.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="150.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="173.0" class="t t-b">Puertos libres de una caja</text>
+<text x="308.0" y="175.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<text x="404.0" y="175.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="500.0" y="175.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="192.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="215.0" class="t t-b">Respuesta y apartado de horas</text>
+<text x="500.0" y="217.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="884.0" y="217.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="234.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="257.0" class="t t-b">Reserva del puerto (pedido)</text>
+<text x="404.0" y="259.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="500.0" y="259.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<text x="788.0" y="259.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="276.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="299.0" class="t t-b">Puerto PON y ONT del servicio</text>
+<text x="404.0" y="301.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="692.0" y="301.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<text x="788.0" y="301.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="318.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="341.0" class="t t-b">VLAN de cada servicio</text>
+<text x="404.0" y="343.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="692.0" y="343.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="360.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="383.0" class="t t-b">Configuración aplicada en la OLT</text>
+<text x="404.0" y="385.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<text x="692.0" y="385.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<rect x="12.0" y="402.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="425.0" class="t t-b">IP de la línea y pools</text>
+<text x="596.0" y="427.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="788.0" y="427.0" text-anchor="middle" class="t t-b t-m" style="font-size:18px">◇</text>
+<rect x="12.0" y="444.0" width="920.0" height="36.0" rx="6" class="caja"/>
+<text x="24.0" y="467.0" class="t t-b">Nombres DNS</text>
+<text x="596.0" y="469.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">★</text>
+<text x="24.0" y="504.0" class="t t-b k-warm">★ dueño: crea y corrige el dato</text>
+<text x="330.0" y="504.0" class="t t-m">◇ consulta: lo lee o guarda la referencia</text>
+</svg></div><figcaption><b>Matriz de dueños de los datos del capítulo.</b> Una fila por dato y una columna por sistema. Cada fila tiene una sola estrella (★), el sistema que crea y corrige el dato, y rombos (◇) para los que lo leen o guardan la referencia. Fíjate en dos filas parecidas que tienen dueños distintos: la respuesta y el apartado de horas son de la factibilidad, pero la reserva del puerto a nombre del pedido es del inventario. Y en la fila de la configuración aplicada en la OLT: el inventario la consulta, pero su dueño es el gestor de OLT, que aparece en el capítulo 6.</figcaption></figure><div class="prose"><h3>¿Qué sistema lo hace?</h3><p>Las funciones de este capítulo, en lenguaje de negocio, con el sistema dueño (★) y los que solo consultan (◇). Salen del catálogo común del curso, el mismo que usa el buscador del mapa.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Saber si una casa tiene cobertura</td><td>Factibilidad</td><td>CRM, web, app, tiendas, GIS, inventario</td></tr><tr><td>Ubicar la caja NAP más cercana a una casa</td><td>GIS</td><td>Factibilidad, FSM</td></tr><tr><td>Ver por dónde pasa un cable de fibra</td><td>GIS</td><td>FSM, gestión de servicio</td></tr><tr><td>Normalizar la dirección de un cliente</td><td>GIS</td><td>CRM, factibilidad</td></tr><tr><td>Documentar la planta construida</td><td>GIS</td><td>FSM, inventario</td></tr><tr><td>Saber cuántos puertos libres quedan en una caja</td><td>Inventario</td><td>Factibilidad, GIS</td></tr><tr><td>Reservar un puerto al vender</td><td>Inventario</td><td>Factibilidad, órdenes</td></tr><tr><td>Confirmar el puerto al instalar</td><td>Inventario</td><td>Orquestador, FSM</td></tr><tr><td>Saber qué VLAN lleva cada servicio</td><td>Inventario</td><td>Gestor de OLT, BNG</td></tr><tr><td>Saber qué clientes cuelgan de un splitter</td><td>Inventario</td><td>Gestión de servicio, GIS</td></tr><tr><td>Ver la ocupación de los puertos PON de una OLT</td><td>Inventario</td><td>Gestor de OLT, BI e IA</td></tr><tr><td>Asignar una IP fija a una pyme</td><td>IPAM</td><td>Orquestador, RADIUS</td></tr><tr><td>Saber qué pool de IP usa un barrio</td><td>IPAM</td><td>BNG, RADIUS</td></tr><tr><td>Dar de alta un nombre en el DNS</td><td>IPAM</td><td>—</td></tr></tbody></table></div></div><div class="ml"><b>En la práctica</b><p>Si trabajas en ventas o en atención, la pregunta útil no es «¿hay cobertura?» sino «¿qué dice la factibilidad y por qué?»: un «no» por barrio sin red es demanda para el próximo despliegue, un «no» por caja sin puertos es un aviso para ingeniería y un «ya tiene servicio» es un caso del CRM. Si trabajas en campo, cada serie mal escaneada y cada puerto cambiado sin registrar se convierten, semanas después, en una venta que choca en la calle. Y si te piden un tablero de ocupación de puertos, sale del inventario, no de una planilla aparte: una segunda copia de los puertos es el comienzo de la próxima reconciliación.</p></div><div class="prose"><p>Lo que te llevas: <b>solo se vende lo que el inventario sabe que existe, y se reserva antes de prometerlo.</b> El GIS sabe qué hay en la calle, el inventario qué hay en los equipos y quién lo usa, el IPAM qué direcciones quedan, y la factibilidad junta las tres respuestas en el momento de la venta. En el capítulo 7 este mismo inventario vuelve a aparecer, del otro lado: cuando se corta una fibra, es el que dice a quién afecta.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el GIS es el dueño de las direcciones y no el CRM?</summary><p>Porque la dirección normalizada es un dato maestro ligado a un punto del mapa y a la planta que lo atiende. El CRM guarda la referencia a esa dirección para cada cliente, pero si cada sistema la escribiera a su manera la factibilidad no encontraría la caja y no se podrían cruzar los datos.</p></details><details><summary>¿Qué tres preguntas hace la factibilidad y a quién le hace cada una?</summary><p>Qué caja atiende la dirección (al GIS), si hay un puerto libre en la caja y espacio en el puerto PON (al inventario) y, ya fuera de la factibilidad, qué se puede vender ahí (el CRM al catálogo).</p></details><details><summary>¿Qué diferencia hay entre el apartado de la factibilidad y la reserva del pedido?</summary><p>El apartado dura unas horas, mientras se cierra la venta, y expira solo; la reserva nace cuando se firma el pedido, queda a su nombre y dura lo necesario para instalar (15 días en Fibra Ejemplo).</p></details><details><summary>El inventario dice que la casa 231 tiene la ONT <code>EJMP0002E351</code> y el gestor de OLT lee la <code>EJMP0002E531</code>. ¿Quién tiene razón y qué se hace?</summary><p>Para lo que está conectado manda la red: se corrige el inventario con la lectura del gestor de OLT, dejando registrada la causa y la fecha, sin borrar la historia.</p></details><details><summary>¿Por qué el IPAM asigna una por una las IP fijas y no las direcciones de las casas normales?</summary><p>Porque las casas reciben su dirección del pool del barrio cuando se conectan (la entrega el BNG con RADIUS), mientras que una IP fija se promete a un cliente y no puede repetirse.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué significa el «/22» de <code>100.64.12.0/22</code> y cómo se calcula cuántas direcciones tiene un bloque así?<small>Pista: busca «notación CIDR».</small></li><li>¿Por qué el bloque <code>100.64.0.0/10</code> no se usa en Internet y para qué lo reservó la IETF?<small>Pista: busca «<a href="https://www.rfc-editor.org/rfc/rfc6598" target="_blank" rel="noopener">RFC 6598</a> shared address space».</small></li><li>¿Qué es un sistema de coordenadas geográficas y por qué dos GIS pueden dibujar el mismo poste en lugares distintos si usan sistemas diferentes?<small>Pista: busca «WGS84 y proyecciones cartográficas».</small></li><li>¿Cómo sabe un servidor DHCP de qué casa viene un pedido si todas las ONT piden lo mismo?<small>Pista: busca «DHCP opción 82 identificador de circuito».</small></li><li>¿Qué es un registro PTR del DNS y por qué un operador lo configura para sus bloques de direcciones?<small>Pista: busca «DNS inverso in-addr.arpa».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/05-factibilidad-y-asignacion.html" target="_blank" rel="noopener">Factibilidad, reserva y asignación de recursos, capítulo 5 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/04-inventario-logico.html" target="_blank" rel="noopener">Inventario lógico y de servicios, capítulo 4 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/37-la-planta-en-el-mapa.html" target="_blank" rel="noopener">La planta en el mapa, capítulo 37 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://netboxlabs.com/docs/netbox/integrations/rest-api/" target="_blank" rel="noopener">Documentación de la API REST de NetBox (inglés) <small>referencia</small></a><a class="vid" href="https://demo.netbox.dev/" target="_blank" rel="noopener">Demostración pública de NetBox <small>herramienta</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="05-lab-1"]');
+  var CASOS={
+    '214':{flechas:[
+      {de:'crm',a:'factibilidad',dato:'¿se puede?'},
+      {de:'factibilidad',a:'gis',dato:'① caja'},
+      {de:'factibilidad',a:'inventario',dato:'② puerto'},
+      {de:'crm',a:'catalogo',dato:'④ ofertas'}],
+      pasos:[['① GIS','La dirección existe y la atiende la caja NAP-ACA-14, en la misma manzana.'],
+             ['② Inventario','El puerto 6 de la caja está libre y el puerto PON 0/5/3 tiene 26 de sus 64 ONT: hay espacio. El puerto queda apartado unas horas.'],
+             ['Factibilidad','Responde al CRM: factible, NAP-ACA-14 puerto 6.'],
+             ['④ Catálogo','Dice qué se puede vender en esa dirección: Hogar 200, 500 y 1000, con voz opcional.']],
+      resp:['si','Factible. Lucía puede ofrecerle a Carmen los tres planes.']},
+    '126':{flechas:[
+      {de:'crm',a:'factibilidad',dato:'¿se puede?'},
+      {de:'factibilidad',a:'gis',dato:'① caja'},
+      {de:'factibilidad',a:'inventario',dato:'② puerto'},
+      {de:'crm',a:'catalogo',dato:'④ ofertas'}],
+      pasos:[['① GIS','Recibe un texto mal escrito y lo normaliza contra su mapa de direcciones: Las Acacias, manzana 8, casa 126. Sin ese paso la búsqueda no encuentra ninguna caja.'],
+             ['② Inventario','La caja NAP-ACA-08 tiene el puerto 14 libre; el puerto PON es el 0/5/1.'],
+             ['Factibilidad','Responde factible y devuelve la dirección normalizada, que el CRM guarda en lugar del texto original.'],
+             ['④ Catálogo','Las mismas ofertas que en el resto del barrio.']],
+      resp:['si','Factible, y la dirección queda escrita de una sola forma para todos los sistemas.']},
+    '231':{flechas:[
+      {de:'crm',a:'factibilidad',dato:'¿se puede?'},
+      {de:'factibilidad',a:'gis',dato:'① caja'},
+      {de:'factibilidad',a:'inventario',dato:'② puerto',estado:'mal'}],
+      pasos:[['① GIS','La casa 231 está en la manzana 15: caja NAP-ACA-15.'],
+             ['② Inventario','Encuentra un servicio activo en esa dirección: la ONT 0/5/3/6 en el puerto 2 de la caja.'],
+             ['Factibilidad','No responde «no hay cobertura» sino «esa dirección ya tiene servicio»: puede ser un cliente que quiere cambiar de plan o un vecino que se mudó.'],
+             ['CRM','Lucía revisa la historia de la dirección antes de vender un alta nueva.']],
+      resp:['no','Ya tiene servicio: no es un alta, es un caso para el CRM (cambio de titular, cambio de plan o error de carga).']},
+    '310':{flechas:[
+      {de:'crm',a:'factibilidad',dato:'¿se puede?'},
+      {de:'factibilidad',a:'gis',dato:'① caja'},
+      {de:'factibilidad',a:'inventario',dato:'② puerto'},
+      {de:'inventario',a:'ipam',dato:'③ IP fija'},
+      {de:'crm',a:'catalogo',dato:'④ ofertas'}],
+      pasos:[['① GIS','La casa 310 está en la manzana 20: caja NAP-ACA-20.'],
+             ['② Inventario','Hay un puerto libre en la caja; el puerto PON es el 0/5/4.'],
+             ['③ IPAM','Confirma que quedan direcciones libres en el bloque de IP fijas 198.51.100.0/25. Todavía no asigna ninguna: eso pasa con la orden.'],
+             ['④ Factibilidad y catálogo','Responden factible y el catálogo muestra los planes pyme con IP fija.']],
+      resp:['si','Factible con IP fija. La dirección IP se anota recién cuando el orquestador ejecuta la orden.']},
+    'robles':{flechas:[
+      {de:'crm',a:'factibilidad',dato:'¿se puede?'},
+      {de:'factibilidad',a:'gis',dato:'① caja',estado:'mal'}],
+      pasos:[['① GIS','La dirección existe, pero no hay ninguna caja NAP a una distancia razonable: Los Robles es un barrio sin red.'],
+             ['② Inventario','No se consulta: sin caja no hay puerto que buscar.'],
+             ['Factibilidad','Responde no factible, con el motivo.'],
+             ['CRM','El prospecto no se pierde: queda como demanda sin cobertura, el dato que después decide dónde construir.']],
+      resp:['no','No factible. El CRM guarda la demanda para el próximo despliegue.']}
+  };
+  var RES=['gis','inventario','factibilidad','ipam'];
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a5a-mapa'),{version:4,ficha:'breve',resaltar:RES,atenuar:false,
+    titulo:'Mapa de Fibra Ejemplo, versión 4, con las consultas de factibilidad de la casa elegida'});
+  var out=raiz.querySelector('#a5a-out');
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function mostrar(){
+    var c=CASOS[raiz.querySelector('#a5a-casa').value];
+    var ins={};c.flechas.forEach(function(f){if(f.a!=='catalogo')ins[f.a]='◇';});ins.factibilidad='★';
+    mapa.flechas(c.flechas).insignias(ins);
+    var h='<ol class="a5a-pasos">';
+    c.pasos.forEach(function(p){h+='<li><b>'+esc(p[0])+':</b> '+esc(p[1])+'</li>';});
+    h+='</ol><p><span class="a5a-'+c.resp[0]+'">'+(c.resp[0]==='si'?'✔ ':'✕ ')+'</span>'+esc(c.resp[1])+'</p>';
+    out.innerHTML=h;
+  }
+  raiz.querySelector('#a5a-casa').addEventListener('change',mostrar);
+  mostrar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="05-lab-2"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var con=true;
+  function hh(x){return '+'+(x/2).toLocaleString('es',{maximumFractionDigits:1})+' h';}
+  function calc(){
+    var P=+$('#a5b-p').value, tA=+$('#a5b-a').value/2, tW=+$('#a5b-w').value/2;
+    $('#a5b-pv').textContent=P+' h';$('#a5b-av').textContent=hh(+$('#a5b-a').value);$('#a5b-wv').textContent=hh(+$('#a5b-w').value);
+    $('#a5b-p').disabled=!con;
+    var r={};
+    if(!con){
+      r.andres='factible';r.web='factible';
+      r.texto='<b>Sin reserva</b>, la factibilidad solo pregunta y no aparta nada: las dos ventas oyen «sí» y las dos se firman. El problema aparece días después, en la calle: el técnico que llega segundo encuentra el puerto ocupado. '+
+        '<b>Resultado:</b> una visita perdida, un cliente que ya pagó la instalación y no la recibe, y una orden que cae a la bandeja de excepciones.';
+      r.gana=tA<=tW?'andres':'web';
+    }else{
+      var finAp=Math.min(P,tA); // el apartado de Andrés dura hasta que firma o hasta que vence
+      var andresAFirmado=tA<=P;
+      // ¿la web encuentra el puerto tomado?
+      var tomadoParaWeb = tW<finAp || (andresAFirmado && tW>=tA);
+      if(tomadoParaWeb){
+        r.web='sin puerto';r.gana='andres';
+        r.texto='<b>Con apartado:</b> cuando llega la venta web, el puerto ya está '+(tW<finAp?'apartado para la casa 170':'reservado para el pedido de Andrés')+'. La factibilidad le responde a la web «sin puerto libre ahora» en el momento de la venta, no en la calle. '+
+          (andresAFirmado?'Andrés firma a tiempo ('+hh(tA*2)+', antes de que venza el apartado de '+P+' h) y el apartado pasa a reserva de 15 días.':'');
+      }else if(!andresAFirmado){
+        r.web='factible';r.gana='web';r.andres='sin puerto';
+        r.texto='<b>El apartado venció</b> a las '+P+' h y el puerto volvió a estar libre. La venta web lo apartó y lo reservó a las '+hh(tW*2)+'. Cuando Andrés quiere firmar ('+hh(tA*2)+'), la factibilidad vuelve a preguntar y le responde que ya no hay puerto. '+
+          'Nadie pierde una visita, pero Andrés pierde la venta: el plazo del apartado es una decisión de negocio, no técnica.';
+      }else{
+        r.web='factible';r.gana='andres';
+        r.texto='Las ventas no se cruzan.';
+      }
+      if(!r.andres)r.andres='factible';
+    }
+    // dibujo
+    var X=function(t){return 90+Math.min(t,30)/30*530;};
+    var h='<line x1="90" y1="186" x2="620" y2="186" class="eje"/>';
+    for(var t=0;t<=30;t+=6)h+='<line x1="'+X(t)+'" y1="182" x2="'+X(t)+'" y2="190" class="eje"/><text x="'+X(t)+'" y="204" text-anchor="middle" class="tx">'+t+' h</text>';
+    h+='<rect x="10" y="30" width="620" height="54" rx="8" class="carril"/><text x="18" y="52" class="tb">Andrés</text><text x="18" y="70" class="tx">casa 170</text>';
+    h+='<rect x="10" y="104" width="620" height="54" rx="8" class="carril"/><text x="18" y="126" class="tb">Web</text><text x="18" y="144" class="tx">casa 172</text>';
+    if(con){
+      var fin=Math.min(P,tA);
+      h+='<rect x="'+X(0)+'" y="44" width="'+(X(fin)-X(0))+'" height="26" rx="5" class="apart"/><text x="'+(X(0)+6)+'" y="62" class="tx">apartado</text>';
+      if(tA<=P && r.gana==='andres')h+='<rect x="'+X(tA)+'" y="44" width="'+(X(30)-X(tA))+'" height="26" rx="5" class="reser"/><text x="'+(X(tA)+6)+'" y="62" class="tx" style="fill:var(--card)">reservado 15 días</text>';
+      if(tA>P)h+='<line x1="'+X(P)+'" y1="36" x2="'+X(P)+'" y2="80" class="vence"/>';
+      if(r.web==='factible')h+='<rect x="'+X(tW)+'" y="118" width="'+(X(30)-X(tW))+'" height="26" rx="5" class="reser"/><text x="'+(X(tW)+6)+'" y="136" class="tx" style="fill:var(--card)">reservado</text>';
+    }
+    h+='<circle cx="'+X(tA)+'" cy="57" r="7" class="'+(r.andres==='sin puerto'?'mal':'ok')+'"/>';
+    h+='<circle cx="'+X(tW)+'" cy="131" r="7" class="'+(r.web==='sin puerto'?'mal':'ok')+'"/>';
+    h+='<text x="90" y="20" class="tx">● firma o venta · '+(con?'banda clara: apartado · banda llena: reservado · raya: vence el apartado':'sin reserva: nada aparta el puerto')+'</text>';
+    $('#a5b-svg').innerHTML=h;
+    var quien=r.gana==='andres'?'la casa 170 (Andrés)':'la casa 172 (web)';
+    $('#a5b-out').innerHTML='<p>'+r.texto+'</p><p><b>Se queda con el puerto:</b> '+quien+'. <b>Respuesta a Andrés:</b> '+r.andres+' · <b>a la web:</b> '+r.web+'.</p>';
+  }
+  function modo(c){con=c;$('#a5b-con').setAttribute('aria-pressed',c);$('#a5b-sin').setAttribute('aria-pressed',!c);calc();}
+  $('#a5b-sin').addEventListener('click',function(){modo(false);});
+  $('#a5b-con').addEventListener('click',function(){modo(true);});
+  ['#a5b-p','#a5b-a','#a5b-w'].forEach(function(s){$(s).addEventListener('input',calc);});
+  calc();
+})();
+</script>
+</body>
+</html>

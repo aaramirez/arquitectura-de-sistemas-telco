@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ITIL, COBIT e ISO · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="gestion-de-servicios-y-gobierno">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 17 DE 20</span><h1>Gestionar y gobernar la tecnología: ITIL 4, COBIT, ISO/IEC 20000, 27001, 22301 y NIST CSF</h1><p class="lede">El mapa dice qué sistemas hay y cómo se hablan. No dice quién los cambia, quién responde cuando fallan, qué pasa si se cae un servidor ni cómo se demuestra todo eso a un auditor. Para eso están ITIL, COBIT, las normas ISO y el marco de ciberseguridad del NIST, y todos piden lo mismo: dueños, registros y controles en cada caja del mapa.</p></header>
+<section><div class="prose"><p>Un martes a las once de la noche, el equipo de gestión remota de Fibra Ejemplo quiere actualizar el firmware de las ONT de la marca A: la versión nueva corrige unas caídas del Wi-Fi que generan decenas de llamadas por semana a Contacto Uno. Es un cambio de diez minutos en el ACS. ¿Quién lo autoriza? ¿Qué pasa si sale mal en cien mil casas? ¿Quién avisa a la Farmacia Las Acacias, que tiene un acuerdo de servicio? ¿Y cómo se demuestra, seis meses después, ante un auditor, que el cambio se probó, se aprobó y se vigiló?</p><p>Ninguna de esas preguntas se responde con el mapa de sistemas. Este capítulo presenta los marcos que las responden y los pone sobre el mapa de Fibra Ejemplo, para que se vea qué le pide cada uno a cada sistema.</p></div></section>
+<section><h2>Arquitectura y operación: la otra mitad</h2><div class="prose"><p>Diseñar bien los sistemas es la mitad del trabajo. La otra mitad empieza el día en que entran en servicio: <b>operarlos</b> (que funcionen y, si fallan, que vuelvan), <b>cambiarlos</b> (sin romper lo que funciona), <b>protegerlos</b> (de errores y de ataques) y <b>auditarlos</b> (demostrar que todo lo anterior se hace). Los marcos de este capítulo se reparten esas cuatro tareas, y cada uno mira el mapa desde una altura distinta:</p><ul><li><b>El gobierno</b> decide qué se espera de la tecnología, quién responde por qué y cómo se mide. Es la mirada del directorio y de la gerencia. Su marco de referencia es <b>COBIT</b>.</li><li><b>La gestión de servicios</b> organiza el trabajo diario de operar y cambiar: incidentes, problemas, cambios, configuración, catálogo. Su marco es <b>ITIL</b> y su norma certificable, <b>ISO/IEC 20000</b>.</li><li><b>La seguridad</b> protege la información y los sistemas: <b>ISO/IEC 27001</b> como norma certificable y el <b>NIST CSF</b> como marco de ciberseguridad.</li><li><b>La continuidad</b> asegura que el operador siga funcionando si pasa algo grave: <b>ISO 22301</b>.</li></ul></div><figure class="fig fig-capas" id="17-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" style="min-width:760px" aria-label="Cuatro miradas sobre el mapa de Fibra Ejemplo. Abajo, el mapa en pequeño con sus capas: canales, negocio, integración, operación, datos y la columna de transversales. Encima, cuatro franjas: gobierno, que pregunta quién responde y cómo se mide, con COBIT; gestión de servicios, que pregunta cómo se opera y se cambia, con ITIL e ISO/IEC 20000; seguridad, que pregunta cómo se protege, con ISO/IEC 27001 y NIST CSF; y continuidad, que pregunta cómo se sigue si pasa algo grave, con ISO 22301. Una flecha baja de las franjas al mapa: le piden dueños, registros y controles a cada sistema. A la derecha, las herramientas del mapa que sostienen esas miradas: los tickets para incidentes y cambios, la CMDB para la configuración y el impacto, la identidad para los accesos y la observabilidad con el NMS para los registros y las alarmas.">
+<defs><marker id="f171-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="40" y="20" width="600" height="58" rx="10" class="caja"/>
+<rect x="40" y="20" width="8" height="58" rx="3" class="d-inet"/>
+<text x="62" y="45" class="t t-b" style="letter-spacing:.05em">GOBIERNO</text>
+<text x="62" y="65" class="t t-m">¿Quién responde y cómo se mide?</text>
+<rect x="564" y="36" width="58" height="28" rx="14" class="caja"/>
+<text x="593.0" y="54.5" text-anchor="middle" class="t t-b">COBIT</text>
+<rect x="40" y="90" width="600" height="58" rx="10" class="caja"/>
+<rect x="40" y="90" width="8" height="58" rx="3" class="d-inet"/>
+<text x="62" y="115" class="t t-b" style="letter-spacing:.05em">GESTIÓN DE SERVICIOS</text>
+<text x="62" y="135" class="t t-m">¿Cómo se opera y se cambia?</text>
+<rect x="506" y="106" width="116" height="28" rx="14" class="caja"/>
+<text x="564.0" y="124.5" text-anchor="middle" class="t t-b">ISO/IEC 20000</text>
+<rect x="447" y="106" width="51" height="28" rx="14" class="caja"/>
+<text x="472.5" y="124.5" text-anchor="middle" class="t t-b">ITIL</text>
+<rect x="40" y="160" width="600" height="58" rx="10" class="caja"/>
+<rect x="40" y="160" width="8" height="58" rx="3" class="d-inet"/>
+<text x="62" y="185" class="t t-b" style="letter-spacing:.05em">SEGURIDAD</text>
+<text x="62" y="205" class="t t-m">¿Cómo se protege?</text>
+<rect x="514" y="176" width="108" height="28" rx="14" class="caja"/>
+<text x="568.0" y="194.5" text-anchor="middle" class="t t-b">NIST CSF 2.0</text>
+<rect x="390" y="176" width="116" height="28" rx="14" class="caja"/>
+<text x="448.0" y="194.5" text-anchor="middle" class="t t-b">ISO/IEC 27001</text>
+<rect x="40" y="230" width="600" height="58" rx="10" class="caja"/>
+<rect x="40" y="230" width="8" height="58" rx="3" class="d-inet"/>
+<text x="62" y="255" class="t t-b" style="letter-spacing:.05em">CONTINUIDAD</text>
+<text x="62" y="275" class="t t-m">¿Cómo se sigue si pasa algo grave?</text>
+<rect x="535" y="246" width="87" height="28" rx="14" class="caja"/>
+<text x="578.5" y="264.5" text-anchor="middle" class="t t-b">ISO 22301</text>
+<line x1="340" y1="300" x2="340" y2="326" class="ln" marker-end="url(#f171-muted)"/>
+<text x="352" y="318" class="t t-s t-m">le piden dueños, registros y controles a cada sistema</text>
+<rect x="40" y="332" width="600" height="136" rx="12" class="caja"/>
+<text x="56" y="352" class="t t-b">El mapa de Fibra Ejemplo</text>
+<rect x="56" y="362" width="520" height="17" rx="4" class="d-casa"/>
+<text x="316" y="374.5" text-anchor="middle" class="t t-xs t-b">Canales</text>
+<rect x="56" y="382" width="520" height="17" rx="4" class="d-sis"/>
+<text x="316" y="394.5" text-anchor="middle" class="t t-xs t-b">Negocio</text>
+<rect x="56" y="402" width="520" height="17" rx="4" class="c-tra"/>
+<text x="316" y="414.5" text-anchor="middle" class="t t-xs t-b">Integración</text>
+<rect x="56" y="422" width="520" height="17" rx="4" class="c-red"/>
+<text x="316" y="434.5" text-anchor="middle" class="t t-xs t-b">Operación</text>
+<rect x="56" y="442" width="520" height="17" rx="4" class="c-enl"/>
+<text x="316" y="454.5" text-anchor="middle" class="t t-xs t-b">Datos</text>
+<rect x="584" y="362" width="44" height="97" rx="4" class="c-apl"/>
+<text x="606" y="414" text-anchor="middle" class="t t-xs t-b" transform="rotate(-90 606 410)">Transv.</text>
+<text x="690" y="40" class="t t-b">Las herramientas del mapa</text>
+<rect x="690" y="56" width="250" height="88" rx="10" class="caja"/>
+<rect x="704" y="68" width="64" height="26" rx="13" class="c-red"/>
+<text x="736.0" y="85.0" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<text x="706" y="116" class="t t-s">incidentes, problemas y</text>
+<text x="706" y="131" class="t t-s">cambios (ITIL, ISO 20000)</text>
+<rect x="690" y="160" width="250" height="88" rx="10" class="caja"/>
+<rect x="704" y="172" width="44" height="26" rx="13" class="c-apl"/>
+<text x="726.0" y="189.0" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<text x="706" y="220" class="t t-s">configuración e impacto</text>
+<text x="706" y="235" class="t t-s">(ITIL, ISO 27001, NIST)</text>
+<rect x="690" y="264" width="250" height="88" rx="10" class="caja"/>
+<rect x="704" y="276" width="77" height="26" rx="13" class="c-apl"/>
+<text x="742.5" y="293.0" text-anchor="middle" class="t t-s t-b">Identidad</text>
+<text x="706" y="324" class="t t-s">accesos y su revisión</text>
+<text x="706" y="339" class="t t-s">(ISO 27001, NIST Proteger)</text>
+<rect x="690" y="368" width="250" height="88" rx="10" class="caja"/>
+<rect x="704" y="380" width="150" height="26" rx="13" class="c-apl"/>
+<text x="779.0" y="397.0" text-anchor="middle" class="t t-s t-b">Observabilidad y NMS</text>
+<text x="706" y="428" class="t t-s">registros y alarmas</text>
+<text x="706" y="443" class="t t-s">(NIST Detectar)</text>
+</svg></div><figcaption><b>Cuatro miradas sobre el mismo mapa.</b> Abajo, el mapa de Fibra Ejemplo con sus seis capas, en pequeño. Encima, cuatro franjas transparentes, cada una con su pregunta y sus marcos: gobierno (¿quién responde y cómo se mide?: COBIT), gestión de servicios (¿cómo se opera y se cambia?: ITIL e ISO/IEC 20000), seguridad (¿cómo se protege?: ISO/IEC 27001 y NIST CSF) y continuidad (¿cómo se sigue si algo grave pasa?: ISO 22301). A la derecha, los tres sistemas transversales del mapa que dan soporte a esas miradas: identidad, observabilidad y la CMDB, con los tickets de la capa de operación.</figcaption></figure><div class="prose"><p>Fíjate en el lado derecho de la figura: los sistemas <b>transversales</b> del mapa (identidad, observabilidad y la CMDB) y el <b>sistema de tickets</b> existen justamente para estas tareas. Son las herramientas con que los marcos se vuelven algo concreto.</p></div></section>
+<section><h2>ITIL 4: el sistema de valor y las prácticas</h2><div class="prose"><p><b>ITIL</b> (antes <i>Information Technology Infrastructure Library</i>, biblioteca de infraestructura de tecnologías de la información; hoy solo se usa la sigla) es el marco de buenas prácticas de gestión de servicios de tecnología más usado del mundo. Nació en el gobierno británico a fines de los años ochenta; hoy lo publica <b>PeopleCert</b>, dueña de <b>Axelos</b>. ITIL 4 salió en 2019, y en febrero de 2026 PeopleCert publicó <b>ITIL (Versión 5)</b>, que se construye sobre los mismos conceptos de ITIL 4 con más foco en productos digitales y un modelo de ciclo de vida en ocho etapas (descubrir, diseñar, adquirir, construir, transicionar, operar, entregar y dar soporte). Lo que sigue usa ITIL 4, que es el que encontrarás en casi todos los equipos y herramientas; las ideas siguen valiendo en la versión 5.</p><p>ITIL 4 se ordena alrededor del <b>sistema de valor del servicio</b> (<i>service value system</i>, SVS): una <b>oportunidad</b> o una <b>demanda</b> entra, pasa por la organización y sale convertida en <b>valor</b>. Adentro hay cinco piezas:</p><ul><li><b>Siete principios guía</b> (<i>guiding principles</i>): enfocarse en el valor; empezar donde se está; avanzar por iteraciones con retroalimentación; colaborar y hacer visible el trabajo; pensar y trabajar de forma integral; mantenerlo simple y práctico; optimizar y automatizar.</li><li><b>El gobierno</b> (<i>governance</i>): cómo se dirige y se controla la organización.</li><li><b>La cadena de valor del servicio</b> (<i>service value chain</i>), con seis actividades: planificar, mejorar, involucrar (a clientes y usuarios), diseñar y hacer la transición, obtener o construir, y entregar y dar soporte.</li><li><b>Las prácticas</b> (<i>practices</i>): 34 conjuntos de recursos para un tipo de trabajo, agrupadas en prácticas generales de gestión, de gestión de servicios y de gestión técnica.</li><li><b>La mejora continua</b> (<i>continual improvement</i>), que atraviesa todo.</li></ul><p>Además, ITIL pide mirar todo servicio desde <b>cuatro dimensiones</b>: las organizaciones y las personas, la información y la tecnología, los socios y proveedores, y los flujos de valor y procesos.</p></div><figure class="fig fig-esquema" id="17-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" role="img" style="min-width:820px" aria-label="El sistema de valor del servicio de ITIL 4 aplicado a Fibra Ejemplo. A la izquierda entra la oportunidad o la demanda: un cliente que no navega, una vulnerabilidad en un firmware, una zona nueva. En el centro, el sistema de valor: arriba los siete principios guía y el gobierno; en el medio la cadena de valor con seis actividades (planificar, mejorar, involucrar, diseñar y hacer la transición, obtener o construir, entregar y dar soporte); debajo las 34 prácticas y la mejora continua; y al pie las cuatro dimensiones. A la derecha sale el valor: el cliente vuelve a navegar, el firmware sin caídas, Los Robles vendiendo. Abajo, seis prácticas con el sistema del mapa que las sostiene: incidentes y problemas en los tickets, cambios en los tickets con la CMDB, configuración en la CMDB, monitoreo y eventos en el NMS y la observabilidad, y catálogo de servicios en el catálogo.">
+<defs><marker id="f172-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="10" y="120" width="168" height="120" rx="10" class="caja ln-d"/>
+<text x="94" y="144" text-anchor="middle" class="t t-b">Oportunidad</text>
+<text x="94" y="161" text-anchor="middle" class="t t-b">y demanda</text>
+<text x="22" y="186" class="t t-s t-m">Carmen sin Internet</text>
+<text x="22" y="202" class="t t-s t-m">Firmware vulnerable</text>
+<text x="22" y="218" class="t t-s t-m">Vender en Los Robles</text>
+<line x1="178" y1="180" x2="196" y2="180" class="ln" marker-end="url(#f172-muted)" style="stroke-width:2"/>
+<rect x="200" y="14" width="580" height="318" rx="14" class="caja"/>
+<text x="490" y="34" text-anchor="middle" class="t t-xs t-b t-m">SISTEMA DE VALOR DEL SERVICIO</text>
+<rect x="214" y="44" width="552" height="30" rx="8" class="c-tra"/>
+<text x="490" y="64" text-anchor="middle" class="t t-b">Siete principios guía</text>
+<rect x="214" y="80" width="552" height="30" rx="8" class="d-sis"/>
+<text x="490" y="100" text-anchor="middle" class="t t-b">Gobierno</text>
+<path d="M214 122 h76 l12 24 l-12 24 h-76 l12 -24 z" class="c-red"/>
+<text x="258" y="150" text-anchor="middle" class="t t-s t-b">Planificar</text>
+<path d="M307 122 h76 l12 24 l-12 24 h-76 l12 -24 z" class="c-red"/>
+<text x="351" y="150" text-anchor="middle" class="t t-s t-b">Mejorar</text>
+<path d="M400 122 h76 l12 24 l-12 24 h-76 l12 -24 z" class="c-red"/>
+<text x="444" y="150" text-anchor="middle" class="t t-s t-b">Involucrar</text>
+<path d="M493 122 h76 l12 24 l-12 24 h-76 l12 -24 z" class="c-red"/>
+<text x="537" y="143" text-anchor="middle" class="t t-s t-b">Diseñar y</text>
+<text x="537" y="157" text-anchor="middle" class="t t-s t-b">transición</text>
+<path d="M586 122 h76 l12 24 l-12 24 h-76 l12 -24 z" class="c-red"/>
+<text x="630" y="143" text-anchor="middle" class="t t-s t-b">Obtener o</text>
+<text x="630" y="157" text-anchor="middle" class="t t-s t-b">construir</text>
+<path d="M679 122 h76 l12 24 l-12 24 h-76 l12 -24 z" class="c-red"/>
+<text x="723" y="143" text-anchor="middle" class="t t-s t-b">Entregar y</text>
+<text x="723" y="157" text-anchor="middle" class="t t-s t-b">soporte</text>
+<text x="490" y="186" text-anchor="middle" class="t t-s t-m">Cadena de valor: seis actividades que se combinan en flujos de valor</text>
+<rect x="214" y="196" width="552" height="30" rx="8" class="c-red"/>
+<text x="490" y="216" text-anchor="middle" class="t t-b">Prácticas (34): generales, de servicio y técnicas</text>
+<rect x="214" y="232" width="552" height="30" rx="8" class="c-enl"/>
+<text x="490" y="252" text-anchor="middle" class="t t-b">Mejora continua</text>
+<text x="490" y="288" text-anchor="middle" class="t t-s">Cuatro dimensiones: organizaciones y personas · información y tecnología</text>
+<text x="490" y="306" text-anchor="middle" class="t t-s">socios y proveedores · flujos de valor y procesos</text>
+<line x1="780" y1="180" x2="798" y2="180" class="ln" marker-end="url(#f172-muted)" style="stroke-width:2"/>
+<rect x="802" y="120" width="168" height="120" rx="10" class="d-casa"/>
+<text x="886" y="150" text-anchor="middle" class="t t-b">Valor</text>
+<text x="814" y="176" class="t t-s">El cliente navega</text>
+<text x="814" y="192" class="t t-s">Firmware sin caídas</text>
+<text x="814" y="208" class="t t-s">Los Robles vende</text>
+<line x1="490" y1="332" x2="490" y2="352" class="ln" marker-end="url(#f172-muted)"/>
+<rect x="10" y="356" width="152" height="106" rx="10" class="caja"/>
+<text x="22" y="380" class="t t-s t-b">Incidentes</text>
+<text x="22" y="398" class="t t-xs t-m">lo sostiene:</text>
+<rect x="22" y="408" width="64" height="24" rx="12" class="c-red"/>
+<text x="54.0" y="424" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="172" y="356" width="152" height="106" rx="10" class="caja"/>
+<text x="184" y="380" class="t t-s t-b">Problemas</text>
+<text x="184" y="398" class="t t-xs t-m">lo sostiene:</text>
+<rect x="184" y="408" width="64" height="24" rx="12" class="c-red"/>
+<text x="216.0" y="424" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="334" y="356" width="152" height="106" rx="10" class="caja"/>
+<text x="346" y="380" class="t t-s t-b">Cambios</text>
+<text x="346" y="398" class="t t-xs t-m">lo sostiene:</text>
+<rect x="346" y="408" width="64" height="24" rx="12" class="c-red"/>
+<text x="378.0" y="424" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="416" y="408" width="44" height="24" rx="12" class="c-apl"/>
+<text x="438.0" y="424" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<rect x="496" y="356" width="152" height="106" rx="10" class="caja"/>
+<text x="508" y="380" class="t t-s t-b">Configuración</text>
+<text x="508" y="398" class="t t-xs t-m">lo sostiene:</text>
+<rect x="508" y="408" width="44" height="24" rx="12" class="c-apl"/>
+<text x="530.0" y="424" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<rect x="658" y="356" width="152" height="106" rx="10" class="caja"/>
+<text x="670" y="380" class="t t-s t-b">Monitoreo y eventos</text>
+<text x="670" y="398" class="t t-xs t-m">lo sostiene:</text>
+<rect x="670" y="408" width="38" height="24" rx="12" class="c-red"/>
+<text x="689.0" y="424" text-anchor="middle" class="t t-s t-b">NMS</text>
+<rect x="714" y="408" width="77" height="24" rx="12" class="c-apl"/>
+<text x="752.5" y="424" text-anchor="middle" class="t t-s t-b">Observab.</text>
+<rect x="820" y="356" width="152" height="106" rx="10" class="caja"/>
+<text x="832" y="380" class="t t-s t-b">Catálogo de servicios</text>
+<text x="832" y="398" class="t t-xs t-m">lo sostiene:</text>
+<rect x="832" y="408" width="71" height="24" rx="12" class="d-sis"/>
+<text x="867.5" y="424" text-anchor="middle" class="t t-s t-b">Catálogo</text>
+</svg></div><figcaption><b>El sistema de valor de ITIL 4 sobre Fibra Ejemplo.</b> A la izquierda entra la demanda (un cliente que no navega, una vulnerabilidad en un firmware, una zona nueva). En el centro, el sistema de valor: los principios guía arriba, el gobierno debajo, la cadena de valor con sus seis actividades en el medio y la mejora continua abajo. A la derecha sale el valor. Debajo, seis prácticas con el sistema del mapa que las sostiene: gestión de incidentes y de problemas en los tickets, habilitación del cambio en los tickets con la CMDB, gestión de la configuración en la CMDB, monitoreo y eventos en el NMS y la observabilidad, y catálogo de servicios en el catálogo del operador.</figcaption></figure><div class="prose"><p>De las 34 prácticas, cinco tocan a todos los sistemas del mapa:</p><ul><li><b>Gestión de incidentes</b> (<i>incident management</i>): devolver el servicio lo antes posible cuando se interrumpe. La luz roja de Carmen es un incidente; también lo es que el CRM no cargue.</li><li><b>Gestión de problemas</b> (<i>problem management</i>): encontrar y eliminar la causa de los incidentes. Si cien clientes de la marca A pierden el Wi-Fi, el problema es el firmware; los cien reclamos son incidentes.</li><li><b>Habilitación del cambio</b> (<i>change enablement</i>; en la primera edición de ITIL 4 se llamaba <i>change control</i>): que los cambios se hagan con el riesgo evaluado y la autorización correcta. Distingue tres tipos: <b>estándar</b> (de bajo riesgo y preautorizado, como reiniciar una ONT), <b>normal</b> (que pasa por una evaluación y una <b>autoridad de cambio</b>) y <b>de emergencia</b> (que se autoriza rápido y se documenta después).</li><li><b>Gestión de la configuración del servicio</b> (<i>service configuration management</i>): saber qué elementos forman cada servicio y cómo se relacionan. Su herramienta es la CMDB.</li><li><b>Gestión del catálogo de servicios</b> (<i>service catalogue management</i>): una sola fuente de información sobre los servicios que se ofrecen. En un operador hay dos catálogos: el de productos para clientes (el sistema de catálogo del mapa) y el de servicios internos de tecnología («cuenta de correo», «acceso al CRM»).</li></ul><p>Así se ve el cambio de firmware del principio cuando pasa por la práctica de cambios:</p></div><figure class="fig fig-flujo" id="17-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" role="img" style="min-width:860px" aria-label="Diagrama de secuencia de un cambio de firmware de ONT gestionado con ITIL. Participantes: el equipo de gestión remota, el sistema de tickets, la CMDB, la autoridad de cambio (Fernando), el ACS, el NMS y Contacto Uno. 1, el equipo registra en los tickets la solicitud de cambio: firmware nuevo para las ONT de la marca A. 2, los tickets preguntan a la CMDB qué depende de esas ONT. 3, la CMDB responde con las casas, los servicios y las pymes con acuerdo de servicio. 4, la autoridad de cambio aprueba: de madrugada y en lotes. 5, los tickets avisan con un evento a Contacto Uno del cambio programado. 6, el equipo ordena al ACS el primer lote, el 1 por ciento. 7, el NMS confirma que no hay alarmas nuevas. 8, siguen los lotes del 10 y del 100 por ciento. 9, los tickets registran en la CMDB la versión nueva. 10, el equipo cierra el cambio con su revisión. A la derecha, las fases: registrar, evaluar, autorizar, ejecutar y cerrar.">
+<defs><marker id="f173-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="18" y="14" width="104" height="44" rx="8" class="caja ln-d"/>
+<text x="70" y="32" text-anchor="middle" class="t t-b">Gestión</text>
+<text x="70" y="47" text-anchor="middle" class="t t-b">remota</text>
+<line x1="70" y1="58" x2="70" y2="500" class="vida"/>
+<rect x="140" y="14" width="104" height="44" rx="8" class="c-red"/>
+<text x="192" y="41" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="192" y1="58" x2="192" y2="500" class="vida"/>
+<rect x="262" y="14" width="104" height="44" rx="8" class="c-apl"/>
+<text x="314" y="41" text-anchor="middle" class="t t-b">CMDB</text>
+<line x1="314" y1="58" x2="314" y2="500" class="vida"/>
+<rect x="384" y="14" width="104" height="44" rx="8" class="caja ln-d"/>
+<text x="436" y="32" text-anchor="middle" class="t t-b">Autoridad</text>
+<text x="436" y="47" text-anchor="middle" class="t t-b">de cambio</text>
+<line x1="436" y1="58" x2="436" y2="500" class="vida"/>
+<rect x="506" y="14" width="104" height="44" rx="8" class="c-red"/>
+<text x="558" y="41" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="558" y1="58" x2="558" y2="500" class="vida"/>
+<rect x="628" y="14" width="104" height="44" rx="8" class="c-red"/>
+<text x="680" y="41" text-anchor="middle" class="t t-b">NMS</text>
+<line x1="680" y1="58" x2="680" y2="500" class="vida"/>
+<rect x="750" y="14" width="104" height="44" rx="8" class="d-casa"/>
+<text x="802" y="32" text-anchor="middle" class="t t-b">Contacto</text>
+<text x="802" y="47" text-anchor="middle" class="t t-b">Uno</text>
+<line x1="802" y1="58" x2="802" y2="500" class="vida"/>
+<line x1="70" y1="92" x2="189" y2="92" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="78" y="85" class="t">① solicitud: firmware nuevo, ONT marca A</text>
+<line x1="192" y1="135" x2="311" y2="135" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="200" y="128" class="t">② ¿qué depende de esas ONT?</text>
+<line x1="314" y1="178" x2="195" y2="178" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="306" y="171" text-anchor="end" class="t">③ casas, servicios y pymes con SLA</text>
+<line x1="436" y1="221" x2="195" y2="221" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="428" y="214" text-anchor="end" class="t">④ aprobado: de madrugada y en lotes</text>
+<line x1="192" y1="264" x2="799" y2="264" class="ln ln-d" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="200" y="257" class="t">⑤ aviso a Contacto Uno: cambio programado</text>
+<line x1="70" y1="307" x2="555" y2="307" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="78" y="300" class="t">⑥ lote 1: el 1 % de las ONT</text>
+<line x1="680" y1="350" x2="73" y2="350" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="672" y="343" text-anchor="end" class="t">⑦ sin alarmas nuevas</text>
+<line x1="70" y1="393" x2="555" y2="393" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="78" y="386" class="t">⑧ lotes del 10 % y del 100 %</text>
+<line x1="192" y1="436" x2="311" y2="436" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="200" y="429" class="t">⑨ versión nueva registrada</text>
+<line x1="70" y1="479" x2="189" y2="479" class="ln" marker-end="url(#f173-muted)" style="stroke-width:1.6"/>
+<text x="78" y="472" class="t">⑩ cierre y revisión del cambio</text>
+<rect x="908" y="74" width="8" height="28" rx="4" class="c-red"/>
+<text x="924" y="92.0" class="t t-b">Registrar</text>
+<rect x="908" y="117" width="8" height="71" rx="4" class="c-red"/>
+<text x="924" y="156.5" class="t t-b">Evaluar</text>
+<rect x="908" y="203" width="8" height="71" rx="4" class="c-red"/>
+<text x="924" y="242.5" class="t t-b">Autorizar</text>
+<rect x="908" y="289" width="8" height="114" rx="4" class="c-red"/>
+<text x="924" y="350.0" class="t t-b">Ejecutar</text>
+<rect x="908" y="418" width="8" height="71" rx="4" class="c-red"/>
+<text x="924" y="457.5" class="t t-b">Cerrar</text>
+</svg></div><figcaption><b>Un cambio de firmware de ONT con ITIL.</b> Participantes arriba: el equipo de gestión remota, el sistema de tickets, la CMDB, la autoridad de cambio (Fernando), el ACS, el NMS y Contacto Uno. El tiempo corre hacia abajo. ① El equipo registra la solicitud de cambio en los tickets. ② Los tickets consultan en la CMDB qué servicios y clientes dependen de las ONT de la marca A. ③ El análisis de impacto vuelve con las casas afectadas y las pymes con acuerdo de servicio. ④ La autoridad de cambio aprueba con una ventana de madrugada y en lotes. ⑤ Se avisa a Contacto Uno con un evento. ⑥ El ACS aplica el firmware al primer lote del 1 %. ⑦ El NMS confirma que no hay alarmas nuevas. ⑧ Siguen los lotes del 10 % y del 100 %. ⑨ La CMDB se actualiza con la versión nueva. ⑩ El cambio se cierra con su revisión. A la derecha, las fases: registrar, evaluar, autorizar, ejecutar y cerrar.</figcaption></figure><div class="prose"><p>Cómo se hace técnicamente cada paso del ACS (los lotes, la vuelta atrás, la verificación) está en el curso de <a href="https://aaramirez.github.io/gestion-remota-de-equipos/13-firmware.html" target="_blank" rel="noopener">Gestión remota de equipos</a>. Aquí importa otra cosa: <b>qué registro deja cada paso</b> y <b>quién responde</b>.</p></div></section>
+<section><h2>ITIL y eTOM: dos mapas que se cruzan</h2><div class="prose"><p>El capítulo 11 presentó <b>eTOM</b> (<i>enhanced Telecom Operations Map</i>, mapa mejorado de operaciones de telecomunicaciones), el mapa de procesos de TM Forum. eTOM e ITIL parecen hablar de lo mismo y a veces chocan. La diferencia está en <b>qué servicio miran</b>:</p><ul><li><b>eTOM</b> describe los procesos con que el operador entrega su servicio <b>a los clientes</b>: Internet, voz, televisión. Sus columnas de operación son el <b>cumplimiento</b> (<i>fulfillment</i>: vender y activar), el <b>aseguramiento</b> (<i>assurance</i>: vigilar y reparar) y la <b>facturación</b> (<i>billing</i>).</li><li><b>ITIL</b> describe cómo se gestiona el servicio <b>de tecnología</b>: los sistemas, las cuentas, los servidores, las aplicaciones. Nació para el área de sistemas de cualquier empresa.</li></ul><p>Se cruzan en el <b>aseguramiento</b>. Cuando Carmen llama porque no tiene Internet, el proceso es de eTOM (gestión de problemas del cliente y del servicio, el capítulo 14). Cuando Lucía, en Contacto Uno, llama porque el CRM no le carga, el proceso es de ITIL (gestión de incidentes de un servicio interno). Pero los dos terminan en el <b>mismo sistema de tickets</b>, a veces en la <b>misma cola</b>, y los dos pueden tener la <b>misma causa</b>: si se cae el servidor del CRM, Lucía tiene un incidente interno y cien clientes tienen un reclamo sin respuesta.</p></div><figure class="fig fig-comparacion" id="17-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:820px" aria-label="ITIL y eTOM se cruzan en el aseguramiento. A la izquierda, eTOM, el servicio al cliente, con sus tres columnas de operación: cumplimiento, aseguramiento (resaltada) y facturación. A la derecha, ITIL, el servicio de tecnología, con la mesa de servicio y las prácticas de incidentes, problemas, cambios y configuración. En el medio, el sistema de tickets con dos colas: arriba, la cola de clientes, con Carmen sin Internet, que entra por Contacto Uno y sigue el flujo de falla del capítulo 14; abajo, la mesa de ayuda interna, con Lucía sin CRM, que entra por el portal de empleados. Una línea discontinua une las dos colas: la misma causa, un servidor del CRM caído, genera un incidente interno y muchos reclamos de clientes.">
+<defs><marker id="f174-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="170" y="30" text-anchor="middle" class="t t-b k-sis">eTOM · el servicio al cliente</text>
+<rect x="30" y="50" width="88" height="300" rx="8" class="caja"/>
+<text x="74" y="210" text-anchor="middle" class="t t-b" transform="rotate(-90 74 205)">Cumplimiento</text>
+<rect x="126" y="50" width="88" height="300" rx="8" class="d-sis" style="stroke-width:2.5"/>
+<text x="170" y="210" text-anchor="middle" class="t t-b" transform="rotate(-90 170 205)">Aseguramiento</text>
+<rect x="222" y="50" width="88" height="300" rx="8" class="caja"/>
+<text x="266" y="210" text-anchor="middle" class="t t-b" transform="rotate(-90 266 205)">Facturación</text>
+<text x="170" y="376" text-anchor="middle" class="t t-s t-m">vender y activar · vigilar y reparar · cobrar</text>
+<text x="810" y="30" text-anchor="middle" class="t t-b k-red">ITIL · el servicio de tecnología</text>
+<rect x="670" y="50" width="280" height="50" rx="8" class="c-red"/>
+<text x="810" y="80" text-anchor="middle" class="t t-b">Mesa de servicio</text>
+<rect x="670" y="112" width="280" height="50" rx="8" class="c-red"/>
+<text x="810" y="142" text-anchor="middle" class="t t-b">Incidentes</text>
+<rect x="670" y="174" width="280" height="50" rx="8" class="caja"/>
+<text x="810" y="204" text-anchor="middle" class="t t-b">Problemas</text>
+<rect x="670" y="236" width="280" height="50" rx="8" class="caja"/>
+<text x="810" y="266" text-anchor="middle" class="t t-b">Cambios</text>
+<rect x="670" y="298" width="280" height="50" rx="8" class="caja"/>
+<text x="810" y="328" text-anchor="middle" class="t t-b">Configuración</text>
+<text x="810" y="376" text-anchor="middle" class="t t-s t-m">para los empleados y los sistemas</text>
+<rect x="360" y="50" width="270" height="300" rx="12" class="caja"/>
+<text x="495" y="74" text-anchor="middle" class="t t-b">Sistema de tickets</text>
+<rect x="376" y="90" width="238" height="100" rx="8" class="d-casa"/>
+<text x="390" y="112" class="t t-b">Cola de clientes</text>
+<text x="390" y="134" class="t t-s">Carmen sin Internet</text>
+<text x="390" y="150" class="t t-s">entra por Contacto Uno</text>
+<text x="390" y="166" class="t t-s">flujo de falla (capítulo 14)</text>
+<rect x="376" y="236" width="238" height="100" rx="8" class="c-red"/>
+<text x="390" y="258" class="t t-b">Mesa de ayuda interna</text>
+<text x="390" y="280" class="t t-s">Lucía sin CRM</text>
+<text x="390" y="296" class="t t-s">entra por el portal de empleados</text>
+<text x="390" y="312" class="t t-s">incidente de un servicio interno</text>
+<line x1="495" y1="192" x2="495" y2="234" class="ln ln-d" marker-end="url(#f174-muted)"/>
+<line x1="495" y1="234" x2="495" y2="194" class="ln ln-d" marker-end="url(#f174-muted)"/>
+<text x="503" y="210" class="t t-xs t-b k-warm">misma causa:</text>
+<text x="503" y="224" class="t t-xs k-warm">el servidor del CRM</text>
+<line x1="310" y1="140" x2="374" y2="140" class="ln" marker-end="url(#f174-muted)"/>
+<line x1="668" y1="136" x2="616" y2="280" class="ln" marker-end="url(#f174-muted)"/>
+<line x1="668" y1="75" x2="640" y2="75" class="ln"/>
+<rect x="40" y="410" width="900" height="46" rx="10" class="caja"/>
+<text x="490" y="438" text-anchor="middle" class="t t-b">Una herramienta, dos colas y un enlace entre ellas cuando la causa es la misma</text>
+</svg></div><figcaption><b>ITIL y eTOM se cruzan en el aseguramiento.</b> A la izquierda, eTOM con sus tres columnas de operación (cumplimiento, aseguramiento y facturación) y el servicio al cliente. A la derecha, ITIL con sus prácticas de incidentes, problemas y cambios y el servicio de tecnología. En el medio, la zona de cruce: el sistema de tickets con dos colas. Arriba, la de clientes: Carmen sin Internet, que entra por Contacto Uno y sigue el flujo de falla del capítulo 14. Abajo, la mesa de ayuda interna: Lucía sin CRM, que entra por el portal de empleados. Una flecha une las dos colas cuando la causa es la misma: un servidor caído genera un incidente interno y muchos reclamos.</figcaption></figure><div class="prose"><p>La regla práctica que usan muchos operadores: <b>una sola herramienta de tickets con dos colas y una relación entre ellas</b>. La cola de clientes sigue eTOM y los flujos del capítulo 14; la mesa de ayuda interna (<i>service desk</i> de ITIL) atiende a los empleados. Cuando un incidente interno tiene impacto en clientes, se enlazan, para que atención sepa qué decir y para que el informe del mes cuente bien la causa.</p></div></section>
+<section><h2>La CMDB: el inventario de los sistemas</h2><div class="prose"><p>La <b>CMDB</b> (<i>Configuration Management Database</i>, base de datos de gestión de la configuración) es la herramienta de la práctica de configuración. Guarda los <b>elementos de configuración</b> (<i>configuration items</i>, CI): cada sistema, cada servidor, cada base de datos, cada certificado, cada contrato de soporte, y sobre todo <b>sus relaciones</b>: «el CRM corre en <code>srv-crm-1</code> y usa la base <code>db-ventas-1</code>», «el gestor de órdenes depende del bus de eventos».</p><p>En el mapa de Fibra Ejemplo la CMDB es una de las tres cajas transversales, y su ficha lo dice claro: es <b>distinta del inventario de red</b>. El inventario (capítulo 5) sabe qué puerto PON de la <code>OLT-NORTE-1</code> tiene asignada la casa de Carmen; la CMDB sabe en qué servidores corre el sistema de inventario. Mezclarlos es un error común: los puertos PON cambian miles de veces al día con las altas y las bajas y los gestiona la operación de red; los servidores y sus dependencias cambian poco y los gestiona la operación de sistemas.</p></div><figure class="fig fig-arquitectura" id="17-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610" role="img" style="min-width:860px" aria-label="La CMDB de Fibra Ejemplo como grafo de dependencias. A la izquierda, doce servidores con su sala, A o B: srv-crm-1, db-ventas-1, srv-pedido-1 y 2, srv-ordenes-1 y 2, srv-orq-1, radius-1, radius-2 y bus-1, 2 y 3. Tres están marcados como punto único de falla: srv-crm-1, db-ventas-1 y srv-orq-1. En el medio, seis sistemas: CRM, pedido, órdenes, orquestador, RADIUS y bus de eventos, con líneas continuas desde los servidores que los alojan; db-ventas-1 alimenta al CRM y al pedido. Líneas discontinuas: el pedido depende del CRM; en rojo, las dos dependencias que se olvidaron registrar, del pedido y del gestor de órdenes hacia el bus. A la derecha, una matriz que marca qué flujos usan cada sistema: alta, cambio de plan, corte, reconexión, baja y falla por reclamo.">
+<defs><marker id="f175-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f175-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="30" y="80" width="170" height="30" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="42" y="100" class="t t-xs t-b t-m">A</text>
+<text x="58" y="100" class="t t-s t-mono">srv-crm-1</text>
+<text x="192" y="100" text-anchor="end" class="t t-xs t-b k-warm">único</text>
+<rect x="30" y="120" width="170" height="30" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="42" y="140" class="t t-xs t-b t-m">A</text>
+<text x="58" y="140" class="t t-s t-mono">db-ventas-1</text>
+<text x="192" y="140" text-anchor="end" class="t t-xs t-b k-warm">único</text>
+<rect x="30" y="160" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="180" class="t t-xs t-b t-m">A</text>
+<text x="58" y="180" class="t t-s t-mono">srv-pedido-1</text>
+<rect x="30" y="200" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="220" class="t t-xs t-b t-m">B</text>
+<text x="58" y="220" class="t t-s t-mono">srv-pedido-2</text>
+<rect x="30" y="240" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="260" class="t t-xs t-b t-m">A</text>
+<text x="58" y="260" class="t t-s t-mono">srv-ordenes-1</text>
+<rect x="30" y="280" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="300" class="t t-xs t-b t-m">B</text>
+<text x="58" y="300" class="t t-s t-mono">srv-ordenes-2</text>
+<rect x="30" y="320" width="170" height="30" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="42" y="340" class="t t-xs t-b t-m">A</text>
+<text x="58" y="340" class="t t-s t-mono">srv-orq-1</text>
+<text x="192" y="340" text-anchor="end" class="t t-xs t-b k-warm">único</text>
+<rect x="30" y="360" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="380" class="t t-xs t-b t-m">A</text>
+<text x="58" y="380" class="t t-s t-mono">radius-1</text>
+<rect x="30" y="400" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="420" class="t t-xs t-b t-m">B</text>
+<text x="58" y="420" class="t t-s t-mono">radius-2</text>
+<rect x="30" y="440" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="460" class="t t-xs t-b t-m">A</text>
+<text x="58" y="460" class="t t-s t-mono">bus-1</text>
+<rect x="30" y="480" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="500" class="t t-xs t-b t-m">B</text>
+<text x="58" y="500" class="t t-s t-mono">bus-2</text>
+<rect x="30" y="520" width="170" height="30" rx="6" class="caja"/>
+<text x="42" y="540" class="t t-xs t-b t-m">B</text>
+<text x="58" y="540" class="t t-s t-mono">bus-3</text>
+<text x="30" y="34" class="t t-b">Servidores (sala)</text>
+<rect x="400" y="68" width="150" height="44" rx="8" class="d-sis"/>
+<text x="475" y="95" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="400" y="153" width="150" height="44" rx="8" class="d-sis"/>
+<text x="475" y="180" text-anchor="middle" class="t t-b">Pedido</text>
+<rect x="400" y="230" width="150" height="44" rx="8" class="c-red"/>
+<text x="475" y="257" text-anchor="middle" class="t t-b">Órdenes</text>
+<rect x="400" y="298" width="150" height="44" rx="8" class="c-red"/>
+<text x="475" y="325" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="400" y="354" width="150" height="44" rx="8" class="c-red"/>
+<text x="475" y="381" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="400" y="456" width="150" height="44" rx="8" class="c-tra"/>
+<text x="475" y="483" text-anchor="middle" class="t t-b">Bus de eventos</text>
+<text x="400" y="34" class="t t-b">Sistemas del mapa</text>
+<line x1="200" y1="95" x2="398" y2="90" class="ln"/>
+<line x1="200" y1="135" x2="398" y2="98" class="ln"/>
+<line x1="200" y1="135" x2="398" y2="167" class="ln"/>
+<line x1="200" y1="175" x2="398" y2="175" class="ln"/>
+<line x1="200" y1="215" x2="398" y2="175" class="ln"/>
+<line x1="200" y1="255" x2="398" y2="252" class="ln"/>
+<line x1="200" y1="295" x2="398" y2="252" class="ln"/>
+<line x1="200" y1="335" x2="398" y2="320" class="ln"/>
+<line x1="200" y1="375" x2="398" y2="376" class="ln"/>
+<line x1="200" y1="415" x2="398" y2="376" class="ln"/>
+<line x1="200" y1="455" x2="398" y2="478" class="ln"/>
+<line x1="200" y1="495" x2="398" y2="478" class="ln"/>
+<line x1="200" y1="535" x2="398" y2="478" class="ln"/>
+<path d="M550 167 C585 167 585 98 552 98" class="ln ln-d" marker-end="url(#f175-muted)"/>
+<path d="M550 185 C612 185 612 468 552 468" class="ln ln-d s-warm" marker-end="url(#f175-warm)" style="stroke-width:2"/>
+<path d="M550 258 C596 258 596 482 552 482" class="ln ln-d s-warm" marker-end="url(#f175-warm)" style="stroke-width:2"/>
+<text x="560" y="552" class="t t-xs k-warm">en rojo: dependencias olvidadas</text>
+<text x="640" y="34" class="t t-b">Flujos que lo usan</text>
+<text x="660" y="56" text-anchor="middle" class="t t-xs t-b">Alta</text>
+<line x1="660" y1="66" x2="660" y2="500" class="vida"/>
+<text x="714" y="56" text-anchor="middle" class="t t-xs t-b">Cambio</text>
+<line x1="714" y1="66" x2="714" y2="500" class="vida"/>
+<text x="768" y="56" text-anchor="middle" class="t t-xs t-b">Corte</text>
+<line x1="768" y1="66" x2="768" y2="500" class="vida"/>
+<text x="822" y="56" text-anchor="middle" class="t t-xs t-b">Reconex.</text>
+<line x1="822" y1="66" x2="822" y2="500" class="vida"/>
+<text x="876" y="56" text-anchor="middle" class="t t-xs t-b">Baja</text>
+<line x1="876" y1="66" x2="876" y2="500" class="vida"/>
+<text x="930" y="56" text-anchor="middle" class="t t-xs t-b">Falla</text>
+<line x1="930" y1="66" x2="930" y2="500" class="vida"/>
+<line x1="630" y1="90" x2="960" y2="90" class="vida"/>
+<circle cx="660" cy="90" r="8" class="c-red"/>
+<circle cx="876" cy="90" r="8" class="c-red"/>
+<circle cx="930" cy="90" r="8" class="c-red"/>
+<line x1="630" y1="175" x2="960" y2="175" class="vida"/>
+<circle cx="660" cy="175" r="8" class="c-red"/>
+<circle cx="714" cy="175" r="8" class="c-red"/>
+<circle cx="876" cy="175" r="8" class="c-red"/>
+<line x1="630" y1="252" x2="960" y2="252" class="vida"/>
+<circle cx="660" cy="252" r="8" class="c-red"/>
+<circle cx="714" cy="252" r="8" class="c-red"/>
+<circle cx="768" cy="252" r="8" class="c-red"/>
+<circle cx="822" cy="252" r="8" class="c-red"/>
+<circle cx="876" cy="252" r="8" class="c-red"/>
+<line x1="630" y1="320" x2="960" y2="320" class="vida"/>
+<circle cx="660" cy="320" r="8" class="c-red"/>
+<circle cx="714" cy="320" r="8" class="c-red"/>
+<circle cx="768" cy="320" r="8" class="c-red"/>
+<circle cx="822" cy="320" r="8" class="c-red"/>
+<circle cx="876" cy="320" r="8" class="c-red"/>
+<line x1="630" y1="376" x2="960" y2="376" class="vida"/>
+<circle cx="660" cy="376" r="8" class="c-red"/>
+<circle cx="714" cy="376" r="8" class="c-red"/>
+<circle cx="768" cy="376" r="8" class="c-red"/>
+<circle cx="822" cy="376" r="8" class="c-red"/>
+<circle cx="876" cy="376" r="8" class="c-red"/>
+<circle cx="930" cy="376" r="8" class="c-red"/>
+<line x1="630" y1="478" x2="960" y2="478" class="vida"/>
+<circle cx="660" cy="478" r="8" class="c-red"/>
+<circle cx="714" cy="478" r="8" class="c-red"/>
+<line x1="30" y1="588" x2="70" y2="588" class="ln"/>
+<text x="78" y="592" class="t t-s">aloja</text>
+<line x1="150" y1="588" x2="190" y2="588" class="ln ln-d" marker-end="url(#f175-muted)"/>
+<text x="198" y="592" class="t t-s">depende de</text>
+<rect x="300" y="578" width="30" height="20" rx="4" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="338" y="592" class="t t-s">punto único de falla</text>
+<circle cx="500" cy="588" r="7" class="c-red"/>
+<text x="514" y="592" class="t t-s">el flujo usa el sistema</text>
+</svg></div><figcaption><b>La CMDB de Fibra Ejemplo como grafo de dependencias.</b> Tres columnas. A la izquierda, doce servidores en dos salas: <code>srv-crm-1</code>, <code>db-ventas-1</code>, dos de pedidos, dos del gestor de órdenes, <code>srv-orq-1</code>, <code>radius-1</code>, <code>radius-2</code> y tres nodos del bus. En el medio, seis sistemas del mapa con el color de su capa: CRM, pedido, órdenes, orquestador, RADIUS y bus de eventos. A la derecha, seis flujos: alta, cambio de plan, corte, reconexión, baja y falla por reclamo. Las líneas continuas unen cada servidor con el sistema que aloja; las discontinuas, cada sistema con los que depende; las de puntos, cada sistema con los flujos que lo usan. Los tres servidores que son punto único de falla (<code>srv-crm-1</code>, <code>db-ventas-1</code> y <code>srv-orq-1</code>) van marcados. Dos relaciones van en rojo: las que se olvidaron registrar (el pedido y el gestor de órdenes dependen del bus).</figcaption></figure><div class="prose"><p>Con ese grafo, la pregunta «¿qué pasa si apago este servidor?» deja de ser una conversación y pasa a ser un cálculo: se recorren las relaciones desde el servidor hasta los sistemas, de los sistemas a los flujos y de los flujos a los clientes. Es el <b>análisis de impacto</b> que la práctica de cambios necesita antes de autorizar. Y tiene una trampa: <b>vale lo que valen las relaciones registradas</b>. Una dependencia que nadie anotó no aparece en el análisis, y el cambio «sin impacto» deja a medio operador sin servicio.</p></div><div class="lab" id="17-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La CMDB de Fibra Ejemplo</h3></div><p class="hint">Apaga uno o varios servidores y mira, en el grafo y en el mapa, qué sistemas caen, cuáles se quedan sin respaldo, qué flujos se cortan y qué clientes lo notan. Después registra las dependencias olvidadas y repite: el mismo apagado cambia de impacto.</p><style>
+[id="17-lab-2"] .a17b-svg{max-width:820px;margin:0 auto}
+[id="17-lab-2"] .a17b-srv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
+[id="17-lab-2"] .a17b-srv label{display:flex;align-items:center;gap:6px;font:500 .85rem var(--f-mono);border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:var(--card);cursor:pointer}
+[id="17-lab-2"] .a17b-srv label.off{border-color:var(--warm);background:var(--warm-soft)}
+[id="17-lab-2"] .a17b-srv input{accent-color:var(--warm)}
+[id="17-lab-2"] .a17b-g{overflow-x:auto}
+[id="17-lab-2"] .a17b-svg{width:100%;min-width:520px;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="17-lab-2"] .a17b-svg .sv{fill:var(--card);stroke:var(--line);stroke-width:1.3}
+[id="17-lab-2"] .a17b-svg .sv.off{fill:var(--warm-soft);stroke:var(--warm);stroke-dasharray:4 3}
+[id="17-lab-2"] .a17b-svg .sy{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+[id="17-lab-2"] .a17b-svg .sy.deg{fill:var(--accent-soft);stroke:var(--accent)}
+[id="17-lab-2"] .a17b-svg .sy.cae{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2.5}
+[id="17-lab-2"] .a17b-svg .tx{fill:var(--ink);font-size:12px}
+[id="17-lab-2"] .a17b-svg .tm{fill:var(--ink);font:11px var(--f-mono)}
+[id="17-lab-2"] .a17b-svg .tb{fill:var(--ink);font-size:13px;font-weight:700}
+[id="17-lab-2"] .a17b-svg .es{fill:var(--muted);font-size:11px}
+[id="17-lab-2"] .a17b-svg .ln{stroke:var(--line);stroke-width:1.4;fill:none}
+[id="17-lab-2"] .a17b-svg .ln.off{stroke:var(--warm);stroke-dasharray:4 3}
+[id="17-lab-2"] .a17b-svg .dep{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+[id="17-lab-2"] .a17b-svg .dep.olv{stroke:var(--warm);stroke-width:2}
+[id="17-lab-2"] .a17b-svg .dep.oculta{opacity:.18}
+[id="17-lab-2"] .a17b-svg .fl{fill:var(--muted)}
+[id="17-lab-2"] .a17b-mapa{min-width:0}
+[id="17-lab-2"] .readout ul{margin:2px 0 6px;padding-left:18px}
+</style>
+<p class="hint">Marca los servidores que se apagan:</p>
+<div class="a17b-srv"></div>
+<div class="btns">
+  <button type="button" id="a17b-olv" aria-pressed="false">Registrar las dependencias olvidadas</button>
+  <button type="button" id="a17b-rad">Apagar los dos RADIUS</button>
+  <button type="button" id="a17b-cero">Encender todo</button>
+</div>
+<div class="a17b-g"><svg class="a17b-svg" viewBox="0 0 640 400" role="img" aria-label="Grafo de la CMDB: servidores a la izquierda, sistemas a la derecha"></svg></div>
+<div class="readout texto" aria-live="polite"></div>
+<div class="a17b-mapa"></div>
+<p class="hint">El mapa tacha los sistemas que cayeron. El impacto en los flujos sale de las reglas del mapa: si cae quien recibe una API, el flujo se corta; si recibe un evento, el aviso queda en cola.</p>
+<script src="mapa/mapa.js"></script></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una CMDB en un archivo YAML y el análisis de impacto</h3></div><p>El curso trae una CMDB mínima de Fibra Ejemplo en un archivo <b>YAML</b> (<i>YAML Ain't Markup Language</i>, un formato de texto para datos que se lee como una lista con sangrías) y un programa en Python que calcula el impacto de apagar servidores. Está en la carpeta <code>cap17</code> del <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>. Descomprime el archivo, entra a esa carpeta y crea un entorno virtual con la única biblioteca que usa, PyYAML.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd arquitectura-ejemplo\cap17</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv venv-cmdb</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-cmdb\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py --lista</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py radius-1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py radius-1 radius-2</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py db-ventas-1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py bus-1 bus-2</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py --todos</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd arquitectura-ejemplo/cap17</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv venv-cmdb</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source venv-cmdb/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py --lista</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py radius-1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py radius-1 radius-2</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py db-ventas-1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py bus-1 bus-2</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python impacto.py --todos</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>cmdb.yaml</code> con un editor de texto. Cada sistema dice en qué servidores corre, cuántos necesita encendidos (<code>minimo</code>), qué otros servidores necesita (<code>necesita</code>) y de qué sistemas depende (<code>depende_de</code>).</span></li><li><span>Corre los comandos y anota qué sistemas y flujos aparecen en cada caso.</span></li><li><span>Busca en el archivo las dos líneas marcadas con «¿Falta algo?». Agrega <code>bus</code> a <code>depende_de</code> del pedido (queda <code>[crm, bus]</code>) y del gestor de órdenes (queda <code>[bus]</code>), guarda y vuelve a correr <code>python impacto.py bus-1 bus-2</code>.</span></li><li><span>Agrega un sistema más del mapa, por ejemplo el ACS, con un servidor <code>srv-acs-1</code>, y súmalo al flujo <code>alta</code>. Corre <code>python impacto.py --todos</code> otra vez.</span></li></ol><p><b>Qué observar:</b> apagar <code>radius-1</code> no tumba nada, pero el informe avisa que RADIUS se quedó sin margen; apagar <code>db-ventas-1</code>, una base que nadie mira, tumba el CRM y el pedido a la vez. Antes de corregir las dependencias, perder dos nodos del bus parece cortar solo el alta y el cambio de plan; después, caen el pedido y el gestor de órdenes, y se cortan cinco flujos de seis. El análisis no se equivocó: hizo la cuenta con lo que estaba registrado. Lo mismo hacen, con interfaz, base de datos y descubrimiento automático, CMDB de código abierto como <a href="https://i-doit.com/" target="_blank" rel="noopener">i-doit</a> y <a href="https://glpi-project.org/" target="_blank" rel="noopener">GLPI</a>.</p></div></section>
+<section><h2>COBIT: el gobierno de la tecnología</h2><div class="prose"><p>ITIL dice cómo hacer el trabajo; no dice quién responde ante el directorio ni cómo se sabe si la tecnología cumple lo que la empresa espera. Eso es <b>gobierno</b>, y su marco de referencia es <b>COBIT</b> (antes <i>Control Objectives for Information and Related Technologies</i>, objetivos de control para la información y las tecnologías relacionadas), de <b>ISACA</b>, la asociación internacional de auditoría y gobierno de sistemas.</p><p>COBIT separa dos niveles que en una empresa chica suelen confundirse:</p><ul><li><b>Gobierno</b> (<i>governance</i>): el directorio <b>evalúa</b> las opciones, <b>dirige</b> la gestión y <b>monitorea</b> los resultados. Es un solo dominio, EDM (<i>Evaluate, Direct and Monitor</i>, evaluar, dirigir y monitorear).</li><li><b>Gestión</b> (<i>management</i>): la gerencia <b>planifica</b>, <b>construye</b>, <b>opera</b> y <b>monitorea</b> dentro de lo que el gobierno fijó. Son cuatro dominios: APO (<i>Align, Plan and Organize</i>, alinear, planificar y organizar), BAI (<i>Build, Acquire and Implement</i>, construir, adquirir e implementar), DSS (<i>Deliver, Service and Support</i>, entregar, dar servicio y soporte) y MEA (<i>Monitor, Evaluate and Assess</i>, monitorear, evaluar y valorar).</li></ul><p>En <b>COBIT 2019</b>, la versión que se usó hasta 2026, esos cinco dominios suman <b>40 objetivos de gobierno y gestión</b>: 5 de gobierno y 35 de gestión. Cada objetivo tiene un propósito, prácticas, métricas y una tabla de <b>responsabilidades</b> que dice quién es responsable de hacer, quién responde, a quién se consulta y a quién se informa: la matriz <b>RACI</b> (<i>Responsible, Accountable, Consulted, Informed</i>). Entre los objetivos están la gestión de la arquitectura empresarial (APO03), de los cambios de tecnología (BAI06), de la configuración (BAI10), de las solicitudes e incidentes (DSS02), de los problemas (DSS03) y de la continuidad (DSS04). A fines de octubre de 2026, ISACA publicó <b>COBIT 7</b>, que actualiza esos objetivos (más actividades por objetivo, un modelo de evaluación nuevo, escenarios de riesgo de inteligencia artificial) y mantiene la separación entre gobierno y gestión.</p></div><figure class="fig fig-esquema" id="17-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:820px" aria-label="COBIT en Fibra Ejemplo. Arriba, el dominio de gobierno EDM, evaluar, dirigir y monitorear, con 5 objetivos, en manos del directorio. Una flecha baja con la palabra dirige y otra sube con la palabra informa. Debajo, los cuatro dominios de gestión de COBIT 2019 con su cantidad de objetivos y un ejemplo: APO, alinear, planificar y organizar, 14 objetivos, con APO03 la arquitectura empresarial de Silvana; BAI, construir, adquirir e implementar, 11 objetivos, con BAI06 los cambios como el firmware de la marca A; DSS, entregar, dar servicio y soporte, 6 objetivos, con DSS02 los incidentes en los tickets; MEA, monitorear, evaluar y valorar, 4 objetivos, con la auditoría. A la derecha, la matriz RACI del objetivo BAI06 para el cambio de firmware: Fernando responde (A), el equipo de gestión remota lo hace (R), Silvana y el NOC son consultados (C) y Contacto Uno es informado (I). Al pie: COBIT 7, de octubre de 2026, actualiza los objetivos y mantiene separados gobierno y gestión.">
+<defs><marker id="f176-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="20" y="20" width="620" height="70" rx="10" class="d-sis"/>
+<text x="40" y="48" class="t t-b">EDM · Evaluar, dirigir y monitorear</text>
+<text x="40" y="72" class="t t-s">Gobierno · 5 objetivos · el directorio</text>
+<line x1="250" y1="92" x2="250" y2="126" class="ln" marker-end="url(#f176-muted)"/>
+<text x="258" y="114" class="t t-s t-m">dirige</text>
+<line x1="400" y1="126" x2="400" y2="94" class="ln" marker-end="url(#f176-muted)"/>
+<text x="408" y="114" class="t t-s t-m">informa</text>
+<rect x="20" y="130" width="149" height="230" rx="10" class="c-red"/>
+<text x="34" y="158" class="t t-b" style="font-size:18px">APO</text>
+<text x="34" y="182" class="t t-s">Alinear, planificar</text>
+<text x="34" y="197" class="t t-s">y organizar</text>
+<text x="34" y="230" class="t t-b">14 objetivos</text>
+<line x1="34" y1="246" x2="155" y2="246" class="vida"/>
+<text x="34" y="268" class="t t-xs t-m">Ejemplo:</text>
+<text x="34" y="286" class="t t-s">APO03: arquitectura</text>
+<text x="34" y="301" class="t t-s">empresarial (Silvana)</text>
+<rect x="177" y="130" width="149" height="230" rx="10" class="c-red" style="stroke-width:2.5"/>
+<text x="191" y="158" class="t t-b" style="font-size:18px">BAI</text>
+<text x="191" y="182" class="t t-s">Construir, adquirir</text>
+<text x="191" y="197" class="t t-s">e implementar</text>
+<text x="191" y="230" class="t t-b">11 objetivos</text>
+<line x1="191" y1="246" x2="312" y2="246" class="vida"/>
+<text x="191" y="268" class="t t-xs t-m">Ejemplo:</text>
+<text x="191" y="286" class="t t-s">BAI06: cambios</text>
+<text x="191" y="301" class="t t-s">(firmware marca A)</text>
+<rect x="334" y="130" width="149" height="230" rx="10" class="c-red"/>
+<text x="348" y="158" class="t t-b" style="font-size:18px">DSS</text>
+<text x="348" y="182" class="t t-s">Entregar, dar servicio</text>
+<text x="348" y="197" class="t t-s">y soporte</text>
+<text x="348" y="230" class="t t-b">6 objetivos</text>
+<line x1="348" y1="246" x2="469" y2="246" class="vida"/>
+<text x="348" y="268" class="t t-xs t-m">Ejemplo:</text>
+<text x="348" y="286" class="t t-s">DSS02: incidentes</text>
+<text x="348" y="301" class="t t-s">(tickets)</text>
+<rect x="491" y="130" width="149" height="230" rx="10" class="c-red"/>
+<text x="505" y="158" class="t t-b" style="font-size:18px">MEA</text>
+<text x="505" y="182" class="t t-s">Monitorear, evaluar</text>
+<text x="505" y="197" class="t t-s">y valorar</text>
+<text x="505" y="230" class="t t-b">4 objetivos</text>
+<line x1="505" y1="246" x2="626" y2="246" class="vida"/>
+<text x="505" y="268" class="t t-xs t-m">Ejemplo:</text>
+<text x="505" y="286" class="t t-s">Auditoría interna</text>
+<text x="505" y="301" class="t t-s">y externa</text>
+<text x="330" y="386" text-anchor="middle" class="t t-b k-red">Gestión · 35 objetivos · la gerencia</text>
+<rect x="670" y="20" width="290" height="380" rx="10" class="caja"/>
+<text x="686" y="46" class="t t-b">RACI de BAI06</text>
+<text x="686" y="64" class="t t-s t-m">cambio de firmware de ONT</text>
+<line x1="686" y1="80" x2="944" y2="80" class="vida"/>
+<text x="686" y="102" class="t t-b">Fernando</text>
+<text x="686" y="119" class="t t-xs t-m">gerente de tecnología</text>
+<circle cx="918" cy="104" r="16" class="d-sis"/>
+<text x="918" y="109" text-anchor="middle" class="t t-b">A</text>
+<line x1="686" y1="134" x2="944" y2="134" class="vida"/>
+<text x="686" y="156" class="t t-b">Gestión remota</text>
+<text x="686" y="173" class="t t-xs t-m">el equipo que lo hace</text>
+<circle cx="918" cy="158" r="16" class="c-red"/>
+<text x="918" y="163" text-anchor="middle" class="t t-b">R</text>
+<line x1="686" y1="188" x2="944" y2="188" class="vida"/>
+<text x="686" y="210" class="t t-b">Silvana</text>
+<text x="686" y="227" class="t t-xs t-m">arquitecta de sistemas</text>
+<circle cx="918" cy="212" r="16" class="caja"/>
+<text x="918" y="217" text-anchor="middle" class="t t-b">C</text>
+<line x1="686" y1="242" x2="944" y2="242" class="vida"/>
+<text x="686" y="264" class="t t-b">NOC</text>
+<text x="686" y="281" class="t t-xs t-m">Beatriz, jefa de turno</text>
+<circle cx="918" cy="266" r="16" class="caja"/>
+<text x="918" y="271" text-anchor="middle" class="t t-b">C</text>
+<line x1="686" y1="296" x2="944" y2="296" class="vida"/>
+<text x="686" y="318" class="t t-b">Contacto Uno</text>
+<text x="686" y="335" class="t t-xs t-m">Mónica, supervisora</text>
+<circle cx="918" cy="320" r="16" class="caja"/>
+<text x="918" y="325" text-anchor="middle" class="t t-b">I</text>
+<text x="686" y="386" class="t t-xs t-m">R hace · A responde · C se consulta · I se informa</text>
+<text x="490" y="440" text-anchor="middle" class="t t-s t-m">COBIT 7 (octubre de 2026) actualiza los objetivos y mantiene separados gobierno y gestión</text>
+</svg></div><figcaption><b>COBIT en Fibra Ejemplo: dominios y responsables.</b> Arriba, el dominio de gobierno, EDM, con sus 5 objetivos, en manos del directorio. Debajo, los cuatro dominios de gestión con su cantidad de objetivos en COBIT 2019: APO (14), BAI (11), DSS (6) y MEA (4). En cada dominio, un ejemplo de Fibra Ejemplo: APO03, la arquitectura empresarial de Silvana; BAI06, los cambios como el firmware de la marca A; DSS02, los incidentes en los tickets; MEA, la auditoría. A la derecha, la matriz RACI del objetivo BAI06 para el cambio de firmware: Fernando responde (A), el equipo de gestión remota hace (R), Silvana y el NOC son consultados (C) y Contacto Uno es informado (I).</figcaption></figure><div class="prose"><p>Lo útil de COBIT para un operador no es implantarlo entero, sino dos cosas concretas: <b>la lista de objetivos como lista de control</b> («¿tenemos a alguien a cargo de la continuidad?, ¿quién decide la arquitectura?») y <b>la matriz RACI como herramienta para cada sistema del mapa</b>. Un sistema sin una A (alguien que responde) es un sistema sin dueño, y el capítulo 18 muestra que eso es deuda de arquitectura.</p></div></section>
+<section><h2>Las normas ISO que piden los clientes y los reguladores</h2><div class="prose"><p>COBIT e ITIL son marcos: se adoptan en la medida que sirven. Las normas <b>ISO</b> (<i>International Organization for Standardization</i>, Organización Internacional de Normalización), en cambio, tienen <b>requisitos</b> que un organismo externo verifica y, si se cumplen, <b>certifica</b>. Un operador las busca porque se las piden: un banco que contrata un enlace dedicado, una licitación del Estado, un regulador. Las tres que más aparecen son estas:</p><ul><li><b>ISO/IEC 20000-1</b> (edición vigente de 2018): los requisitos de un <b>sistema de gestión de servicios</b> (<i>service management system</i>, SMS). Es la versión certificable de la gestión de servicios que describe ITIL: pide un catálogo de servicios, acuerdos de nivel de servicio, gestión de incidentes, problemas, cambios y configuración, y mejora continua, todo con evidencia.</li><li><b>ISO/IEC 27001</b> (edición vigente de 2022): los requisitos de un <b>sistema de gestión de seguridad de la información</b> (<i>information security management system</i>, SGSI). Pide evaluar los riesgos y tratarlos con controles. Su anexo A trae <b>93 controles</b> en cuatro temas: organizacionales (37), de personas (8), físicos (14) y tecnológicos (34). El documento clave es la <b>declaración de aplicabilidad</b> (<i>statement of applicability</i>, SoA): qué controles se aplican, cuáles no y por qué.</li><li><b>ISO 22301</b> (edición vigente de 2019): los requisitos de un <b>sistema de gestión de continuidad del negocio</b>. Su pieza central es el <b>análisis de impacto en el negocio</b> (<i>business impact analysis</i>, BIA): qué actividades son críticas, cuánto tiempo pueden estar detenidas y cuántos datos se pueden perder, con dos números que la continuidad usa siempre: el <b>RTO</b> (<i>recovery time objective</i>, tiempo objetivo de recuperación) y el <b>RPO</b> (<i>recovery point objective</i>, punto objetivo de recuperación).</li></ul><p>Para Fibra Ejemplo, el BIA es una tabla que el mapa ayuda a llenar. Si se cae el RADIUS, las casas que se reinician se quedan sin Internet: RTO de minutos, y por eso hay <code>radius-1</code> y <code>radius-2</code>. Si se cae el lago de datos, nadie lo nota hasta el informe del lunes: RTO de días. Si se cae la facturación el día del ciclo, se atrasan los cobros: RTO de horas, RPO cercano a cero.</p></div></section>
+<section><h2>NIST CSF y la ciberseguridad sobre el mapa</h2><div class="prose"><p>El <b>NIST</b> (<i>National Institute of Standards and Technology</i>, Instituto Nacional de Estándares y Tecnología de los Estados Unidos) publica el <b>CSF</b> (<i>Cybersecurity Framework</i>, marco de ciberseguridad), cuya versión <b>2.0</b> salió en febrero de 2024. Es gratuito, no se certifica y se usa en todo el mundo como un lenguaje común para hablar de ciberseguridad con la dirección. Organiza los resultados esperados en <b>seis funciones</b>, que se trabajan a la vez y no en orden:</p><ul><li><b>Gobernar</b> (<i>Govern</i>, nueva en la versión 2.0): la estrategia, los roles, las políticas y la gestión del riesgo, incluida la cadena de proveedores.</li><li><b>Identificar</b> (<i>Identify</i>): saber qué activos hay y qué riesgos corren. Aquí entra la CMDB.</li><li><b>Proteger</b> (<i>Protect</i>): accesos, capacitación, cifrado, copias de respaldo. Aquí entra el sistema de identidad.</li><li><b>Detectar</b> (<i>Detect</i>): vigilar para notar un ataque o una anomalía. Aquí entran la observabilidad y el NMS.</li><li><b>Responder</b> (<i>Respond</i>): actuar ante un incidente. Aquí entran los tickets y los procedimientos.</li><li><b>Recuperar</b> (<i>Recover</i>): volver a operar. Aquí entra la continuidad.</li></ul><p>Las seis funciones se dividen en 22 categorías y 106 subcategorías. Leídas sobre el mapa de Fibra Ejemplo, se vuelven una pregunta por sistema: ¿quién es el dueño de su seguridad?, ¿está en la CMDB?, ¿sus usuarios entran por el sistema de identidad?, ¿lo vigila alguien?, ¿tiene un procedimiento si lo atacan?, ¿se probó su recuperación? La seguridad a fondo (ataques, defensas y respuesta) está en el curso de <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>, y su aplicación a un operador, en el capítulo 32 de <a href="https://aaramirez.github.io/telco/32-seguridad-en-un-telco.html" target="_blank" rel="noopener">Cómo funciona un telco</a>.</p></div><div class="lab" id="17-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mapa de controles</h3></div><p class="hint">Cruza los sistemas del mapa con las seis funciones del NIST CSF o con los cuatro temas de los controles de ISO/IEC 27001 y mira qué sistemas tienen cada resultado cubierto. Busca los que no tienen dueño de seguridad, asígnales uno y mira cómo cambia la cobertura en la tabla y en el mapa.</p><style>
+[id="17-lab-3"] .opciones{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+[id="17-lab-3"] .a17c-tw{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+[id="17-lab-3"] table{border-collapse:collapse;width:100%;font-size:.86rem}
+[id="17-lab-3"] th,[id="17-lab-3"] td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+[id="17-lab-3"] th{position:sticky;top:0;background:var(--card);z-index:1}
+[id="17-lab-3"] th button{font-size:.78rem;padding:3px 6px}
+[id="17-lab-3"] td.a17c-n{text-align:left;font-weight:600}
+[id="17-lab-3"] td.a17c-d{text-align:left;font-size:.8rem;color:var(--muted);white-space:normal;min-width:130px}
+[id="17-lab-3"] .a17c-si{color:var(--good);font-weight:700}
+[id="17-lab-3"] .a17c-no{color:var(--warm);font-weight:700}
+[id="17-lab-3"] .a17c-na{color:var(--muted)}
+[id="17-lab-3"] tr.a17c-sin td{background:var(--warm-soft)}
+[id="17-lab-3"] .a17c-capa{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+[id="17-lab-3"] .a17c-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Mirar con
+    <select id="a17c-lente">
+      <option value="nist">NIST CSF 2.0: las seis funciones</option>
+      <option value="iso">ISO/IEC 27001: los cuatro temas de controles</option>
+    </select></label>
+  <label>Resaltar en el mapa
+    <select id="a17c-res">
+      <option value="sin">Los sistemas sin dueño de seguridad</option>
+      <option value="hueco">Los sistemas con algún hueco</option>
+    </select></label>
+</div>
+<div class="a17c-tw"><table><thead></thead><tbody></tbody></table></div>
+<div class="readout texto" aria-live="polite"></div>
+<div class="a17c-mapa"></div>
+<p class="hint">Toca el encabezado de una columna para resaltar en el mapa los sistemas a los que les falta ese resultado. Los datos de cobertura son un ejemplo armado con las relaciones del mapa: quien habla con la identidad tiene accesos gestionados, quien habla con el NMS, la observabilidad o el bus está vigilado y quien habla con los tickets tiene a dónde escalar un incidente.</p>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Certificarse sin burocracia</h2><div class="prose"><p>Los tres marcos de procesos y las tres normas parecen montañas de papeles. No tienen por qué serlo, si se aprovecha que <b>casi todo lo que piden ya lo producen los sistemas del mapa</b>. Un cambio de firmware, por ejemplo, tiene que dejar la misma evidencia para ITIL, para la ISO/IEC 20000 y para el control de cambios de la ISO/IEC 27001. Si el ACS y los tickets la registran solos, nadie tiene que escribirla.</p></div><div class="lab" id="17-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un cambio en la red, tres marcos</h3></div><p class="hint">Sigue paso a paso un cambio de firmware de ONT y mira qué registro pide ITIL (la práctica de cambios), qué proceso de eTOM se activa (aseguramiento y aprovisionamiento) y qué control de ISO/IEC 27001 se cumple. Cambia el alcance (una ONT de prueba, toda la flota o una vulnerabilidad urgente) y mira cómo cambia la autorización.</p><style>
+[id="17-lab-1"] .opciones label{grid-column:1/-1}
+[id="17-lab-1"] .a17a-pasos{display:flex;flex-wrap:wrap;gap:6px}
+[id="17-lab-1"] .a17a-pasos button{min-width:0}
+[id="17-lab-1"] .a17a-pasos button.hecho{background:var(--good-soft);border-color:var(--good)}
+[id="17-lab-1"] .a17a-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+[id="17-lab-1"] .a17a-col{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:6px;align-content:start}
+[id="17-lab-1"] .a17a-col h4{margin:0;font:700 .78rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+[id="17-lab-1"] .a17a-col p{margin:0;font-size:.95rem}
+[id="17-lab-1"] .a17a-itil{border-top:4px solid var(--c-red)}
+[id="17-lab-1"] .a17a-itil h4{color:var(--c-red)}
+[id="17-lab-1"] .a17a-etom{border-top:4px solid var(--d-sis)}
+[id="17-lab-1"] .a17a-etom h4{color:var(--d-sis)}
+[id="17-lab-1"] .a17a-iso{border-top:4px solid var(--c-apl)}
+[id="17-lab-1"] .a17a-iso h4{color:var(--c-apl)}
+[id="17-lab-1"] .a17a-tit{font:700 1.02rem var(--f-display);margin:0}
+[id="17-lab-1"] .a17a-reg{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:.92rem}
+[id="17-lab-1"] .a17a-reg li::before{content:"○ ";color:var(--muted)}
+[id="17-lab-1"] .a17a-reg li.si::before{content:"● ";color:var(--good)}
+[id="17-lab-1"] .a17a-reg li.na{color:var(--muted)}
+[id="17-lab-1"] .a17a-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Alcance del cambio de firmware
+    <select id="a17a-alc">
+      <option value="flota">Toda la flota de ONT de la marca A, en lotes (cambio normal)</option>
+      <option value="prueba">Una ONT de prueba en el laboratorio (cambio estándar)</option>
+      <option value="urgente">Una vulnerabilidad crítica en el firmware (cambio de emergencia)</option>
+    </select></label>
+</div>
+<div class="a17a-pasos" role="group" aria-label="Pasos del cambio"></div>
+<p class="a17a-tit" aria-live="polite"></p>
+<div class="a17a-cols">
+  <div class="a17a-col a17a-itil"><h4>ITIL · práctica de cambios</h4><p data-c="itil"></p></div>
+  <div class="a17a-col a17a-etom"><h4>eTOM · proceso que se activa</h4><p data-c="etom"></p></div>
+  <div class="a17a-col a17a-iso"><h4>ISO/IEC 27001 · control</h4><p data-c="iso"></p></div>
+</div>
+<div class="btns">
+  <button type="button" id="a17a-ant">← Paso anterior</button>
+  <button type="button" id="a17a-sig" class="primary">Paso siguiente →</button>
+</div>
+<div class="readout texto" aria-live="polite"></div>
+<div class="a17a-mapa"></div>
+<p class="hint">En el mapa se encienden los sistemas que trabajan en el paso elegido. Los números de los controles son los del anexo A de la ISO/IEC 27001:2022.</p>
+<script src="mapa/mapa.js"></script></div><figure class="fig fig-comparacion" id="17-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:820px" aria-label="Qué pide cada marco y qué sistema del mapa lo deja registrado. ISO/IEC 20000-1 pide catálogo y acuerdos de servicio, incidentes, problemas, cambios, configuración y mejora: lo registran los tickets, la CMDB y el catálogo. ISO/IEC 27001 pide la evaluación de riesgos, la declaración de aplicabilidad y 93 controles como accesos, registros, cambios y respaldo: lo registran la identidad, la observabilidad, los tickets y la CMDB. ISO 22301 pide el análisis de impacto en el negocio, el RTO y el RPO, los planes y sus pruebas: lo apoyan la CMDB, el NMS y los tickets. NIST CSF 2.0 pide resultados en seis funciones: la CMDB para identificar, la identidad para proteger, la observabilidad y el NMS para detectar y los tickets para responder. Al pie, para todas: el lago de datos arma los informes de la auditoría a partir de las copias, sin planillas.">
+<defs><marker id="f177-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="30" y="32" class="t t-b t-m">Norma o marco</text>
+<text x="246" y="32" class="t t-b t-m">Qué evidencia pide</text>
+<text x="620" y="32" class="t t-b t-m">Quién la deja registrada sola</text>
+<rect x="20" y="46" width="940" height="82" rx="10" class="caja"/>
+<text x="36" y="80" class="t t-b">ISO/IEC 20000-1</text>
+<text x="36" y="100" class="t t-s t-m">gestión de servicios</text>
+<text x="246" y="70" class="t t-s">catálogo y acuerdos de servicio;</text>
+<text x="246" y="87" class="t t-s">incidentes, problemas, cambios,</text>
+<text x="246" y="104" class="t t-s">configuración y mejora</text>
+<line x1="560" y1="87" x2="602" y2="87" class="ln" marker-end="url(#f177-muted)"/>
+<rect x="616" y="74" width="64" height="26" rx="13" class="c-red"/>
+<text x="648.0" y="91.0" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="688" y="74" width="44" height="26" rx="13" class="c-apl"/>
+<text x="710.0" y="91.0" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<rect x="740" y="74" width="71" height="26" rx="13" class="d-sis"/>
+<text x="775.5" y="91.0" text-anchor="middle" class="t t-s t-b">Catálogo</text>
+<rect x="20" y="138" width="940" height="82" rx="10" class="caja"/>
+<text x="36" y="172" class="t t-b">ISO/IEC 27001</text>
+<text x="36" y="192" class="t t-s t-m">seguridad de la información</text>
+<text x="246" y="162" class="t t-s">riesgos y declaración de aplicabilidad;</text>
+<text x="246" y="179" class="t t-s">93 controles: accesos, registros,</text>
+<text x="246" y="196" class="t t-s">cambios, respaldo</text>
+<line x1="560" y1="179" x2="602" y2="179" class="ln" marker-end="url(#f177-muted)"/>
+<rect x="616" y="166" width="77" height="26" rx="13" class="c-apl"/>
+<text x="654.5" y="183.0" text-anchor="middle" class="t t-s t-b">Identidad</text>
+<rect x="701" y="166" width="110" height="26" rx="13" class="c-apl"/>
+<text x="756.0" y="183.0" text-anchor="middle" class="t t-s t-b">Observabilidad</text>
+<rect x="819" y="166" width="64" height="26" rx="13" class="c-red"/>
+<text x="851.0" y="183.0" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="891" y="166" width="44" height="26" rx="13" class="c-apl"/>
+<text x="913.0" y="183.0" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<rect x="20" y="230" width="940" height="82" rx="10" class="caja"/>
+<text x="36" y="264" class="t t-b">ISO 22301</text>
+<text x="36" y="284" class="t t-s t-m">continuidad del negocio</text>
+<text x="246" y="254" class="t t-s">análisis de impacto (BIA);</text>
+<text x="246" y="271" class="t t-s">RTO y RPO de cada actividad;</text>
+<text x="246" y="288" class="t t-s">planes y pruebas</text>
+<line x1="560" y1="271" x2="602" y2="271" class="ln" marker-end="url(#f177-muted)"/>
+<rect x="616" y="258" width="44" height="26" rx="13" class="c-apl"/>
+<text x="638.0" y="275.0" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<rect x="668" y="258" width="38" height="26" rx="13" class="c-red"/>
+<text x="687.0" y="275.0" text-anchor="middle" class="t t-s t-b">NMS</text>
+<rect x="714" y="258" width="64" height="26" rx="13" class="c-red"/>
+<text x="746.0" y="275.0" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="20" y="322" width="940" height="82" rx="10" class="caja"/>
+<text x="36" y="356" class="t t-b">NIST CSF 2.0</text>
+<text x="36" y="376" class="t t-s t-m">ciberseguridad</text>
+<text x="246" y="346" class="t t-s">resultados en seis funciones:</text>
+<text x="246" y="363" class="t t-s">gobernar, identificar, proteger,</text>
+<text x="246" y="380" class="t t-s">detectar, responder, recuperar</text>
+<line x1="560" y1="363" x2="602" y2="363" class="ln" marker-end="url(#f177-muted)"/>
+<rect x="616" y="350" width="44" height="26" rx="13" class="c-apl"/>
+<text x="638.0" y="367.0" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<rect x="668" y="350" width="77" height="26" rx="13" class="c-apl"/>
+<text x="706.5" y="367.0" text-anchor="middle" class="t t-s t-b">Identidad</text>
+<rect x="753" y="350" width="110" height="26" rx="13" class="c-apl"/>
+<text x="808.0" y="367.0" text-anchor="middle" class="t t-s t-b">Observabilidad</text>
+<rect x="871" y="350" width="64" height="26" rx="13" class="c-red"/>
+<text x="903.0" y="367.0" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="20" y="420" width="940" height="40" rx="10" class="c-enl"/>
+<text x="490" y="445" text-anchor="middle" class="t t-b">Para todas: el lago de datos arma los informes de la auditoría a partir de las copias, sin planillas</text>
+</svg></div><figcaption><b>Qué pide cada marco y quién lo produce solo.</b> Una tabla de cuatro filas: ISO/IEC 20000-1 (catálogo, acuerdos de servicio, incidentes, cambios), ISO/IEC 27001 (riesgos, declaración de aplicabilidad, 93 controles), ISO 22301 (análisis de impacto, RTO y RPO, pruebas del plan) y NIST CSF 2.0 (seis funciones con sus resultados). En cada fila, la evidencia que pide y, con una flecha, el sistema del mapa que la deja registrada sin trabajo manual: los tickets (incidentes y cambios), la CMDB (configuración y dependencias), la identidad (altas, bajas y revisión de accesos), la observabilidad y el NMS (registros y alarmas) y el lago de datos (informes para la auditoría).</figcaption></figure><div class="prose"><p>Tres reglas para que la certificación ayude y no estorbe:</p><ol class="steps"><li><span><b>Un registro, varios marcos.</b> El cambio se registra una vez en los tickets, con los campos que piden ITIL, la ISO/IEC 20000 y el control 8.32 de la ISO/IEC 27001 (gestión de cambios). No se lleva una planilla por norma.</span></li><li><span><b>La evidencia la deja el sistema, no la persona.</b> Quién entró al CRM lo registra la identidad; qué se cambió en la OLT lo registra el gestor; qué alarmas hubo lo registra el NMS. La auditoría consulta, no pide capturas de pantalla.</span></li><li><span><b>El alcance, chico y claro.</b> Se certifica primero lo que los clientes piden (por ejemplo, el servicio empresarial y sus sistemas), y se amplía después.</span></li></ol></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región se certificó en ISO/IEC 27001 para vender enlaces a bancos. El primer año, cada control tenía su planilla y una persona del equipo de seguridad dedicaba semanas a juntar capturas de pantalla para la auditoría. El segundo año cambiaron el enfoque: conectaron la gestión de cambios con la CMDB, hicieron que toda alta y baja de usuarios pasara por el sistema de identidad y sacaron del NMS y de los tickets los informes que pedía el auditor. La auditoría se hizo en la mitad del tiempo, y encontraron algo que las planillas escondían: tres sistemas sin dueño de seguridad, entre ellos la mediación, que nadie había incluido en el inventario de activos.</p></div><div class="ml"><b>En la práctica</b><p>Para un operador que empieza: una sola herramienta de tickets con colas para clientes e internas; los cambios de red y de sistemas registrados ahí, con su tipo (estándar, normal, emergencia) y su análisis de impacto; una CMDB que empiece por los sistemas del mapa y sus servidores, aunque sea un archivo versionado como el de la práctica; un dueño (la A de la matriz RACI) para cada sistema; y un BIA de una página con el RTO y el RPO de los diez sistemas más críticos. Con eso, la mayor parte de lo que piden ITIL, COBIT y las tres normas ya tiene de dónde salir.</p></div><div class="prose"><p>Lo que te llevas de este capítulo: <b>los marcos de gestión y las normas no reemplazan la arquitectura: le exigen dueños, registros y controles en cada sistema del mapa.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre un incidente y un problema en ITIL?</summary><p>El incidente es la interrupción del servicio, que hay que resolver rápido (la luz roja de una casa); el problema es la causa de uno o varios incidentes, que hay que eliminar (el firmware que hace caer el Wi-Fi en cien casas).</p></details><details><summary>¿Qué tres tipos de cambio distingue ITIL y en qué se diferencian?</summary><p>Estándar (de bajo riesgo, preautorizado), normal (pasa por una evaluación y una autoridad de cambio) y de emergencia (se autoriza rápido por la urgencia y se documenta después).</p></details><details><summary>¿Por qué la CMDB no es el inventario de red?</summary><p>Porque guarda sistemas, servidores y sus dependencias, que cambian poco y los gestiona la operación de sistemas; el inventario de red guarda puertos, ONT y VLAN, que cambian con cada alta y baja y los gestiona la operación de red.</p></details><details><summary>¿Qué separa COBIT entre gobierno y gestión?</summary><p>El gobierno (el directorio) evalúa, dirige y monitorea; la gestión (la gerencia) planifica, construye, opera y monitorea dentro de lo que el gobierno fijó. En COBIT 2019 son un dominio de gobierno (EDM) y cuatro de gestión (APO, BAI, DSS y MEA).</p></details><details><summary>¿Qué norma certificaría la gestión de servicios de Fibra Ejemplo, cuál su seguridad y cuál su continuidad?</summary><p>ISO/IEC 20000-1, ISO/IEC 27001 e ISO 22301.</p></details><details><summary>¿Qué función agregó el NIST CSF 2.0 y qué cubre?</summary><p>Gobernar: la estrategia, los roles, las políticas y la gestión del riesgo de ciberseguridad, incluida la cadena de proveedores.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un CAB (<i>Change Advisory Board</i>) y por qué ITIL 4 prefiere hablar de «autoridad de cambio»?<small>Pista: busca «ITIL 4 change authority CAB».</small></li><li>¿Qué son los niveles de capacidad de COBIT y cómo se usan para evaluar un proceso?<small>Pista: busca «COBIT capability levels 0 to 5».</small></li><li>¿Qué es la norma ISO/IEC 38500 y qué relación tiene con COBIT?<small>Pista: busca «ISO/IEC 38500 gobierno corporativo de TI».</small></li><li>¿Cómo se descubren automáticamente los elementos de una CMDB y qué protocolos se usan para eso?<small>Pista: busca «CMDB discovery SNMP WMI agentes».</small></li><li>¿Qué son los perfiles (<i>profiles</i>) y los niveles (<i>tiers</i>) del NIST CSF 2.0?<small>Pista: busca en el documento del CSF 2.0 las secciones sobre perfiles y niveles.</small></li><li>¿Qué pide el regulador de telecomunicaciones de tu país sobre continuidad del servicio y notificación de incidentes de seguridad?<small>Pista: busca el reglamento de calidad de servicio o de seguridad de redes de tu regulador.</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1" target="_blank" rel="noopener">ITIL: la certificación y el marco (PeopleCert, inglés) <small>referencia</small></a><a class="vid" href="https://www.isaca.org/resources/cobit" target="_blank" rel="noopener">COBIT (ISACA, inglés) <small>referencia</small></a><a class="vid" href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST Cybersecurity Framework 2.0 (NIST, inglés) <small>norma</small></a><a class="vid" href="https://doi.org/10.6028/NIST.CSWP.29" target="_blank" rel="noopener">The NIST Cybersecurity Framework (CSF) 2.0, el documento (NIST, inglés) <small>norma</small></a><a class="vid" href="https://aaramirez.github.io/telco/32-seguridad-en-un-telco.html" target="_blank" rel="noopener">La seguridad en un telco, capítulo 32 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://i-doit.com/" target="_blank" rel="noopener">i-doit, una CMDB de código abierto (inglés) <small>herramienta</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="17-lab-2"]');
+  var SRV=['srv-crm-1','db-ventas-1','srv-pedido-1','srv-pedido-2','srv-ordenes-1','srv-ordenes-2','srv-orq-1','radius-1','radius-2','bus-1','bus-2','bus-3'];
+  var SIS={crm:{n:'CRM',srv:['srv-crm-1'],min:1,nec:['db-ventas-1'],dep:[]},
+    pedido:{n:'Pedido',srv:['srv-pedido-1','srv-pedido-2'],min:1,nec:['db-ventas-1'],dep:['crm'],olv:['bus']},
+    ordenes:{n:'Órdenes',srv:['srv-ordenes-1','srv-ordenes-2'],min:1,nec:[],dep:[],olv:['bus']},
+    orquestador:{n:'Orquestador',srv:['srv-orq-1'],min:1,nec:[],dep:[]},
+    radius:{n:'RADIUS',srv:['radius-1','radius-2'],min:1,nec:[],dep:[]},
+    bus:{n:'Bus de eventos',srv:['bus-1','bus-2','bus-3'],min:2,nec:[],dep:[]}};
+  var ORDEN=['crm','pedido','ordenes','orquestador','radius','bus'];
+  var CLI={'alta':'Los clientes nuevos que esperan su instalación','falla-reclamo':'Quien llama con una falla: el agente diagnostica a ciegas','falla-alarma':'Los clientes de una zona caída no reciben aviso ni ticket automático','cambio-plan':'Quien pide subir de plan','corte':'Los morosos siguen navegando','reconexion':'Quien pagó y sigue cortado: lo más urgente','traslado':'Quien se muda','baja':'Quien se da de baja y sigue facturado','zona-nueva':'El lanzamiento de un barrio nuevo','copias-al-lago':'Nadie de inmediato: los tableros quedan viejos'};
+  var off=new Set(), olv=false;
+  var caja=raiz.querySelector('.a17b-srv'), svg=raiz.querySelector('.a17b-svg'), out=raiz.querySelector('.readout');
+  SRV.forEach(function(s){var l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+s+'"> '+s;caja.appendChild(l);
+    l.querySelector('input').addEventListener('change',function(e){if(e.target.checked)off.add(s);else off.delete(s);pintar();});});
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a17b-mapa'),{ficha:'breve',conexiones:false,titulo:'Mapa de Fibra Ejemplo con los sistemas caídos según la CMDB'});
+  function analizar(){
+    var cae={},deg={};
+    ORDEN.forEach(function(id){var s=SIS[id],vivos=s.srv.filter(function(x){return !off.has(x);}),f=s.nec.filter(function(x){return off.has(x);});
+      if(f.length)cae[id]='necesita '+f.join(', ');else if(vivos.length<s.min)cae[id]='le quedan '+vivos.length+' de '+s.srv.length+' servidores';else if(vivos.length<s.srv.length)deg[id]='sigue con '+vivos.length+' de '+s.srv.length;});
+    var cambio=true;while(cambio){cambio=false;ORDEN.forEach(function(id){if(cae[id])return;var d=SIS[id].dep.concat(olv&&SIS[id].olv?SIS[id].olv:[]).filter(function(x){return cae[x];});
+      if(d.length){cae[id]='depende de '+d.map(function(x){return SIS[x].n;}).join(', ');delete deg[id];cambio=true;}});}
+    return {cae:cae,deg:deg};
+  }
+  var YS={'crm':40,'pedido':105,'ordenes':170,'orquestador':230,'radius':290,'bus':355};
+  function dibujar(r){
+    var h='<defs><marker id="a17b-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl"/></marker></defs>';
+    var sy={};SRV.forEach(function(s,i){sy[s]=22+i*31;});
+    ORDEN.forEach(function(id){var s=SIS[id];s.srv.concat(s.nec).forEach(function(x){h+='<line x1="160" y1="'+(sy[x]+11)+'" x2="330" y2="'+YS[id]+'" class="ln'+(off.has(x)?' off':'')+'"/>';});});
+    function arco(a,b,cls,dx){return '<path d="M470 '+(YS[a]+6)+' C'+(470+dx)+' '+(YS[a]+6)+' '+(470+dx)+' '+(YS[b]-6)+' 472 '+(YS[b]-6)+'" class="dep '+cls+'" marker-end="url(#a17b-m)"/>';}
+    h+=arco('pedido','crm','',30);
+    h+=arco('pedido','bus','olv'+(olv?'':' oculta'),70);
+    h+=arco('ordenes','bus','olv'+(olv?'':' oculta'),50);
+    SRV.forEach(function(s){h+='<rect x="10" y="'+sy[s]+'" width="150" height="22" rx="5" class="sv'+(off.has(s)?' off':'')+'"/><text x="20" y="'+(sy[s]+15)+'" class="tm">'+s+'</text>';});
+    ORDEN.forEach(function(id){var c=r.cae[id]?' cae':(r.deg[id]?' deg':'');h+='<rect x="330" y="'+(YS[id]-18)+'" width="140" height="36" rx="8" class="sy'+c+'"/><text x="400" y="'+(YS[id]+5)+'" text-anchor="middle" class="tb">'+SIS[id].n+'</text>';
+      h+='<text x="560" y="'+(YS[id]+4)+'" class="es">'+(r.cae[id]?'cae':(r.deg[id]?'sin respaldo':'funciona'))+'</text>';});
+    svg.innerHTML=h;
+  }
+  function pintar(){
+    var r=analizar(), caidos=Object.keys(r.cae);
+    raiz.querySelectorAll('.a17b-srv label').forEach(function(l){l.className=off.has(l.querySelector('input').value)?'off':'';l.querySelector('input').checked=off.has(l.querySelector('input').value);});
+    dibujar(r);
+    mapa.apagados(caidos).resaltar(caidos.length?caidos.concat(Object.keys(r.deg)):[]);
+    var imp=MapaFibra.impacto(caidos), cort=imp.filter(function(x){return x.corte;}), cola=imp.filter(function(x){return !x.corte&&x.en_cola.length;});
+    var h='';
+    if(!off.size){out.innerHTML='<p style="margin:0">Todo encendido. Marca uno o varios servidores para ver el impacto.</p>';return;}
+    h+='<p style="margin:0"><b>Sistemas que caen ('+caidos.length+'):</b> '+(caidos.length?caidos.map(function(id){return SIS[id].n+' ('+r.cae[id]+')';}).join('; '):'ninguno')+'.</p>';
+    var dg=Object.keys(r.deg);if(dg.length)h+='<p style="margin:0"><b>Siguen sin respaldo:</b> '+dg.map(function(id){return SIS[id].n+' ('+r.deg[id]+')';}).join('; ')+'.</p>';
+    h+='<p style="margin:0"><b>Flujos cortados ('+cort.length+' de '+imp.length+'):</b></p>';
+    h+=cort.length?'<ul>'+cort.map(function(x){return '<li>'+x.nombre+', en el paso '+x.corte+'. <i>'+(CLI[x.flujo]||'')+'.</i></li>';}).join('')+'</ul>':'<ul><li>Ninguno.</li></ul>';
+    if(cola.length)h+='<p style="margin:0"><b>Se atrasan sin cortarse:</b> '+cola.map(function(x){return x.nombre;}).join('; ')+' (sus avisos esperan en cola).</p>';
+    if(!olv&&off.has('bus-1')+off.has('bus-2')+off.has('bus-3')>=2)h+='<p style="margin:0" class="warn">¿Seguro? El pedido y el gestor de órdenes también usan el bus, pero esa dependencia no está registrada. Prueba el botón de las dependencias olvidadas.</p>';
+    out.innerHTML=h;
+  }
+  raiz.querySelector('#a17b-olv').addEventListener('click',function(e){olv=!olv;e.target.setAttribute('aria-pressed',olv?'true':'false');pintar();});
+  raiz.querySelector('#a17b-rad').addEventListener('click',function(){off.add('radius-1');off.add('radius-2');pintar();});
+  raiz.querySelector('#a17b-cero').addEventListener('click',function(){off.clear();pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="17-lab-3"]');
+  var lente=raiz.querySelector('#a17c-lente'), resSel=raiz.querySelector('#a17c-res'), thead=raiz.querySelector('thead'), tbody=raiz.querySelector('tbody'), out=raiz.querySelector('.readout');
+  var DUENO={web:'Canales digitales',app:'Canales digitales',contacto:'Contacto Uno, por contrato',tiendas:'Ventas',crm:'Canales y CRM',catalogo:'Productos',pedido:'Sistemas de negocio',facturacion:'Finanzas y sistemas',pagos:'Finanzas y sistemas',erp:'Finanzas',apis:'Integración',bus:'Integración',inventario:'Operación de red',factibilidad:'Operación de red',ipam:'Ingeniería de red',ordenes:'Sistemas de operación',orquestador:'Integración',fsm:'Operaciones de campo',tickets:'Operación de sistemas',servicio:'NOC',nms:'NOC',gestor_olt:'Valentina, gestor de OLT',acs:'Gestión remota',radius:'Ramiro, RADIUS',lago:'Datos',identidad:'Seguridad',observabilidad:'Operación de sistemas',cmdb:'Operación de sistemas'};
+  var RESPALDO=['crm','catalogo','pedido','facturacion','pagos','erp','inventario','ipam','ordenes','radius','identidad','cmdb','gestor_olt','acs','tickets','apis','bus','fsm','lago'];
+  var EXTERNO=['contacto'], EN_CEL=['app'];
+  var SIS=MapaFibra.datos.sistemas.filter(function(s){return s.capa!=='red'&&s.capa!=='personas';});
+  var asignado={};
+  function habla(s,ids){return (s.habla_con||[]).some(function(x){return ids.indexOf(x)>=0;});}
+  function dueno(s){return DUENO[s.id]||asignado[s.id]||'';}
+  var COLS={
+    nist:[['GV','Gobernar',function(s){return dueno(s)?1:0;}],
+          ['ID','Identificar',function(s){return dueno(s)?1:0;}],
+          ['PR','Proteger',function(s){return s.id==='identidad'||habla(s,['identidad','apis'])?1:0;}],
+          ['DE','Detectar',function(s){return ['nms','observabilidad'].indexOf(s.id)>=0||habla(s,['nms','observabilidad','bus'])?1:0;}],
+          ['RS','Responder',function(s){return s.id==='tickets'||habla(s,['tickets'])?1:0;}],
+          ['RC','Recuperar',function(s){return EN_CEL.indexOf(s.id)>=0?2:(RESPALDO.indexOf(s.id)>=0?1:0);}]],
+    iso:[['Org.','Organizacionales: dueño, inventario de activos (5.9) y control de acceso (5.15)',function(s){return dueno(s)&&(s.id==='identidad'||habla(s,['identidad','apis']))?1:0;}],
+         ['Pers.','Personas: quienes lo operan tienen capacitación en seguridad (6.3)',function(s){return dueno(s)?1:0;}],
+         ['Fís.','Físicos: corre en un sitio protegido (tema 7)',function(s){return EXTERNO.indexOf(s.id)>=0||EN_CEL.indexOf(s.id)>=0?2:1;}],
+         ['Tec.','Tecnológicos: respaldo (8.13), registros (8.15) y monitoreo (8.16)',function(s){return EN_CEL.indexOf(s.id)>=0?2:((RESPALDO.indexOf(s.id)>=0&&(['nms','observabilidad'].indexOf(s.id)>=0||habla(s,['nms','observabilidad','bus'])))?1:0);}]]
+  };
+  var colRes=null;
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a17c-mapa'),{ficha:'breve',conexiones:false,titulo:'Mapa de Fibra Ejemplo con los sistemas resaltados según su cobertura de seguridad'});
+  var ET=['<span class="a17c-no">✗</span>','<span class="a17c-si">✓</span>','<span class="a17c-na" title="no aplica o lo cubre un tercero">—</span>'];
+  function pintar(){
+    var cols=COLS[lente.value];
+    thead.innerHTML='<tr><th style="text-align:left">Sistema</th>'+cols.map(function(c,i){return '<th><button type="button" data-col="'+i+'" title="'+c[1]+'" aria-pressed="'+(colRes===i?'true':'false')+'">'+c[0]+'</button></th>';}).join('')+'<th style="text-align:left">Dueño de seguridad</th></tr>';
+    var sin=[],hueco=[],falta=[],total=0,ok=0;
+    tbody.innerHTML=SIS.map(function(s){
+      var vals=cols.map(function(c){return c[2](s);}), d=dueno(s);
+      vals.forEach(function(v){if(v!==2){total++;if(v===1)ok++;}});
+      if(!d)sin.push(s.id);
+      if(vals.indexOf(0)>=0)hueco.push(s.id);
+      if(colRes!==null&&vals[colRes]===0)falta.push(s.id);
+      var capa=MapaFibra.datos.capas.filter(function(c){return c.id===s.capa;})[0];
+      var celdaD=DUENO[s.id]?DUENO[s.id]:'<label><input type="checkbox" data-asig="'+s.id+'"'+(asignado[s.id]?' checked':'')+'> '+(asignado[s.id]?'dueño asignado':'asignar uno')+'</label>';
+      return '<tr'+(d?'':' class="a17c-sin"')+'><td class="a17c-n"><span class="a17c-capa" style="background:var('+capa.color+')"></span>'+s.corto+'</td>'+vals.map(function(v){return '<td>'+ET[v]+'</td>';}).join('')+'<td class="a17c-d">'+celdaD+'</td></tr>';
+    }).join('');
+    var lista=colRes!==null?falta:(resSel.value==='sin'?sin:hueco);
+    mapa.resaltar(lista);
+    var nom=function(ids){return ids.map(function(id){return MapaFibra.sistema(id).corto;}).join(', ');};
+    out.innerHTML='<p style="margin:0">Cobertura: <b>'+Math.round(100*ok/total)+' %</b> de los resultados aplicables ('+ok+' de '+total+'). '+
+      (sin.length?'<b>Sin dueño de seguridad ('+sin.length+'):</b> '+nom(sin)+'. Sin dueño no hay quién responda por sus controles, y tampoco entra al inventario de activos.':'<b>Todos los sistemas tienen dueño.</b> Ahora los huecos que quedan son técnicos, no de responsabilidad.')+
+      (colRes!==null?' <br>Resaltados en el mapa: los que no cumplen «'+cols[colRes][1]+'» ('+falta.length+').':'')+'</p>';
+  }
+  thead.addEventListener('click',function(e){var b=e.target.closest('[data-col]');if(!b)return;var i=+b.dataset.col;colRes=colRes===i?null:i;pintar();});
+  tbody.addEventListener('change',function(e){var id=e.target.dataset.asig;if(!id)return;asignado[id]=e.target.checked?'Asignado en este laboratorio':'';pintar();});
+  lente.addEventListener('change',function(){colRes=null;pintar();});
+  resSel.addEventListener('change',function(){colRes=null;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="17-lab-1"]');
+  var alc=raiz.querySelector('#a17a-alc'), barra=raiz.querySelector('.a17a-pasos'), tit=raiz.querySelector('.a17a-tit'), out=raiz.querySelector('.readout');
+  function v(o,a){return typeof o==='string'?o:(o[a]!==undefined?o[a]:o.otro);}
+  var P=[
+    {n:'Registrar la solicitud',s:['tickets'],
+     itil:{otro:'Solicitud de cambio en los tickets: qué se cambia, por qué y quién lo pide.',urgente:'Solicitud de cambio marcada como emergencia en los tickets.'},
+     etom:{otro:'Service Problem Management: el problema que lo motiva, las caídas del Wi-Fi en las ONT de la marca A.',urgente:'Resource Trouble Management: la vulnerabilidad que avisó el fabricante.'},
+     iso:{otro:'8.32 Gestión de cambios: el cambio queda registrado antes de hacerse.',urgente:'8.8 Gestión de vulnerabilidades técnicas: la vulnerabilidad y su urgencia quedan registradas.'}},
+    {n:'Evaluar el riesgo y el impacto',s:['tickets','cmdb','inventario'],
+     itil:{prueba:'Riesgo bajo: una sola ONT de laboratorio, sin clientes.',flota:'Análisis de impacto con la CMDB y el inventario: cuántas casas tienen ONT de la marca A, qué servicios y qué pymes con acuerdo de servicio.',urgente:'Análisis de impacto rápido con la CMDB: el riesgo de no actuar pesa más que el de actuar.'},
+     etom:'Resource Performance Management: la línea base antes del cambio (caídas y reinicios por día).',
+     iso:'8.9 Gestión de la configuración: la versión actual de cada equipo está registrada.'},
+    {n:'Autorizar',s:['tickets'],
+     itil:{prueba:'Cambio estándar: está preautorizado y no pasa por la autoridad de cambio.',flota:'Cambio normal: lo aprueba la autoridad de cambio, Fernando, con la ventana y los lotes.',urgente:'Cambio de emergencia: lo aprueba de inmediato la autoridad de emergencia; la documentación completa se hace después.'},
+     etom:{prueba:'No aplica: no hay clientes afectados.',otro:'Customer QoS/SLA Management: aviso previo a la Farmacia Las Acacias y al Colegio Los Álamos, que tienen acuerdo de servicio.'},
+     iso:'8.32 Gestión de cambios: la aprobación queda registrada (quién y cuándo).'},
+    {n:'Planificar y probar',s:['acs','contacto'],
+     itil:{prueba:'Sin ventana: se hace en horario de oficina.',flota:'Ventana de madrugada, lotes del 1 %, 10 % y 100 % y un plan de vuelta atrás. Contacto Uno recibe el aviso.',urgente:'Ventana esta misma noche, con lotes más rápidos. Contacto Uno recibe el aviso.'},
+     etom:'Resource Provisioning: la configuración del firmware se prepara en el ACS.',
+     iso:{prueba:'8.31 Separación de entornos: esta es justamente la prueba en el laboratorio.',otro:'8.31 Separación de entornos: el firmware se probó en el laboratorio antes de llegar a producción.'}},
+    {n:'Ejecutar',s:['acs','ont'],
+     itil:{prueba:'El ACS actualiza la ONT del laboratorio.',flota:'El ACS aplica cada lote; cada paso queda anotado en el cambio.',urgente:'El ACS aplica los lotes con pausas cortas entre ellos.'},
+     etom:'Resource Provisioning: el firmware nuevo queda instalado en los equipos.',
+     iso:'8.15 Registro de eventos: queda quién lanzó cada lote y cuándo.'},
+    {n:'Verificar',s:['nms','tickets','contacto','observabilidad'],
+     itil:'Los incidentes que aparezcan después se enlazan con el cambio en los tickets.',
+     etom:{prueba:'No aplica: no hay servicio de clientes que vigilar.',otro:'Service Quality Management y Resource Trouble Management: alarmas del NMS y reclamos en Contacto Uno.'},
+     iso:'8.16 Actividades de monitoreo: se vigila que el cambio no traiga eventos anómalos.'},
+    {n:'Cerrar y revisar',s:['tickets','cmdb'],
+     itil:{prueba:'Cierre simple: el resultado confirma que el modelo de cambio estándar sigue siendo seguro.',flota:'Revisión posterior y cierre; la CMDB queda con la versión nueva.',urgente:'Revisión posterior obligatoria, documentación completa y la CMDB al día.'},
+     etom:{prueba:'No aplica.',otro:'Customer QoS/SLA Management: informe a las pymes con acuerdo de servicio.'},
+     iso:'5.37 Procedimientos documentados: la evidencia queda guardada para la auditoría.'}
+  ];
+  var paso=0;
+  var botones=P.map(function(p,i){var b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+p.n;b.addEventListener('click',function(){paso=i;pintar();});barra.appendChild(b);return b;});
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a17a-mapa'),{ficha:'breve',conexiones:false,titulo:'Mapa de Fibra Ejemplo con los sistemas que trabajan en el paso del cambio'});
+  function pintar(){
+    var a=alc.value, p=P[paso];
+    botones.forEach(function(b,i){b.setAttribute('aria-pressed',i===paso?'true':'false');b.className=i<paso?'hecho':'';});
+    tit.textContent='Paso '+(paso+1)+' de '+P.length+': '+p.n;
+    ['itil','etom','iso'].forEach(function(k){raiz.querySelector('[data-c="'+k+'"]').textContent=v(p[k],a);});
+    var n=0,na=0,li=[];
+    for(var i=0;i<P.length;i++){
+      ['itil','etom','iso'].forEach(function(k){var t=v(P[i][k],a);if(i<=paso){if(t.indexOf('No aplica')===0)na++;else n++;}});
+      li.push('<li class="'+(i<=paso?'si':'')+'">'+P[i].n+'</li>');
+    }
+    out.innerHTML='<p style="margin:0">Hasta aquí, un solo registro de cambio en los tickets cubre <b>'+n+'</b> pedidos de los tres marcos'+(na?' (y '+na+' no aplican a este alcance)':'')+'. Nadie tuvo que llenar una planilla por norma.</p><ul class="a17a-reg">'+li.join('')+'</ul>';
+    mapa.resaltar(p.s);
+  }
+  raiz.querySelector('#a17a-ant').addEventListener('click',function(){paso=Math.max(0,paso-1);pintar();});
+  raiz.querySelector('#a17a-sig').addEventListener('click',function(){paso=Math.min(P.length-1,paso+1);pintar();});
+  alc.addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orquestación y sagas · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="orquestacion-y-sagas">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 20</span><h1>Un pedido que cruza seis sistemas: orquestación, sagas y órdenes atascadas</h1><p class="lede">El alta de Carmen toca el inventario, el gestor de OLT, RADIUS y el ACS, y ninguno sabe deshacer lo que hizo otro. Este capítulo muestra cómo se coordina un proceso así sin una transacción que lo abarque todo: quién dirige, qué ve el cliente mientras tanto, cómo se deshace un paso, cómo se reintenta sin duplicar y qué pasa con las órdenes que se quedan a medias.</p></header>
+<section><div class="prose"><p>El jueves a las 9:40, Jorge termina de instalar la ONT en la casa 214 de Las Acacias y la app del FSM avisa que la visita está hecha. El orquestador de <b>Fibra Ejemplo</b> se pone a trabajar con la orden de servicio <code>OS-77120</code>: confirma el puerto <code>0/5/3</code> en el inventario, le pide al gestor de OLT que autorice la ONT <code>EJMP0002D214</code> y después le pide a RADIUS que cree la cuenta de la línea con <code>PLAN-500</code>. RADIUS contesta con un error: esa línea ya tiene una cuenta, con otro plan.</p><p>En ese momento hay una ONT autorizada en la <code>OLT-NORTE-1</code> y un puerto marcado como ocupado en el inventario, para un servicio que no va a funcionar. Nadie apretó «deshacer», porque no hay un botón que deshaga a la vez cosas hechas en tres sistemas distintos, cada uno con su propia base de datos. <b>Silvana Ocampo</b>, la arquitecta, lo explica así en la reunión con <b>Fernando</b>: «Un banco, cuando mueve plata entre dos cuentas de su misma base, puede hacerlo todo o nada. Nosotros no: el alta cruza seis sistemas. Entonces tenemos que diseñar, para cada paso, cómo se deshace, y para cada orden que se queda a medias, quién la mira».</p><p>El capítulo 6 presentó al orquestador y el capítulo 9, las dos formas en que se hablan los sistemas. Este capítulo junta las dos cosas en el problema más delicado del mapa.</p></div></section>
+<section><h2>La analogía de la mudanza</h2><div class="analogia"><b>Imagínalo así</b><p>Organizas una mudanza. El lunes reservas el ascensor del edificio nuevo para el sábado de 9 a 12, el martes contratas el camión y el miércoles pides el día libre en el trabajo. El viernes, la empresa del camión llama: se les rompió y no pueden ir. Nadie va a cancelar por ti el ascensor ni el día libre. Tienes que acordarte de qué reservaste, llamar uno por uno, en orden inverso, y pedir que lo anulen. Si te olvidas del ascensor, el sábado el edificio lo deja libre para nada y el portero te cobra la reserva. Y si en lugar de cancelar consigues otro camión, tienes que asegurarte de no terminar con dos camiones en la puerta.</p></div><div class="prose"><p>La mudanza tiene todo lo que tiene un alta: varios pasos con varias empresas que no se conocen entre sí, cada una con su reserva; ninguna puede deshacer lo que hizo otra; alguien tiene que llevar la lista de lo hecho; cancelar es una acción nueva, no un «borrar»; y reintentar con otro proveedor puede duplicar cosas si no se tiene cuidado. Las secciones que siguen ponen nombre técnico a cada una de esas ideas.</p></div></section>
+<section><h2>Orquestación y coreografía: un director o sistemas que reaccionan</h2><div class="prose"><p>Hay dos maneras de coordinar los cuatro pasos técnicos del alta.</p><p><b>Orquestación</b> (<i>orchestration</i>). Un sistema, el <b>orquestador</b>, tiene la lista de pasos y el orden. Le pide a cada sistema su parte, por API, espera la respuesta y decide qué sigue: el siguiente paso, un reintento o deshacer. Los sistemas de activación no se conocen entre sí; solo conocen al orquestador. Es la forma que eligió Fibra Ejemplo para el alta, la mudanza y la baja, como se vio en el capítulo 6.</p><p><b>Coreografía</b> (<i>choreography</i>). No hay director. Cada sistema escucha en el bus el aviso del anterior y publica el suyo: el inventario reserva el puerto y publica <code>puerto.reservado</code>; el gestor de OLT, suscrito a ese tema, autoriza la ONT y publica <code>ont.autorizada</code>; RADIUS escucha ese aviso, crea la cuenta y publica <code>cuenta.creada</code>; y así. El proceso existe, pero no está escrito en ningún lugar: es la suma de quién escucha qué.</p></div><figure class="fig fig-comparacion" id="10-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img" style="min-width:720px" aria-label="Orquestación y coreografía lado a lado, con los mismos cuatro pasos del alta. A la izquierda, orquestación: el orquestador, arriba, le pide a cada sistema su paso en orden (① inventario, ② gestor de OLT, ③ RADIUS, ④ ACS) con flechas continuas y espera cada respuesta; un solo lugar sabe el orden. A la derecha, coreografía: no hay director; cada sistema escucha el aviso del anterior en el bus y publica el suyo (puerto.reservado, ont.autorizada, cuenta.creada, equipo.configurado) con flechas discontinuas; nadie tiene el dibujo completo. Debajo de cada panel, cuándo conviene: orquestar cuando importa el orden y hay que deshacer; coreografiar cuando las reacciones son independientes.">
+<defs><marker id="s101-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s101-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s101-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="422" rx="12" class="caja"/>
+<text x="30" y="40" class="t t-b">Orquestación: un director</text>
+<rect x="458" y="14" width="428" height="422" rx="12" class="caja"/>
+<text x="474" y="40" class="t t-b">Coreografía: cada uno reacciona</text>
+<rect x="148" y="62" width="160" height="48" rx="8" class="c-red"/>
+<text x="228.0" y="83.0" text-anchor="middle" class="t t-b">Orquestador</text>
+<text x="228.0" y="98.0" text-anchor="middle" class="t t-s">sabe el orden</text>
+<rect x="24" y="190" width="88" height="44" rx="8" class="c-red"/>
+<text x="68.0" y="216.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="228" y1="110" x2="68" y2="186" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<text x="134.0" y="148" text-anchor="middle" class="t t-b">①</text>
+<rect x="124" y="190" width="88" height="44" rx="8" class="c-red"/>
+<text x="168.0" y="209.0" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="168.0" y="224.0" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="228" y1="110" x2="168" y2="186" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<text x="184.0" y="148" text-anchor="middle" class="t t-b">②</text>
+<rect x="224" y="190" width="88" height="44" rx="8" class="c-red"/>
+<text x="268.0" y="216.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="228" y1="110" x2="268" y2="186" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<text x="258.0" y="148" text-anchor="middle" class="t t-b">③</text>
+<rect x="324" y="190" width="88" height="44" rx="8" class="c-red"/>
+<text x="368.0" y="216.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="228" y1="110" x2="368" y2="186" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<text x="308.0" y="148" text-anchor="middle" class="t t-b">④</text>
+<text x="228" y="268" text-anchor="middle" class="t t-s">pide un paso, espera la respuesta,</text>
+<text x="228" y="284" text-anchor="middle" class="t t-s">sigue con el siguiente o deshace</text>
+<rect x="30" y="318" width="396" height="100" rx="8" class="c-red"/>
+<text x="44" y="342" class="t t-b">Conviene cuando</text>
+<text x="44" y="362" class="t t-s">importa el orden y hay que deshacer:</text>
+<text x="44" y="380" class="t t-s">el alta, la mudanza, la baja.</text>
+<text x="44" y="400" class="t t-s t-m">Riesgo: el director es crítico.</text>
+<rect x="474" y="236" width="396" height="30" rx="8" class="c-tra"/>
+<text x="672.0" y="255.5" text-anchor="middle" class="t t-s t-b">bus de eventos</text>
+<rect x="476" y="120" width="88" height="44" rx="8" class="c-red"/>
+<text x="520.0" y="146.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="530" y1="164" x2="530" y2="234" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<rect x="574" y="120" width="88" height="44" rx="8" class="c-red"/>
+<text x="618.0" y="139.0" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="618.0" y="154.0" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="628" y1="164" x2="628" y2="234" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<line x1="604" y1="234" x2="604" y2="166" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<rect x="672" y="120" width="88" height="44" rx="8" class="c-red"/>
+<text x="716.0" y="146.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="726" y1="164" x2="726" y2="234" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<line x1="702" y1="234" x2="702" y2="166" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<rect x="770" y="120" width="88" height="44" rx="8" class="c-red"/>
+<text x="814.0" y="146.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="824" y1="164" x2="824" y2="234" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<line x1="800" y1="234" x2="800" y2="166" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s101-a)"/>
+<text x="524" y="290" text-anchor="middle" class="t t-mono t-s">puerto.reservado</text>
+<text x="622" y="306" text-anchor="middle" class="t t-mono t-s">ont.autorizada</text>
+<text x="720" y="290" text-anchor="middle" class="t t-mono t-s">cuenta.creada</text>
+<text x="818" y="306" text-anchor="middle" class="t t-mono t-s">equipo.configurado</text>
+<text x="672" y="92" text-anchor="middle" class="t t-s">escucha el aviso anterior y publica el suyo</text>
+<rect x="474" y="318" width="396" height="100" rx="8" class="c-tra"/>
+<text x="488" y="342" class="t t-b">Conviene cuando</text>
+<text x="488" y="362" class="t t-s">las reacciones son independientes:</text>
+<text x="488" y="380" class="t t-s">copiar al lago, avisar al CRM, notificar.</text>
+<text x="488" y="400" class="t t-s t-m">Riesgo: nadie ve el proceso entero.</text>
+</svg></div><figcaption><b>Orquestación y coreografía, con los mismos cuatro pasos.</b> A la izquierda, el orquestador le pide a cada sistema su paso en orden (① a ④) y espera cada respuesta: un solo lugar sabe el orden. A la derecha, cada sistema escucha en el bus el aviso del anterior y publica el suyo (<code>puerto.reservado</code>, <code>ont.autorizada</code>, <code>cuenta.creada</code>, <code>equipo.configurado</code>): nadie tiene el dibujo completo. Debajo de cada panel, cuándo conviene y cuál es su riesgo.</figcaption></figure><div class="prose"><p>¿Cuál conviene? La regla práctica de Silvana tiene dos partes:</p><ul><li><b>Orquesta cuando importa el orden y hay que poder deshacer.</b> El alta es el caso típico: sin la OLT no tiene sentido crear la cuenta, y si RADIUS falla hay que saber exactamente qué deshacer. Con un orquestador, «en qué paso se quedó la orden de Carmen» se contesta mirando un solo sistema.</li><li><b>Coreografía cuando las reacciones son independientes.</b> Cuando el servicio de Carmen queda activo, el CRM actualiza su historia, la facturación abre la cuenta, el lago guarda una copia y la app le manda una notificación. Ninguno depende de los otros y a ninguno le importa el orden. Que cada uno escuche <code>servicio.activado</code> es más simple que poner un director para eso.</li></ul><p>Los operadores reales combinan las dos: un orquestador para los pasos que tienen que ir en orden y eventos para avisar a los demás cuando termina. En el mercado hay motores de flujo genéricos que hacen de orquestador, como <b>Camunda</b> o <b>Temporal</b>, y plataformas de orquestación de red como <b>ONAP</b>; el curso <a href="https://aaramirez.github.io/oss/07-orquestacion.html" target="_blank" rel="noopener">OSS, capítulo 7</a> abre el orquestador por dentro.</p></div></section>
+<section><h2>No hay transacción entre seis sistemas: la consistencia eventual</h2><div class="prose"><p>Dentro de una sola base de datos existe la <b>transacción</b> (<i>transaction</i>): un grupo de cambios que se aplica completo o no se aplica, sin estados intermedios visibles. Las bases de datos lo garantizan con las propiedades <b>ACID</b> (<i>Atomicity, Consistency, Isolation, Durability</i>: atomicidad, consistencia, aislamiento y durabilidad).</p><p>Entre el inventario, el gestor de OLT, RADIUS y el ACS no hay transacción posible. Cada uno tiene su base, su equipo y su ritmo, y algunos le hablan a un equipo de red que no sabe nada de transacciones (la OLT aplica la configuración y listo). Existieron protocolos para coordinar transacciones entre varias bases, como el <b>commit en dos fases</b> (<i>two-phase commit</i>), pero exigen que todos los participantes los soporten y que todos estén disponibles a la vez, y casi ningún sistema de un operador cumple eso.</p><p>Lo que queda es la <b>consistencia eventual</b> (<i>eventual consistency</i>): durante un rato, los sistemas no están de acuerdo entre sí, y si no hay más cambios, terminan coincidiendo. No es un defecto que haya que esconder, sino un hecho que hay que diseñar: cuánto dura ese rato, qué ve cada persona mientras tanto y qué pasa si nunca terminan de coincidir.</p></div><figure class="fig fig-comparacion" id="10-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Consistencia eventual en el alta de Carmen: qué cree cada sistema en seis momentos. Columnas: el lunes a las 10:20 se crea el pedido; el jueves a las 9:00 llega el técnico; a las 9:40 se autoriza la ONT; a las 9:41 se crean la cuenta en RADIUS y el perfil; a las 9:42 la orden queda verificada; a las 9:43 los demás leen los avisos. Filas: la app de Carmen, el pedido, órdenes, el gestor de OLT, RADIUS, la facturación y el CRM. En la columna de las 9:42 Carmen ya navega, pero su app todavía dice activando y la facturación y el CRM no lo saben: esa es la ventana de inconsistencia, marcada en color cálido, que dura lo que tardan los avisos en llegar. Un minuto después, todos coinciden.">
+<defs><marker id="s102-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s102-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s102-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="644" y="16" width="119" height="414" rx="8" class="d-sis" style="fill-opacity:.35"/>
+<text x="211.5" y="36" text-anchor="middle" class="t t-b t-s">Lunes 10:20</text>
+<text x="211.5" y="52" text-anchor="middle" class="t t-m t-s">pedido creado</text>
+<text x="334.5" y="36" text-anchor="middle" class="t t-b t-s">Jueves 9:00</text>
+<text x="334.5" y="52" text-anchor="middle" class="t t-m t-s">visita</text>
+<text x="457.5" y="36" text-anchor="middle" class="t t-b t-s">9:40</text>
+<text x="457.5" y="52" text-anchor="middle" class="t t-m t-s">ONT autorizada</text>
+<text x="580.5" y="36" text-anchor="middle" class="t t-b t-s">9:41</text>
+<text x="580.5" y="52" text-anchor="middle" class="t t-m t-s">cuenta y perfil</text>
+<text x="703.5" y="36" text-anchor="middle" class="t t-b t-s">9:42</text>
+<text x="703.5" y="52" text-anchor="middle" class="t t-m t-s">verificada</text>
+<text x="826.5" y="36" text-anchor="middle" class="t t-b t-s">9:43</text>
+<text x="826.5" y="52" text-anchor="middle" class="t t-m t-s">avisos leídos</text>
+<rect x="14" y="76" width="126" height="36" rx="6" class="d-casa"/>
+<text x="77.0" y="98.5" text-anchor="middle" class="t t-s t-b">App de Carmen</text>
+<rect x="154" y="76" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="98" text-anchor="middle" class="t t-s">pedido recibido</text>
+<rect x="277" y="76" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="98" text-anchor="middle" class="t t-s">instalando</text>
+<rect x="400" y="76" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="98" text-anchor="middle" class="t t-s">activando</text>
+<rect x="523" y="76" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="98" text-anchor="middle" class="t t-s">activando</text>
+<rect x="646" y="76" width="115" height="36" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="703.5" y="98" text-anchor="middle" class="t t-s k-warm t-b">activando</text>
+<rect x="769" y="76" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="98" text-anchor="middle" class="t t-s">¡activo!</text>
+<rect x="14" y="126" width="126" height="36" rx="6" class="d-sis"/>
+<text x="77.0" y="148.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<rect x="154" y="126" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="148" text-anchor="middle" class="t t-s">registrado</text>
+<rect x="277" y="126" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="148" text-anchor="middle" class="t t-s">en curso</text>
+<rect x="400" y="126" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="148" text-anchor="middle" class="t t-s">en curso</text>
+<rect x="523" y="126" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="148" text-anchor="middle" class="t t-s">en curso</text>
+<rect x="646" y="126" width="115" height="36" rx="6" class="caja"/>
+<text x="703.5" y="148" text-anchor="middle" class="t t-s">en curso</text>
+<rect x="769" y="126" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="148" text-anchor="middle" class="t t-s">completado</text>
+<rect x="14" y="176" width="126" height="36" rx="6" class="c-red"/>
+<text x="77.0" y="198.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<rect x="154" y="176" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="198" text-anchor="middle" class="t t-s">OS-77120 creada</text>
+<rect x="277" y="176" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="198" text-anchor="middle" class="t t-s">visita hecha</text>
+<rect x="400" y="176" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="198" text-anchor="middle" class="t t-s">activando</text>
+<rect x="523" y="176" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="198" text-anchor="middle" class="t t-s">activando</text>
+<rect x="646" y="176" width="115" height="36" rx="6" class="caja"/>
+<text x="703.5" y="198" text-anchor="middle" class="t t-s">verificada</text>
+<rect x="769" y="176" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="198" text-anchor="middle" class="t t-s">verificada</text>
+<rect x="14" y="226" width="126" height="36" rx="6" class="c-red"/>
+<text x="77.0" y="248.5" text-anchor="middle" class="t t-s t-b">Gestor de OLT</text>
+<rect x="154" y="226" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="248" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="277" y="226" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="248" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="400" y="226" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="248" text-anchor="middle" class="t t-s">ONT autorizada</text>
+<rect x="523" y="226" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="248" text-anchor="middle" class="t t-s">autorizada</text>
+<rect x="646" y="226" width="115" height="36" rx="6" class="caja"/>
+<text x="703.5" y="248" text-anchor="middle" class="t t-s">autorizada</text>
+<rect x="769" y="226" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="248" text-anchor="middle" class="t t-s">autorizada</text>
+<rect x="14" y="276" width="126" height="36" rx="6" class="c-red"/>
+<text x="77.0" y="298.5" text-anchor="middle" class="t t-s t-b">RADIUS</text>
+<rect x="154" y="276" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="298" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="277" y="276" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="298" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="400" y="276" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="298" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="523" y="276" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="298" text-anchor="middle" class="t t-s">PLAN-500</text>
+<rect x="646" y="276" width="115" height="36" rx="6" class="caja"/>
+<text x="703.5" y="298" text-anchor="middle" class="t t-s">sesión abierta</text>
+<rect x="769" y="276" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="298" text-anchor="middle" class="t t-s">sesión abierta</text>
+<rect x="14" y="326" width="126" height="36" rx="6" class="d-sis"/>
+<text x="77.0" y="348.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<rect x="154" y="326" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="348" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="277" y="326" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="348" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="400" y="326" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="348" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="523" y="326" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="348" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="646" y="326" width="115" height="36" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="703.5" y="348" text-anchor="middle" class="t t-s k-warm t-b">no lo sabe aún</text>
+<rect x="769" y="326" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="348" text-anchor="middle" class="t t-s">cobra desde hoy</text>
+<rect x="14" y="376" width="126" height="36" rx="6" class="d-sis"/>
+<text x="77.0" y="398.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<rect x="154" y="376" width="115" height="36" rx="6" class="caja"/>
+<text x="211.5" y="398" text-anchor="middle" class="t t-s">pedido creado</text>
+<rect x="277" y="376" width="115" height="36" rx="6" class="caja"/>
+<text x="334.5" y="398" text-anchor="middle" class="t t-s">pedido creado</text>
+<rect x="400" y="376" width="115" height="36" rx="6" class="caja"/>
+<text x="457.5" y="398" text-anchor="middle" class="t t-s">pedido creado</text>
+<rect x="523" y="376" width="115" height="36" rx="6" class="caja"/>
+<text x="580.5" y="398" text-anchor="middle" class="t t-s">pedido creado</text>
+<rect x="646" y="376" width="115" height="36" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<text x="703.5" y="398" text-anchor="middle" class="t t-s k-warm t-b">no lo sabe aún</text>
+<rect x="769" y="376" width="115" height="36" rx="6" class="caja"/>
+<text x="826.5" y="398" text-anchor="middle" class="t t-s">completado</text>
+<text x="703.5" y="442" text-anchor="middle" class="t t-b t-s k-warm">ventana de inconsistencia</text>
+<text x="703.5" y="458" text-anchor="middle" class="t t-s t-m">dura lo que tardan los avisos</text>
+</svg></div><figcaption><b>Lo que cree cada sistema durante el alta de Carmen.</b> Siete filas (la app de Carmen, el pedido, órdenes, el gestor de OLT, RADIUS, la facturación y el CRM) y seis momentos, del lunes en que se crea el pedido al jueves a las 9:43. En la columna de las 9:42 Carmen ya navega, pero su app todavía dice «activando» y la facturación y el CRM no lo saben: es la ventana de inconsistencia, en color cálido. Un minuto después, cuando leen el aviso <code>servicio.activado</code>, todos coinciden.</figcaption></figure><div class="prose"><p>Para la clienta, lo importante es que lo que ve tenga sentido. Por eso los estados que muestra la app (pedido recibido, instalación agendada, activando, activo) salen del <b>pedido</b>, el dueño del estado comercial, y no de cada sistema técnico. Y por eso Lucía, en Contacto Uno, no debe decir «ya está activo» mirando solo RADIUS: el pedido es la versión que la empresa le promete al cliente. La ventana dura segundos cuando todo funciona; el problema es cuando dura días, y de eso se ocupan las dos últimas secciones.</p></div></section>
+<section><h2>Sagas y compensaciones: deshacer la ONT autorizada cuando falla RADIUS</h2><div class="prose"><p>Una <b>saga</b> (<i>saga</i>) es un proceso largo dividido en pasos, cada uno con su propia transacción local en su propio sistema, y cada uno con una <b>compensación</b> (<i>compensating action</i>): la acción que deshace su efecto si un paso posterior falla. El nombre viene de un artículo de bases de datos de 1987 y se volvió el patrón estándar para coordinar sistemas que no comparten base.</p><p>La saga del alta en Fibra Ejemplo tiene cuatro pasos técnicos, como en la ficha del orquestador del capítulo 6:</p><div class="tbl"><table><thead><tr><th>Paso</th><th>Sistema</th><th>Hacer</th><th>Compensación</th></tr></thead><tbody><tr><td>1</td><td>Inventario</td><td>reservar el puerto 6 de <code>NAP-ACA-14</code> (<code>0/5/3</code>, ONT 5)</td><td>liberar la reserva</td></tr><tr><td>2</td><td>Gestor de OLT</td><td>autorizar <code>EJMP0002D214</code> en <code>0/5/3/5</code> con <code>acceso-500-250</code></td><td>desautorizar la ONT</td></tr><tr><td>3</td><td>RADIUS</td><td>crear la cuenta <code>OLT-NORTE-1 xpon 0/5/3:5</code> con <code>PLAN-500</code></td><td>borrar la cuenta</td></tr><tr><td>4</td><td>ACS</td><td>aplicar el perfil <code>hogar-500-voz</code></td><td>volver el equipo a la configuración de fábrica</td></tr></tbody></table></div><p>Tres ideas hacen que una saga funcione. La primera: <b>se compensa al revés</b>. Si falla RADIUS, primero se desautoriza la ONT y después se libera el puerto, en el orden inverso al que se hicieron, igual que en la mudanza. La segunda: <b>solo se compensa lo que se hizo</b>. El ACS nunca recibió nada, así que no hay nada que deshacer en él. La tercera: <b>compensar no es borrar la historia</b>. El inventario no hace como si la reserva nunca hubiera existido: registra que se reservó y que se liberó, con la hora y la orden. Eso es lo que después permite entender qué pasó.</p></div><figure class="fig fig-flujo" id="10-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" role="img" style="min-width:740px" aria-label="Diagrama de secuencia de una saga de alta que falla en RADIUS. Participantes: orquestador, inventario, gestor de OLT, RADIUS, ACS y la bandeja de excepciones. Hacia adelante: ① el orquestador pide reservar el puerto 0/5/3, ONT 5, y ② el inventario responde ok; ③ pide autorizar la ONT EJMP0002D214 y ④ el gestor de OLT responde ok; ⑤ pide crear la cuenta con PLAN-500 y ⑥ RADIUS responde error: la línea ya tiene una cuenta. Después, las compensaciones, al revés y en color cálido: ⑦ desautorizar la ONT, ⑧ ok; ⑨ liberar el puerto, ⑩ ok. El ACS nunca recibió nada, así que no hay nada que deshacer en él. Al final, ⑪ el orquestador avisa con un evento orden.excepcion y la orden queda en la bandeja como fallida y compensada.">
+<defs><marker id="s103-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s103-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s103-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14.0" y="14" width="112" height="40" rx="8" class="c-red"/>
+<text x="70.0" y="38.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="70" y1="54" x2="70" y2="534" class="vida"/>
+<rect x="164.0" y="14" width="112" height="40" rx="8" class="c-red"/>
+<text x="220.0" y="38.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="220" y1="54" x2="220" y2="534" class="vida"/>
+<rect x="314.0" y="14" width="112" height="40" rx="8" class="c-red"/>
+<text x="370.0" y="31.0" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="370.0" y="46.0" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="370" y1="54" x2="370" y2="534" class="vida"/>
+<rect x="464.0" y="14" width="112" height="40" rx="8" class="c-red"/>
+<text x="520.0" y="38.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="520" y1="54" x2="520" y2="534" class="vida"/>
+<rect x="614.0" y="14" width="112" height="40" rx="8" class="c-red"/>
+<text x="670.0" y="38.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="670" y1="54" x2="670" y2="534" class="vida"/>
+<rect x="764.0" y="14" width="112" height="40" rx="8" class="caja"/>
+<text x="820.0" y="38.5" text-anchor="middle" class="t t-b">Bandeja</text>
+<line x1="820" y1="54" x2="820" y2="534" class="vida"/>
+<line x1="74" y1="96" x2="216" y2="96" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="145.0" y="89" text-anchor="middle" class="t">① reservar 0/5/3:5</text>
+<line x1="216" y1="128" x2="74" y2="128" class="ln" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="145.0" y="121" text-anchor="middle" class="t t-m">② ok</text>
+<line x1="74" y1="168" x2="366" y2="168" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="220.0" y="161" text-anchor="middle" class="t">③ autorizar EJMP0002D214</text>
+<line x1="366" y1="200" x2="74" y2="200" class="ln" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="220.0" y="193" text-anchor="middle" class="t t-m">④ ok</text>
+<line x1="74" y1="240" x2="516" y2="240" class="ln s-red" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="295.0" y="233" text-anchor="middle" class="t">⑤ crear cuenta PLAN-500</text>
+<line x1="516" y1="272" x2="74" y2="272" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#s103-w)"/>
+<text x="295.0" y="265" text-anchor="middle" class="t k-warm t-b">⑥ error: la línea ya tiene cuenta</text>
+<line x1="20" y1="300" x2="880" y2="300" class="vida" style="stroke-dasharray:6 4"/>
+<text x="24" y="318" class="t t-b k-warm">Compensaciones, al revés</text>
+<line x1="74" y1="352" x2="366" y2="352" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#s103-w)"/>
+<text x="220.0" y="345" text-anchor="middle" class="t k-warm">⑦ desautorizar la ONT</text>
+<line x1="366" y1="384" x2="74" y2="384" class="ln" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="220.0" y="377" text-anchor="middle" class="t t-m">⑧ ok</text>
+<line x1="74" y1="424" x2="216" y2="424" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#s103-w)"/>
+<text x="145.0" y="417" text-anchor="middle" class="t k-warm">⑨ liberar el puerto</text>
+<line x1="216" y1="456" x2="74" y2="456" class="ln" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="145.0" y="449" text-anchor="middle" class="t t-m">⑩ ok</text>
+<line x1="74" y1="500" x2="816" y2="500" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s103-a)"/>
+<text x="445.0" y="493" text-anchor="middle" class="t">⑪ orden.excepcion: fallida y compensada</text>
+<rect x="616" y="150" width="108" height="40" rx="6" class="caja"/>
+<text x="670" y="167" text-anchor="middle" class="t t-s t-m">nunca recibió</text>
+<text x="670" y="182" text-anchor="middle" class="t t-s t-m">nada: no se deshace</text>
+</svg></div><figcaption><b>La saga del alta, con falla en RADIUS.</b> Seis participantes: orquestador, inventario, gestor de OLT, RADIUS, ACS y la bandeja de excepciones. Hacia adelante, el orquestador pide reservar el puerto (① y ②), autorizar la ONT (③ y ④) y crear la cuenta (⑤); RADIUS responde con un error (⑥). Debajo de la línea punteada, las compensaciones en color cálido y al revés: desautorizar la ONT (⑦ y ⑧) y liberar el puerto (⑨ y ⑩). Al final (⑪), un evento deja la orden en la bandeja como «fallida y compensada». El ACS nunca recibió nada.</figcaption></figure><div class="prose"><p>No todo se puede compensar de verdad. Una notificación enviada a Carmen («¡tu servicio está activo!») no se puede «desenviar»: su compensación es otra notificación que explique. Un cobro no se borra: se compensa con una nota de crédito. Por eso los pasos que no se pueden deshacer, como avisar al cliente o cobrar, van <b>al final</b> de la saga, cuando ya no queda nada que pueda fallar.</p><p>Con un orquestador, la lista de lo hecho está en un solo lugar y compensar es recorrerla al revés. Con coreografía, cada sistema tiene que escuchar los avisos de falla de los que vienen después y saber deshacer lo suyo; funciona, pero nadie tiene la lista. Compáralo en el laboratorio.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Alta con falla</h3></div><p class="hint">Elige qué paso falla (el gestor de OLT, RADIUS o el ACS) y avanza mensaje por mensaje sobre el mapa de Fibra Ejemplo. Mira las fichas de abajo: qué quedó hecho, qué falló y qué se deshizo. Después cambia a coordinación coreografiada y repite: fíjate en quién sabe, en cada momento, qué falta deshacer.</p><style>
+[id="10-lab-1"] .a10s-mapa{min-width:0}
+[id="10-lab-1"] .a10s-estado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:10px 0}
+[id="10-lab-1"] .a10s-sis{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);min-width:0}
+[id="10-lab-1"] .a10s-sis b{display:block;font:700 .86rem var(--f-display);color:var(--ink)}
+[id="10-lab-1"] .a10s-sis span{font:500 .82rem var(--f-display);color:var(--muted)}
+[id="10-lab-1"] .a10s-sis.a10s-hecho{border-color:var(--good);background:var(--good-soft)}
+[id="10-lab-1"] .a10s-sis.a10s-hecho span{color:var(--good)}
+[id="10-lab-1"] .a10s-sis.a10s-falla{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-1"] .a10s-sis.a10s-falla span,[id="10-lab-1"] .a10s-sis.a10s-desh span{color:var(--warm)}
+[id="10-lab-1"] .a10s-sis.a10s-desh{border-style:dashed;border-color:var(--warm)}
+[id="10-lab-1"] .a10s-paso{font:600 .8rem var(--f-display);color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Coordinación
+    <select id="a10s-modo">
+      <option value="orq">Orquestada: un director</option>
+      <option value="coreo">Coreografiada: cada uno reacciona</option>
+    </select></label>
+  <label>Paso que falla
+    <select id="a10s-falla">
+      <option value="-1">Ninguno: todo bien</option>
+      <option value="1">Gestor de OLT: no responde</option>
+      <option value="2" selected>RADIUS: la línea ya tiene cuenta</option>
+      <option value="3">ACS: la ONT no se conecta</option>
+    </select></label>
+</div>
+<div class="btns">
+  <button type="button" id="a10s-ini">Inicio</button>
+  <button type="button" id="a10s-sig">Siguiente</button>
+  <button type="button" id="a10s-rep">Reproducir</button>
+</div>
+<div class="a10s-mapa"></div>
+<div class="a10s-estado" id="a10s-estado" aria-label="Qué tiene hecho cada sistema"></div>
+<div class="readout texto" id="a10s-out" aria-live="polite"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Idempotencia: reintentar sin crear dos servicios ni cobrar dos veces</h2><div class="prose"><p>Entre sistemas, la pregunta más incómoda es «¿llegó o no llegó?». El CRM manda el pedido de Carmen y la respuesta no vuelve: se cortó la red, venció el tiempo de espera. ¿El sistema de pedidos lo creó y se perdió la respuesta, o nunca lo recibió? El CRM no puede saberlo, así que hace lo único razonable: <b>reintenta</b>. Y si el pedido sí se había creado, ahora hay dos.</p><p>La solución se llama <b>idempotencia</b> (<i>idempotency</i>): una operación es idempotente si hacerla dos veces deja todo igual que hacerla una. Hay dos maneras de lograrla, y Fibra Ejemplo usa las dos:</p><ul><li><b>Una clave de idempotencia</b> (<i>idempotency key</i>). El que pide manda un identificador único de <i>esa intención</i>, por ejemplo <code>Idempotency-Key: PC-48213</code>. El que recibe guarda la clave junto con la respuesta que dio. Si la misma clave llega otra vez, devuelve la misma respuesta sin hacer nada nuevo.</li><li><b>Pedir el estado final, no la acción.</b> «Que la ONT <code>EJMP0002D214</code> quede autorizada en <code>0/5/3/5</code>» es idempotente por naturaleza: si ya lo está, no pasa nada. «Agrega una ONT» no lo es. El curso <a href="https://aaramirez.github.io/gestores-de-olt/10-tareas-idempotentes.html" target="_blank" rel="noopener">Gestores de OLT, capítulo 10</a> muestra cómo se escribe así cada tarea contra la OLT.</li></ul></div><figure class="fig fig-flujo" id="10-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" style="min-width:720px" aria-label="Idempotencia: el mismo pedido reenviado tres veces, sin clave y con clave. En los dos paneles el CRM manda el pedido de Carmen al sistema de pedidos y las dos primeras respuestas se pierden en la red (marcadas con una cruz), así que el CRM reintenta. A la izquierda, sin clave de idempotencia: cada intento crea un pedido nuevo y quedan tres pedidos, tres órdenes y tres cargos de instalación. A la derecha, con la clave PC-48213: el primer intento crea el pedido y los dos siguientes reciben la misma respuesta que el primero sin crear nada; queda un solo pedido.">
+<defs><marker id="s104-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s104-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s104-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="402" rx="12" class="caja"/>
+<text x="30" y="40" class="t t-b">Sin clave de idempotencia</text>
+<rect x="458" y="14" width="428" height="402" rx="12" class="caja"/>
+<text x="474" y="40" class="t t-b">Con clave: Idempotency-Key PC-48213</text>
+<rect x="48" y="56" width="92" height="36" rx="8" class="d-sis"/>
+<text x="94.0" y="78.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="268" y="56" width="92" height="36" rx="8" class="d-sis"/>
+<text x="314.0" y="78.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="94" y1="92" x2="94" y2="330" class="vida"/>
+<line x1="314" y1="92" x2="314" y2="330" class="vida"/>
+<line x1="98" y1="120" x2="310" y2="120" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="204.0" y="114" text-anchor="middle" class="t t-s">① crear pedido</text>
+<line x1="310" y1="148" x2="98" y2="148" class="ln s-warm ln-d" style="stroke-width:1.8" marker-end="url(#s104-w)"/>
+<text x="204.0" y="142" text-anchor="middle" class="t t-s k-warm">respuesta perdida</text>
+<path d="M268.0 142l12 12M280.0 142l-12 12" class="ln s-warm" style="stroke-width:2.4"/>
+<text x="324" y="124" class="t t-s">crea un pedido</text>
+<line x1="98" y1="192" x2="310" y2="192" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="204.0" y="186" text-anchor="middle" class="t t-s">② crear pedido (reintento)</text>
+<line x1="310" y1="220" x2="98" y2="220" class="ln s-warm ln-d" style="stroke-width:1.8" marker-end="url(#s104-w)"/>
+<text x="204.0" y="214" text-anchor="middle" class="t t-s k-warm">respuesta perdida</text>
+<path d="M268.0 214l12 12M280.0 214l-12 12" class="ln s-warm" style="stroke-width:2.4"/>
+<text x="324" y="196" class="t t-s k-warm t-b">crea otro pedido</text>
+<line x1="98" y1="264" x2="310" y2="264" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="204.0" y="258" text-anchor="middle" class="t t-s">③ crear pedido (reintento)</text>
+<line x1="310" y1="292" x2="98" y2="292" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="204.0" y="286" text-anchor="middle" class="t t-s t-m">201: pedido creado</text>
+<text x="324" y="268" class="t t-s k-warm t-b">crea un tercero</text>
+<rect x="30" y="344" width="396" height="58" rx="8" class="d-sis" style="stroke:var(--warm);stroke-width:2"/>
+<text x="44" y="368" class="t t-b k-warm">Quedan 3 pedidos, 3 órdenes y 3 cargos.</text>
+<text x="44" y="388" class="t t-s">Alguien tendrá que anular dos.</text>
+<rect x="492" y="56" width="92" height="36" rx="8" class="d-sis"/>
+<text x="538.0" y="78.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="712" y="56" width="92" height="36" rx="8" class="d-sis"/>
+<text x="758.0" y="78.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="538" y1="92" x2="538" y2="330" class="vida"/>
+<line x1="758" y1="92" x2="758" y2="330" class="vida"/>
+<line x1="542" y1="120" x2="754" y2="120" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="648.0" y="114" text-anchor="middle" class="t t-s">① crear pedido</text>
+<line x1="754" y1="148" x2="542" y2="148" class="ln s-warm ln-d" style="stroke-width:1.8" marker-end="url(#s104-w)"/>
+<text x="648.0" y="142" text-anchor="middle" class="t t-s k-warm">respuesta perdida</text>
+<path d="M712.0 142l12 12M724.0 142l-12 12" class="ln s-warm" style="stroke-width:2.4"/>
+<text x="768" y="124" class="t t-s">crea PC-48213</text>
+<line x1="542" y1="192" x2="754" y2="192" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="648.0" y="186" text-anchor="middle" class="t t-s">② crear pedido (reintento)</text>
+<line x1="754" y1="220" x2="542" y2="220" class="ln s-warm ln-d" style="stroke-width:1.8" marker-end="url(#s104-w)"/>
+<text x="648.0" y="214" text-anchor="middle" class="t t-s k-warm">respuesta perdida</text>
+<path d="M712.0 214l12 12M724.0 214l-12 12" class="ln s-warm" style="stroke-width:2.4"/>
+<text x="768" y="196" class="t t-s">ya lo tengo: igual</text>
+<line x1="542" y1="264" x2="754" y2="264" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="648.0" y="258" text-anchor="middle" class="t t-s">③ crear pedido (reintento)</text>
+<line x1="754" y1="292" x2="542" y2="292" class="ln" style="stroke-width:1.8" marker-end="url(#s104-a)"/>
+<text x="648.0" y="286" text-anchor="middle" class="t t-s t-m">201: pedido creado</text>
+<text x="768" y="268" class="t t-s">ya lo tengo: igual</text>
+<rect x="474" y="344" width="396" height="58" rx="8" class="c-enl"/>
+<text x="488" y="368" class="t t-b">Queda 1 pedido, 1 orden y 1 cargo.</text>
+<text x="488" y="388" class="t t-s">Reintentar es seguro.</text>
+</svg></div><figcaption><b>El mismo pedido enviado tres veces.</b> En los dos paneles, las dos primeras respuestas se pierden (las cruces) y el CRM reintenta. A la izquierda, sin clave: cada intento crea un pedido nuevo y quedan tres pedidos, tres órdenes y tres cargos de instalación. A la derecha, con la clave <code>PC-48213</code>: el primer intento crea el pedido y los otros dos reciben la misma respuesta sin crear nada.</figcaption></figure><div class="prose"><p>La idempotencia no es un detalle del programador: es lo que permite que todo lo demás funcione. El bus entrega cada aviso «al menos una vez», como se vio en el capítulo 9, así que cada consumidor puede recibir un aviso repetido. La saga reintenta los pasos que no respondieron. La bandeja de excepciones permite a una persona reintentar a mano. Sin idempotencia, cada uno de esos reintentos es un riesgo de duplicar un servicio o un cargo.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Repetir sin duplicar</h3></div><p class="hint">Envía el pedido de Carmen y reenvíalo tres veces, como haría el CRM cuando no recibe respuesta. Cuenta los pedidos, las órdenes y los cargos que quedan. Mueve cuántas respuestas se pierden en la red. Después activa la clave de idempotencia, empieza de cero y repite.</p><style>
+[id="10-lab-2"] .a10i-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:10px 0}
+[id="10-lab-2"] .a10i-c{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);min-width:0}
+[id="10-lab-2"] .a10i-c b{display:block;font:700 1.6rem var(--f-display);color:var(--ink)}
+[id="10-lab-2"] .a10i-c span{font:500 .82rem var(--f-display);color:var(--muted)}
+[id="10-lab-2"] .a10i-c.a10i-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-2"] .a10i-c.a10i-mal b{color:var(--warm)}
+[id="10-lab-2"] .a10i-c.a10i-bien{border-color:var(--good);background:var(--good-soft)}
+[id="10-lab-2"] .a10i-log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+[id="10-lab-2"] .a10i-log li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--paper);font:500 .86rem var(--f-display);color:var(--ink)}
+[id="10-lab-2"] .a10i-log li i{font-style:normal;font:700 .8rem var(--f-mono);color:var(--muted)}
+[id="10-lab-2"] .a10i-log li .a10i-x{color:var(--warm)}
+[id="10-lab-2"] .a10i-log li .a10i-ok{color:var(--good)}
+[id="10-lab-2"] .a10i-clave{font-family:var(--f-mono)}
+</style>
+<div class="opciones">
+  <label><input type="checkbox" id="a10i-clave"> Mandar la clave de idempotencia <span class="a10i-clave">Idempotency-Key: PC-48213</span></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Respuestas que se pierden en la red <output id="a10i-pv">60 %</output><input type="range" id="a10i-p" min="0" max="90" step="10" value="60" aria-label="Porcentaje de respuestas que se pierden"></label>
+</div>
+<div class="btns">
+  <button type="button" id="a10i-uno">Enviar el pedido de Carmen</button>
+  <button type="button" id="a10i-tres">Reenviarlo tres veces</button>
+  <button type="button" id="a10i-cero">Empezar de cero</button>
+</div>
+<div class="a10i-cifras" aria-live="polite">
+  <div class="a10i-c" id="a10i-c-env"><b id="a10i-env">0</b><span>envíos del CRM</span></div>
+  <div class="a10i-c" id="a10i-c-ped"><b id="a10i-ped">0</b><span>pedidos creados</span></div>
+  <div class="a10i-c" id="a10i-c-ser"><b id="a10i-ser">0</b><span>órdenes de servicio (OS)</span></div>
+  <div class="a10i-c" id="a10i-c-car"><b id="a10i-car">0</b><span>cargos de instalación</span></div>
+</div>
+<ul class="a10i-log" id="a10i-log" aria-label="Lo que pasó con cada envío"></ul>
+<div class="readout texto" id="a10i-out" aria-live="polite"></div></div></section>
+<section><h2>El outbox: guardar y avisar sin perder el evento</h2><div class="prose"><p>Hay un momento delicado en cada sistema que publica eventos. El gestor de órdenes termina el alta y tiene que hacer dos cosas: guardar en su base que la orden <code>OS-77120</code> está activa y publicar <code>servicio.activado</code> en el bus. Son dos sistemas distintos (su base y el bus) y, de nuevo, no hay transacción entre ellos. Si el proceso se cae justo entre las dos, la base dice «activa» y nadie se entera: Carmen navega, la facturación no cobra y el CRM sigue diciendo «en curso». Si lo hace al revés, avisa primero y se cae antes de guardar, el resto del mapa cree algo que el gestor de órdenes no sabe. A este problema se le dice la <b>doble escritura</b> (<i>dual write</i>).</p><p>El patrón <b>outbox</b> (<i>transactional outbox</i>, bandeja de salida transaccional) lo resuelve con una idea simple: en la misma transacción de la base, junto con el cambio de estado, se guarda una fila en una tabla de «mensajes por enviar». Las dos cosas quedan juntas o no queda ninguna. Después, un proceso <b>repartidor</b> (<i>relay</i>) lee esa tabla y publica en el bus lo que esté pendiente, marcándolo como enviado. Si el repartidor se cae a la mitad, al volver publica otra vez lo que no alcanzó a marcar. El aviso puede llegar dos veces, nunca cero, y para eso está la idempotencia de la sección anterior: cada mensaje sale con un identificador fijo y el que lo recibe reconoce el repetido.</p></div><figure class="fig fig-esquema" id="10-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" style="min-width:720px" aria-label="El patrón outbox, antes y después. A la izquierda, guardar y avisar por separado: el gestor de órdenes ① guarda en su base que la orden OS-77120 está activa y ② publica servicio.activado en el bus; si el proceso se cae entre los dos pasos, la base dice activa pero nadie se entera y la facturación nunca empieza a cobrar. A la derecha, con outbox: ① en una sola transacción se guardan el estado y una fila en la tabla de salida; ② un repartidor lee la tabla de salida y publica el aviso con un id fijo; si se cae, lo vuelve a publicar al volver y el bus, que reconoce el id, no lo duplica.">
+<defs><marker id="s105-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s105-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s105-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="402" rx="12" class="caja"/>
+<text x="30" y="40" class="t t-b">Guardar y avisar por separado</text>
+<rect x="458" y="14" width="428" height="402" rx="12" class="caja"/>
+<text x="474" y="40" class="t t-b">Con outbox (bandeja de salida)</text>
+<rect x="40" y="64" width="150" height="48" rx="8" class="c-red"/>
+<text x="115.0" y="92.5" text-anchor="middle" class="t t-b">Gestor de órdenes</text>
+<rect x="40" y="210" width="150" height="64" rx="8" class="caja"/>
+<text x="115.0" y="239.0" text-anchor="middle" class="t t-b">Base de datos</text>
+<text x="115.0" y="254.0" text-anchor="middle" class="t t-m t-s">OS-77120: activa</text>
+<rect x="270" y="210" width="150" height="64" rx="8" class="c-tra"/>
+<text x="345.0" y="239.0" text-anchor="middle" class="t t-b">Bus</text>
+<text x="345.0" y="254.0" text-anchor="middle" class="t t-s k-warm">(no llega nada)</text>
+<line x1="100" y1="112" x2="100" y2="206" class="ln" style="stroke-width:1.8" marker-end="url(#s105-a)"/>
+<text x="94" y="160" text-anchor="end" class="t t-s">① guarda</text>
+<line x1="170" y1="112" x2="330" y2="206" class="ln s-warm ln-d" style="stroke-width:1.8" marker-end="url(#s105-w)"/>
+<text x="262" y="146" class="t t-s">② publica</text>
+<path d="M224 150l18 18M242 150l-18 18" class="ln s-warm" style="stroke-width:3"/>
+<text x="233" y="192" text-anchor="middle" class="t t-s t-b k-warm">se cae aquí</text>
+<rect x="30" y="300" width="396" height="100" rx="8" class="d-sis" style="stroke:var(--warm);stroke-width:2"/>
+<text x="44" y="326" class="t t-b k-warm">La base dice «activa» y nadie se entera.</text>
+<text x="44" y="348" class="t t-s">Carmen navega, la facturación no cobra</text>
+<text x="44" y="366" class="t t-s">y el CRM sigue diciendo «en curso».</text>
+<text x="44" y="386" class="t t-s t-m">(Al revés, avisar primero, miente igual.)</text>
+<rect x="484" y="64" width="150" height="48" rx="8" class="c-red"/>
+<text x="559.0" y="92.5" text-anchor="middle" class="t t-b">Gestor de órdenes</text>
+<rect x="484" y="150" width="180" height="120" rx="8" class="caja"/>
+<text x="574" y="172" text-anchor="middle" class="t t-b">Base de datos</text>
+<rect x="496" y="184" width="156" height="32" rx="6" class="caja"/>
+<text x="574" y="205" text-anchor="middle" class="t t-s">OS-77120: activa</text>
+<rect x="496" y="224" width="156" height="32" rx="6" class="c-tra"/>
+<text x="574" y="245" text-anchor="middle" class="t t-s">salida: servicio.activado</text>
+<line x1="540" y1="112" x2="540" y2="148" class="ln" style="stroke-width:1.8" marker-end="url(#s105-a)"/>
+<text x="534" y="136" text-anchor="end" class="t t-b">①</text>
+<text x="548" y="136" class="t t-s">una transacción</text>
+<rect x="712" y="170" width="150" height="44" rx="8" class="c-red"/>
+<text x="787.0" y="189.0" text-anchor="middle" class="t t-b">Repartidor</text>
+<text x="787.0" y="204.0" text-anchor="middle" class="t t-s">lee la salida</text>
+<line x1="654" y1="240" x2="708" y2="204" class="ln" style="stroke-width:1.8" marker-end="url(#s105-a)"/>
+<rect x="712" y="268" width="150" height="44" rx="8" class="c-tra"/>
+<text x="787.0" y="287.0" text-anchor="middle" class="t t-b">Bus</text>
+<text x="787.0" y="302.0" text-anchor="middle" class="t t-s">id fijo: sin duplicar</text>
+<line x1="786" y1="214" x2="786" y2="264" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s105-a)"/>
+<text x="794" y="246" class="t t-b">②</text>
+<rect x="474" y="330" width="396" height="72" rx="8" class="c-enl"/>
+<text x="488" y="356" class="t t-b">Si se cae, al volver publica lo pendiente.</text>
+<text x="488" y="378" class="t t-s">El aviso puede llegar dos veces, nunca cero.</text>
+</svg></div><figcaption><b>El outbox, antes y después.</b> A la izquierda, guardar y avisar por separado: el gestor de órdenes guarda que la orden está activa (①) y publica (②); si se cae entre los dos, nadie se entera. A la derecha, con outbox: en una sola transacción se guardan el estado y una fila en la tabla de salida (①), y un repartidor la publica en el bus con un id fijo (②). Si se cae, al volver publica lo pendiente.</figcaption></figure><div class="prose"><p>Muchos buses ofrecen además una variante que lee directamente el registro de cambios de la base de datos, la <b>captura de cambios</b> (<i>change data capture</i>, CDC). La idea es la misma: el aviso sale de lo que de verdad quedó guardado.</p></div></section>
+<section><h2>Fallout: órdenes atascadas, la bandeja de excepciones y quién las resuelve</h2><div class="prose"><p>Por bien diseñada que esté una saga, siempre hay órdenes que no terminan solas. RADIUS rechaza la cuenta, el ACS no contesta durante horas, la serie de la ONT cargada en la app no coincide con la instalada. En la jerga de los operadores, eso es el <b><i>fallout</b></i>: las órdenes que se salen del camino automático y necesitan a una persona. Un operador mediano tiene decenas por día, y cada una es un cliente esperando.</p><p>El diseño del fallout tiene tres piezas:</p><ul><li><b>Un plazo por paso.</b> El orquestador no espera para siempre: si un sistema no contesta en el tiempo acordado, la orden pasa a <b>atascada</b>. El comando no se pierde, sigue esperando en el bus, y si el sistema vuelve, la orden sigue sola.</li><li><b>Una bandeja de excepciones.</b> Un solo lugar donde aparecen las órdenes atascadas y fallidas, cada una con su paso, su sistema, su causa y desde cuándo está ahí. En Fibra Ejemplo la lleva el gestor de órdenes (es su función del catálogo: «atender las órdenes atascadas»), alimentada por el evento <code>orden.excepcion</code> que publica el orquestador.</li><li><b>Un dueño para cada tipo de excepción.</b> No todas las resuelve la misma persona, y una bandeja sin dueños es una lista que crece.</li></ul></div><figure class="fig fig-esquema" id="10-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" style="min-width:720px" aria-label="Los estados de una orden de alta en la saga. Arriba, el camino feliz: recibida, en curso y completada cuando los cuatro pasos responden bien. Desde en curso, si un sistema no responde en el plazo, la orden pasa a atascada, y vuelve a en curso cuando el sistema responde o alguien reintenta. Si un paso falla, o si la bandeja pide compensar una orden atascada, pasa a compensando; de ahí termina en fallida y compensada cuando todo quedó deshecho, o en compensación atascada si algo no se pudo deshacer. Los tres estados con borde cálido son los que aparecen en la bandeja de excepciones y necesitan a una persona.">
+<defs><marker id="s107-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s107-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s107-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="24" y="40" width="140" height="50" rx="25" class="caja"/>
+<text x="94.0" y="70" text-anchor="middle" class="t t-b">Recibida</text>
+<rect x="250" y="40" width="160" height="50" rx="25" class="c-red"/>
+<text x="330.0" y="70" text-anchor="middle" class="t t-b">En curso</text>
+<rect x="700" y="40" width="176" height="50" rx="25" class="c-enl"/>
+<text x="788.0" y="70" text-anchor="middle" class="t t-b">Completada</text>
+<rect x="250" y="200" width="160" height="50" rx="25" class="caja" style="stroke:var(--warm);stroke-width:2.2"/>
+<text x="330.0" y="230" text-anchor="middle" class="t t-b">Atascada</text>
+<text x="330.0" y="266" text-anchor="middle" class="t t-s k-warm t-b">en la bandeja</text>
+<rect x="470" y="200" width="170" height="50" rx="25" class="d-sis"/>
+<text x="555.0" y="230" text-anchor="middle" class="t t-b">Compensando</text>
+<rect x="700" y="200" width="176" height="50" rx="25" class="caja" style="stroke:var(--warm);stroke-width:2.2"/>
+<text x="788.0" y="230" text-anchor="middle" class="t t-b">Fallida y compensada</text>
+<text x="788.0" y="266" text-anchor="middle" class="t t-s k-warm t-b">en la bandeja</text>
+<rect x="470" y="316" width="230" height="50" rx="25" class="caja" style="stroke:var(--warm);stroke-width:2.2"/>
+<text x="585" y="346" text-anchor="middle" class="t t-b">Compensación atascada</text>
+<text x="714" y="346" class="t t-s k-warm t-b">en la bandeja</text>
+<line x1="164" y1="65" x2="246" y2="65" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="205" y="57" text-anchor="middle" class="t t-s t-m">1.er paso</text>
+<line x1="410" y1="65" x2="696" y2="65" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="553" y="57" text-anchor="middle" class="t t-s t-m">los 4 pasos responden ok</text>
+<line x1="300" y1="90" x2="300" y2="196" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="294" y="140" text-anchor="end" class="t t-s t-m">sin respuesta</text>
+<text x="294" y="155" text-anchor="end" class="t t-s t-m">en el plazo</text>
+<line x1="360" y1="198" x2="360" y2="92" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="366" y="140" class="t t-s t-m">responde o</text>
+<text x="366" y="155" class="t t-s t-m">reintento</text>
+<line x1="410" y1="82" x2="520" y2="196" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="474" y="120" class="t t-s t-m">un paso falla</text>
+<line x1="410" y1="225" x2="466" y2="225" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="438" y="252" text-anchor="middle" class="t t-s t-m">compensar</text>
+<line x1="640" y1="225" x2="696" y2="225" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="668" y="216" text-anchor="middle" class="t t-s t-m">todo</text>
+<text x="668" y="250" text-anchor="middle" class="t t-s t-m">deshecho</text>
+<line x1="555" y1="250" x2="555" y2="312" class="ln" style="stroke-width:1.8" marker-end="url(#s107-a)"/>
+<text x="561" y="288" class="t t-s t-m">no se pudo deshacer</text>
+</svg></div><figcaption><b>Los estados de una orden de alta.</b> Arriba, el camino feliz: recibida, en curso y completada. Desde en curso, si un sistema no contesta en el plazo, la orden pasa a atascada, y vuelve cuando el sistema responde o alguien reintenta. Si un paso falla, o si la bandeja pide compensar, pasa a compensando, y de ahí a fallida y compensada o, si algo no se pudo deshacer, a compensación atascada. Los tres estados con borde cálido son los que aparecen en la bandeja.</figcaption></figure><div class="prose"><p>Para cada orden de la bandeja, la decisión sigue unas pocas preguntas, en este orden:</p></div><figure class="fig fig-flujo" id="10-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Cómo se decide qué hacer con una orden de la bandeja de excepciones. Arriba, la orden atascada llega con su paso, su sistema y su causa. Tres preguntas en cadena, a la izquierda; cada sí lleva a una acción a la derecha con su dueño. ¿El sistema está caído o lento? Sí: esperar o reintentar con la misma clave; lo hace la mesa de órdenes. No: ¿falta o está mal un dato, como la dirección, la serie o el plan? Sí: corregir el dato en el sistema dueño y reintentar; lo hace el área dueña del dato. No: ¿el paso no se puede hacer, por ejemplo porque no hay puerto o el cliente canceló? Sí: compensar y avisar al cliente; lo hace atención. No: escalar al equipo del sistema; lo hace sistemas o ingeniería.">
+<defs><marker id="s106-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s106-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s106-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="40" y="14" width="360" height="52" rx="8" class="d-sis"/>
+<text x="220.0" y="37.0" text-anchor="middle" class="t t-b">Orden atascada en la bandeja</text>
+<text x="220.0" y="52.0" text-anchor="middle" class="t t-s">paso · sistema · causa · desde cuándo</text>
+<line x1="220" y1="66" x2="220" y2="96" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<rect x="40" y="100" width="360" height="64" rx="30" class="caja"/>
+<text x="220" y="137" text-anchor="middle" class="t t-b">¿El sistema está caído o lento?</text>
+<line x1="400" y1="132" x2="476" y2="132" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<text x="438" y="124" text-anchor="middle" class="t t-b t-s">sí</text>
+<rect x="480" y="100" width="400" height="64" rx="8" class="c-red"/>
+<text x="496" y="127" class="t t-b">Esperar o reintentar con la misma clave</text>
+<text x="496" y="147" class="t t-s">Dueño: mesa de órdenes</text>
+<line x1="220" y1="164" x2="220" y2="192" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<text x="228" y="183" class="t t-b t-s">no</text>
+<rect x="40" y="196" width="360" height="64" rx="30" class="caja"/>
+<text x="220" y="224" text-anchor="middle" class="t t-b">¿Falta o está mal un dato?</text>
+<text x="220" y="242" text-anchor="middle" class="t t-s t-m">dirección, serie, plan</text>
+<line x1="400" y1="228" x2="476" y2="228" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<text x="438" y="220" text-anchor="middle" class="t t-b t-s">sí</text>
+<rect x="480" y="196" width="400" height="64" rx="8" class="d-sis"/>
+<text x="496" y="223" class="t t-b">Corregir el dato en su dueño y reintentar</text>
+<text x="496" y="243" class="t t-s">Dueño: el área dueña del dato</text>
+<line x1="220" y1="260" x2="220" y2="288" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<text x="228" y="279" class="t t-b t-s">no</text>
+<rect x="40" y="292" width="360" height="64" rx="30" class="caja"/>
+<text x="220" y="320" text-anchor="middle" class="t t-b">¿El paso no se puede hacer?</text>
+<text x="220" y="338" text-anchor="middle" class="t t-s t-m">sin puerto, el cliente canceló</text>
+<line x1="400" y1="324" x2="476" y2="324" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<text x="438" y="316" text-anchor="middle" class="t t-b t-s">sí</text>
+<rect x="480" y="292" width="400" height="64" rx="8" class="d-casa"/>
+<text x="496" y="319" class="t t-b">Compensar y avisar al cliente</text>
+<text x="496" y="339" class="t t-s">Dueño: atención</text>
+<line x1="220" y1="356" x2="220" y2="384" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+<text x="228" y="375" class="t t-b t-s">no</text>
+<rect x="480" y="388" width="400" height="64" rx="8" class="c-apl"/>
+<text x="496" y="415" class="t t-b">Escalar al equipo del sistema</text>
+<text x="496" y="435" class="t t-s">Dueño: sistemas o ingeniería, con la traza</text>
+<rect x="40" y="388" width="360" height="64" rx="30" class="caja"/>
+<text x="220" y="425" text-anchor="middle" class="t t-b">No se sabe</text>
+<line x1="400" y1="420" x2="476" y2="420" class="ln" style="stroke-width:1.8" marker-end="url(#s106-a)"/>
+</svg></div><figcaption><b>Qué hacer con una orden de la bandeja.</b> La orden llega con su paso, su sistema y su causa. ¿El sistema está caído o lento? Esperar o reintentar con la misma clave (lo hace la mesa de órdenes). ¿Falta o está mal un dato, como la dirección, la serie o el plan? Corregirlo en el sistema dueño y reintentar (el área dueña del dato). ¿El paso no se puede hacer, porque no hay puerto o el cliente canceló? Compensar y avisar al cliente (atención). ¿No se sabe? Escalar al equipo del sistema, con la traza.</figcaption></figure><div class="prose"><p>Fíjate en la segunda pregunta: el dato se corrige <b>en su dueño</b>. Si la serie está mal, se corrige en el FSM, donde la cargó el técnico, y no a mano en el gestor de OLT; si no, el inventario y el gestor quedan diciendo cosas distintas, el problema del capítulo 2. Y fíjate en la última: escalar sirve si va con el identificador de correlación de la orden, que permite seguirla por todos los sistemas, como se vio en el capítulo 8.</p></div><div class="lab" id="10-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La bandeja de fallout</h3></div><p class="hint">Seis órdenes de alta llegaron a la bandeja de excepciones. Para cada una, lee el paso, el sistema y el síntoma, y decide: reintentar, corregir el dato y reintentar, compensar y avisar, o escalar. Después revisa y lee por qué.</p><style>
+[id="10-lab-3"] .a10b-lista{display:grid;gap:10px}
+[id="10-lab-3"] .a10b-orden{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:6px;min-width:0}
+[id="10-lab-3"] .a10b-orden.a10b-bien{border-color:var(--good);background:var(--good-soft)}
+[id="10-lab-3"] .a10b-orden.a10b-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-3"] .a10b-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+[id="10-lab-3"] .a10b-cab b{font:700 .95rem var(--f-display);color:var(--ink)}
+[id="10-lab-3"] .a10b-tag{font:600 .78rem var(--f-display);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--paper)}
+[id="10-lab-3"] .a10b-sint{font:500 .88rem var(--f-mono);color:var(--ink);overflow-wrap:anywhere}
+[id="10-lab-3"] .a10b-acc{display:flex;flex-wrap:wrap;gap:6px}
+[id="10-lab-3"] .a10b-acc button{font:600 .82rem var(--f-display);padding:5px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="10-lab-3"] .a10b-acc button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+[id="10-lab-3"] .a10b-fb{font:500 .86rem var(--f-display);color:var(--ink)}
+[id="10-lab-3"] .a10b-fb:empty{display:none}
+</style>
+<p class="hint">Seis órdenes de alta llegaron a la bandeja de excepciones de Fibra Ejemplo. Para cada una, lee el paso, el sistema y el síntoma, y elige qué hacer. Después aprieta «Revisar».</p>
+<div class="a10b-lista" id="a10b-lista"></div>
+<div class="btns">
+  <button type="button" id="a10b-rev">Revisar</button>
+  <button type="button" id="a10b-otra">Empezar de nuevo</button>
+</div>
+<div class="readout texto" id="a10b-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una saga de alta con compensaciones sobre el bus</h3></div><p>Vas a correr, sobre el bus mínimo del capítulo 9, un orquestador que ejecuta la saga de alta de Carmen en cuatro pasos, los cuatro sistemas simulados que los cumplen y una bandeja de excepciones. Primero todo bien, después con RADIUS rechazando el alta y al final con el ACS apagado a mitad de camino. Necesitas Python 3.8 o más nuevo y el <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a> (si hiciste la práctica del capítulo 9, ya lo tienes).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd arquitectura-ejemplo/cap10</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python demo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd arquitectura-ejemplo/cap10</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 demo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span><code>demo.py</code> corre tres escenarios, cada uno desde cero, con el orquestador y los sistemas como procesos separados. Lee la salida del segundo (RADIUS rechaza) y del tercero (el ACS apagado).</span></li><li><span>Repite el tercero a mano con tres terminales en la carpeta <code>cap10</code>. En la primera, <code>python saga.py correr</code>; en la segunda, <code>python participantes.py --sin acs</code>; en la tercera, <code>python saga.py alta</code> (en macOS y Linux, <code>python3</code>).</span></li><li><span>Espera unos diez segundos y, en la tercera terminal, mira <code>python bandeja.py</code>, <code>python bandeja.py recursos</code> y <code>python ../bus/bus.py estado</code>.</span></li><li><span>Prueba <code>python bandeja.py reintentar OS-77120</code> con el ACS todavía apagado. Después enciende el ACS con <code>python participantes.py --solo acs</code> y mira la terminal del orquestador. Termina con <code>python bandeja.py historia OS-77120</code>.</span></li></ol><p><b>Qué observar:</b> con RADIUS rechazando, el orquestador deshace al revés (primero la OLT, después el puerto) y no toca el ACS, que nunca hizo nada; <code>recursos</code> muestra que no quedó nada a medias, y la orden queda en la bandeja como «fallida y compensada». Con el ACS apagado, la orden queda «atascada» en el paso 4, con la OLT, RADIUS y el puerto hechos, y <code>estado</code> muestra el comando esperando en <code>acs.comandos</code>. El reintento manda la misma clave (<code>OS-77120:4:hacer</code>): cuando el ACS vuelve, lo hace una sola vez y contesta lo mismo al repetido. La orden sale sola de la bandeja, porque el comando nunca se perdió.</p></div></section>
+<section><h2>La mecánica está en Backend y APIs</h2><div class="prose"><p>Este capítulo explicó <i>por qué</i> existen la saga, la compensación, la clave de idempotencia y el outbox, y <i>dónde</i> van en el mapa. Cómo se programan (el receptor idempotente, el repartidor del outbox, los reintentos con espera creciente, las colas de mensajes muertos) es materia del curso <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, capítulo 21, «Patrones de integración empresarial». El orquestador por dentro está en <a href="https://aaramirez.github.io/oss/07-orquestacion.html" target="_blank" rel="noopener">OSS, capítulo 7</a>, y la versión para todo el libro, en <a href="https://aaramirez.github.io/telco/38-el-orquestador.html" target="_blank" rel="noopener">Cómo funciona un telco, capítulo 38</a>.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región medía la calidad de sus altas por el número de órdenes completadas, y el número era bueno. Lo que no medía era cuántas órdenes había en estados intermedios: cuando un área nueva miró, encontró varios cientos de órdenes «activando» con más de una semana, la mayoría con la ONT autorizada y sin cuenta en RADIUS, de clientes que habían llamado, desistido y contratado de nuevo. Cada uno había dejado un puerto ocupado y una ONT autorizada. El arreglo no fue técnico al principio: fue nombrar un dueño para la bandeja, ponerle un plazo a cada paso y revisar la bandeja cada mañana. Después vinieron las compensaciones automáticas para los casos que se repetían.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención y un cliente dice «el técnico vino pero no tengo servicio», pregunta en qué paso está su orden: si está atascada, no hace falta otra visita, sino que alguien resuelva la bandeja. Si trabajas en campo, la serie y la potencia que cargas en la app son los datos que más órdenes atascan: un dígito mal escrito frena el paso 2. Si trabajas en sistemas, para cada paso nuevo que agregues a una saga responde tres preguntas antes de escribir código: cómo se deshace, con qué clave se reintenta y quién mira la orden si se atasca.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de este capítulo, del catálogo común del curso.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Saber en qué paso técnico se quedó una instalación</td><td>Orquestador</td><td>Órdenes, observabilidad</td></tr><tr><td>Reintentar un paso que falló</td><td>Orquestador</td><td>Órdenes</td></tr><tr><td>Deshacer los pasos de un alta que falló</td><td>Orquestador</td><td>Órdenes, inventario</td></tr><tr><td>Desautorizar la ONT cuando falla la cuenta RADIUS</td><td>Orquestador</td><td>Gestor de OLT, RADIUS</td></tr><tr><td>Atender las órdenes atascadas</td><td>Órdenes</td><td>Orquestador, observabilidad</td></tr><tr><td>No cobrar dos veces el mismo pedido</td><td>Facturación</td><td>Pedido</td></tr></tbody></table></div><p>Lo que te llevas de este capítulo es que <b>entre sistemas no hay deshacer automático: cada paso necesita su compensación, cada mensaje su clave y cada orden atascada un dueño</b>. Con esas tres cosas, un alta que cruza seis sistemas puede fallar en cualquier punto sin dejar recursos ocupados, cargos duplicados ni clientes olvidados. El capítulo siguiente sube un nivel: el idioma común con el que la industria nombra estos sistemas y sus contratos.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el alta de Carmen no se puede hacer en una sola transacción?</summary><p>Porque cruza varios sistemas, cada uno con su propia base y algunos hablando con equipos de red; no hay una base común que pueda aplicar todo o nada.</p></details><details><summary>RADIUS falla en el paso 3. ¿Qué se compensa, en qué orden y qué no se toca?</summary><p>Se desautoriza la ONT en el gestor de OLT y después se libera el puerto en el inventario, al revés del orden en que se hicieron. El ACS no se toca, porque nunca hizo nada.</p></details><details><summary>¿Cuándo conviene coreografía en lugar de orquestación?</summary><p>Cuando las reacciones son independientes y no importa su orden, como avisar al CRM, a la facturación y al lago que el servicio quedó activo.</p></details><details><summary>¿Qué hace un sistema que recibe por segunda vez un pedido con la misma clave de idempotencia?</summary><p>Devuelve la misma respuesta que la primera vez y no crea nada nuevo.</p></details><details><summary>¿Qué problema resuelve el outbox?</summary><p>El de guardar un cambio y publicar su evento sin poder hacer las dos cosas en una transacción: si el proceso se cae entre las dos, el aviso se pierde. Con el outbox, el aviso queda guardado junto con el cambio y se publica después.</p></details><details><summary>La serie de la ONT de una orden atascada está mal escrita. ¿Dónde se corrige y por qué?</summary><p>En el FSM, donde la cargó el técnico, que es el dueño de ese dato en la instalación; corregirla a mano en otro sistema deja dos versiones distintas.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué decía el artículo «Sagas» de Héctor García-Molina y Kenneth Salem (1987) y para qué tipo de transacciones lo escribieron?<small>Pista: busca «Garcia-Molina Salem Sagas 1987».</small></li><li>¿Qué es el teorema CAP y qué dice sobre la consistencia y la disponibilidad cuando la red se corta?<small>Pista: busca «CAP theorem Brewer».</small></li><li>¿Cómo funciona un reintento con espera exponencial y fluctuación (<i>exponential backoff with jitter</i>) y por qué evita saturar al sistema que se recupera?<small>Pista: busca «exponential backoff and jitter».</small></li><li>¿Qué es la captura de cambios (CDC) y cómo lee una herramienta como Debezium el registro de una base de datos?<small>Pista: busca «Debezium change data capture».</small></li><li>¿Qué es un BPMN y por qué los motores de flujo lo usan para dibujar los pasos de una saga?<small>Pista: busca «BPMN 2.0 notación».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/07-orquestacion.html" target="_blank" rel="noopener">Orquestación: el director que coordina los sistemas, capítulo 7 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/gestores-de-olt/10-tareas-idempotentes.html" target="_blank" rel="noopener">Tareas idempotentes, transacciones y vuelta atrás, capítulo 10 de Gestores de OLT <small>lectura</small></a><a class="vid" href="https://learn.microsoft.com/es-es/azure/architecture/patterns/saga" target="_blank" rel="noopener">El patrón saga (Microsoft, en español) <small>referencia</small></a><a class="vid" href="https://microservices.io/patterns/data/saga.html" target="_blank" rel="noopener">El patrón saga (microservices.io, inglés) <small>referencia</small></a><a class="vid" href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener">El patrón outbox transaccional (microservices.io, inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="10-lab-1"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var P=[{s:'inventario',n:'Inventario',hacer:'reservar 0/5/3:5',ok:'puerto reservado',des:'liberar el puerto',ev:'puerto.reservado',evd:'puerto.liberado'},
+         {s:'gestor_olt',n:'Gestor de OLT',hacer:'autorizar EJMP0002D214',ok:'ONT autorizada',des:'desautorizar la ONT',ev:'ont.autorizada',evd:'ont.desautorizada',err:'la OLT-NORTE-1 no responde'},
+         {s:'radius',n:'RADIUS',hacer:'cuenta 0/5/3:5 con PLAN-500',ok:'cuenta creada',des:'borrar la cuenta',ev:'cuenta.creada',evd:'cuenta.borrada',err:'la línea ya tiene una cuenta'},
+         {s:'acs',n:'ACS',hacer:'perfil hogar-500-voz',ok:'equipo configurado',des:'volver a fábrica',ev:'equipo.configurado',evd:'equipo.reiniciado',err:'la ONT no se conecta al ACS'}];
+  var pasos=[], n=0, timer=null;
+  function armar(){
+    var modo=q('#a10s-modo').value, f=+q('#a10s-falla').value, L=[];
+    var est=P.map(function(){return 'nada';});
+    function foto(){return est.slice();}
+    if(modo==='orq'){
+      L.push({de:'ordenes',a:'orquestador',dato:'OS-77120',tipo:'api',txt:'El gestor de órdenes le pasa la orden OS-77120 al orquestador, que tiene la lista de pasos.',est:foto()});
+      for(var i=0;i<P.length;i++){
+        L.push({de:'orquestador',a:P[i].s,dato:P[i].hacer,tipo:'api',txt:'Paso '+(i+1)+' de 4: el orquestador le pide a '+P[i].n+' «'+P[i].hacer+'» y espera.',est:foto()});
+        if(i===f){ est[i]='falla';
+          L.push({de:P[i].s,a:'orquestador',dato:'error: '+P[i].err,tipo:'api',mal:true,txt:P[i].n+' contesta con un error: '+P[i].err+'. El orquestador sabe qué pasos están hechos y empieza a deshacerlos, al revés.',est:foto()});
+          for(var j=i-1;j>=0;j--){ L.push({de:'orquestador',a:P[j].s,dato:'↩ '+P[j].des,tipo:'api',mal:true,txt:'Compensación: el orquestador le pide a '+P[j].n+' «'+P[j].des+'».',est:foto()}); est[j]='deshecho';
+            L.push({de:P[j].s,a:'orquestador',dato:'ok',tipo:'api',txt:P[j].n+' confirma que lo hizo: '+P[j].des+'.',est:foto()}); }
+          L.push({de:'orquestador',a:'ordenes',dato:'OS-77120 fallida y compensada',tipo:'evento',mal:true,txt:'Todo lo hecho quedó deshecho. El orquestador avisa al gestor de órdenes y la orden pasa a la bandeja de excepciones para que alguien llame a Carmen.'+(i<3?' Lo que nunca se hizo ('+P.slice(i+1).map(function(p){return p.n;}).join(', ')+') no se compensa.':' El paso que falló no se compensa: no llegó a hacerse.'),est:foto(),fin:true});
+          break; }
+        est[i]='hecho';
+        L.push({de:P[i].s,a:'orquestador',dato:'ok: '+P[i].ok,tipo:'api',txt:P[i].n+' responde ok: '+P[i].ok+'.',est:foto()});
+        if(i===3) L.push({de:'orquestador',a:'ordenes',dato:'OS-77120 completa',tipo:'evento',txt:'Los cuatro pasos están hechos: el orquestador avisa que la orden se cumplió.',est:foto(),fin:true});
+      }
+    } else {
+      L.push({de:'ordenes',a:'inventario',dato:'orden.creada OS-77120',tipo:'evento',txt:'No hay director: el gestor de órdenes publica orden.creada y el inventario, que está suscrito, reacciona.',est:foto()});
+      for(i=0;i<P.length;i++){
+        if(i===f){ est[i]='falla';
+          L.push({de:P[i].s,a:P[i-1].s,dato:P[i].s+'.fallo: '+P[i].err,tipo:'evento',mal:true,txt:P[i].n+' falla ('+P[i].err+') y publica un evento de falla. Nadie tiene la lista de lo hecho: cada sistema anterior tiene que estar suscrito a ese evento y saber deshacer lo suyo.',est:foto()});
+          for(j=i-1;j>=0;j--){ est[j]='deshecho';
+            var dest=j>0?P[j-1].s:'ordenes';
+            L.push({de:P[j].s,a:dest,dato:'↩ '+P[j].evd,tipo:'evento',mal:true,txt:P[j].n+' escucha la falla, deshace lo suyo ('+P[j].des+') y publica '+P[j].evd+(j>0?' para que '+P[j-1].n+' haga lo mismo.':'. El gestor de órdenes, que escucha el final de la cadena, marca la orden como fallida.'),est:foto(),fin:j===0}); }
+          if(i===0) L[L.length-1].fin=true;
+          break; }
+        est[i]='hecho';
+        var a=i<3?P[i+1].s:'ordenes';
+        L.push({de:P[i].s,a:a,dato:P[i].ev,tipo:'evento',txt:P[i].n+' hace su parte ('+P[i].ok+') y publica '+P[i].ev+'. '+(i<3?P[i+1].n+' reacciona a ese aviso.':'El gestor de órdenes escucha el último aviso y da la orden por cumplida.'),est:foto(),fin:i===3});
+      }
+    }
+    pasos=L; n=0; pintar();
+  }
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a10s-mapa'),{version:8,
+    sistemas:['ordenes','orquestador','inventario','gestor_olt','radius','acs','bus','olt','ont','bng'],
+    ficha:'breve',conexiones:false,textoInicial:' ',
+    titulo:'Mapa de Fibra Ejemplo con los sistemas de la saga de alta: órdenes, orquestador, inventario, gestor de OLT, RADIUS, ACS y el bus'});
+  var TXT={nada:'sin tocar',hecho:'✓ hecho',falla:'✕ falló',deshecho:'↩ deshecho'};
+  var INS={hecho:'✓',falla:'✕',deshecho:'↩'};
+  function pintar(){
+    var p=pasos[n], ins={};
+    mapa.flechas([{de:p.de,a:p.a,dato:p.dato,tipo:p.tipo,estado:p.mal?'mal':'act'}]);
+    var h='';
+    P.forEach(function(s,i){ var e=p.est[i]; if(INS[e]) ins[s.s]=INS[e];
+      h+='<div class="a10s-sis'+(e==='hecho'?' a10s-hecho':e==='falla'?' a10s-falla':e==='deshecho'?' a10s-desh':'')+'"><b>'+s.n+'</b><span>'+TXT[e]+'</span></div>'; });
+    mapa.insignias(ins);
+    q('#a10s-estado').innerHTML=h;
+    q('#a10s-out').innerHTML='<span class="a10s-paso">Mensaje '+(n+1)+' de '+pasos.length+'</span><span>'+p.txt+'</span>';
+    q('#a10s-sig').disabled=n>=pasos.length-1; q('#a10s-ini').disabled=n===0;
+  }
+  function parar(){ if(timer){clearInterval(timer);timer=null;q('#a10s-rep').textContent='Reproducir';} }
+  q('#a10s-sig').addEventListener('click',function(){parar(); if(n<pasos.length-1){n++;pintar();}});
+  q('#a10s-ini').addEventListener('click',function(){parar(); n=0; pintar();});
+  q('#a10s-rep').addEventListener('click',function(){
+    if(timer){parar();return;}
+    if(n>=pasos.length-1){n=0;pintar();}
+    q('#a10s-rep').textContent='Pausa';
+    timer=setInterval(function(){ if(n<pasos.length-1){n++;pintar();} else parar(); },1700);
+  });
+  q('#a10s-modo').addEventListener('change',function(){parar();armar();});
+  q('#a10s-falla').addEventListener('change',function(){parar();armar();});
+  armar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="10-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var env=0, pedidos=0, vistas={}, log=[];
+  function enviar(){
+    var conClave=q('#a10i-clave').checked, p=+q('#a10i-p').value/100;
+    env++;
+    var perdida=Math.random()<p, texto;
+    if(conClave && vistas['PC-48213']){
+      texto='El sistema de pedidos ya vio la clave PC-48213: devuelve la misma respuesta que la primera vez (pedido '+vistas['PC-48213']+') y no crea nada.';
+    } else {
+      pedidos++;
+      var id='pedido '+pedidos;
+      if(conClave) vistas['PC-48213']=id;
+      texto='El sistema de pedidos crea el '+id+', su orden de servicio y un cargo de instalación.';
+    }
+    texto+=perdida?' La respuesta se pierde en el camino: el CRM no sabe si funcionó.':' La respuesta llega: el CRM ve «201 creado».';
+    log.unshift({n:env,t:texto,perdida:perdida,clave:conClave});
+    pintar();
+  }
+  function pintar(){
+    q('#a10i-env').textContent=env; q('#a10i-ped').textContent=pedidos;
+    q('#a10i-ser').textContent=pedidos; q('#a10i-car').textContent=pedidos;
+    ['ped','ser','car'].forEach(function(k){
+      q('#a10i-c-'+k).classList.toggle('a10i-mal',pedidos>1);
+      q('#a10i-c-'+k).classList.toggle('a10i-bien',pedidos===1);
+    });
+    q('#a10i-log').innerHTML=log.slice(0,12).map(function(l){
+      return '<li><i>#'+l.n+(l.clave?' · clave':'')+'</i><span>'+l.t+' <b class="'+(l.perdida?'a10i-x':'a10i-ok')+'">'+(l.perdida?'✕ sin respuesta':'✓ respuesta')+'</b></span></li>';
+    }).join('');
+    var out;
+    if(!env) out='Envía el pedido. Con muchas respuestas perdidas, el CRM reintenta sin saber si el primer envío funcionó: es lo que hace cualquier sistema cuando vence el plazo.';
+    else if(pedidos>1) out='Carmen pidió un solo plan y quedaron '+pedidos+' pedidos, '+pedidos+' órdenes y '+pedidos+' cargos. Cada reintento sin clave parece un pedido nuevo. Activa la clave, empieza de cero y vuelve a reenviar.';
+    else if(pedidos===1 && env>1) out='Van '+env+' envíos y hay un solo pedido: la clave de idempotencia hace que repetir sea seguro. El sistema de pedidos guarda la clave con la respuesta y la devuelve igual cada vez.';
+    else out='Un envío, un pedido. Ahora reenvíalo, como haría el CRM si no recibe respuesta.';
+    q('#a10i-out').textContent=out;
+  }
+  q('#a10i-p').addEventListener('input',function(){q('#a10i-pv').textContent=q('#a10i-p').value+' %';});
+  q('#a10i-uno').addEventListener('click',enviar);
+  q('#a10i-tres').addEventListener('click',function(){enviar();enviar();enviar();});
+  q('#a10i-cero').addEventListener('click',function(){env=0;pedidos=0;vistas={};log=[];pintar();});
+  q('#a10i-clave').addEventListener('change',function(){env=0;pedidos=0;vistas={};log=[];pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="10-lab-3"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var ACC={rein:'Reintentar',dato:'Corregir el dato y reintentar',comp:'Compensar y avisar',esc:'Escalar'};
+  var DUENIO={rein:'la mesa de órdenes',dato:'el área dueña del dato',comp:'atención, que llama al cliente',esc:'el equipo del sistema, con la traza'};
+  var O=[
+    {c:'Casa 61',paso:'4 de 4',sis:'ACS',edad:'12 min',s:'sin respuesta; el NMS muestra que el servidor del ACS se reinició a las 10:05 y ya responde',r:'rein',
+     p:'El sistema estuvo caído un rato y ya volvió. El comando sigue en el bus; reintentar con la misma clave es seguro.'},
+    {c:'Casa 88',paso:'2 de 4',sis:'Gestor de OLT',edad:'40 min',s:'error: ONT EJMP0003B7C2 no encontrada en 0/5/1; la OLT ve la EJMP0003B7C5 sin autorizar',r:'dato',
+     p:'La serie de la orden no es la del equipo instalado: un error de carga. Se corrige en el FSM, que es dónde la cargó el técnico, y se reintenta.'},
+    {c:'Casa 167',paso:'1 de 4',sis:'Inventario',edad:'5 min',s:'error: NAP-ACA-11 sin puertos libres; la reserva de factibilidad venció',r:'comp',
+     p:'El paso no se puede hacer: no hay puerto. Se compensa (aquí no hay nada hecho todavía) y atención llama al cliente para reagendar cuando se libere uno.'},
+    {c:'Casa 305',paso:'3 de 4',sis:'RADIUS',edad:'25 min',s:'error: la línea 0/5/4:11 ya tiene una cuenta con PLAN-200 de un cliente dado de baja',r:'dato',
+     p:'Una cuenta vieja que nadie borró en una baja. El dato malo está en RADIUS: se borra la cuenta huérfana y se reintenta el paso.'},
+    {c:'Casa 342',paso:'4 de 4',sis:'ACS',edad:'1 h',s:'el técnico marcó «cliente canceló la instalación»; la ONT quedó sin configurar',r:'comp',
+     p:'El cliente ya no quiere el servicio: hay que deshacer RADIUS, la OLT y el puerto, al revés, y cerrar el pedido.'},
+    {c:'Casa 477',paso:'2 de 4',sis:'Gestor de OLT',edad:'2 h',s:'error 500 sin mensaje; tres reintentos fallaron igual; otras altas en la misma OLT funcionan',r:'esc',
+     p:'No es caída (otras altas funcionan), no hay un dato visible mal y nadie canceló. Se escala al equipo del gestor de OLT con el identificador de correlación de la orden.'}
+  ];
+  var elegido={}, revisado=false;
+  function pintar(){
+    q('#a10b-lista').innerHTML=O.map(function(o,i){
+      var cls=revisado&&elegido[i]?(elegido[i]===o.r?' a10b-bien':' a10b-mal'):'';
+      var fb=revisado?(elegido[i]===o.r?'✓ ':'✕ Lo indicado: '+ACC[o.r]+'. ')+o.p+' Dueño: '+DUENIO[o.r]+'.':'';
+      return '<div class="a10b-orden'+cls+'"><div class="a10b-cab"><b>'+o.c+'</b><span class="a10b-tag">paso '+o.paso+'</span><span class="a10b-tag">'+o.sis+'</span><span class="a10b-tag">en la bandeja hace '+o.edad+'</span></div>'+
+        '<div class="a10b-sint">'+o.s+'</div><div class="a10b-acc" role="group" aria-label="Qué hacer con '+o.c+'">'+
+        Object.keys(ACC).map(function(k){return '<button type="button" data-i="'+i+'" data-k="'+k+'" aria-pressed="'+(elegido[i]===k)+'">'+ACC[k]+'</button>';}).join('')+
+        '</div><div class="a10b-fb">'+fb+'</div></div>';
+    }).join('');
+    var n=Object.keys(elegido).length, ok=O.filter(function(o,i){return elegido[i]===o.r;}).length;
+    q('#a10b-out').textContent=revisado?(ok+' de '+O.length+' bien. '+(ok===O.length?'Cada orden atascada tiene un paso, un sistema, una causa y un dueño: con eso se decide rápido.':'Mira la explicación de cada tarjeta: la pregunta es si el sistema volvió, si un dato está mal, si el paso es imposible o si nadie sabe.')):
+      ('Elegiste '+n+' de '+O.length+'.');
+  }
+  q('#a10b-lista').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-k]'); if(!b) return;
+    elegido[+b.getAttribute('data-i')]=b.getAttribute('data-k'); revisado=false; pintar();
+  });
+  q('#a10b-rev').addEventListener('click',function(){revisado=true;pintar();});
+  q('#a10b-otra').addEventListener('click',function(){elegido={};revisado=false;pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

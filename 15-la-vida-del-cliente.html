@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La vida del cliente · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="la-vida-del-cliente">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 15 DE 20</span><h1>La vida del cliente después del alta: cambio de plan, corte, traslado y baja</h1><p class="lede">El alta pasa una vez; lo que viene después pasa todos los días. Este capítulo sigue cinco flujos por los sistemas de Fibra Ejemplo (subir de plan, cortar por mora, reconectar, mudarse y darse de baja) y muestra qué sistema toca cada uno y qué deja olvidado cuando se corta a la mitad.</p></header>
+<section><div class="prose"><p>Un operador da de alta a un cliente una sola vez, pero después lo atiende durante años. Elena Paredes, la primera clienta de Las Acacias, sube de 200 a 500 megas desde la app. Marcos Ibáñez, de la casa 37, se atrasa con una factura, queda suspendido un día 3 a las 00:05 y paga a las 10:12. Carmen Díaz se muda al barrio Los Pinos un año después de su alta y, más tarde, se da de baja.</p><p>Fernando, el gerente de tecnología de Fibra Ejemplo, le pidió a Silvana Ocampo un informe con una sola pregunta: «¿Por qué tenemos cajas llenas en el mapa que están medio vacías en la calle?». Silvana no empezó por el inventario. Empezó dibujando estos cinco flujos, porque la respuesta estaba en ellos: cada cambio en la vida del cliente es una <b>orden</b> con varios pasos en varios sistemas, y cuando un paso se pierde, lo que queda a medias no se ve hasta meses después.</p><p>En el capítulo <a href="10-orquestacion-y-sagas.html">Orquestación y sagas</a> viste la idea de <b>saga</b> (<i>saga</i>): una operación larga que toca varios sistemas, en la que cada paso tiene su <b>compensación</b> (<i>compensation</i>), la acción que lo deshace si algo falla más adelante. Aquí la ves en los cinco flujos más comunes.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un hotel. Cambiar al huésped a una habitación más grande, suspenderle la tarjeta del minibar porque no pagó, mudarlo a otro hotel de la cadena o cerrarle la cuenta al irse: cada cosa toca la recepción, la caja, las llaves, la limpieza y el inventario de habitaciones. Si al mudarlo nadie avisa a limpieza que la habitación vieja quedó libre, el sistema la sigue mostrando ocupada y el hotel rechaza reservas teniendo camas vacías. Esa habitación es un «puerto fantasma».</p></div><div class="prose"><p>Antes de entrar en cada flujo, recórrelos en el mapa.</p></div><div class="lab" id="15-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, flujos de la vida del cliente</h3></div><p class="hint">Elige un flujo (cambio de plan, corte, reconexión, traslado o baja) y avanza paso a paso. Mira qué sistemas se encienden en cada uno, qué dato cruza cada flecha y en qué estado queda el pedido. Compara cuántos sistemas toca un cambio de plan y cuántos toca una baja.</p><style>
+[id="15-lab-1"] .a15a-mapa{min-width:0}
+</style>
+<div class="a15a-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Cambio de plan de 200 a 500 Mbps: catálogo, pedido, orquestador, RADIUS con CoA y prorrateo, con la velocidad en un solo lugar</h2><div class="prose"><p>Elena abre la app y toca «Subir a Hogar 500». Lo que pasa después son catorce pasos:</p><ol class="steps"><li><span>La app no le habla a ningún sistema de negocio: le habla a la <b>pasarela de APIs</b> (<i>API gateway</i>), la puerta única de los canales (pasos 1 y 2).</span></li><li><span>La pasarela le pregunta al <b>catálogo</b> si Hogar 500 se vende para la cuenta de Elena y a qué precio (paso 3), y crea en el <b>pedido comercial</b> un pedido de cambio de <code>PLAN-200</code> a <code>PLAN-500</code> (paso 4).</span></li><li><span>El pedido avisa con un evento, <code>pedido.creado</code> (paso 5), y el <b>gestor de órdenes</b> crea la orden de servicio <code>OS-80455</code> y se la pasa al <b>orquestador</b> (paso 6).</span></li><li><span>Primero la OLT: el orquestador le pide al <b>gestor de OLT</b> que pase la ONT <code>0/5/3/1</code> de Elena al perfil <code>acceso-500-250</code> (paso 7). El gestor compara la plantilla de 200 con la de 500, ve que en la OLT solo cambia el techo de subida de Internet en la PON y le manda ese único cambio a la <code>OLT-NORTE-1</code> (paso 8), sin borrar ni volver a crear la ONT. El curso <a href="https://aaramirez.github.io/gestores-de-olt/temario.html" target="_blank" rel="noopener">Gestores de OLT</a> cuenta ese cambio en su capítulo de plantillas de planes.</span></li><li><span>Después, el orquestador cambia la cuenta de la línea en <b>RADIUS</b> (<i>Remote Authentication Dial-In User Service</i>, el servidor que autentica y autoriza cada línea) a <code>PLAN-500</code> (paso 9), y se manda al <b>BNG</b> (<i>Broadband Network Gateway</i>, la puerta de banda ancha) un <b>CoA</b> (<i>Change of Authorization</i>, cambio de autorización), el mensaje de la <a href="https://www.rfc-editor.org/rfc/rfc5176" target="_blank" rel="noopener">RFC 5176</a> que cambia una sesión abierta sin cortarla (paso 10). En Fibra Ejemplo, como cuenta el curso <a href="https://aaramirez.github.io/automatizacion-del-bng/02-el-recorrido-de-una-orden.html" target="_blank" rel="noopener">Automatizar el BNG</a>, el único que manda CoA es el servicio de órdenes; en el mapa ese paso se dibuja de RADIUS al BNG. La orden solo está cumplida cuando la OLT y RADIUS confirmaron.</span></li><li><span>El cierre son cuatro eventos: la orden se cumplió (11), el servicio se modificó (12), la facturación prorratea (13) y el CRM guarda el cambio en la historia de Elena (14).</span></li></ol></div><figure class="fig fig-flujo" id="15-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1510 702" role="img" style="min-width:1177px" aria-label="Diagrama de secuencia del cambio de plan de Elena de 200 a 500 megas. Pasos: 1, de Cliente a App: subir a Hogar 500; 2, de App a APIs: ofertas y cambio de plan de Elena; 3, de APIs a Catálogo: ¿Hogar 500 para su cuenta? precio; 4, de APIs a Pedido: pedido de cambio: PLAN-200 → PLAN-500; 5, evento de Pedido a Órdenes: pedido.creado (cambio de plan); 6, de Órdenes a Orquestador: OS-80455: Hogar 200 → Hogar 500; 7, de Orquestador a Gestor de OLT: ONT 0/5/3/1 → perfil acceso-500-250; 8, de Gestor de OLT a OLT-NORTE-1: 0/5/3/1: plantilla hogar-500 (techo de subida); 9, de Orquestador a RADIUS: cuenta 0/5/3:1 → PLAN-500; 10, de RADIUS a BNG-NORTE-1/2: CoA: PLAN-500 en la sesión de Elena; 11, evento de Orquestador a Órdenes: OS-80455 completa; 12, evento de Órdenes a Pedido: servicio.modificado; 13, evento de Pedido a Facturación: PLAN-500 desde hoy: prorrateo; 14, evento de Pedido a CRM: historial: subió a Hogar 500. Fases: negocio, orden, red (primero el perfil de la ONT en la OLT, después RADIUS y el CoA) y cierre.">
+<defs><marker id="s151-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s151-ctra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="s151-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="s151-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s151-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="74" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="74" y1="58" x2="74" y2="662" class="vida"/>
+<rect x="129" y="12" width="90" height="46" rx="8" class="d-casa"/>
+<text x="174" y="39.5" text-anchor="middle" class="t t-b">App</text>
+<line x1="174" y1="58" x2="174" y2="662" class="vida"/>
+<rect x="229" y="12" width="90" height="46" rx="8" class="c-tra"/>
+<text x="274" y="39.5" text-anchor="middle" class="t t-b">APIs</text>
+<line x1="274" y1="58" x2="274" y2="662" class="vida"/>
+<rect x="329" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="374" y="39.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="374" y1="58" x2="374" y2="662" class="vida"/>
+<rect x="429" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="474" y="39.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="474" y1="58" x2="474" y2="662" class="vida"/>
+<rect x="529" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="574" y="39.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="574" y1="58" x2="574" y2="662" class="vida"/>
+<rect x="629" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="674" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="674" y1="58" x2="674" y2="662" class="vida"/>
+<rect x="729" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="774" y="39.5" text-anchor="middle" class="t t-b t-s">Gestor de OLT</text>
+<line x1="774" y1="58" x2="774" y2="662" class="vida"/>
+<rect x="829" y="12" width="90" height="46" rx="8" class="d-inet"/>
+<text x="874" y="39.5" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<line x1="874" y1="58" x2="874" y2="662" class="vida"/>
+<rect x="929" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="974" y="39.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="974" y1="58" x2="974" y2="662" class="vida"/>
+<rect x="1029" y="12" width="90" height="46" rx="8" class="d-inet"/>
+<text x="1074" y="39.5" text-anchor="middle" class="t t-b t-s">BNG-NORTE-1/2</text>
+<line x1="1074" y1="58" x2="1074" y2="662" class="vida"/>
+<rect x="1129" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="1174" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="1174" y1="58" x2="1174" y2="662" class="vida"/>
+<rect x="1229" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="1274" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="1274" y1="58" x2="1274" y2="662" class="vida"/>
+<line x1="76" y1="92" x2="171" y2="92" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s151-muted)"/>
+<circle cx="90" cy="81" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="90" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="104" y="85" class="t">subir a Hogar 500</text>
+<line x1="176" y1="132" x2="271" y2="132" class="ln" style="stroke:var(--d-casa);stroke-width:1.8" marker-end="url(#s151-dcasa)"/>
+<circle cx="190" cy="121" r="9" style="fill:var(--card);stroke:var(--d-casa);stroke-width:1.5"/>
+<text x="190" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="204" y="125" class="t">ofertas y cambio de plan de Elena</text>
+<line x1="276" y1="172" x2="371" y2="172" class="ln" style="stroke:var(--c-tra);stroke-width:1.8" marker-end="url(#s151-ctra)"/>
+<circle cx="290" cy="161" r="9" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.5"/>
+<text x="290" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="304" y="165" class="t">¿Hogar 500 para su cuenta? precio</text>
+<line x1="276" y1="212" x2="471" y2="212" class="ln" style="stroke:var(--c-tra);stroke-width:1.8" marker-end="url(#s151-ctra)"/>
+<circle cx="290" cy="201" r="9" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.5"/>
+<text x="290" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="304" y="205" class="t">pedido de cambio: PLAN-200 → PLAN-500</text>
+<line x1="476" y1="252" x2="571" y2="252" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s151-dsis)"/>
+<circle cx="490" cy="241" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="490" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="504" y="245" class="t">pedido.creado (cambio de plan)</text>
+<line x1="576" y1="292" x2="671" y2="292" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s151-cred)"/>
+<circle cx="590" cy="281" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="590" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="604" y="285" class="t">OS-80455: Hogar 200 → Hogar 500</text>
+<line x1="676" y1="332" x2="771" y2="332" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s151-cred)"/>
+<circle cx="690" cy="321" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="690" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="704" y="325" class="t">ONT 0/5/3/1 → perfil acceso-500-250</text>
+<line x1="776" y1="372" x2="871" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s151-cred)"/>
+<circle cx="790" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="790" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="804" y="365" class="t">0/5/3/1: plantilla hogar-500 (techo de subida)</text>
+<line x1="676" y1="412" x2="971" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s151-cred)"/>
+<circle cx="690" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="690" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="704" y="405" class="t">cuenta 0/5/3:1 → PLAN-500</text>
+<line x1="976" y1="452" x2="1071" y2="452" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s151-cred)"/>
+<circle cx="990" cy="441" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="990" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="1004" y="445" class="t">CoA: PLAN-500 en la sesión de Elena</text>
+<line x1="672" y1="492" x2="577" y2="492" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s151-cred)"/>
+<circle cx="590" cy="481" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="590" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="604" y="485" class="t">OS-80455 completa</text>
+<line x1="572" y1="532" x2="477" y2="532" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s151-cred)"/>
+<circle cx="490" cy="521" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="490" y="524.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="504" y="525" class="t">servicio.modificado</text>
+<line x1="476" y1="572" x2="1171" y2="572" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s151-dsis)"/>
+<circle cx="490" cy="561" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="490" y="564.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="504" y="565" class="t">PLAN-500 desde hoy: prorrateo</text>
+<line x1="476" y1="612" x2="1271" y2="612" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s151-dsis)"/>
+<circle cx="490" cy="601" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="490" y="604.8" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<text x="504" y="605" class="t">historial: subió a Hogar 500</text>
+<rect x="1342" y="68" width="7" height="150" rx="3" class="c-red"/>
+<text x="1358" y="139" class="t t-b">Negocio</text>
+<text x="1358" y="154" class="t t-s t-m">pedir, oferta y pedido</text>
+<rect x="1342" y="228" width="7" height="70" rx="3" class="c-red"/>
+<text x="1358" y="259" class="t t-b">Orden</text>
+<text x="1358" y="274" class="t t-s t-m">OS-80455</text>
+<rect x="1342" y="308" width="7" height="150" rx="3" class="c-red"/>
+<text x="1358" y="379" class="t t-b">Red</text>
+<text x="1358" y="394" class="t t-s t-m">OLT, RADIUS y CoA</text>
+<rect x="1342" y="468" width="7" height="150" rx="3" class="c-red"/>
+<text x="1358" y="539" class="t t-b">Cierre</text>
+<text x="1358" y="554" class="t t-s t-m">eventos y prorrateo</text>
+<line x1="30" y1="684" x2="64" y2="684" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s151-muted)"/>
+<text x="70" y="688" class="t t-s">pide (API)</text>
+<line x1="150" y1="684" x2="184" y2="684" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s151-muted)"/>
+<text x="190" y="688" class="t t-s">avisa (evento)</text>
+</svg></div><figcaption><b>El cambio de plan de Elena como diagrama de secuencia.</b> Participantes: la clienta, la app, la pasarela de APIs, el catálogo, el pedido, el gestor de órdenes, el orquestador, el gestor de OLT, la <code>OLT-NORTE-1</code>, RADIUS, el BNG, la facturación y el CRM. El tiempo corre hacia abajo. Los pasos 1 a 4 son el negocio: pedir, consultar la oferta y crear el pedido de cambio. Los pasos 5 y 6 son la orden: el evento <code>pedido.creado</code> y la orden <code>OS-80455</code> al orquestador. Los pasos 7 a 10 son la red: primero la ONT <code>0/5/3/1</code> pasa al perfil <code>acceso-500-250</code> y el gestor sube el techo de subida en la OLT; después la cuenta de la línea <code>0/5/3:1</code> pasa a <code>PLAN-500</code> y el CoA lo aplica a la sesión abierta. Los pasos 11 a 14 son el cierre, todos con flechas discontinuas: orden completa, servicio modificado, prorrateo en la facturación e historia en el CRM.</figcaption></figure><div class="prose"><p>La frase clave del temario es «con la velocidad en un solo lugar». La velocidad de la sesión de Elena la decide la política del BNG, y el BNG la recibe de RADIUS: ese es el único lugar que la limita. La OLT también tiene un perfil por plan (<code>acceso-500-250</code>), pero hace otro trabajo: reserva el techo de subida en el puerto PON para que los 250 megas de subida quepan. Por eso el cambio toca dos equipos, y los dos valores salen del mismo plan del catálogo, en la misma orden. Lo que no debe pasar es que cada sistema tenga su propio número escrito a mano: si además hubiera un límite en el ACS y otro en la app, cualquiera podría quedar atrás y dejar a Elena con 500 megas en un equipo y 200 en otro. El curso de OSS lo explica en <a href="https://aaramirez.github.io/oss/11-ciclo-de-vida-del-servicio.html" target="_blank" rel="noopener">El ciclo de vida del servicio</a>.</p><p>Falta el dinero. Elena pidió el cambio a mitad del ciclo de facturación, y la factura siguiente tiene que cobrar los días con Hogar 200 al precio de Hogar 200 y los días con Hogar 500 al precio de Hogar 500. Ese cálculo es el <b>prorrateo</b> (<i>proration</i>), y su dueño es la facturación. Pero la facturación necesita una fecha: <b>la del paso 12</b>, cuando el servicio de verdad cambió, no la del paso 4, cuando Elena lo pidió. Si el CoA o el cambio en la OLT fallan y la orden queda a medias, Elena no debería pagar 500 por un servicio que sigue en 200. Por eso el evento que dispara el prorrateo sale del pedido cuando la orden se cumplió, no cuando se creó.</p></div></section>
+<section><h2>Corte por mora: de la facturación a la cobranza, la orden de suspensión y el portal de pago</h2><div class="prose"><p>Marcos Ibáñez no pagó su factura. El flujo de corte no empieza con una persona: empieza con un <b>lote</b> (<i>batch</i>), el archivo que la facturación genera cada noche con la cartera vencida (paso 1).</p><ol class="steps"><li><span><b>Pagos y cobranza</b> recibe la cartera vencida. Su dueño es la cobranza: decide en qué etapa de mora está cada cliente y qué toca hacer. Primero, avisar: le pasa a Contacto Uno la lista de cobranza preventiva (paso 2), y Lucía o un mensaje automático llaman a Marcos.</span></li><li><span>Vencido el plazo, cobranza pide suspender la línea <code>0/5/0:27</code> al gestor de órdenes (paso 3), que crea la <code>OS-80470</code> y se la pasa al orquestador (paso 4).</span></li><li><span>El orquestador cambia el perfil de la cuenta de Marcos (cliente 48037) en RADIUS a suspensión (paso 5), y el CoA deja a Marcos, a las 00:05, con 1 Mbps y un <b>portal cautivo</b> (<i>captive portal</i>), la página a la que lo lleva cualquier navegación (paso 6).</span></li><li><span>El cierre avisa a tres: el gestor de órdenes (paso 7), el CRM, para que atención vea la suspensión (paso 8), y la facturación, que lo sabe para el próximo ciclo (paso 9).</span></li><li><span>A la mañana, Marcos abre una página y cae en el portal de pago (paso 10).</span></li></ol></div><figure class="fig fig-flujo" id="15-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 542" role="img" style="min-width:943px" aria-label="Diagrama de secuencia del corte por mora de Marcos, casa 37. Pasos: 1, lote de Facturación a Pagos y cobranza: facturas vencidas del ciclo; 2, lote de Pagos y cobranza a Centro de contacto: lista de cobranza preventiva; 3, de Pagos y cobranza a Órdenes: orden de suspensión de la línea 0/5/0:27; 4, de Órdenes a Orquestador: OS-80470: suspender; 5, de Orquestador a RADIUS: cliente 48037 → perfil de suspensión; 6, de RADIUS a BNG-NORTE-1/2: CoA: 1 Mbps y portal cautivo (00:05); 7, evento de Orquestador a Órdenes: OS-80470 completa; 8, evento de Órdenes a CRM: cliente suspendido por mora; 9, evento de Órdenes a Facturación: servicio suspendido desde el día 3; 10, de Cliente a Web: Marcos abre una página y cae en el portal de pago. Fases: cobranza, orden y red, cierre.">
+<defs><marker id="s152-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s152-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s152-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="74" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="74" y1="58" x2="74" y2="502" class="vida"/>
+<rect x="129" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="174" y="32" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="174" y="47" text-anchor="middle" class="t t-b">cobranza</text>
+<line x1="174" y1="58" x2="174" y2="502" class="vida"/>
+<rect x="229" y="12" width="90" height="46" rx="8" class="d-casa"/>
+<text x="274" y="32" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="274" y="47" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="274" y1="58" x2="274" y2="502" class="vida"/>
+<rect x="329" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="374" y="39.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="374" y1="58" x2="374" y2="502" class="vida"/>
+<rect x="429" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="474" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="474" y1="58" x2="474" y2="502" class="vida"/>
+<rect x="529" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="574" y="39.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="574" y1="58" x2="574" y2="502" class="vida"/>
+<rect x="629" y="12" width="90" height="46" rx="8" class="d-inet"/>
+<text x="674" y="39.5" text-anchor="middle" class="t t-b t-s">BNG-NORTE-1/2</text>
+<line x1="674" y1="58" x2="674" y2="502" class="vida"/>
+<rect x="729" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="774" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="774" y1="58" x2="774" y2="502" class="vida"/>
+<rect x="829" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="874" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="874" y1="58" x2="874" y2="502" class="vida"/>
+<rect x="929" y="12" width="90" height="46" rx="8" class="d-casa"/>
+<text x="974" y="39.5" text-anchor="middle" class="t t-b">Web</text>
+<line x1="974" y1="58" x2="974" y2="502" class="vida"/>
+<line x1="76" y1="92" x2="171" y2="92" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s152-dsis)"/>
+<circle cx="90" cy="81" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="90" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="104" y="85" class="t">facturas vencidas del ciclo</text>
+<line x1="176" y1="132" x2="271" y2="132" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s152-dsis)"/>
+<circle cx="190" cy="121" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="190" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="204" y="125" class="t">lista de cobranza preventiva</text>
+<line x1="176" y1="172" x2="371" y2="172" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s152-dsis)"/>
+<circle cx="190" cy="161" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="190" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="204" y="165" class="t">orden de suspensión de la línea 0/5/0:27</text>
+<line x1="376" y1="212" x2="471" y2="212" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s152-cred)"/>
+<circle cx="390" cy="201" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="404" y="205" class="t">OS-80470: suspender</text>
+<line x1="476" y1="252" x2="571" y2="252" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s152-cred)"/>
+<circle cx="490" cy="241" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="490" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="504" y="245" class="t">cliente 48037 → perfil de suspensión</text>
+<line x1="576" y1="292" x2="671" y2="292" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s152-cred)"/>
+<circle cx="590" cy="281" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="590" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="604" y="285" class="t">CoA: 1 Mbps y portal cautivo (00:05)</text>
+<line x1="472" y1="332" x2="377" y2="332" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s152-cred)"/>
+<circle cx="390" cy="321" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="404" y="325" class="t">OS-80470 completa</text>
+<line x1="376" y1="372" x2="771" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s152-cred)"/>
+<circle cx="390" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="404" y="365" class="t">cliente suspendido por mora</text>
+<line x1="372" y1="412" x2="77" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s152-cred)"/>
+<circle cx="90" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="90" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="104" y="405" class="t">servicio suspendido desde el día 3</text>
+<line x1="876" y1="452" x2="971" y2="452" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s152-muted)"/>
+<circle cx="658.1" cy="441" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="658.1" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="672.1" y="445" class="t">Marcos abre una página y cae en el portal de pago</text>
+<rect x="1042" y="68" width="7" height="110" rx="3" class="c-red"/>
+<text x="1058" y="121" class="t t-b">Cobranza</text>
+<text x="1058" y="136" class="t t-s t-m">lotes nocturnos y</text>
+<text x="1058" y="149" class="t t-s t-m">pedido de suspensión</text>
+<rect x="1042" y="188" width="7" height="110" rx="3" class="c-red"/>
+<text x="1058" y="241" class="t t-b">Orden y red</text>
+<text x="1058" y="256" class="t t-s t-m">OS-80470 y CoA a las</text>
+<text x="1058" y="269" class="t t-s t-m">00:05</text>
+<rect x="1042" y="308" width="7" height="150" rx="3" class="c-red"/>
+<text x="1058" y="381" class="t t-b">Cierre</text>
+<text x="1058" y="396" class="t t-s t-m">avisos y portal de pago</text>
+<line x1="30" y1="524" x2="64" y2="524" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s152-muted)"/>
+<text x="70" y="528" class="t t-s">pide (API)</text>
+<line x1="150" y1="524" x2="184" y2="524" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s152-muted)"/>
+<text x="190" y="528" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="524" x2="324" y2="524" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s152-muted)"/>
+<text x="330" y="528" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>El corte por mora de Marcos como diagrama de secuencia.</b> Participantes: la facturación, pagos y cobranza, el centro de contacto, el gestor de órdenes, el orquestador, RADIUS, el BNG, el CRM, el cliente y la web. Arriba, dos lotes nocturnos (flechas de puntos): la cartera vencida y la lista de cobranza preventiva. En el medio, la orden: cobranza pide suspender la línea <code>0/5/0:27</code>, se crea la <code>OS-80470</code>, el perfil de la cuenta 48037 pasa a suspensión y el CoA aplica 1 Mbps y el portal a las 00:05. Abajo, el cierre con eventos al gestor de órdenes, al CRM y a la facturación, y Marcos que cae en el portal de pago.</figcaption></figure><div class="prose"><p>Fíjate en quién decide qué. La facturación es dueña de la deuda; la cobranza, de la decisión de suspender; el gestor de órdenes, de la orden; RADIUS, del perfil de la cuenta, y el BNG, de aplicarlo. Ninguno hace el trabajo de otro. Si la facturación mandara el CoA directamente, saltándose la orden, nadie sabría que Marcos está suspendido ni por qué, y la reconexión tendría que adivinar qué deshacer.</p></div></section>
+<section><h2>Reconexión al pagar: pasarela, conciliación, evento de pago y CoA en segundos</h2><div class="prose"><p>A las 10:12 Marcos paga con tarjeta en el portal. La reconexión es el corte al revés, con una diferencia importante: ahora el que espera es el cliente, y cada segundo cuenta.</p></div><figure class="fig fig-flujo" id="15-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1310 582" role="img" style="min-width:1021px" aria-label="Diagrama de secuencia de la reconexión de Marcos al pagar. Pasos: 1, de Cliente a Web: pago de la factura vencida; 2, de Web a APIs: pago con tarjeta; 3, de APIs a Pagos y cobranza: cobro aprobado; 4, evento de Pagos y cobranza a Facturación: pago.recibido; 5, evento de Pagos y cobranza a Órdenes: levantar la suspensión de 0/5/0:27; 6, de Órdenes a Orquestador: OS-80471: reconectar; 7, de Orquestador a RADIUS: cliente 48037 → perfil de su plan; 8, de RADIUS a BNG-NORTE-1/2: CoA: plan normal (10:12); 9, evento de Orquestador a Órdenes: OS-80471 completa; 10, evento de Órdenes a CRM: cliente reconectado; 11, lote de Pagos y cobranza a ERP: conciliación del banco. Fases: pago en línea, dos eventos, orden y red, cierre.">
+<defs><marker id="s153-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s153-ctra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="s153-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="s153-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s153-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="74" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="74" y1="58" x2="74" y2="542" class="vida"/>
+<rect x="129" y="12" width="90" height="46" rx="8" class="d-casa"/>
+<text x="174" y="39.5" text-anchor="middle" class="t t-b">Web</text>
+<line x1="174" y1="58" x2="174" y2="542" class="vida"/>
+<rect x="229" y="12" width="90" height="46" rx="8" class="c-tra"/>
+<text x="274" y="39.5" text-anchor="middle" class="t t-b">APIs</text>
+<line x1="274" y1="58" x2="274" y2="542" class="vida"/>
+<rect x="329" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="374" y="32" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="374" y="47" text-anchor="middle" class="t t-b">cobranza</text>
+<line x1="374" y1="58" x2="374" y2="542" class="vida"/>
+<rect x="429" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="474" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="474" y1="58" x2="474" y2="542" class="vida"/>
+<rect x="529" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="574" y="39.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="574" y1="58" x2="574" y2="542" class="vida"/>
+<rect x="629" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="674" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="674" y1="58" x2="674" y2="542" class="vida"/>
+<rect x="729" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="774" y="39.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="774" y1="58" x2="774" y2="542" class="vida"/>
+<rect x="829" y="12" width="90" height="46" rx="8" class="d-inet"/>
+<text x="874" y="39.5" text-anchor="middle" class="t t-b t-s">BNG-NORTE-1/2</text>
+<line x1="874" y1="58" x2="874" y2="542" class="vida"/>
+<rect x="929" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="974" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="974" y1="58" x2="974" y2="542" class="vida"/>
+<rect x="1029" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="1074" y="39.5" text-anchor="middle" class="t t-b">ERP</text>
+<line x1="1074" y1="58" x2="1074" y2="542" class="vida"/>
+<line x1="76" y1="92" x2="171" y2="92" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s153-muted)"/>
+<circle cx="90" cy="81" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="90" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="104" y="85" class="t">pago de la factura vencida</text>
+<line x1="176" y1="132" x2="271" y2="132" class="ln" style="stroke:var(--d-casa);stroke-width:1.8" marker-end="url(#s153-dcasa)"/>
+<circle cx="190" cy="121" r="9" style="fill:var(--card);stroke:var(--d-casa);stroke-width:1.5"/>
+<text x="190" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="204" y="125" class="t">pago con tarjeta</text>
+<line x1="276" y1="172" x2="371" y2="172" class="ln" style="stroke:var(--c-tra);stroke-width:1.8" marker-end="url(#s153-ctra)"/>
+<circle cx="290" cy="161" r="9" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.5"/>
+<text x="290" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="304" y="165" class="t">cobro aprobado</text>
+<line x1="376" y1="212" x2="471" y2="212" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s153-dsis)"/>
+<circle cx="390" cy="201" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="390" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="404" y="205" class="t">pago.recibido</text>
+<line x1="376" y1="252" x2="571" y2="252" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s153-dsis)"/>
+<circle cx="390" cy="241" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="390" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="404" y="245" class="t">levantar la suspensión de 0/5/0:27</text>
+<line x1="576" y1="292" x2="671" y2="292" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s153-cred)"/>
+<circle cx="590" cy="281" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="590" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="604" y="285" class="t">OS-80471: reconectar</text>
+<line x1="676" y1="332" x2="771" y2="332" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s153-cred)"/>
+<circle cx="690" cy="321" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="690" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="704" y="325" class="t">cliente 48037 → perfil de su plan</text>
+<line x1="776" y1="372" x2="871" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s153-cred)"/>
+<circle cx="790" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="790" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="804" y="365" class="t">CoA: plan normal (10:12)</text>
+<line x1="672" y1="412" x2="577" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s153-cred)"/>
+<circle cx="590" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="590" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="604" y="405" class="t">OS-80471 completa</text>
+<line x1="576" y1="452" x2="971" y2="452" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s153-cred)"/>
+<circle cx="590" cy="441" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="590" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="604" y="445" class="t">cliente reconectado</text>
+<line x1="376" y1="492" x2="1071" y2="492" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s153-dsis)"/>
+<circle cx="390" cy="481" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="390" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="404" y="485" class="t">conciliación del banco</text>
+<rect x="1142" y="68" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="121" class="t t-b">Pago en línea</text>
+<text x="1158" y="136" class="t t-s t-m">portal, pasarela y</text>
+<text x="1158" y="149" class="t t-s t-m">cobro</text>
+<rect x="1142" y="188" width="7" height="70" rx="3" class="c-red"/>
+<text x="1158" y="221" class="t t-b">Dos eventos</text>
+<text x="1158" y="236" class="t t-s t-m">facturación y órdenes a</text>
+<text x="1158" y="249" class="t t-s t-m">la vez</text>
+<rect x="1142" y="268" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="321" class="t t-b">Orden y red</text>
+<text x="1158" y="336" class="t t-s t-m">OS-80471 y CoA a las</text>
+<text x="1158" y="349" class="t t-s t-m">10:12</text>
+<rect x="1142" y="388" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="441" class="t t-b">Cierre</text>
+<text x="1158" y="456" class="t t-s t-m">historia y conciliación</text>
+<text x="1158" y="469" class="t t-s t-m">nocturna</text>
+<line x1="30" y1="564" x2="64" y2="564" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s153-muted)"/>
+<text x="70" y="568" class="t t-s">pide (API)</text>
+<line x1="150" y1="564" x2="184" y2="564" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s153-muted)"/>
+<text x="190" y="568" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="564" x2="324" y2="564" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s153-muted)"/>
+<text x="330" y="568" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>La reconexión de Marcos como diagrama de secuencia.</b> Participantes: el cliente, la web, la pasarela de APIs, pagos y cobranza, la facturación, el gestor de órdenes, el orquestador, RADIUS, el BNG, el CRM y el ERP. Marcos paga en el portal (1); la web le habla a la pasarela (2) y pagos registra el cobro aprobado (3). De pagos salen dos eventos a la vez: <code>pago.recibido</code> a la facturación, que baja el saldo (4), y «levantar la suspensión» al gestor de órdenes (5). Se crea la <code>OS-80471</code> (6), la cuenta vuelve al perfil de su plan (7) y el CoA devuelve el plan a las 10:12 (8). Cierran la orden (9) y la historia en el CRM (10). Por la noche, un lote de conciliación pasa al ERP (11).</figcaption></figure><div class="prose"><p>Tres decisiones de arquitectura hacen que esto tarde segundos y no horas:</p><ul><li><b>El pago se registra en línea</b>, no en el lote nocturno. La pasarela de pagos responde «aprobado» en el momento y pagos publica el evento enseguida (pasos 3 a 5). Si la reconexión esperara a que el banco mande el archivo de la noche, Marcos pasaría el día cortado aunque ya pagó.</li><li><b>Dos eventos independientes.</b> La facturación y el gestor de órdenes se enteran a la vez, por separado (pasos 4 y 5). La reconexión no espera a que la facturación recalcule el saldo.</li><li><b>La conciliación va después.</b> Comparar lo que dice pagos con lo que dice el banco (la <b>conciliación</b>, <i>reconciliation</i>) se hace por la noche y llega al ERP como asiento contable (paso 11). Si un pago no concilia, se gestiona como excepción; no se le hace esperar a todos los clientes que pagaron bien.</li></ul><p>El capítulo <a href="https://aaramirez.github.io/telco/44-corte-y-reconexion.html" target="_blank" rel="noopener">Corte y reconexión</a> de «Cómo funciona un telco» cuenta el ciclo de cobro desde el negocio: postpago y prepago, etapas de mora, promesas de pago y cargos por reconexión.</p><p>Ahora ponlo a prueba. Marcos paga a las once de la noche, cuando nadie está mirando.</p></div><div class="lab" id="15-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Pago a las once de la noche</h3></div><p class="hint">Sigue el pago de Marcos desde la pasarela hasta la sesión. Apaga un sistema a la vez (pagos, el bus de eventos, el gestor de órdenes, el orquestador, RADIUS, la facturación, el CRM o el ERP) y mira qué pasos se cortan, cuáles quedan en cola y si Marcos vuelve a navegar esa noche o se queda sin servicio aunque pagó.</p><style>
+[id="15-lab-2"] .a15b-mapa{min-width:0}
+[id="15-lab-2"] .a15b-apagar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+[id="15-lab-2"] .a15b-apagar button[aria-pressed="true"]{background:var(--warm-soft);border-color:var(--warm);text-decoration:line-through}
+[id="15-lab-2"] .a15b-pasos{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font:500 .88rem var(--f-display)}
+[id="15-lab-2"] .a15b-pasos li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[id="15-lab-2"] .a15b-pasos li b{font-family:var(--f-mono);color:var(--muted)}
+[id="15-lab-2"] .a15b-pasos .ok{border-color:var(--c-enl)}
+[id="15-lab-2"] .a15b-pasos .cortado{border-color:var(--warm);background:var(--warm-soft)}
+[id="15-lab-2"] .a15b-pasos .en_cola{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="15-lab-2"] .a15b-pasos .bloqueado{opacity:.5}
+[id="15-lab-2"] .a15b-est{font:600 .78rem var(--f-display);white-space:nowrap}
+[id="15-lab-2"] .a15b-veredicto{font:700 1.05rem var(--f-display)}
+</style>
+<p class="hint">Son las 23:00. Marcos paga su factura vencida en el portal. Apaga un sistema (o ninguno) y mira qué pasa con su servicio esta noche.</p>
+<div class="a15b-apagar" role="group" aria-label="Apagar un sistema" id="a15b-btns"></div>
+<div class="readout texto" id="a15b-out" aria-live="polite"></div>
+<ol class="a15b-pasos" id="a15b-lista"></ol>
+<div class="a15b-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Dónde se corta, en la sesión o en la fibra, y qué sistemas toca cada opción</h2><div class="prose"><p>El flujo de corte de Fibra Ejemplo suspende <b>en la sesión</b>: RADIUS y el BNG. Hay otra opción, cortar <b>en la fibra</b>: el orquestador le pide al gestor de OLT que deshabilite la ONT. El capítulo 44 de «Cómo funciona un telco» compara las dos desde el cliente; aquí importa qué sistemas toca cada una.</p></div><figure class="fig fig-comparacion" id="15-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" role="img" style="min-width:780px" aria-label="Cortar en la sesión o en la fibra. Arriba, la misma cadena: cobranza, gestor de órdenes y orquestador. A la izquierda, en la sesión: el orquestador cambia el perfil en RADIUS y RADIUS manda un CoA al BNG; la ONT sigue encendida, el ACS sigue viéndola, el NMS no dispara alarma y el cliente ve el portal de pago; la vuelta tarda segundos. A la derecha, en la fibra: el orquestador pide al gestor de OLT que deshabilite la ONT y la OLT la apaga; la casa queda a oscuras sin aviso, el ACS pierde el equipo, el NMS la ve como caída y la vuelta tarda minutos. Abajo, para qué sirve cada una: la sesión para la mora; la fibra para la baja definitiva, el fraude o un BNG sin CoA.">
+<defs><marker id="m154-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<rect x="330" y="16" width="104" height="40" rx="8" class="d-sis"/>
+<text x="382" y="32" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="382" y="47" text-anchor="middle" class="t t-b">cobranza</text>
+<rect x="450" y="16" width="104" height="40" rx="8" class="c-red"/>
+<text x="502" y="39.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="436" y1="36" x2="448" y2="36" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m154-cred)"/>
+<rect x="570" y="16" width="104" height="40" rx="8" class="c-red"/>
+<text x="622" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="556" y1="36" x2="568" y2="36" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m154-cred)"/>
+<rect x="20" y="90" width="460" height="340" rx="12" class="caja"/>
+<text x="36" y="116" class="t t-b">En la sesión</text>
+<rect x="500" y="90" width="460" height="340" rx="12" class="caja"/>
+<text x="516" y="116" class="t t-b">En la fibra</text>
+<line x1="560" y1="58" x2="120" y2="136" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m154-cred)"/>
+<line x1="620" y1="58" x2="640" y2="136" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m154-cred)"/>
+<rect x="40" y="140" width="120" height="42" rx="8" class="c-red"/>
+<text x="100" y="164.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="220" y="140" width="130" height="42" rx="8" class="d-inet"/>
+<text x="285" y="164.5" text-anchor="middle" class="t t-b">BNG-NORTE-1/2</text>
+<line x1="164" y1="161" x2="216" y2="161" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m154-cred)"/>
+<text x="190" y="152" text-anchor="middle" class="t t-s t-b">CoA</text>
+<rect x="580" y="140" width="120" height="42" rx="8" class="c-red"/>
+<text x="640" y="164.5" text-anchor="middle" class="t t-b">Gestor de OLT</text>
+<rect x="760" y="140" width="130" height="42" rx="8" class="d-inet"/>
+<text x="825" y="164.5" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<line x1="704" y1="161" x2="756" y2="161" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m154-cred)"/>
+<text x="730" y="152" text-anchor="middle" class="t t-s t-b">apagar</text>
+<rect x="40" y="206" width="420" height="34" rx="6" class="c-enl"/>
+<text x="52" y="228" class="t t-b">ONT</text>
+<text x="190" y="228" class="t">encendida, con luz</text>
+<rect x="40" y="248" width="420" height="34" rx="6" class="c-enl"/>
+<text x="52" y="270" class="t t-b">ACS</text>
+<text x="190" y="270" class="t">sigue viendo el equipo</text>
+<rect x="40" y="290" width="420" height="34" rx="6" class="c-enl"/>
+<text x="52" y="312" class="t t-b">NMS</text>
+<text x="190" y="312" class="t">sin alarma</text>
+<rect x="40" y="332" width="420" height="34" rx="6" class="c-enl"/>
+<text x="52" y="354" class="t t-b">Cliente</text>
+<text x="190" y="354" class="t">ve el portal de pago</text>
+<rect x="40" y="374" width="420" height="34" rx="6" class="c-enl"/>
+<text x="52" y="396" class="t t-b">Vuelta al pagar</text>
+<text x="190" y="396" class="t">segundos (otro CoA)</text>
+<rect x="520" y="206" width="420" height="34" rx="6" class="caja"/>
+<text x="532" y="228" class="t t-b">ONT</text>
+<text x="670" y="228" class="t t-m">apagada por la OLT</text>
+<circle cx="924" cy="223" r="6" style="fill:var(--warm)"/>
+<rect x="520" y="248" width="420" height="34" rx="6" class="caja"/>
+<text x="532" y="270" class="t t-b">ACS</text>
+<text x="670" y="270" class="t t-m">pierde el equipo</text>
+<circle cx="924" cy="265" r="6" style="fill:var(--warm)"/>
+<rect x="520" y="290" width="420" height="34" rx="6" class="caja"/>
+<text x="532" y="312" class="t t-b">NMS</text>
+<text x="670" y="312" class="t t-m">la ve como caída</text>
+<circle cx="924" cy="307" r="6" style="fill:var(--warm)"/>
+<rect x="520" y="332" width="420" height="34" rx="6" class="caja"/>
+<text x="532" y="354" class="t t-b">Cliente</text>
+<text x="670" y="354" class="t t-m">casa a oscuras, sin aviso</text>
+<circle cx="924" cy="349" r="6" style="fill:var(--warm)"/>
+<rect x="520" y="374" width="420" height="34" rx="6" class="caja"/>
+<text x="532" y="396" class="t t-b">Vuelta al pagar</text>
+<text x="670" y="396" class="t t-m">minutos: registrarse y sesión nueva</text>
+<circle cx="924" cy="391" r="6" style="fill:var(--warm)"/>
+<text x="20" y="462" class="t t-b">Para qué sirve:</text>
+<text x="140" y="462" class="t k-enl t-b">la sesión, para la mora (suspender y volver rápido)</text>
+<text x="140" y="484" class="t t-m">la fibra, para la baja definitiva, el fraude o un BNG que no acepta CoA</text>
+<text x="20" y="508" class="t t-s t-m">Sistemas que se enteran sin aviso en el corte por fibra: NMS, ACS y gestión de servicio</text>
+</svg></div><figcaption><b>Cortar en la sesión o en la fibra.</b> Dos columnas con la misma cadena arriba: cobranza, gestor de órdenes y orquestador. A la izquierda, en la sesión: el orquestador cambia el perfil en RADIUS y RADIUS manda un CoA al BNG; la ONT sigue encendida, el ACS sigue viéndola, el NMS no dispara ninguna alarma y el cliente ve el portal de pago; la vuelta tarda segundos. A la derecha, en la fibra: el orquestador pide al gestor de OLT que deshabilite la ONT y la OLT la apaga; la casa queda a oscuras sin aviso, el ACS pierde el equipo, el NMS la ve como caída y la vuelta tarda minutos, porque la ONT tiene que registrarse otra vez y abrir una sesión nueva. Abajo, para qué sirve cada una: la sesión para la mora; la fibra para la baja definitiva, el fraude o un BNG que no acepta CoA.</figcaption></figure><div class="prose"><p>La diferencia que más le importa a la arquitectura no es la del cliente sino la de los sistemas que <b>se enteran sin que nadie les avise</b>. Un corte en la fibra apaga la ONT, y eso lo ven el NMS (que la cuenta como caída), el ACS (que deja de oírla) y la gestión de servicio (que puede abrir un ticket por una falla que no existe). Hay que enseñarle a cada uno que esa ONT apagada es una suspensión, no una avería. Un corte en la sesión no toca la ONT: los demás sistemas siguen viendo un equipo sano.</p></div></section>
+<section><h2>Traslado: factibilidad en la casa nueva, liberar recursos en la vieja y una sola orden para el cliente</h2><div class="prose"><p>Un año después de su alta, Carmen se muda a Los Pinos, un barrio de la central Sur. Para ella es un trámite: «me mudo, quiero seguir con mi plan». Para los sistemas, un traslado es un alta en una dirección y una baja en otra, con la misma clienta, la misma cuenta y, si se puede, la misma ONT.</p><p>Los diecisiete pasos del flujo se ordenan en cuatro tramos:</p><ol class="steps"><li><span><b>¿Se puede?</b> Lucía abre el caso en el CRM (pasos 1 y 2), el CRM pregunta a la factibilidad por la casa nueva (3), el GIS ubica la caja <code>NAP-PIN-06</code> (4) y el inventario aparta el puerto 3, que llega a la ONT <code>0/2/4/9</code> de la <code>OLT-SUR-1</code> (5).</span></li><li><span><b>Una sola orden.</b> El CRM crea un solo pedido de traslado (6); el pedido avisa (7) y el gestor de órdenes arma la <code>OS-88210</code>, una sola orden con dos visitas: retirar en Las Acacias e instalar en Los Pinos (8).</span></li><li><span><b>La red.</b> El orquestador recibe la parte técnica (9) y la hace en los dos barrios: autoriza la ONT en la <code>OLT-SUR-1</code> y la borra de la <code>OLT-NORTE-1</code> (10), pide una IP del pool <code>PINOS-CGN</code> y devuelve la <code>100.64.12.142</code> (11), mueve la cuenta de RADIUS a la línea nueva (12) y le pide al ACS la misma configuración de Wi-Fi y voz (13).</span></li><li><span><b>Liberar y cerrar.</b> El paso que más se olvida: liberar en el inventario el puerto <code>0/5/3/5</code> y el puerto 6 de la <code>NAP-ACA-14</code> (14). Después, los avisos: servicio modificado (15), la facturación sigue con la misma cuenta (16) y el CRM registra la mudanza (17).</span></li></ol></div><figure class="fig fig-flujo" id="15-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1650 822" role="img" style="min-width:1287px" aria-label="Diagrama de secuencia del traslado de Carmen a Los Pinos. Pasos: 1, de Cliente a Centro de contacto: «me mudo a Los Pinos»; 2, de Centro de contacto a CRM: caso: traslado; 3, de CRM a Factibilidad: ¿cobertura en la casa nueva?; 4, de Factibilidad a GIS: dirección nueva → NAP-PIN-06; 5, de Factibilidad a Inventario: reservar puerto 3 de NAP-PIN-06 (0/2/4/9); 6, de CRM a Pedido: pedido de traslado; 7, evento de Pedido a Órdenes: pedido.creado (traslado); 8, de Órdenes a FSM: OS-88210: retirar en Las Acacias e instalar en Los Pinos; 9, de Órdenes a Orquestador: OS-88210; 10, de Orquestador a Gestor de OLT: autorizar en OLT-SUR-1 0/2/4/9; borrar 0/5/3/5; 11, de Orquestador a IPAM: IP del pool PINOS-CGN; liberar 100.64.12.142; 12, de Orquestador a RADIUS: cuenta OLT-SUR-1 xpon 0/2/4:9; borrar 0/5/3:5; 13, de Orquestador a ACS: misma configuración de Wi-Fi y voz; 14, de Orquestador a Inventario: liberar 0/5/3/5 y el puerto 6 de NAP-ACA-14; 15, evento de Órdenes a Pedido: servicio.modificado (dirección nueva); 16, evento de Pedido a Facturación: cambio de dirección del servicio; 17, evento de Pedido a CRM: traslado completado. Fases: se puede, una sola orden, la red, liberar y cerrar.">
+<defs><marker id="s155-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s155-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="s155-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s155-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="86" height="46" rx="8" class="caja ln-d"/>
+<text x="72" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="72" y1="58" x2="72" y2="782" class="vida"/>
+<rect x="125" y="12" width="86" height="46" rx="8" class="d-casa"/>
+<text x="168" y="32" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="168" y="47" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="168" y1="58" x2="168" y2="782" class="vida"/>
+<rect x="221" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="264" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="264" y1="58" x2="264" y2="782" class="vida"/>
+<rect x="317" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="360" y="39.5" text-anchor="middle" class="t t-b t-s">Factibilidad</text>
+<line x1="360" y1="58" x2="360" y2="782" class="vida"/>
+<rect x="413" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="456" y="39.5" text-anchor="middle" class="t t-b">GIS</text>
+<line x1="456" y1="58" x2="456" y2="782" class="vida"/>
+<rect x="509" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="552" y="39.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="552" y1="58" x2="552" y2="782" class="vida"/>
+<rect x="605" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="648" y="39.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="648" y1="58" x2="648" y2="782" class="vida"/>
+<rect x="701" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="744" y="39.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="744" y1="58" x2="744" y2="782" class="vida"/>
+<rect x="797" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="840" y="39.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="840" y1="58" x2="840" y2="782" class="vida"/>
+<rect x="893" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="936" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="936" y1="58" x2="936" y2="782" class="vida"/>
+<rect x="989" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="1032" y="32" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="1032" y="47" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="1032" y1="58" x2="1032" y2="782" class="vida"/>
+<rect x="1085" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="1128" y="39.5" text-anchor="middle" class="t t-b">IPAM</text>
+<line x1="1128" y1="58" x2="1128" y2="782" class="vida"/>
+<rect x="1181" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="1224" y="39.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="1224" y1="58" x2="1224" y2="782" class="vida"/>
+<rect x="1277" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="1320" y="39.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="1320" y1="58" x2="1320" y2="782" class="vida"/>
+<rect x="1373" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="1416" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="1416" y1="58" x2="1416" y2="782" class="vida"/>
+<line x1="74" y1="92" x2="165" y2="92" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s155-muted)"/>
+<circle cx="88" cy="81" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="88" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="102" y="85" class="t">«me mudo a Los Pinos»</text>
+<line x1="170" y1="132" x2="261" y2="132" class="ln" style="stroke:var(--d-casa);stroke-width:1.8" marker-end="url(#s155-dcasa)"/>
+<circle cx="184" cy="121" r="9" style="fill:var(--card);stroke:var(--d-casa);stroke-width:1.5"/>
+<text x="184" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="198" y="125" class="t">caso: traslado</text>
+<line x1="266" y1="172" x2="357" y2="172" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s155-dsis)"/>
+<circle cx="280" cy="161" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="280" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="294" y="165" class="t">¿cobertura en la casa nueva?</text>
+<line x1="362" y1="212" x2="453" y2="212" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="376" cy="201" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="376" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="390" y="205" class="t">dirección nueva → NAP-PIN-06</text>
+<line x1="362" y1="252" x2="549" y2="252" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="376" cy="241" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="376" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="390" y="245" class="t">reservar puerto 3 de NAP-PIN-06 (0/2/4/9)</text>
+<line x1="266" y1="292" x2="645" y2="292" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s155-dsis)"/>
+<circle cx="280" cy="281" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="280" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="294" y="285" class="t">pedido de traslado</text>
+<line x1="650" y1="332" x2="741" y2="332" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s155-dsis)"/>
+<circle cx="664" cy="321" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="664" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="678" y="325" class="t">pedido.creado (traslado)</text>
+<line x1="746" y1="372" x2="837" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="760" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="760" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="774" y="365" class="t">OS-88210: retirar en Las Acacias e instalar en Los Pinos</text>
+<line x1="746" y1="412" x2="933" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="760" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="760" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="774" y="405" class="t">OS-88210</text>
+<line x1="938" y1="452" x2="1029" y2="452" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="952" cy="441" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="952" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="966" y="445" class="t">autorizar en OLT-SUR-1 0/2/4/9; borrar 0/5/3/5</text>
+<line x1="938" y1="492" x2="1125" y2="492" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="952" cy="481" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="952" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="966" y="485" class="t">IP del pool PINOS-CGN; liberar 100.64.12.142</text>
+<line x1="938" y1="532" x2="1221" y2="532" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="952" cy="521" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="952" y="524.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="966" y="525" class="t">cuenta OLT-SUR-1 xpon 0/2/4:9; borrar 0/5/3:5</text>
+<line x1="938" y1="572" x2="1317" y2="572" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="952" cy="561" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="952" y="564.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="966" y="565" class="t">misma configuración de Wi-Fi y voz</text>
+<line x1="934" y1="612" x2="555" y2="612" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s155-cred)"/>
+<circle cx="568" cy="601" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="568" y="604.8" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<text x="582" y="605" class="t">liberar 0/5/3/5 y el puerto 6 de NAP-ACA-14</text>
+<line x1="742" y1="652" x2="651" y2="652" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s155-cred)"/>
+<circle cx="664" cy="641" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="664" y="644.8" text-anchor="middle" class="t t-b" style="font-size:10px">15</text>
+<text x="678" y="645" class="t">servicio.modificado (dirección nueva)</text>
+<line x1="650" y1="692" x2="1413" y2="692" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s155-dsis)"/>
+<circle cx="664" cy="681" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="664" y="684.8" text-anchor="middle" class="t t-b" style="font-size:10px">16</text>
+<text x="678" y="685" class="t">cambio de dirección del servicio</text>
+<line x1="646" y1="732" x2="267" y2="732" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s155-dsis)"/>
+<circle cx="280" cy="721" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="280" y="724.8" text-anchor="middle" class="t t-b" style="font-size:10px">17</text>
+<text x="294" y="725" class="t">traslado completado</text>
+<rect x="1482" y="68" width="7" height="190" rx="3" class="c-red"/>
+<text x="1498" y="161" class="t t-b">¿Se puede?</text>
+<text x="1498" y="176" class="t t-s t-m">factibilidad en Los</text>
+<text x="1498" y="189" class="t t-s t-m">Pinos</text>
+<rect x="1482" y="268" width="7" height="110" rx="3" class="c-red"/>
+<text x="1498" y="321" class="t t-b">Una sola orden</text>
+<text x="1498" y="336" class="t t-s t-m">OS-88210, dos visitas</text>
+<rect x="1482" y="388" width="7" height="190" rx="3" class="c-red"/>
+<text x="1498" y="481" class="t t-b">La red</text>
+<text x="1498" y="496" class="t t-s t-m">dos barrios a la vez</text>
+<rect x="1482" y="588" width="7" height="150" rx="3" class="c-red"/>
+<text x="1498" y="661" class="t t-b">Liberar y cerrar</text>
+<text x="1498" y="676" class="t t-s t-m">el paso que más se</text>
+<text x="1498" y="689" class="t t-s t-m">olvida</text>
+<line x1="30" y1="804" x2="64" y2="804" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s155-muted)"/>
+<text x="70" y="808" class="t t-s">pide (API)</text>
+<line x1="150" y1="804" x2="184" y2="804" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s155-muted)"/>
+<text x="190" y="808" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="804" x2="324" y2="804" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s155-muted)"/>
+<text x="330" y="808" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>El traslado de Carmen a Los Pinos como diagrama de secuencia.</b> Participantes: la clienta, el centro de contacto, el CRM, la factibilidad, el GIS, el inventario, el pedido, el gestor de órdenes, el FSM, el orquestador, el gestor de OLT, el IPAM, RADIUS, el ACS y la facturación. A la derecha, cuatro fases: ¿se puede? (pasos 1 a 5, con la reserva del puerto 3 de <code>NAP-PIN-06</code>), una sola orden (6 a 8, la <code>OS-88210</code> con dos visitas), la red en dos barrios (9 a 13: autorizar en la OLT-SUR-1 y borrar en la OLT-NORTE-1, cambiar de pool, mover la cuenta y conservar el Wi-Fi) y liberar y cerrar (14 a 17). El paso 14, liberar el puerto viejo en el inventario, es el que más se olvida.</figcaption></figure><div class="prose"><p>El curso de OSS discute el orden: <b>activar primero y liberar después</b>. Carmen no queda sin servicio por culpa del operador, y si algo falla en Los Pinos todavía tiene lo de antes. El costo es tener por unas horas dos juegos de recursos ocupados. El riesgo, que la orden se corte después de activar y antes de liberar: Carmen navega feliz en Los Pinos y el puerto 6 de la <code>NAP-ACA-14</code> queda ocupado por nadie.</p></div></section>
+<section><h2>Baja: retención en el CRM, fin de la facturación, recursos liberados y la ONT recuperada con el FSM y el ERP</h2><div class="prose"><p>Más tarde, ya en Los Pinos, Carmen llama para darse de baja. Es el flujo más largo después del alta, porque toca más sistemas que ningún otro: hay que deshacer todo lo que el alta hizo.</p><ol class="steps"><li><span><b>Retener.</b> El CRM es dueño de la relación: antes de crear la baja, propone una <b>oferta de retención</b> (<i>retention offer</i>). Carmen la rechaza (pasos 1 y 2).</span></li><li><span><b>La orden.</b> El CRM crea el pedido de baja (3), el pedido avisa (4) y el gestor de órdenes pasa la <code>OS-91802</code> al orquestador (5).</span></li><li><span><b>Desactivar y liberar.</b> El orquestador borra la cuenta de RADIUS (6) y el BNG cierra la sesión con un <b>Disconnect</b> (el otro mensaje de la <a href="https://www.rfc-editor.org/rfc/rfc5176" target="_blank" rel="noopener">RFC 5176</a>, que corta la sesión) (7); desautoriza la ONT en la <code>OLT-SUR-1</code> (8); devuelve la IP al pool (9) y libera en el inventario el puerto 3 de la <code>NAP-PIN-06</code> (10).</span></li><li><span><b>Recuperar el equipo.</b> El gestor de órdenes pide al FSM el retiro de la ONT <code>EJMP0002D214</code> (11); el técnico la recoge (12) y el FSM avisa al ERP, que la suma al stock de la bodega (13).</span></li><li><span><b>Cerrar.</b> La facturación emite la última factura con prorrateo (14) y el CRM cierra la cuenta: <b>cerrada, no borrada</b> (15).</span></li></ol></div><figure class="fig fig-flujo" id="15-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1650 742" role="img" style="min-width:1287px" aria-label="Diagrama de secuencia de la baja de Carmen en Los Pinos. Pasos: 1, de Cliente a Centro de contacto: «quiero darme de baja»; 2, de Centro de contacto a CRM: caso de baja y oferta de retención; 3, de CRM a Pedido: pedido de baja; 4, evento de Pedido a Órdenes: pedido.creado (baja); 5, de Órdenes a Orquestador: OS-91802; 6, de Orquestador a RADIUS: borrar la cuenta OLT-SUR-1 xpon 0/2/4:9; 7, de RADIUS a BNG-NORTE-1/2: Disconnect de la sesión; 8, de Orquestador a Gestor de OLT: desautorizar 0/2/4/9; 9, de Orquestador a IPAM: liberar la IP; 10, de Orquestador a Inventario: liberar el puerto 3 de NAP-PIN-06; 11, de Órdenes a FSM: retirar la ONT EJMP0002D214; 12, de Técnico a FSM: ONT recuperada; 13, evento de FSM a ERP: ONT de vuelta a bodega; 14, evento de Pedido a Facturación: fin de la facturación con prorrateo; 15, evento de Pedido a CRM: cuenta cerrada. Fases: retener, la orden, desactivar y liberar, recuperar el equipo y cerrar.">
+<defs><marker id="s156-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s156-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="s156-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s156-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="86" height="46" rx="8" class="caja ln-d"/>
+<text x="72" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="72" y1="58" x2="72" y2="702" class="vida"/>
+<rect x="125" y="12" width="86" height="46" rx="8" class="d-casa"/>
+<text x="168" y="32" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="168" y="47" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="168" y1="58" x2="168" y2="702" class="vida"/>
+<rect x="221" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="264" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="264" y1="58" x2="264" y2="702" class="vida"/>
+<rect x="317" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="360" y="39.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="360" y1="58" x2="360" y2="702" class="vida"/>
+<rect x="413" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="456" y="39.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="456" y1="58" x2="456" y2="702" class="vida"/>
+<rect x="509" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="552" y="39.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="552" y1="58" x2="552" y2="702" class="vida"/>
+<rect x="605" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="648" y="39.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="648" y1="58" x2="648" y2="702" class="vida"/>
+<rect x="701" y="12" width="86" height="46" rx="8" class="d-inet"/>
+<text x="744" y="39.5" text-anchor="middle" class="t t-b t-s">BNG-NORTE-1/2</text>
+<line x1="744" y1="58" x2="744" y2="702" class="vida"/>
+<rect x="797" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="840" y="32" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="840" y="47" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="840" y1="58" x2="840" y2="702" class="vida"/>
+<rect x="893" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="936" y="39.5" text-anchor="middle" class="t t-b">IPAM</text>
+<line x1="936" y1="58" x2="936" y2="702" class="vida"/>
+<rect x="989" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="1032" y="39.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="1032" y1="58" x2="1032" y2="702" class="vida"/>
+<rect x="1085" y="12" width="86" height="46" rx="8" class="c-red"/>
+<text x="1128" y="39.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="1128" y1="58" x2="1128" y2="702" class="vida"/>
+<rect x="1181" y="12" width="86" height="46" rx="8" class="caja ln-d"/>
+<text x="1224" y="39.5" text-anchor="middle" class="t t-b">Técnico</text>
+<line x1="1224" y1="58" x2="1224" y2="702" class="vida"/>
+<rect x="1277" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="1320" y="39.5" text-anchor="middle" class="t t-b">ERP</text>
+<line x1="1320" y1="58" x2="1320" y2="702" class="vida"/>
+<rect x="1373" y="12" width="86" height="46" rx="8" class="d-sis"/>
+<text x="1416" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="1416" y1="58" x2="1416" y2="702" class="vida"/>
+<line x1="74" y1="92" x2="165" y2="92" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s156-muted)"/>
+<circle cx="88" cy="81" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="88" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="102" y="85" class="t">«quiero darme de baja»</text>
+<line x1="170" y1="132" x2="261" y2="132" class="ln" style="stroke:var(--d-casa);stroke-width:1.8" marker-end="url(#s156-dcasa)"/>
+<circle cx="184" cy="121" r="9" style="fill:var(--card);stroke:var(--d-casa);stroke-width:1.5"/>
+<text x="184" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="198" y="125" class="t">caso de baja y oferta de retención</text>
+<line x1="266" y1="172" x2="357" y2="172" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s156-dsis)"/>
+<circle cx="280" cy="161" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="280" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="294" y="165" class="t">pedido de baja</text>
+<line x1="362" y1="212" x2="453" y2="212" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s156-dsis)"/>
+<circle cx="376" cy="201" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="376" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="390" y="205" class="t">pedido.creado (baja)</text>
+<line x1="458" y1="252" x2="549" y2="252" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="472" cy="241" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="472" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="486" y="245" class="t">OS-91802</text>
+<line x1="554" y1="292" x2="645" y2="292" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="568" cy="281" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="568" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="582" y="285" class="t">borrar la cuenta OLT-SUR-1 xpon 0/2/4:9</text>
+<line x1="650" y1="332" x2="741" y2="332" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="664" cy="321" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="664" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="678" y="325" class="t">Disconnect de la sesión</text>
+<line x1="554" y1="372" x2="837" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="568" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="568" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="582" y="365" class="t">desautorizar 0/2/4/9</text>
+<line x1="554" y1="412" x2="933" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="568" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="568" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="582" y="405" class="t">liberar la IP</text>
+<line x1="554" y1="452" x2="1029" y2="452" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="568" cy="441" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="568" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="582" y="445" class="t">liberar el puerto 3 de NAP-PIN-06</text>
+<line x1="458" y1="492" x2="1125" y2="492" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s156-cred)"/>
+<circle cx="472" cy="481" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="472" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="486" y="485" class="t">retirar la ONT EJMP0002D214</text>
+<line x1="1222" y1="532" x2="1131" y2="532" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s156-muted)"/>
+<circle cx="1144" cy="521" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="1144" y="524.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="1158" y="525" class="t">ONT recuperada</text>
+<line x1="1130" y1="572" x2="1317" y2="572" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s156-cred)"/>
+<circle cx="1144" cy="561" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="1144" y="564.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="1158" y="565" class="t">ONT de vuelta a bodega</text>
+<line x1="362" y1="612" x2="1413" y2="612" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s156-dsis)"/>
+<circle cx="376" cy="601" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="376" y="604.8" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<text x="390" y="605" class="t">fin de la facturación con prorrateo</text>
+<line x1="358" y1="652" x2="267" y2="652" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s156-dsis)"/>
+<circle cx="280" cy="641" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="280" y="644.8" text-anchor="middle" class="t t-b" style="font-size:10px">15</text>
+<text x="294" y="645" class="t">cuenta cerrada</text>
+<rect x="1482" y="68" width="7" height="70" rx="3" class="c-red"/>
+<text x="1498" y="101" class="t t-b">Retener</text>
+<text x="1498" y="116" class="t t-s t-m">oferta en el CRM</text>
+<rect x="1482" y="148" width="7" height="110" rx="3" class="c-red"/>
+<text x="1498" y="201" class="t t-b">La orden</text>
+<text x="1498" y="216" class="t t-s t-m">OS-91802</text>
+<rect x="1482" y="268" width="7" height="190" rx="3" class="c-red"/>
+<text x="1498" y="361" class="t t-b">Desactivar y liberar</text>
+<text x="1498" y="376" class="t t-s t-m">cuenta, sesión, ONT,</text>
+<text x="1498" y="389" class="t t-s t-m">IP, puerto</text>
+<rect x="1482" y="468" width="7" height="110" rx="3" class="c-red"/>
+<text x="1498" y="521" class="t t-b">Recuperar el equipo</text>
+<text x="1498" y="536" class="t t-s t-m">FSM y ERP</text>
+<rect x="1482" y="588" width="7" height="70" rx="3" class="c-red"/>
+<text x="1498" y="621" class="t t-b">Cerrar</text>
+<text x="1498" y="636" class="t t-s t-m">última factura, cuenta</text>
+<text x="1498" y="649" class="t t-s t-m">cerrada</text>
+<line x1="30" y1="724" x2="64" y2="724" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s156-muted)"/>
+<text x="70" y="728" class="t t-s">pide (API)</text>
+<line x1="150" y1="724" x2="184" y2="724" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s156-muted)"/>
+<text x="190" y="728" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="724" x2="324" y2="724" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s156-muted)"/>
+<text x="330" y="728" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>La baja de Carmen como diagrama de secuencia.</b> Participantes: la clienta, el centro de contacto, el CRM, el pedido, el gestor de órdenes, el orquestador, RADIUS, el BNG, el gestor de OLT, el IPAM, el inventario, el FSM, el técnico, el ERP y la facturación. A la derecha, cinco fases: retener (1 y 2), la orden (3 a 5), desactivar y liberar (6 a 10: cuenta, sesión, ONT, IP y puerto), recuperar el equipo (11 a 13: el retiro de la ONT <code>EJMP0002D214</code> y su vuelta a la bodega en el ERP) y cerrar (14 y 15: la última factura y la cuenta cerrada en el CRM).</figcaption></figure><div class="prose"><p>Mira dos flechas que parecen menores. La 10, liberar el puerto en el inventario, es la que evita el puerto fantasma: sin ella, la caja de Los Pinos sigue mostrando un puerto ocupado. La 13, la ONT de vuelta en el ERP, es la que evita el equipo perdido: una ONT que nadie recupera es dinero en la casa de alguien que ya no es cliente. El orden también importa: la facturación cierra con la fecha de la desactivación, no con la del pedido.</p></div></section>
+<section><h2>Lo que deja cada flujo en los datos: historial del cliente, inventario liberado y cuenta cerrada</h2><div class="prose"><p>Cada flujo termina con tres preguntas que se pueden revisar en los datos:</p><ul><li><b>¿Lo sabe la historia del cliente?</b> El CRM recibe un evento al final de cada flujo: «subió a Hogar 500», «suspendido por mora», «reconectado», «traslado completado», «cuenta cerrada». Nada se borra: la historia de Carmen guarda el alta, la falla del latiguillo, la mudanza y la baja.</li><li><b>¿Quedó bien el inventario?</b> El cambio de plan no toca recursos físicos (la ONT y el puerto son los mismos; solo cambia su perfil); el corte y la reconexión tampoco. El traslado asigna en un barrio y libera en otro; la baja libera todo. El servicio no se borra: pasa a un estado terminado y conserva qué recursos usó y cuándo se liberaron.</li><li><b>¿Lo sabe la facturación?</b> Con la fecha correcta: la del cambio de verdad, no la del pedido.</li></ul></div><figure class="fig fig-comparacion" id="15-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 974 392" role="img" style="min-width:780px" aria-label="Matriz de lo que deja cada flujo. Cambio de plan: el CRM guarda subió a Hogar 500, no toca el inventario, perfil nuevo de la ONT en la OLT y PLAN-500 en RADIUS con CoA, prorrateo desde el cambio, no toca el ERP. Corte: suspendido por mora, sin inventario, perfil de suspensión con CoA, suspendido desde el día 3. Reconexión: reconectado, perfil del plan con CoA, pago recibido baja el saldo, conciliación nocturna en el ERP. Traslado: traslado completado, el inventario asigna en Los Pinos y libera en Las Acacias, OLT-SUR-1, pool PINOS-CGN y cuenta nueva, misma cuenta de facturación con otra dirección. Baja: cuenta cerrada no borrada, libera puerto e IP, borra la cuenta, Disconnect y desautoriza la ONT, última factura con prorrateo, ONT de vuelta al stock del ERP. Las celdas de inventario del traslado y la baja están resaltadas porque dejan deuda si se olvidan.">
+<defs></defs>
+<rect x="133" y="16" width="160" height="34" rx="6" class="d-sis"/>
+<text x="213" y="38" text-anchor="middle" class="t t-s t-b">Historia (CRM)</text>
+<rect x="299" y="16" width="160" height="34" rx="6" class="c-red"/>
+<text x="379" y="38" text-anchor="middle" class="t t-s t-b">Inventario</text>
+<rect x="465" y="16" width="160" height="34" rx="6" class="c-red"/>
+<text x="545" y="38" text-anchor="middle" class="t t-s t-b">Red (RADIUS, OLT, IPAM)</text>
+<rect x="631" y="16" width="160" height="34" rx="6" class="d-sis"/>
+<text x="711" y="38" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<rect x="797" y="16" width="160" height="34" rx="6" class="d-sis"/>
+<text x="877" y="38" text-anchor="middle" class="t t-s t-b">ERP</text>
+<text x="16" y="94" class="t t-b">Cambio de plan</text>
+<rect x="133" y="66" width="160" height="50" rx="6" class="caja"/>
+<text x="213" y="95" text-anchor="middle" class="t t-s">«subió a Hogar 500»</text>
+<rect x="299" y="66" width="160" height="50" rx="6" class="caja"/>
+<text x="379" y="95" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="465" y="66" width="160" height="50" rx="6" class="caja"/>
+<text x="545" y="88.5" text-anchor="middle" class="t t-s">perfil ONT en la OLT,</text>
+<text x="545" y="101.5" text-anchor="middle" class="t t-s">PLAN-500 en RADIUS + CoA</text>
+<rect x="631" y="66" width="160" height="50" rx="6" class="caja"/>
+<text x="711" y="88.5" text-anchor="middle" class="t t-s">prorrateo desde el</text>
+<text x="711" y="101.5" text-anchor="middle" class="t t-s">cambio</text>
+<rect x="797" y="66" width="160" height="50" rx="6" class="caja"/>
+<text x="877" y="95" text-anchor="middle" class="t t-s t-m">—</text>
+<text x="16" y="152" class="t t-b">Corte</text>
+<rect x="133" y="124" width="160" height="50" rx="6" class="caja"/>
+<text x="213" y="153" text-anchor="middle" class="t t-s">«suspendido por mora»</text>
+<rect x="299" y="124" width="160" height="50" rx="6" class="caja"/>
+<text x="379" y="153" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="465" y="124" width="160" height="50" rx="6" class="caja"/>
+<text x="545" y="146.5" text-anchor="middle" class="t t-s">perfil de suspensión +</text>
+<text x="545" y="159.5" text-anchor="middle" class="t t-s">CoA</text>
+<rect x="631" y="124" width="160" height="50" rx="6" class="caja"/>
+<text x="711" y="146.5" text-anchor="middle" class="t t-s">suspendido desde el día</text>
+<text x="711" y="159.5" text-anchor="middle" class="t t-s">3</text>
+<rect x="797" y="124" width="160" height="50" rx="6" class="caja"/>
+<text x="877" y="153" text-anchor="middle" class="t t-s t-m">—</text>
+<text x="16" y="210" class="t t-b">Reconexión</text>
+<rect x="133" y="182" width="160" height="50" rx="6" class="caja"/>
+<text x="213" y="211" text-anchor="middle" class="t t-s">«reconectado»</text>
+<rect x="299" y="182" width="160" height="50" rx="6" class="caja"/>
+<text x="379" y="211" text-anchor="middle" class="t t-s t-m">—</text>
+<rect x="465" y="182" width="160" height="50" rx="6" class="caja"/>
+<text x="545" y="211" text-anchor="middle" class="t t-s">perfil del plan + CoA</text>
+<rect x="631" y="182" width="160" height="50" rx="6" class="caja"/>
+<text x="711" y="211" text-anchor="middle" class="t t-s">pago.recibido: saldo</text>
+<rect x="797" y="182" width="160" height="50" rx="6" class="caja"/>
+<text x="877" y="211" text-anchor="middle" class="t t-s">conciliación nocturna</text>
+<text x="16" y="268" class="t t-b">Traslado</text>
+<rect x="133" y="240" width="160" height="50" rx="6" class="caja"/>
+<text x="213" y="269" text-anchor="middle" class="t t-s">«traslado completado»</text>
+<rect x="299" y="240" width="160" height="50" rx="6" class="c-apl"/>
+<text x="379" y="262.5" text-anchor="middle" class="t t-s">asigna en Pinos, libera</text>
+<text x="379" y="275.5" text-anchor="middle" class="t t-s">en Acacias</text>
+<rect x="465" y="240" width="160" height="50" rx="6" class="caja"/>
+<text x="545" y="262.5" text-anchor="middle" class="t t-s">OLT-SUR-1, pool</text>
+<text x="545" y="275.5" text-anchor="middle" class="t t-s">PINOS-CGN, cuenta</text>
+<rect x="631" y="240" width="160" height="50" rx="6" class="caja"/>
+<text x="711" y="262.5" text-anchor="middle" class="t t-s">misma cuenta, otra</text>
+<text x="711" y="275.5" text-anchor="middle" class="t t-s">dirección</text>
+<rect x="797" y="240" width="160" height="50" rx="6" class="caja"/>
+<text x="877" y="269" text-anchor="middle" class="t t-s t-m">—</text>
+<text x="16" y="326" class="t t-b">Baja</text>
+<rect x="133" y="298" width="160" height="50" rx="6" class="caja"/>
+<text x="213" y="320.5" text-anchor="middle" class="t t-s">«cuenta cerrada» (no</text>
+<text x="213" y="333.5" text-anchor="middle" class="t t-s">borrada)</text>
+<rect x="299" y="298" width="160" height="50" rx="6" class="c-apl"/>
+<text x="379" y="327" text-anchor="middle" class="t t-s">libera puerto e IP</text>
+<rect x="465" y="298" width="160" height="50" rx="6" class="caja"/>
+<text x="545" y="320.5" text-anchor="middle" class="t t-s">borra cuenta,</text>
+<text x="545" y="333.5" text-anchor="middle" class="t t-s">Disconnect, desautoriza</text>
+<rect x="631" y="298" width="160" height="50" rx="6" class="caja"/>
+<text x="711" y="320.5" text-anchor="middle" class="t t-s">última factura con</text>
+<text x="711" y="333.5" text-anchor="middle" class="t t-s">prorrateo</text>
+<rect x="797" y="298" width="160" height="50" rx="6" class="caja"/>
+<text x="877" y="327" text-anchor="middle" class="t t-s">ONT de vuelta al stock</text>
+<text x="16" y="374" class="t t-s t-m">Resaltado: lo que deja deuda en el inventario si el paso se olvida   · «—»: el flujo no lo toca</text>
+</svg></div><figcaption><b>Lo que deja cada flujo.</b> Una matriz con los cinco flujos en las filas (cambio de plan, corte, reconexión, traslado y baja) y cinco destinos en las columnas: la historia en el CRM, los recursos en el inventario, la red (RADIUS, gestor de OLT, IPAM), la facturación y el ERP. Cada celda dice qué cambia: por ejemplo, el cambio de plan escribe «subió a Hogar 500» en el CRM, no toca el inventario, cambia el perfil de la ONT en el gestor de OLT y el de la cuenta en RADIUS, y prorratea en la facturación; la baja cierra la cuenta en el CRM, libera puerto e IP, borra la cuenta y desautoriza la ONT, emite la última factura y devuelve la ONT al stock del ERP. Las celdas vacías son «no toca». Las del inventario en el traslado y la baja están resaltadas: son las que dejan deuda si se olvidan.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Encuentra los puertos fantasma con SQLite</h3></div><p>Un programa crea dos tablas que imitan el inventario y la OLT de Las Acacias después de cien bajas, en algunas de las cuales se perdió un paso, y las cruza con SQL para encontrar las diferencias. Solo necesitas Python 3.8 o más nuevo, que trae SQLite. El archivo <code>fantasmas.py</code> está en la carpeta <code>cap15</code> del <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>: descarga el zip, descomprímelo y entra en esa carpeta.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python fantasmas.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python fantasmas.py --fallas 20</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 fantasmas.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 fantasmas.py --fallas 20</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el programa con los valores de siempre y anota cuántos puertos fantasma y cuántas ONT huérfanas encuentra.</span></li><li><span>Ábrelo con un editor y busca las dos consultas <code>SELECT</code>: una es un <code>LEFT JOIN</code> del inventario contra la OLT y la otra, al revés.</span></li><li><span>Córrelo con <code>--fallas 20</code> (una de cada cinco bajas pierde un paso) y compara.</span></li></ol><p><b>Qué observar:</b> el puerto fantasma aparece cuando la baja desautorizó la ONT en la OLT pero no liberó el puerto en el inventario: la caja figura llena y la factibilidad rechaza ventas donde hay lugar. La ONT huérfana es el caso contrario: el inventario liberó, pero la OLT sigue teniendo una ONT autorizada que nadie paga. El cruce es posible porque las dos tablas comparten el mismo identificador de posición (<code>0/5/3/5</code>); si una guardara la dirección de la casa, habría que adivinar.</p></div></section>
+<section><h2>Dónde se rompe: el plan cambiado en el BSS y no en la red, la reconexión que no llega y el puerto que nunca se libera</h2><div class="prose"><p><b>El plan cambiado en el BSS y no en la red.</b> Elena ya paga Hogar 500, pero navega a 200. El pedido se completó, pero el CoA no llegó al BNG o volvió con un rechazo. El curso Automatizar el BNG cuenta este caso exacto: un viernes a las 20:30, el CoA de la <code>OS-80455</code> recibe un <b>NAK</b> (<i>negative acknowledgement</i>, rechazo) y el servicio de órdenes lo resuelve cortando la sesión con un Disconnect para que la nueva abra con el plan correcto. Lo que evita el problema es la regla del paso 12: el pedido no se completa, ni se prorratea, hasta que la orden confirma que la red cambió.</p><p><b>La reconexión que no llega.</b> Marcos pagó y sigue con el portal. El pago quedó en pagos, pero el evento al gestor de órdenes se perdió, o la orden se creó y el CoA falló. La pregunta para ordenar el diagnóstico es la del curso de BNG: ¿el pago llegó? ¿Salió la orden? ¿La cuenta dice «activo»? ¿El CoA volvió con ACK? La primera respuesta que sea «no» dice dónde está el corte. Lo evita un bus que guarda los eventos hasta que el suscriptor vuelve (en el laboratorio lo ves como «en cola») y una reconciliación que compare cada noche quién pagó con quién sigue suspendido.</p><p><b>El puerto que nunca se libera.</b> La baja o el traslado se cortaron después de desactivar y antes de liberar. Nadie se queja: el cliente ya no está y la red funciona. El problema aparece meses después, cuando un vecino pide fibra y la factibilidad dice que la caja está llena. Es <b>deuda de inventario</b>, y crece en silencio con cada baja mal cerrada. Lo evita que la orden no se pueda cerrar sin el paso de liberar y que una reconciliación periódica compare el inventario con la OLT.</p></div><figure class="fig fig-esquema" id="15-diagrama-8"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" role="img" style="min-width:760px" aria-label="Tres cortes en la vida del cliente, antes y después. Primero: el CoA de RADIUS al BNG vuelve con NAK y Elena paga 500 navegando a 200; la regla es no completar el pedido sin la confirmación de la red. Segundo: el evento de pagos al gestor de órdenes se pierde y Marcos sigue cortado aunque pagó; la regla es un bus que guarda el evento y una reconciliación nocturna. Tercero: el orquestador no libera el puerto en el inventario y la caja figura llena; la regla es no cerrar la orden sin liberar y reconciliar inventario contra OLT.">
+<defs><marker id="m158-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="m158-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="m158-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="16" y="26" class="t t-b">Antes: el paso que no ocurre o llega mal</text>
+<text x="520" y="26" class="t t-b">Después: la regla en la misma frontera</text>
+<rect x="10" y="46" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="68" class="t t-b">El plan cambiado en el negocio y no en la red</text>
+<rect x="24" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="102.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="330" y="80" width="104" height="38" rx="8" class="d-inet"/>
+<text x="382" y="102.5" text-anchor="middle" class="t t-b">BNG-NORTE-1/2</text>
+<line x1="132" y1="99" x2="326" y2="99" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#m158-muted)"/>
+<text x="229" y="84" text-anchor="middle" class="t t-s">8 · CoA: PLAN-500 → NAK</text>
+<path d="M220 91l18 16M238 91l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="138" class="t t-s t-m">Elena paga Hogar 500 y navega a 200: el pedido se completó aunque la red</text>
+<text x="24" y="151" class="t t-s t-m">no cambió</text>
+<rect x="530" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="102.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="850" y="80" width="104" height="38" rx="8" class="d-inet"/>
+<text x="902" y="102.5" text-anchor="middle" class="t t-b">BNG-NORTE-1/2</text>
+<line x1="638" y1="99" x2="846" y2="99" class="ln" style="stroke:var(--c-red);stroke-width:2.4" marker-end="url(#m158-cred)"/>
+<path d="M733 100l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="138" class="t t-s k-enl t-b">El pedido no se completa ni se prorratea sin la confirmación de la</text>
+<text x="530" y="151" class="t t-s k-enl t-b">red (ACK o Disconnect)</text>
+<rect x="10" y="164" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="186" class="t t-b">La reconexión que no llega</text>
+<rect x="24" y="198" width="104" height="38" rx="8" class="d-sis"/>
+<text x="76" y="213" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="76" y="228" text-anchor="middle" class="t t-b">cobranza</text>
+<rect x="330" y="198" width="104" height="38" rx="8" class="c-red"/>
+<text x="382" y="220.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="132" y1="217" x2="326" y2="217" class="ln" style="stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m158-muted)"/>
+<text x="229" y="202" text-anchor="middle" class="t t-s">5 · levantar la suspensión</text>
+<path d="M220 209l18 16M238 209l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="256" class="t t-s t-m">Marcos pagó y sigue con el portal: el aviso a órdenes se perdió</text>
+<rect x="530" y="198" width="104" height="38" rx="8" class="d-sis"/>
+<text x="582" y="213" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="582" y="228" text-anchor="middle" class="t t-b">cobranza</text>
+<rect x="850" y="198" width="104" height="38" rx="8" class="c-red"/>
+<text x="902" y="220.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="638" y1="217" x2="846" y2="217" class="ln" style="stroke:var(--d-sis);stroke-width:2.4;stroke-dasharray:6 4" marker-end="url(#m158-dsis)"/>
+<path d="M733 218l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="256" class="t t-s k-enl t-b">El bus guarda el evento hasta que órdenes vuelve, y una</text>
+<text x="530" y="269" class="t t-s k-enl t-b">reconciliación nocturna cruza pagos con suspendidos</text>
+<rect x="10" y="282" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="304" class="t t-b">El puerto que nunca se libera</text>
+<rect x="24" y="316" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="338.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="330" y="316" width="104" height="38" rx="8" class="c-red"/>
+<text x="382" y="338.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="132" y1="335" x2="326" y2="335" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#m158-muted)"/>
+<text x="229" y="320" text-anchor="middle" class="t t-s">10 · liberar el puerto 3 de NAP-PIN-06</text>
+<path d="M220 327l18 16M238 327l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="374" class="t t-s t-m">La caja figura llena y la factibilidad rechaza ventas donde hay lugar</text>
+<rect x="530" y="316" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="338.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="850" y="316" width="104" height="38" rx="8" class="c-red"/>
+<text x="902" y="338.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="638" y1="335" x2="846" y2="335" class="ln" style="stroke:var(--c-red);stroke-width:2.4" marker-end="url(#m158-cred)"/>
+<path d="M733 336l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="374" class="t t-s k-enl t-b">La orden no se cierra sin liberar, y una reconciliación compara el</text>
+<text x="530" y="387" class="t t-s k-enl t-b">inventario con la OLT</text>
+<line x1="490" y1="40" x2="490" y2="396" class="ln ln-d"/>
+</svg></div><figcaption><b>Tres cortes en la vida del cliente, antes y después.</b> Primera fila: el plan cambiado en el negocio y no en la red; el CoA de RADIUS al BNG vuelve con un rechazo y Elena paga 500 navegando a 200; la regla es que el pedido no se completa sin la confirmación de la red. Segunda fila: la reconexión que no llega; el evento de pagos al gestor de órdenes se pierde y Marcos sigue cortado aunque pagó; la regla es un bus que guarda el evento y una reconciliación nocturna de pagos contra suspensiones. Tercera fila: el puerto que nunca se libera; el paso del orquestador al inventario no ocurre y la caja figura llena; la regla es que la orden no se cierra sin liberar, más una reconciliación del inventario contra la OLT.</figcaption></figure><div class="prose"><p>Simula el problema a escala. Cien bajas, algunas mal cerradas, y un inventario que ya no coincide con la red.</p></div><div class="lab" id="15-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Puertos fantasma</h3></div><p class="hint">Mueve cuántas bajas pierden el paso de liberar el puerto en el inventario y cuántas pierden el de desautorizar la ONT, y aprieta «Simular 100 bajas». Mira las 512 posiciones de Las Acacias: el inventario y la OLT ya no coinciden. Aprieta «Reconciliar» para encontrar los puertos fantasma y las ONT huérfanas, y lee qué cuesta cada uno.</p><style>
+[id="15-lab-3"] svg{display:block;width:100%;height:auto;font-family:var(--f-display);background:var(--card);border-radius:8px}
+[id="15-lab-3"] svg .a15c-t{font-size:10px;fill:var(--muted)}
+[id="15-lab-3"] .a15c-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .84rem var(--f-display);margin:6px 0}
+[id="15-lab-3"] .a15c-ley span{display:inline-flex;align-items:center;gap:6px}
+[id="15-lab-3"] .a15c-ley i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+[id="15-lab-3"] .a15c-cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:8px 0}
+[id="15-lab-3"] .a15c-cnt div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--paper)}
+[id="15-lab-3"] .a15c-cnt b{display:block;font:700 1.4rem var(--f-display)}
+[id="15-lab-3"] .a15c-cnt small{color:var(--muted);font-size:.8rem}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="a15c-lib">Bajas que pierden «liberar el puerto en el inventario»</label><input type="range" id="a15c-lib" min="0" max="30" step="1" value="8"><output id="a15c-libo">8 %</output></div>
+  <div class="ctl"><label for="a15c-des">Bajas que pierden «desautorizar la ONT en la OLT»</label><input type="range" id="a15c-des" min="0" max="30" step="1" value="4"><output id="a15c-deso">4 %</output></div>
+</div>
+<div class="btns">
+  <button type="button" class="primary" id="a15c-sim">Simular 100 bajas</button>
+  <button type="button" id="a15c-rec" disabled>Reconciliar: inventario contra OLT</button>
+  <button type="button" id="a15c-cor" disabled>Corregir lo encontrado</button>
+</div>
+<div class="a15c-ley" aria-hidden="true">
+  <span><i style="background:var(--paper)"></i>libre en los dos</span>
+  <span><i style="background:var(--c-red-s);border-color:var(--c-red)"></i>cliente activo</span>
+  <span><i style="background:var(--warm)"></i>puerto fantasma</span>
+  <span><i style="background:var(--c-apl)"></i>ONT huérfana</span>
+  <span><i style="background:var(--d-inet)"></i>ocupado en los dos, sin cliente</span>
+</div>
+<div style="overflow-x:auto"><svg id="a15c-svg" viewBox="0 0 530 300" role="img" aria-label="Las 512 posiciones de Las Acacias, 32 manzanas por 16 casas, coloreadas según lo que dicen el inventario y la OLT"></svg></div>
+<div class="a15c-cnt" id="a15c-cnt"></div>
+<div class="readout texto" id="a15c-out" aria-live="polite"></div></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía zonas donde ventas rechazaba clientes por falta de puertos, mientras el equipo de campo juraba que las cajas tenían lugar. Cuando cruzó por primera vez el inventario con lo que de verdad estaba autorizado en sus OLT, encontró que una parte de los puertos «ocupados» eran de clientes dados de baja hacía meses, sin liberar. La causa estaba en el flujo de baja: el paso de liberar era manual y dependía de que alguien cerrara una tarea al final del día. Lo convirtió en un paso más de la orden, que no se cerraba sin él, y puso una reconciliación semanal. La capacidad recuperada equivalió a una parte de la obra que tenía planeada.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en ventas y la factibilidad te dice «sin puertos» en una zona donde sabes que hubo bajas, pregunta: quizás son puertos fantasma. Si trabajas en atención, «pagué y sigo cortado» no es una falla de red: es una orden que no llegó, y el orden de las preguntas está en este capítulo. Si trabajas en finanzas, las bajas con ONT sin recuperar son equipos que se pagaron y no vuelven. Y si trabajas en sistemas, cada flujo de este capítulo debería tener un estado final verificable: plan en la red igual al del pedido, cliente que pagó igual a cliente activo, inventario igual a OLT.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de este capítulo, del catálogo común del curso. La estrella (★) es el dueño y el rombo (◇), quien consulta.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Cambiar de plan de 200 a 500 megas</td><td>Pedido</td><td>Catálogo, órdenes, RADIUS, facturación</td></tr><tr><td>Calcular el prorrateo de un cambio de plan</td><td>Facturación</td><td>Pedido</td></tr><tr><td>Reconectar al cliente que pagó</td><td>Órdenes</td><td>Pagos y cobranza, RADIUS, BNG</td></tr><tr><td>Trasladar el servicio a otra casa</td><td>Pedido</td><td>Factibilidad, órdenes, inventario</td></tr><tr><td>Retener a un cliente que pide la baja</td><td>CRM</td><td>Catálogo, facturación</td></tr><tr><td>Liberar el puerto y la IP de una baja</td><td>Inventario</td><td>Orquestador, IPAM</td></tr><tr><td>Recuperar la ONT de una baja</td><td>FSM</td><td>ERP, inventario</td></tr><tr><td>Cerrar la cuenta al final de la baja</td><td>Facturación</td><td>CRM, pagos y cobranza</td></tr></tbody></table></div></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Desde qué fecha se prorratea el cambio de plan de Elena, y por qué?</summary><p>Desde que la orden confirma que el servicio cambió en la red (el paso de servicio modificado), no desde que Elena lo pidió: si el CoA falla, no debe pagar 500 por un servicio en 200.</p></details><details><summary>¿Por qué cobranza no le manda el CoA directamente al BNG?</summary><p>Porque cada sistema hace lo suyo: cobranza decide suspender, el gestor de órdenes crea la orden, RADIUS guarda el perfil y el BNG lo aplica. Saltarse la orden deja la suspensión sin registro y la reconexión sin saber qué deshacer.</p></details><details><summary>¿Por qué la reconexión de Marcos tarda segundos y no horas?</summary><p>Porque el pago se registra en línea y publica dos eventos independientes (a la facturación y al gestor de órdenes); la conciliación con el banco se hace después, por la noche.</p></details><details><summary>Si se corta en la fibra en lugar de en la sesión, ¿qué sistemas se enteran sin que nadie les avise?</summary><p>El NMS, que ve la ONT caída; el ACS, que deja de oírla, y la gestión de servicio, que podría abrir un ticket por una falla que no existe.</p></details><details><summary>En un traslado, ¿qué queda pendiente si la orden se corta justo después de activar en Los Pinos?</summary><p>Liberar en Las Acacias: la ONT registrada en la OLT-NORTE-1 (si no se borró), la cuenta vieja y, sobre todo, el puerto 6 de la NAP-ACA-14 ocupado por nadie: un puerto fantasma.</p></details><details><summary>¿Por qué la baja cierra la cuenta en el CRM en lugar de borrarla?</summary><p>Porque la historia del cliente sirve después: reclamos, deudas, una recontratación o una auditoría. Cerrada conserva todo; borrada, se pierde.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué códigos de error define la <a href="https://www.rfc-editor.org/rfc/rfc5176" target="_blank" rel="noopener">RFC 5176</a> para un CoA-NAK y qué significa cada uno?<small>Pista: busca «<a href="https://www.rfc-editor.org/rfc/rfc5176" target="_blank" rel="noopener">RFC 5176</a> Error-Cause values».</small></li><li>¿Qué es la conciliación bancaria y qué formatos de archivo usan los bancos para enviar los movimientos del día?<small>Pista: busca «conciliación bancaria» y «ISO 20022 camt.053».</small></li><li>¿Qué es el patrón «bandeja de salida» (<i>transactional outbox</i>) y cómo evita que un evento se pierda entre la base de datos y el bus?<small>Pista: busca «transactional outbox pattern».</small></li><li>¿Qué dice la regulación de tu país sobre cuántos días de aviso hay que dar antes de suspender un servicio por falta de pago?<small>Pista: busca en el sitio del regulador de telecomunicaciones «suspensión por falta de pago».</small></li><li>¿Qué diferencia hay entre un <code>LEFT JOIN</code> y un <code>FULL OUTER JOIN</code> en SQL, y cuál sirve para encontrar diferencias en los dos sentidos a la vez?<small>Pista: busca «SQL full outer join find differences».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/44-corte-y-reconexion.html" target="_blank" rel="noopener">Corte y reconexión, capítulo 44 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/43-cambio-de-plan.html" target="_blank" rel="noopener">Cambio de plan, capítulo 43 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/11-ciclo-de-vida-del-servicio.html" target="_blank" rel="noopener">El ciclo de vida del servicio: cambios, mudanzas, migraciones y bajas, del curso de OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/bng/06-cambiar-en-caliente.html" target="_blank" rel="noopener">Cambiar en caliente: CoA, corte, portal de pago y reconexión, del curso de BNG <small>lectura</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc5176" target="_blank" rel="noopener">RFC 5176: autorización dinámica en RADIUS (inglés) <small>norma</small></a></div><div class="prose"><p>Lo que te llevas de este capítulo cabe en una frase: <b>cada cambio en la vida del cliente es una orden con su saga; los flujos que olvidan liberar recursos dejan deuda en el inventario.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="15-lab-1"]');
+  MapaFibra.dibujar(raiz.querySelector('.a15a-mapa'),{
+    flujo:'cambio-plan',
+    flujos:['cambio-plan','corte','reconexion','traslado','baja'],
+    controles:['flujo','pasos'],
+    conexiones:false,
+    titulo:'Mapa de Fibra Ejemplo con los flujos de la vida del cliente: cambio de plan, corte, reconexión, traslado y baja, paso a paso'
+  });
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="15-lab-2"]');
+  var F=MapaFibra.flujo('reconexion'), N=F.pasos.length;
+  var cand=['ninguno','pagos','bus','ordenes','orquestador','radius','facturacion','crm','erp'];
+  var m=MapaFibra.dibujar(raiz.querySelector('.a15b-mapa'),{flujo:'reconexion',paso:N-1,controles:false,conexiones:false,
+    titulo:'Mapa de Fibra Ejemplo con la reconexión de Marcos completa y el sistema apagado tachado'});
+  var btns=raiz.querySelector('#a15b-btns'), out=raiz.querySelector('#a15b-out'), lista=raiz.querySelector('#a15b-lista');
+  function nom(i){return i==='ninguno'?'Ninguno':(MapaFibra.sistema(i).corto||MapaFibra.sistema(i).nombre);}
+  var etiqueta={ok:'ocurre',cortado:'se corta',en_cola:'en cola',bloqueado:'no llega a ocurrir'};
+  function elegir(id){
+    [].forEach.call(btns.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.id===id));});
+    var ap=id==='ninguno'?[]:[id];
+    m.apagados(ap).paso(N-1);
+    var r=MapaFibra.calcular('reconexion',ap);
+    lista.innerHTML='';
+    r.pasos.forEach(function(p){
+      var li=document.createElement('li');li.className=p.estado;
+      li.innerHTML='<b>'+p.n+'</b><span>'+nom(p.de)+' → '+nom(p.a)+': '+p.dato+'</span><span class="a15b-est">'+etiqueta[p.estado]+'</span>';
+      li.title=p.motivo||p.mensaje;
+      lista.appendChild(li);
+    });
+    var coa=r.pasos[7], pago=r.pasos[2], v, d;
+    if(coa.estado==='ok'){
+      v='Marcos vuelve a navegar en segundos.';
+      var cola=r.en_cola.length?' '+(r.en_cola.length>1?'Los pasos '+r.en_cola.join(', ')+' quedan':'El paso '+r.en_cola[0]+' queda')+' en cola: '+r.pasos[r.en_cola[0]-1].motivo:'';
+      d=(id==='ninguno'?'Sin fallas, los once pasos ocurren: el pago se registra en línea, dos eventos salen a la vez y el CoA devuelve el plan.':'Apagar '+nom(id)+' no le quita el servicio: no está en el camino que va del pago al CoA.')+cola;
+    } else if(pago.estado!=='ok'){
+      v='Marcos no puede pagar: el cobro no se registra.';
+      d=pago.motivo+' No hay pago que conciliar ni orden que crear; el portal debería decirle que intente de nuevo.';
+    } else {
+      v='Marcos pagó y se queda sin servicio esta noche.';
+      var c=r.pasos[r.corte-1];
+      d='El flujo se corta en el paso '+r.corte+' ('+nom(c.de)+' → '+nom(c.a)+'). '+c.motivo+(r.compensaciones.length?' Compensaciones pendientes: '+r.compensaciones.join('; ')+'.':'')+' Es el «pagué y sigo cortado» que más llamadas genera a la mañana: hace falta que alguien reintente la orden.';
+    }
+    out.innerHTML='<span class="a15b-veredicto">'+v+'</span><br>'+d;
+  }
+  cand.forEach(function(id){
+    var b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=id==='ninguno'?'Nada apagado':'Apagar '+nom(id);
+    b.addEventListener('click',function(){elegir(id);});btns.appendChild(b);
+  });
+  elegir('ninguno');
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="15-lab-3"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var NS='http://www.w3.org/2000/svg', svg=$('#a15c-svg');
+  var inv=[], olt=[], cli=[], visto=false, semilla=7;
+  function azar(){semilla=(semilla*1103515245+12345)%2147483648;return semilla/2147483648;}
+  function inicial(){
+    inv=[];olt=[];cli=[];semilla=7;
+    for(var i=0;i<512;i++){var a=azar()<0.6;inv.push(a);olt.push(a);cli.push(a);}
+  }
+  function clase(i){
+    if(cli[i]&&inv[i]&&olt[i])return 'act';
+    if(!inv[i]&&!olt[i])return 'lib';
+    if(!visto)return inv[i]||olt[i]?'act':'lib';
+    if(inv[i]&&!olt[i])return 'fan';
+    if(!inv[i]&&olt[i])return 'hue';
+    return 'zom';
+  }
+  var color={lib:'fill:var(--paper);stroke:var(--line)',act:'fill:var(--c-red-s);stroke:var(--c-red)',fan:'fill:var(--warm);stroke:var(--warm)',hue:'fill:var(--c-apl);stroke:var(--c-apl)',zom:'fill:var(--d-inet);stroke:var(--d-inet)'};
+  function dibujar(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    for(var mz=0;mz<32;mz++){
+      for(var c=0;c<16;c++){
+        var i=mz*16+c, x=28+mz*15.6, y=22+c*15.6;
+        var r=document.createElementNS(NS,'rect');
+        r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',13);r.setAttribute('height',13);r.setAttribute('rx',2);
+        r.setAttribute('style',color[clase(i)]+';stroke-width:.8');
+        var t=document.createElementNS(NS,'title');t.textContent='Casa '+(i+1)+' (manzana '+(mz+1)+'): inventario '+(inv[i]?'ocupado':'libre')+', OLT '+(olt[i]?'con ONT':'sin ONT')+', '+(cli[i]?'cliente activo':'sin cliente');
+        r.appendChild(t);svg.appendChild(r);
+      }
+      if(mz%4===0){var tx=document.createElementNS(NS,'text');tx.setAttribute('x',28+mz*15.6);tx.setAttribute('y',14);tx.setAttribute('class','a15c-t');tx.textContent='mz '+(mz+1);svg.appendChild(tx);}
+    }
+    var l=document.createElementNS(NS,'text');l.setAttribute('x',28);l.setAttribute('y',292);l.setAttribute('class','a15c-t');
+    l.textContent=visto?'Vista: diferencias entre inventario y OLT':'Vista: lo que dice el inventario';svg.appendChild(l);
+  }
+  function contar(){
+    var n={act:0,lib:0,fan:0,hue:0,zom:0};
+    for(var i=0;i<512;i++){
+      if(cli[i]&&inv[i]&&olt[i])n.act++;
+      else if(!inv[i]&&!olt[i])n.lib++;
+      else if(inv[i]&&!olt[i])n.fan++;
+      else if(!inv[i]&&olt[i])n.hue++;
+      else n.zom++;
+    }
+    return n;
+  }
+  function tablero(){
+    var n=contar(), invOcup=inv.filter(Boolean).length;
+    var items=visto?[['Clientes activos',n.act,''],['Puertos fantasma',n.fan,'inventario ocupado, OLT sin ONT'],['ONT huérfanas',n.hue,'OLT con ONT, inventario libre'],['Ocupados sin cliente',n.zom,'los dos dicen ocupado']]
+      :[['Puertos ocupados según el inventario',invOcup,''],['Clientes que pagan',n.act,''],['Libres para vender',512-invOcup,'según el inventario']];
+    $('#a15c-cnt').innerHTML=items.map(function(x){return '<div><b>'+x[1]+'</b><small>'+x[0]+(x[2]?' · '+x[2]:'')+'</small></div>';}).join('');
+  }
+  function simular(){
+    inicial();visto=false;
+    var pl=+$('#a15c-lib').value/100, pd=+$('#a15c-des').value/100;
+    var activos=[];for(var i=0;i<512;i++)if(cli[i])activos.push(i);
+    for(var k=0;k<100&&activos.length;k++){
+      var j=Math.floor(azar()*activos.length), c=activos.splice(j,1)[0];
+      cli[c]=false;
+      if(azar()>=pl)inv[c]=false;
+      if(azar()>=pd)olt[c]=false;
+    }
+    dibujar();tablero();
+    $('#a15c-rec').disabled=false;$('#a15c-cor').disabled=true;
+    var invOcup=inv.filter(Boolean).length, n=contar();
+    $('#a15c-out').textContent='Cien clientes se dieron de baja. El inventario dice que hay '+invOcup+' puertos ocupados, pero solo '+n.act+' clientes pagan. A simple vista no se nota nada: aprieta «Reconciliar».';
+  }
+  function reconciliar(){
+    visto=true;dibujar();tablero();
+    var n=contar();
+    $('#a15c-cor').disabled=!(n.fan||n.hue);
+    $('#a15c-out').innerHTML='<b>'+n.fan+' puertos fantasma</b>: la caja figura llena y la factibilidad le dice «no» a un vecino que quiere fibra. <b>'+n.hue+' ONT huérfanas</b>: la OLT tiene autorizado un equipo que nadie paga y que alguien podría seguir usando. '+(n.zom?'<b>'+n.zom+' posiciones</b> perdieron los dos pasos: el inventario y la OLT coinciden, así que este cruce no las ve; solo las delata cruzar con la facturación (servicio sin factura).':'Ninguna baja perdió los dos pasos a la vez.');
+  }
+  function corregir(){
+    for(var i=0;i<512;i++){if(!cli[i]&&inv[i]!==olt[i]){inv[i]=false;olt[i]=false;}}
+    dibujar();tablero();$('#a15c-cor').disabled=true;
+    var n=contar();
+    $('#a15c-out').innerHTML='Corregido: los puertos fantasma vuelven a estar libres para vender y las ONT huérfanas se desautorizan. '+(n.zom?'Quedan <b>'+n.zom+'</b> ocupadas en los dos sin cliente: para encontrarlas hay que sumar un tercer listado, el de facturación.':'El inventario y la OLT coinciden con los clientes que pagan.');
+  }
+  ['lib','des'].forEach(function(k){var i=$('#a15c-'+k),o=$('#a15c-'+k+'o');i.addEventListener('input',function(){o.textContent=i.value+' %';});});
+  $('#a15c-sim').addEventListener('click',simular);
+  $('#a15c-rec').addEventListener('click',reconciliar);
+  $('#a15c-cor').addEventListener('click',corregir);
+  inicial();dibujar();tablero();
+  $('#a15c-out').textContent='Las Acacias al tercer año: unas 300 casas con servicio (60 %). Elige cuántas bajas pierden cada paso y aprieta «Simular 100 bajas».';
+})();
+</script>
+</body>
+</html>

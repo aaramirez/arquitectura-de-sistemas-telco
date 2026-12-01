@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canales y CRM · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="canales-y-crm">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 20</span><h1>Por dónde entra el cliente: canales, contact center y CRM</h1><p class="lede">Carmen escribe por WhatsApp, llama, abre la app y pasa por la tienda, y espera que todos sepan lo mismo de ella. Este capítulo presenta la ficha de cada canal y del CRM, y muestra por qué los canales deben mostrar y capturar, pero nunca decidir.</p></header>
+<section><div class="prose"><p>Un jueves por la tarde, Carmen Díaz abre la app de Fibra Ejemplo para ver cuánto debe: la app dice US$ 52,00. Le parece raro, porque esa mañana pagó una parte en el banco, así que escribe por WhatsApp. El asistente le contesta US$ 29,00. Llama al 0800 y <b>Lucía</b>, en Contacto Uno, le dice que debe US$ 32,00. Esa noche entra al portal web y ve US$ 44,00. Cuatro canales, cuatro respuestas, y ninguna es la correcta.</p><p><b>Fernando</b> recibe la queja el lunes, con la captura de las cuatro pantallas. <b>Silvana Ocampo</b> no necesita mirar el código para adivinar el problema: cada canal calcula la deuda por su cuenta. Este capítulo abre la primera familia del mapa, la de los <b>canales</b> (<i>channels</i>), los sistemas por donde entra el cliente, junto con el <b>CRM</b>, que junta lo que pasa en todos ellos. Cada sistema tiene su ficha con la misma forma, y al final verás por qué la respuesta de Carmen tiene que salir de un solo lugar.</p></div><figure class="fig fig-esquema" id="03-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" style="min-width:680px" aria-label="Un hotel, una reserva. Arriba, cuatro maneras de llegar al mismo hotel: recepción, teléfono, página web y app, que bajan a una sola caja, la reserva. Abajo, lo mismo en Fibra Ejemplo: tienda, centro de contacto, web y app bajan por la pasarela de APIs al CRM, con la historia de Carmen, y a la facturación, con su saldo. A la derecha, la regla: los mostradores cambian, la reserva es una sola.">
+<defs><marker id="a3a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">EN EL HOTEL</text>
+<rect x="40" y="40" width="120" height="40" rx="8" class="caja"/>
+<text x="100" y="64.5" text-anchor="middle" class="t t-b">Recepción</text>
+<line x1="100" y1="82" x2="255" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="190" y="40" width="120" height="40" rx="8" class="caja"/>
+<text x="250" y="64.5" text-anchor="middle" class="t t-b">Teléfono</text>
+<line x1="250" y1="82" x2="285" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="340" y="40" width="120" height="40" rx="8" class="caja"/>
+<text x="400" y="64.5" text-anchor="middle" class="t t-b">Página web</text>
+<line x1="400" y1="82" x2="315" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="490" y="40" width="120" height="40" rx="8" class="caja"/>
+<text x="550" y="64.5" text-anchor="middle" class="t t-b">App</text>
+<line x1="550" y1="82" x2="345" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="220" y="128" width="160" height="40" rx="8" class="caja" style="stroke-width:2"/>
+<text x="300" y="152.5" text-anchor="middle" class="t t-b">La reserva</text>
+<line x1="20" y1="196" x2="680" y2="196" class="vida"/>
+<text x="20" y="222" class="t t-b t-m" style="letter-spacing:.08em">EN FIBRA EJEMPLO</text>
+<rect x="40" y="236" width="120" height="40" rx="8" class="d-casa"/>
+<text x="100" y="260.5" text-anchor="middle" class="t t-b">Tienda</text>
+<line x1="100" y1="278" x2="240" y2="300" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="190" y="236" width="120" height="40" rx="8" class="d-casa"/>
+<text x="250" y="260.5" text-anchor="middle" class="t t-b">Contacto</text>
+<line x1="250" y1="278" x2="280" y2="300" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="340" y="236" width="120" height="40" rx="8" class="d-casa"/>
+<text x="400" y="260.5" text-anchor="middle" class="t t-b">Web</text>
+<line x1="400" y1="278" x2="320" y2="300" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="490" y="236" width="120" height="40" rx="8" class="d-casa"/>
+<text x="550" y="260.5" text-anchor="middle" class="t t-b">App</text>
+<line x1="550" y1="278" x2="360" y2="300" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="120" y="302" width="360" height="30" rx="8" class="c-tra"/>
+<text x="300" y="321.5" text-anchor="middle" class="t t-b t-s">Pasarela de APIs</text>
+<rect x="140" y="350" width="150" height="38" rx="8" class="d-sis"/>
+<text x="215" y="373.5" text-anchor="middle" class="t t-b t-s">CRM: la historia</text>
+<rect x="310" y="350" width="150" height="38" rx="8" class="d-sis"/>
+<text x="385" y="373.5" text-anchor="middle" class="t t-b t-s">Facturación: el saldo</text>
+<line x1="215" y1="334" x2="215" y2="348" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<line x1="385" y1="334" x2="385" y2="348" class="ln" style="stroke-width:1.8" marker-end="url(#a3a-a)"/>
+<rect x="700" y="120" width="180" height="170" rx="12" class="caja"/>
+<text x="790" y="160" text-anchor="middle" class="t">Los mostradores</text>
+<text x="790" y="180" text-anchor="middle" class="t">cambian.</text>
+<text x="790" y="200" text-anchor="middle" class="t"></text>
+<text x="790" y="220" text-anchor="middle" class="t t-b">La reserva</text>
+<text x="790" y="240" text-anchor="middle" class="t t-b">es una sola.</text>
+</svg></div><figcaption><b>Un hotel, una reserva.</b> Arriba, cuatro maneras de llegar al mismo hotel: la recepción, el teléfono, la página web y la app. Las cuatro flechas bajan a una sola caja, «la reserva», guardada en el sistema del hotel. Abajo, lo mismo en Fibra Ejemplo: la tienda, el centro de contacto, la web y la app bajan, por la pasarela de APIs, al CRM (la historia de Carmen) y a la facturación (su saldo). A la derecha, la regla: los mostradores cambian; la reserva es una sola.</figcaption></figure></section>
+<section><h2>La analogía del hotel</h2><div class="analogia"><b>Imagínalo así</b><p>Reservas una habitación de hotel por la app. Al día siguiente llamas para pedir una cuna, y la telefonista ve tu reserva. Cuando llegas, la recepcionista ya sabe que pediste la cuna y te cobra lo mismo que viste en la app. La recepción, el teléfono, la web y la app son cuatro mostradores distintos, atendidos por personas o programas distintos, pero detrás hay <b>una sola reserva</b>. Imagina que cada mostrador tuviera su propia libreta: la telefonista no vería lo que pediste en la app y la recepcionista te cobraría otra tarifa.</p></div><div class="prose"><p>Un operador tiene los mismos cuatro mostradores, y el mismo riesgo. Los canales son las caras del operador: cada uno tiene su diseño, su tecnología y su equipo. Detrás de ellos tiene que haber una sola reserva: un solo cliente en el CRM, un solo saldo en la facturación, un solo plan en el pedido. Las fichas de este capítulo dicen qué hace cada mostrador y, sobre todo, qué no debe hacer.</p></div></section>
+<section><h2>Ficha de los canales digitales: web, app y autogestión</h2><div class="prose"><p>Fibra Ejemplo tiene dos canales digitales. La <b>web</b> es la página pública, con los planes y la consulta de cobertura, y el <b>portal de autogestión</b> (<i>self-service portal</i>), donde el cliente entra con su usuario a ver su cuenta, pagar y pedir cambios. La <b>app</b> de clientes hace lo mismo en el celular y agrega lo que solo un celular sabe hacer: avisar con una notificación que hay una falla en la zona.</p><p><b>Web y portal de autogestión</b></p><ul><li><b>Qué hace:</b> muestra planes, cobertura y precios; deja ver y pagar la factura; recibe pedidos y reclamos.</li><li><b>Qué no hace:</b> no calcula la deuda ni el precio (los pide a la facturación y al catálogo); no guarda clientes (el dueño es el CRM).</li><li><b>★ Dueña de:</b> el contenido publicado de la página.</li><li><b>Con quién habla:</b> la pasarela de APIs y el sistema de identidad.</li><li><b>Quién la usa:</b> clientes y prospectos.</li><li><b>Ejemplos del mercado:</b> Drupal, WordPress, Liferay.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/aplicaciones-web/temario.html" target="_blank" rel="noopener">Aplicaciones web</a>.</li></ul><p><b>App de clientes</b></p><ul><li><b>Qué hace:</b> muestra el saldo y la factura; cambia la clave del Wi-Fi a través del ACS; avisa de fallas en la zona.</li><li><b>Qué no hace:</b> no tiene reglas de negocio propias (repetirlas en la app es el error clásico); no habla directo con la red.</li><li><b>★ Dueña de:</b> las preferencias de avisos del celular.</li><li><b>Con quién habla:</b> la pasarela de APIs y el sistema de identidad.</li><li><b>Quién la usa:</b> clientes.</li><li><b>Ejemplos del mercado:</b> Flutter y React Native para construirla; Firebase Cloud Messaging para los avisos.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/aplicaciones-moviles/temario.html" target="_blank" rel="noopener">Aplicaciones móviles</a>.</li></ul><p>Fíjate en la columna «con quién habla»: los dos hablan <b>solo</b> con la pasarela de APIs y con identidad. Ni la web ni la app conocen la dirección de la facturación, del CRM o del ACS. Todo lo piden a la <b>pasarela de APIs</b> (<i>API gateway</i>), la puerta única de la capa de integración, que autentica al cliente, limita cuántos pedidos puede hacer por minuto y los reparte entre los sistemas de atrás.</p><h3>El BFF: una puerta a la medida de cada pantalla</h3><p>La pantalla de inicio de la app de Carmen muestra cuatro cosas: su nombre, su saldo, su plan y el estado de su Wi-Fi. Son datos de cuatro dueños distintos: el CRM, la facturación, el pedido y el ACS. Si la app tuviera que hacer cuatro pedidos, uno a cada sistema, sería lenta en una conexión móvil, gastaría batería y, peor, tendría que saber qué sistema es dueño de qué.</p><p>La solución es un <b>BFF</b> (<i>Backend for Frontend</i>, servidor a la medida de una interfaz): una pieza de la pasarela que conoce cada pantalla. La app hace <b>un solo pedido</b>, «pantalla de inicio de Carmen», y el BFF hace los cuatro por detrás, en paralelo, junta las respuestas y le devuelve a la app exactamente lo que va a dibujar. La web tiene su propio BFF, con su propia pantalla, y el centro de contacto, el suyo. Lo importante es lo que el BFF <b>no</b> hace: no calcula el saldo, no decide si Carmen puede subir de plan, no guarda nada. Solo pide, junta y entrega. Por eso, en el catálogo de funciones del curso, «armar la pantalla de inicio de la app» es del BFF, pero «mostrar el saldo» es de la facturación.</p></div><figure class="fig fig-arquitectura" id="03-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" style="min-width:700px" aria-label="Los canales digitales y su BFF, en el nivel de contenedores. Arriba, Carmen con su celular y su computadora. Debajo, la app y la web. Cada una hace un solo pedido a su BFF dentro de la pasarela de APIs: pantalla de inicio y Mi cuenta. La pasarela consulta primero a identidad y después reparte en paralelo: al CRM, nombre y teléfono; a la facturación, saldo; al pedido, plan contratado; al catálogo, planes para su casa; y al ACS, estado del Wi-Fi. Todas las flechas son continuas. Ninguna flecha va de la app o la web directo a un sistema del negocio o de la operación.">
+<defs><marker id="a3b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="330" y="10" width="240" height="40" rx="20" class="caja" style="stroke-dasharray:5 3;stroke-width:1.6"/>
+<text x="450" y="35" text-anchor="middle" class="t t-b">Carmen (celular y computadora)</text>
+<rect x="250" y="86" width="150" height="44" rx="8" class="d-casa"/>
+<text x="325" y="112.5" text-anchor="middle" class="t t-b">App</text>
+<rect x="500" y="86" width="150" height="44" rx="8" class="d-casa"/>
+<text x="575" y="112.5" text-anchor="middle" class="t t-b">Web y portal</text>
+<line x1="400" y1="52" x2="325" y2="84" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<line x1="500" y1="52" x2="575" y2="84" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<rect x="150" y="176" width="600" height="66" rx="12" class="c-tra"/>
+<text x="166" y="196" class="t-xs t-b k-tra">PASARELA DE APIs</text>
+<rect x="230" y="202" width="170" height="32" rx="8" class="caja"/>
+<text x="315" y="222.5" text-anchor="middle" class="t t-b t-s">BFF de la app</text>
+<rect x="500" y="202" width="170" height="32" rx="8" class="caja"/>
+<text x="585" y="222.5" text-anchor="middle" class="t t-b t-s">BFF de la web</text>
+<line x1="325" y1="132" x2="315" y2="200" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="330" y="160" text-anchor="start" class="t">pantalla de inicio</text>
+<line x1="575" y1="132" x2="585" y2="200" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="590" y="160" text-anchor="start" class="t">Mi cuenta</text>
+<rect x="780" y="186" width="110" height="46" rx="8" class="c-apl"/>
+<text x="835" y="213.5" text-anchor="middle" class="t t-b">Identidad</text>
+<line x1="752" y1="209" x2="778" y2="209" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="835" y="252" text-anchor="middle" class="t t-s">¿quién es?</text>
+<rect x="30" y="340" width="150" height="46" rx="8" class="d-sis"/>
+<text x="105" y="367.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="330" y1="244" x2="105" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="105" y="404" text-anchor="middle" class="t t-s">nombre y teléfono</text>
+<rect x="202" y="340" width="150" height="46" rx="8" class="d-sis"/>
+<text x="277" y="367.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="390" y1="244" x2="277" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="277" y="404" text-anchor="middle" class="t t-s">saldo</text>
+<rect x="374" y="340" width="150" height="46" rx="8" class="d-sis"/>
+<text x="449" y="367.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="450" y1="244" x2="449" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="449" y="404" text-anchor="middle" class="t t-s">plan contratado</text>
+<rect x="546" y="340" width="150" height="46" rx="8" class="d-sis"/>
+<text x="621" y="367.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="510" y1="244" x2="621" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="621" y="404" text-anchor="middle" class="t t-s">planes para su casa</text>
+<rect x="718" y="340" width="150" height="46" rx="8" class="c-red"/>
+<text x="793" y="367.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="570" y1="244" x2="793" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#a3b-a)"/>
+<text x="793" y="404" text-anchor="middle" class="t t-s">estado del Wi-Fi</text>
+<text x="450" y="430" text-anchor="middle" class="t t-m">Un pedido por pantalla; el BFF pide en paralelo, junta y entrega. No calcula ni guarda nada.</text>
+</svg></div><figcaption><b>Los canales digitales y su BFF, en el nivel de contenedores.</b> Arriba, Carmen con su celular y su computadora. Debajo, la app y la web en el color de los canales. Cada una hace un solo pedido a su BFF, dentro de la pasarela de APIs (violeta): «pantalla de inicio» y «Mi cuenta». La pasarela consulta primero a identidad («¿quién es?») y después reparte en paralelo: al CRM, «nombre y teléfono»; a la facturación, «saldo»; al pedido, «plan contratado»; al catálogo, «planes para su casa»; y al ACS, «estado del Wi-Fi». Todas las flechas son continuas: pedir y esperar. Ninguna flecha va de la app o la web directo a un sistema del negocio o de la operación.</figcaption></figure></section>
+<section><h2>Ficha del contact center</h2><div class="prose"><p>El <b>centro de contacto</b> (<i>contact center</i>) es el canal de las conversaciones: llamadas, chats y mensajes. En Fibra Ejemplo lo opera <b>Contacto Uno</b>, una empresa tercerizada que atiende a varios clientes corporativos desde sus propios sitios; la cola de Fibra Ejemplo responde en el 0800-555-0100. Por dentro tiene varias piezas que el curso <a href="https://aaramirez.github.io/call-center/temario.html" target="_blank" rel="noopener">Cómo funciona un call center</a> explica una por una; aquí basta con saber qué hace cada una:</p><ul><li>La <b>central telefónica</b> (<i>PBX</i>, <i>Private Branch Exchange</i>), que recibe las llamadas por <b>troncales SIP</b> (<i>SIP trunks</i>, líneas telefónicas que viajan por Internet con el protocolo SIP).</li><li>El <b>IVR</b> (<i>Interactive Voice Response</i>, respuesta de voz interactiva), el menú de «marque 1 para…», que identifica al cliente y lo pone en la cola correcta.</li><li>El <b>ACD</b> (<i>Automatic Call Distributor</i>, distribuidor automático de llamadas), que reparte las llamadas y los chats en <b>colas</b> (<i>queues</i>) entre los agentes libres.</li><li>La <b>CTI</b> (<i>Computer Telephony Integration</i>, integración de la telefonía con la computadora), que cuando entra la llamada abre sola en la pantalla del agente la ficha del cliente que llama. El <a href="https://aaramirez.github.io/call-center/06-cti-y-ficha-del-cliente.html" target="_blank" rel="noopener">capítulo 6 de ese curso</a> muestra cómo.</li><li>La <b>bandeja de WhatsApp</b>, que recibe los mensajes por la API de WhatsApp Business y los pone en las mismas colas que las llamadas.</li></ul><p><b>Centro de contacto</b></p><ul><li><b>Qué hace:</b> recibe llamadas y mensajes y los reparte en colas; le muestra al agente la pantalla del cliente; graba y mide cada atención.</li><li><b>Qué no hace:</b> no guarda la historia del cliente (la registra en el CRM); no diagnostica la red (consulta por las APIs).</li><li><b>★ Dueño de:</b> las grabaciones y los registros de llamadas; las colas, los tiempos de espera y las <b>tipificaciones</b> (<i>call dispositions</i>, la clasificación del motivo de cada contacto).</li><li><b>Con quién habla:</b> el CRM, la pasarela de APIs, el sistema de tickets e identidad.</li><li><b>Quién lo usa:</b> los agentes de Contacto Uno, como Lucía, y sus supervisores, como Mónica.</li><li><b>Ejemplos del mercado:</b> Asterisk, Genesys Cloud, Amazon Connect.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/call-center/temario.html" target="_blank" rel="noopener">Cómo funciona un call center</a>.</li></ul></div><figure class="fig fig-arquitectura" id="03-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" style="min-width:760px" aria-label="El centro de contacto por dentro y sus fronteras. Carmen llama al 0800 o escribe por WhatsApp. La llamada entra por la troncal SIP a la central y pasa al IVR, que pide el número de cliente; el mensaje entra a la bandeja de WhatsApp. Las dos llegan al ACD, que las pone en la cola de Fibra Ejemplo y elige a Lucía. La CTI pide al CRM la ficha de Carmen y la abre en la pantalla de Lucía, que se completa con la pasarela de APIs: saldo, plan, estado de la ONT y del Wi-Fi. Al colgar, el centro de contacto guarda la grabación y la tipificación, de las que es dueño, y registra la interacción en el CRM. A la izquierda de la línea punteada, Contacto Uno; a la derecha, Fibra Ejemplo.">
+<defs><marker id="a3c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="10" y="170" width="110" height="70" rx="35" class="caja" style="stroke-dasharray:5 3;stroke-width:1.6"/>
+<text x="65" y="202" text-anchor="middle" class="t t-b">Carmen</text>
+<text x="65" y="220" text-anchor="middle" class="t t-s t-m">0800 · WhatsApp</text>
+<rect x="140" y="30" width="500" height="360" rx="14" class="caja" style="stroke:var(--d-casa);stroke-width:1.6"/>
+<text x="156" y="52" class="t-xs t-b k-casa">CONTACTO UNO · CENTRO DE CONTACTO</text>
+<rect x="160" y="70" width="120" height="40" rx="8" class="d-casa"/>
+<text x="220" y="94.5" text-anchor="middle" class="t t-b t-s">Central (PBX)</text>
+<rect x="310" y="70" width="100" height="40" rx="8" class="d-casa"/>
+<text x="360" y="94.5" text-anchor="middle" class="t t-b t-s">IVR</text>
+<rect x="450" y="67" width="140" height="46" rx="8" class="d-casa"/>
+<text x="520" y="88" text-anchor="middle" class="t t-b t-s">ACD: cola de</text>
+<text x="520" y="101" text-anchor="middle" class="t t-b t-s">Fibra Ejemplo</text>
+<rect x="160" y="200" width="120" height="40" rx="8" class="d-casa"/>
+<text x="220" y="218" text-anchor="middle" class="t t-b t-s">Bandeja de</text>
+<text x="220" y="231" text-anchor="middle" class="t t-b t-s">WhatsApp</text>
+<rect x="450" y="200" width="140" height="46" rx="8" class="d-casa"/>
+<text x="520" y="221" text-anchor="middle" class="t t-b t-s">Pantalla de</text>
+<text x="520" y="234" text-anchor="middle" class="t t-b t-s">Lucía + CTI</text>
+<rect x="450" y="320" width="140" height="46" rx="8" class="d-casa"/>
+<text x="520" y="341" text-anchor="middle" class="t t-b t-s">Grabación y</text>
+<text x="520" y="354" text-anchor="middle" class="t t-b t-s">tipificación ★</text>
+<line x1="120" y1="190" x2="158" y2="98" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="112" y="128" text-anchor="end" class="t t-s">troncal SIP</text>
+<line x1="122" y1="220" x2="158" y2="220" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="20" y="262" class="t t-s">API de WhatsApp</text>
+<line x1="282" y1="90" x2="308" y2="90" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<line x1="412" y1="90" x2="448" y2="90" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="430" y="132" text-anchor="middle" class="t t-s">cliente 48214</text>
+<line x1="282" y1="214" x2="470" y2="115" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<line x1="520" y1="115" x2="520" y2="198" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="528" y="160" class="t t-s">elige a Lucía</text>
+<line x1="520" y1="248" x2="520" y2="318" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="528" y="290" class="t t-s">al colgar</text>
+<line x1="660" y1="20" x2="660" y2="400" class="ln ln-d" style="stroke-width:2"/>
+<text x="650" y="412" text-anchor="end" class="t t-m t-s">Contacto Uno</text>
+<text x="670" y="412" class="t t-m t-s">Fibra Ejemplo</text>
+<rect x="720" y="150" width="110" height="44" rx="8" class="d-sis"/>
+<text x="775" y="176.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="720" y="270" width="110" height="44" rx="8" class="c-tra"/>
+<text x="775" y="296.5" text-anchor="middle" class="t t-b">APIs (BFF)</text>
+<rect x="850" y="225" width="100" height="30" rx="8" class="d-sis"/>
+<text x="900" y="244.5" text-anchor="middle" class="t t-b t-s">Facturación</text>
+<rect x="850" y="265" width="100" height="30" rx="8" class="d-sis"/>
+<text x="900" y="284.5" text-anchor="middle" class="t t-b t-s">Pedido</text>
+<rect x="850" y="305" width="100" height="30" rx="8" class="c-red"/>
+<text x="900" y="324.5" text-anchor="middle" class="t t-b t-s">Gestor OLT</text>
+<rect x="850" y="345" width="100" height="30" rx="8" class="c-red"/>
+<text x="900" y="364.5" text-anchor="middle" class="t t-b t-s">ACS</text>
+<line x1="592" y1="214" x2="718" y2="180" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="650" y="172" text-anchor="middle" class="t t-s">ficha (CTI)</text>
+<line x1="592" y1="234" x2="718" y2="290" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="690" y="336" text-anchor="middle" class="t t-s">pantalla</text>
+<text x="690" y="350" text-anchor="middle" class="t t-s">del agente</text>
+<line x1="832" y1="292" x2="848" y2="240" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<line x1="832" y1="292" x2="848" y2="280" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<line x1="832" y1="292" x2="848" y2="320" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<line x1="832" y1="292" x2="848" y2="360" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<line x1="592" y1="336" x2="760" y2="196" class="ln" style="stroke-width:1.8" marker-end="url(#a3c-a)"/>
+<text x="600" y="384" class="t t-s">registra la interacción en el CRM</text>
+</svg></div><figcaption><b>El centro de contacto por dentro y sus fronteras.</b> De izquierda a derecha: Carmen llama al 0800 o escribe por WhatsApp. La llamada entra por la troncal SIP a la central y pasa al IVR, que pide el número de cliente; el mensaje entra a la bandeja de WhatsApp. Las dos llegan al ACD, que las pone en la cola de Fibra Ejemplo y elige a Lucía. En ese momento la CTI le pide al CRM la ficha de Carmen (flecha continua «cliente 48214») y la abre en la pantalla de Lucía, que se arma con la pasarela de APIs (saldo, plan, estado de la ONT y del Wi-Fi). Al colgar, el centro de contacto guarda la grabación y la tipificación (★) y registra la interacción en el CRM. Todo lo que queda a la izquierda de la línea punteada es de Contacto Uno; lo de la derecha, de Fibra Ejemplo.</figcaption></figure></section>
+<section><h2>Ficha de las tiendas y la fuerza de ventas</h2><div class="prose"><p>La tienda del centro y los vendedores que recorren Las Acacias puerta a puerta son el tercer canal. Andrés, el vendedor de tienda, usa una pantalla distinta de la que usa Carmen en la app, pero hace exactamente lo mismo que la web: consulta cobertura, ofrece planes, crea el pedido. Por eso la regla es la misma: <b>el mismo pedido desde otro mostrador</b>.</p><p><b>Tiendas y fuerza de ventas</b></p><ul><li><b>Qué hace:</b> registra prospectos y ventas; consulta cobertura y ofertas; lleva las metas de cada vendedor.</li><li><b>Qué no hace:</b> no tiene precios propios (usa el catálogo); no guarda el pedido (lo crea en el pedido comercial).</li><li><b>★ Dueña de:</b> las metas y comisiones de cada vendedor.</li><li><b>Con quién habla:</b> el CRM, la pasarela de APIs e identidad.</li><li><b>Quién la usa:</b> vendedores de tienda, como Andrés, y vendedores puerta a puerta.</li><li><b>Ejemplos del mercado:</b> Salesforce Sales Cloud, Microsoft Dynamics 365 Sales, el punto de venta de Odoo.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">CRM</a>.</li></ul><p>Lo único que es de verdad de las tiendas son las metas y las comisiones: cuánto vendió Andrés este mes y cuánto le toca. Todo lo demás lo piden o lo crean en otro sistema. Un vendedor que «tiene su propia lista de precios en una planilla» es una tienda con un segundo catálogo, y es la forma más rápida de vender un plan a un precio que la facturación no reconoce.</p></div><figure class="fig fig-esquema" id="03-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:640px" aria-label="La ficha de las tiendas con su forma fija de siete partes. A la izquierda, la caja de las tiendas en el color de los canales, con su frase: el mismo pedido, desde otro mostrador. Alrededor, los sistemas con los que habla: el CRM, la pasarela de APIs e identidad, y detrás de la pasarela el catálogo, la factibilidad y el pedido. A la derecha, las siete partes: qué hace, qué no hace, de qué datos es dueña (metas y comisiones de cada vendedor), con quién habla, quién la usa, ejemplos del mercado y a fondo en.">
+<defs><marker id="a3d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="40" y="60" width="104" height="36" rx="7" class="d-sis"/>
+<text x="92" y="82.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="105.516" y1="97.6478" x2="167.223" y2="187.352" class="ln"/>
+<rect x="290" y="70" width="104" height="36" rx="7" class="c-tra"/>
+<text x="342" y="92.5" text-anchor="middle" class="t t-b">APIs</text>
+<line x1="323.223" y1="107.438" x2="245.825" y2="187.562" class="ln"/>
+<rect x="20" y="380" width="104" height="36" rx="7" class="c-apl"/>
+<text x="72" y="402.5" text-anchor="middle" class="t t-b">Identidad</text>
+<line x1="87.3702" y1="378.427" x2="162.642" y2="282.573" class="ln"/>
+<rect x="320" y="170" width="104" height="36" rx="7" class="d-sis"/>
+<text x="372" y="192.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="318.071" y1="202.736" x2="299.929" y2="207.694" class="ln"/>
+<rect x="320" y="300" width="104" height="36" rx="7" class="d-sis"/>
+<text x="372" y="322.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="332.898" y1="299.131" x2="297.127" y2="281.869" class="ln"/>
+<rect x="230" y="395" width="104" height="36" rx="7" class="c-red"/>
+<text x="282" y="417.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<line x1="272.871" y1="393.183" x2="222.028" y2="282.817" class="ln"/>
+<rect x="102" y="189" width="196" height="92" rx="12" class="d-casa" style="stroke-width:2.5"/>
+<text x="200" y="223" text-anchor="middle" class="t t-b" style="font-size:20px">Tiendas</text>
+<text x="200" y="247" text-anchor="middle" class="t t-b k-casa">CANALES</text>
+<text x="200" y="267" text-anchor="middle" class="t t-m">otro mostrador, mismo pedido</text>
+<rect x="460" y="20" width="430" height="430" rx="12" class="caja"/>
+<text x="476" y="50" class="t t-b">Qué hace</text>
+<text x="620" y="50" class="t">Registra prospectos y ventas</text>
+<text x="620" y="68" class="t">Consulta cobertura y ofertas</text>
+<text x="620" y="86" class="t">Lleva las metas de cada vendedor</text>
+<line x1="474" y1="110" x2="876" y2="110" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="126" class="t t-b">Qué no hace</text>
+<text x="620" y="126" class="t">No tiene precios propios: catálogo</text>
+<text x="620" y="144" class="t">No guarda el pedido: lo crea</text>
+<line x1="474" y1="168" x2="876" y2="168" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="184" class="t t-b k-warm">★ Dueña de</text>
+<text x="620" y="184" class="t">Metas y comisiones</text>
+<line x1="474" y1="208" x2="876" y2="208" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="224" class="t t-b">Con quién habla</text>
+<text x="620" y="224" class="t">CRM, APIs e identidad</text>
+<line x1="474" y1="248" x2="876" y2="248" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="264" class="t t-b">Quién la usa</text>
+<text x="620" y="264" class="t">Andrés y los vendedores</text>
+<line x1="474" y1="288" x2="876" y2="288" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="304" class="t t-b">Ejemplos</text>
+<text x="620" y="304" class="t">Salesforce Sales Cloud, Dynamics</text>
+<text x="620" y="322" class="t">365 Sales, punto de venta de Odoo</text>
+<line x1="474" y1="346" x2="876" y2="346" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="362" class="t t-b">A fondo en</text>
+<text x="620" y="362" class="t">Curso «CRM» · capítulo 3</text>
+<line x1="474" y1="386" x2="876" y2="386" class="vida" style="stroke-dasharray:none"/>
+</svg></div><figcaption><b>La ficha de las tiendas.</b> A la izquierda, la caja de las tiendas en el color de los canales, con su frase: el mismo pedido desde otro mostrador. Alrededor, los sistemas con los que habla: el CRM, la pasarela de APIs e identidad, y detrás de la pasarela, el catálogo, la factibilidad y el pedido. A la derecha, las siete partes de la ficha: qué hace (registra prospectos y ventas, consulta cobertura y ofertas, lleva las metas), qué no hace (no tiene precios propios, no guarda el pedido), ★ dueña de (metas y comisiones), con quién habla, quién la usa (vendedores de tienda y puerta a puerta), ejemplos del mercado y a fondo en.</figcaption></figure></section>
+<section><h2>Ficha del CRM</h2><div class="prose"><p>Detrás de los cuatro mostradores está el <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente), el sistema que <b>conoce a cada cliente</b>. Es la «reserva» de la analogía del hotel: quién es Carmen, cómo contactarla, qué casos abrió, qué conversaciones tuvo con el operador por cualquier canal. Y es, con el catálogo y el pedido, el sistema que más se confunde con lo que no es.</p><p><b>CRM</b></p><ul><li><b>Qué hace:</b> registra prospectos y clientes; guarda los <b>casos</b> (<i>cases</i>, cada pedido o reclamo que hay que resolver) y las <b>interacciones</b> (<i>interactions</i>, cada contacto por cualquier canal); arma la <b>vista 360</b> del cliente, la pantalla que junta todo lo que se sabe de él.</li><li><b>Qué no hace:</b> no fija precios ni calcula saldos; no configura la red ni guarda puertos.</li><li><b>★ Dueño de:</b> el cliente y sus datos de contacto; los prospectos y la demanda sin cobertura; los casos y las interacciones.</li><li><b>Con quién habla:</b> el centro de contacto, las tiendas, la pasarela de APIs, el catálogo, el pedido, la facturación, la factibilidad, los tickets y el bus de eventos.</li><li><b>Quién lo usa:</b> ventas, atención, cobranza y marketing.</li><li><b>Ejemplos del mercado:</b> Salesforce, Microsoft Dynamics 365, Odoo CRM, SuiteCRM.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">CRM: el sistema que conoce a cada cliente</a>.</li></ul><p>La vista 360 merece una advertencia. Que el CRM <b>muestre</b> el saldo de Carmen no lo hace dueño del saldo: lo pide a la facturación en el momento, como hace el BFF. Muchos CRM del mercado permiten guardar campos propios, y la tentación de copiar ahí el plan, el saldo o la serie de la ONT «para tenerlos a mano» es enorme. Cada campo copiado es una segunda versión que alguien va a corregir en el lugar equivocado. El capítulo 2 ya dio la regla: el CRM guarda la referencia (el número de cuenta, el identificador de servicio), no su propia versión.</p><p>Una pieza del CRM sí es suya y suele olvidarse: la <b>demanda sin cobertura</b>. Cuando alguien de Los Robles, un barrio sin red, pregunta por fibra, la factibilidad dice que no, pero el CRM guarda el prospecto con su dirección. Esa lista es la que, sumada, convence a Fernando de construir una zona nueva; el capítulo 12 sigue ese camino.</p></div><figure class="fig fig-esquema" id="03-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:640px" aria-label="Ficha del CRM con su forma fija de siete partes. A la izquierda, la caja del CRM en el color de la capa de negocio con su frase: conoce a cada cliente y prospecto. Alrededor, los sistemas con los que habla: centro de contacto y tiendas en canales; catálogo, pedido y facturación en negocio; APIs y bus de eventos en integración; factibilidad y tickets en operación. A la derecha, las siete partes: qué hace, qué no hace, de qué datos es dueño (marcado con una estrella), con quién habla, quién lo usa, ejemplos del mercado y a fondo en.">
+<defs><marker id="a3e-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="120" y="189" width="160" height="92" rx="12" class="d-sis" style="stroke-width:2.5"/>
+<text x="200" y="223" text-anchor="middle" class="t t-b" style="font-size:22px">CRM</text>
+<text x="200" y="247" text-anchor="middle" class="t k-sis t-b">NEGOCIO</text>
+<text x="200" y="267" text-anchor="middle" class="t t-m">conoce a cada cliente</text>
+<rect x="28.0" y="42" width="104" height="36" rx="7" class="d-casa"/>
+<text x="80" y="64.5" text-anchor="middle" class="t t-b">Contacto</text>
+<line x1="97" y1="78" x2="168" y2="189" class="ln"/>
+<rect x="163.0" y="22" width="104" height="36" rx="7" class="d-casa"/>
+<text x="215" y="44.5" text-anchor="middle" class="t t-b">Tiendas</text>
+<line x1="213" y1="62" x2="204" y2="189" class="ln"/>
+<rect x="298.0" y="77" width="104" height="36" rx="7" class="d-sis"/>
+<text x="350" y="99.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="328" y1="110" x2="249" y2="189" class="ln"/>
+<rect x="318.0" y="172" width="104" height="36" rx="7" class="d-sis"/>
+<text x="370" y="194.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="341" y1="196" x2="280" y2="214" class="ln"/>
+<rect x="318.0" y="272" width="104" height="36" rx="7" class="d-sis"/>
+<text x="370" y="294.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="341" y1="283" x2="280" y2="261" class="ln"/>
+<rect x="23.0" y="362" width="104" height="36" rx="7" class="c-tra"/>
+<text x="75" y="384.5" text-anchor="middle" class="t t-b">APIs</text>
+<line x1="95" y1="363" x2="160" y2="281" class="ln"/>
+<rect x="158.0" y="412" width="104" height="36" rx="7" class="c-tra"/>
+<text x="210" y="434.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+<line x1="208" y1="408" x2="202" y2="281" class="ln ln-d"/>
+<rect x="298.0" y="377" width="104" height="36" rx="7" class="c-red"/>
+<text x="350" y="399.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<line x1="329" y1="379" x2="243" y2="281" class="ln"/>
+<rect x="23.0" y="152" width="104" height="36" rx="7" class="c-red"/>
+<text x="75" y="174.5" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="102" y1="180" x2="120" y2="193" class="ln"/>
+<rect x="460" y="20" width="430" height="430" rx="12" class="caja"/>
+<text x="476" y="50" class="t t-b">Qué hace</text>
+<text x="620" y="50" class="t">Registra prospectos y clientes</text>
+<text x="620" y="68" class="t">Guarda casos e interacciones</text>
+<text x="620" y="86" class="t">Arma la vista 360 del cliente</text>
+<line x1="474" y1="110" x2="876" y2="110" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="126" class="t t-b">Qué no hace</text>
+<text x="620" y="126" class="t">No fija precios ni calcula saldos</text>
+<text x="620" y="144" class="t">No configura la red</text>
+<line x1="474" y1="168" x2="876" y2="168" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="184" class="t t-b k-warm">★ Dueño de</text>
+<text x="620" y="184" class="t">Cliente y datos de contacto</text>
+<text x="620" y="202" class="t">Prospectos y casos</text>
+<line x1="474" y1="226" x2="876" y2="226" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="242" class="t t-b">Con quién habla</text>
+<text x="620" y="242" class="t">Contacto, tiendas, catálogo, pedido,</text>
+<text x="620" y="260" class="t">facturación, factibilidad, tickets, bus</text>
+<line x1="474" y1="284" x2="876" y2="284" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="300" class="t t-b">Quién lo usa</text>
+<text x="620" y="300" class="t">Ventas, atención, cobranza, marketing</text>
+<line x1="474" y1="324" x2="876" y2="324" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="340" class="t t-b">Ejemplos del mercado</text>
+<text x="620" y="340" class="t">Salesforce, Dynamics 365, Odoo CRM</text>
+<line x1="474" y1="364" x2="876" y2="364" class="vida" style="stroke-dasharray:none"/>
+<text x="476" y="380" class="t t-b">A fondo en</text>
+<text x="620" y="380" class="t">Curso «CRM» · capítulo 3 de este curso</text>
+<line x1="474" y1="404" x2="876" y2="404" class="vida" style="stroke-dasharray:none"/>
+</svg></div><figcaption><b>La ficha del CRM.</b> A la izquierda, la caja del CRM en el color del negocio con su frase: conoce a cada cliente. Alrededor, los sistemas con los que habla: centro de contacto y tiendas (canales); catálogo, pedido y facturación (negocio); APIs y bus de eventos (integración); factibilidad y tickets (operación). La línea al bus es discontinua: el CRM se entera por eventos de lo que pasa en los pedidos. A la derecha, las siete partes de la ficha: qué hace, qué no hace, ★ dueño de (cliente y datos de contacto, prospectos y casos), con quién habla, quién lo usa, ejemplos del mercado y a fondo en.</figcaption></figure><div class="prose"><p>Ahora enciende cada canal en el mapa y mira a quién le pide cada uno lo que muestra.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 2</h3></div><p class="hint">Elige un canal (web, app, centro de contacto o tiendas) y mira en el mapa a qué sistemas consulta para armar la pantalla del cliente, con el dato escrito sobre cada flecha. Las cajas que todavía no se presentaron se ven como fantasmas: son los dueños de los datos que verás en los capítulos siguientes.</p><style>
+[id="03-lab-1"] .a3c-mapa{min-width:0}
+</style>
+<div class="btns" id="a3c-canales" role="group" aria-label="Elige un canal">
+  <button type="button" data-c="web" aria-pressed="false">Web</button>
+  <button type="button" data-c="app" aria-pressed="true">App</button>
+  <button type="button" data-c="contacto" aria-pressed="false">Centro de contacto</button>
+  <button type="button" data-c="tiendas" aria-pressed="false">Tiendas</button>
+</div>
+<div class="readout texto" id="a3c-out" aria-live="polite"></div>
+<div class="a3c-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>La omnicanalidad como problema de arquitectura</h2><div class="prose"><p>Carmen no piensa en canales. Escribe por WhatsApp a la mañana, llama a la tarde y abre la app a la noche, y espera que el operador recuerde todo. A eso se le llama <b>omnicanalidad</b> (<i>omnichannel</i>): que el cliente pueda empezar una conversación en un canal y seguirla en otro sin repetir nada. Es distinta de la <b>multicanalidad</b> (<i>multichannel</i>), que es tener muchos canales, cada uno con su propia memoria.</p><p>La omnicanalidad suele venderse como un problema de experiencia del cliente, pero es, antes que nada, un <b>problema de arquitectura</b>: ¿dónde se guarda cada interacción, y quién puede leerla? Si la conversación de WhatsApp queda en la bandeja de Contacto Uno, la llamada en la grabadora y el pedido de la app en la base de la app, nadie tiene la historia completa. Lucía le va a volver a preguntar a Carmen lo mismo que ya contó por WhatsApp.</p><p>La respuesta de Fibra Ejemplo es la del capítulo 2, aplicada a las interacciones: <b>el CRM es el dueño de las interacciones y de los casos</b>. Cada canal registra cada contacto en el CRM, con su canal, su hora, su motivo y un enlace a lo que es suyo (la grabación sigue siendo del centro de contacto; el CRM guarda la referencia). Así, cuando Carmen llama, la CTI abre su ficha y Lucía ve la conversación de WhatsApp de la mañana. El <a href="https://aaramirez.github.io/call-center/10-omnicanalidad.html" target="_blank" rel="noopener">capítulo 10 de Cómo funciona un call center</a> explica cómo lo resuelve la plataforma del centro de contacto; aquí importa la frontera: la plataforma reparte las conversaciones, el CRM las recuerda.</p></div><figure class="fig fig-flujo" id="03-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:700px" aria-label="Un día de Carmen, una sola historia. Arriba, en gris, el mismo día sin CRM compartido: cuatro libretas separadas que no se ven entre sí. En el medio, una línea de tiempo con cuatro momentos: 9:10, escribe por WhatsApp preguntando cuánto debe; 15:30, llama al 0800 y la atiende Lucía; 21:00, abre la app y ve su saldo; y al día siguiente pasa por la tienda. De cada momento baja una flecha a la misma franja, la historia de Carmen en el CRM, donde queda una interacción por contacto, con canal, hora y motivo. La grabación de la llamada y el chat quedan en el centro de contacto, que es su dueño, y el CRM guarda solo la referencia.">
+<defs><marker id="a3f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">SIN CRM COMPARTIDO: CUATRO LIBRETAS</text>
+<rect x="30" y="40" width="190" height="34" rx="8" class="caja" style="opacity:.7"/>
+<text x="125" y="61.5" text-anchor="middle" class="t t-m t-s">libreta del bot</text>
+<rect x="245" y="40" width="190" height="34" rx="8" class="caja" style="opacity:.7"/>
+<text x="340" y="61.5" text-anchor="middle" class="t t-m t-s">libreta del 0800</text>
+<rect x="460" y="40" width="190" height="34" rx="8" class="caja" style="opacity:.7"/>
+<text x="555" y="61.5" text-anchor="middle" class="t t-m t-s">libreta de la app</text>
+<rect x="675" y="40" width="190" height="34" rx="8" class="caja" style="opacity:.7"/>
+<text x="770" y="61.5" text-anchor="middle" class="t t-m t-s">libreta de la tienda</text>
+<line x1="20" y1="96" x2="880" y2="96" class="vida"/>
+<line x1="40" y1="150" x2="860" y2="150" class="ln" style="stroke-width:2"/>
+<circle cx="125" cy="150" r="6" class="d-casa"/>
+<text x="125" y="128" text-anchor="middle" class="t t-b t-mono">9:10</text>
+<rect x="40" y="166" width="170" height="44" rx="8" class="d-casa"/>
+<text x="125" y="185" text-anchor="middle" class="t t-s">WhatsApp</text>
+<text x="125" y="200" text-anchor="middle" class="t t-s">«¿cuánto debo?»</text>
+<line x1="125" y1="212" x2="125" y2="282" class="ln" style="stroke-width:1.8" marker-end="url(#a3f-a)"/>
+<circle cx="340" cy="150" r="6" class="d-casa"/>
+<text x="340" y="128" text-anchor="middle" class="t t-b t-mono">15:30</text>
+<rect x="255" y="166" width="170" height="44" rx="8" class="d-casa"/>
+<text x="340" y="185" text-anchor="middle" class="t t-s">Llamada al 0800</text>
+<text x="340" y="200" text-anchor="middle" class="t t-s">atiende Lucía</text>
+<line x1="340" y1="212" x2="340" y2="282" class="ln" style="stroke-width:1.8" marker-end="url(#a3f-a)"/>
+<circle cx="555" cy="150" r="6" class="d-casa"/>
+<text x="555" y="128" text-anchor="middle" class="t t-b t-mono">21:00</text>
+<rect x="470" y="166" width="170" height="44" rx="8" class="d-casa"/>
+<text x="555" y="185" text-anchor="middle" class="t t-s">App</text>
+<text x="555" y="200" text-anchor="middle" class="t t-s">ve su saldo</text>
+<line x1="555" y1="212" x2="555" y2="282" class="ln" style="stroke-width:1.8" marker-end="url(#a3f-a)"/>
+<circle cx="770" cy="150" r="6" class="d-casa"/>
+<text x="770" y="128" text-anchor="middle" class="t t-b t-mono">día siguiente</text>
+<rect x="685" y="166" width="170" height="44" rx="8" class="d-casa"/>
+<text x="770" y="185" text-anchor="middle" class="t t-s">Tienda</text>
+<text x="770" y="200" text-anchor="middle" class="t t-s">pregunta por TV</text>
+<line x1="770" y1="212" x2="770" y2="282" class="ln" style="stroke-width:1.8" marker-end="url(#a3f-a)"/>
+<rect x="30" y="284" width="840" height="96" rx="12" class="d-sis"/>
+<text x="46" y="304" class="t-xs t-b k-sis">CRM · HISTORIA DE CARMEN (CLIENTE 48214) ★</text>
+<rect x="30" y="314" width="190" height="54" rx="8" class="caja"/>
+<text x="125" y="334" text-anchor="middle" class="t t-b t-s">WhatsApp · 9:10</text>
+<text x="125" y="354" text-anchor="middle" class="t t-s">interacción: saldo</text>
+<rect x="245" y="314" width="190" height="54" rx="8" class="caja"/>
+<text x="340" y="334" text-anchor="middle" class="t t-b t-s">Llamada al 0800 · 15:30</text>
+<text x="340" y="354" text-anchor="middle" class="t t-s">interacción: deuda</text>
+<rect x="460" y="314" width="190" height="54" rx="8" class="caja"/>
+<text x="555" y="334" text-anchor="middle" class="t t-b t-s">App · 21:00</text>
+<text x="555" y="354" text-anchor="middle" class="t t-s">interacción: saldo</text>
+<rect x="675" y="314" width="190" height="54" rx="8" class="caja"/>
+<text x="770" y="334" text-anchor="middle" class="t t-b t-s">Tienda · día siguiente</text>
+<text x="770" y="354" text-anchor="middle" class="t t-s">interacción: TV</text>
+<text x="450" y="404" text-anchor="middle" class="t t-m">La grabación y el chat son del centro de contacto (★); el CRM guarda la referencia (◇).</text>
+</svg></div><figcaption><b>Un día de Carmen, una sola historia.</b> Una línea de tiempo de izquierda a derecha, con cuatro momentos: 9:10, escribe por WhatsApp («¿cuánto debo?»); 15:30, llama al 0800 y la atiende Lucía; 21:00, abre la app y ve su saldo; al día siguiente, pasa por la tienda. Debajo de cada momento, una flecha baja a la misma franja: la historia de Carmen en el CRM, donde aparece una interacción por cada contacto, con su canal, su hora y su motivo. La grabación de la llamada y el chat de WhatsApp quedan en el centro de contacto (★), y el CRM guarda solo su referencia (◇). Arriba, en gris, el mismo día sin CRM compartido: cuatro libretas separadas que no se ven entre sí.</figcaption></figure></section>
+<section><h2>Lo que un canal no debe hacer</h2><div class="prose"><p>Volvamos a las cuatro respuestas de Carmen. ¿Qué pasó en cada canal?</p><ul><li>La <b>app</b> mostraba el monto de la última factura, US$ 52,00, porque alguien programó «saldo = última factura». No restaba pagos ni créditos.</li><li>El asistente de <b>WhatsApp</b> tenía su propia tabla de precios, con el precio viejo del plan (US$ 49,00), y le restaba el pago de la mañana: US$ 29,00.</li><li>El guion de <b>Lucía</b> decía «saldo = facturas menos pagos», con los datos de una copia en el CRM que se refrescaba cada hora: veía el pago, pero no la nota de crédito de US$ 8,00 que la facturación le había dado a Carmen por una falla. US$ 32,00.</li><li>El portal <b>web</b> usaba una copia de la facturación que se cargaba cada noche: veía la nota de crédito, pero no el pago de la mañana. US$ 44,00.</li></ul><p>La respuesta correcta, la que tenía la facturación, era US$ 24,00: la factura de US$ 52,00, menos la nota de crédito de US$ 8,00, menos el pago de US$ 20,00. Cada canal había hecho algo razonable por su cuenta, y por eso cada uno estaba mal.</p><p>Es el error más común de la capa de canales: <b>repetir una regla de negocio en cada canal</b>. La regla de cómo se calcula la deuda, si un cliente puede subir de plan, qué planes se venden en una dirección o cuánto cuesta la reconexión vive en un solo sistema dueño (la facturación, el catálogo, el pedido). Si se copia en la app, en la web, en el bot y en el guion del centro de contacto, hay cuatro versiones que cambian en momentos distintos. El día que cambia el precio, uno de los cuatro se olvida.</p><p>La regla de arquitectura es corta: <b>los canales muestran y capturan; las reglas y los datos viven detrás, en un solo lugar para todos</b>. Un canal puede decidir cómo se ve algo (el color, el orden, el texto del botón); no puede decidir cuánto vale. Y si un canal necesita rapidez, usa la caché de la pasarela por unos segundos, nunca una copia propia que se carga cada noche.</p></div><figure class="fig fig-comparacion" id="03-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" style="min-width:700px" aria-label="¿Cuánto debo? Cuatro reglas o una. A la izquierda, antes: cuatro canales, app, WhatsApp, centro de contacto y web, cada uno con su propia regla y su propia fuente: la última factura, una tabla de precios vieja, una copia horaria en el CRM y una copia nocturna; y cuatro respuestas distintas en rojo: 52, 29, 32 y 44 dólares. A la derecha, después: los cuatro canales piden por la pasarela de APIs a la facturación, dueña del saldo, que aplica la única regla, factura de 52 menos crédito de 8 menos pago de 20, y devuelve 24 dólares a los cuatro, en verde. Una nota en la pasarela: caché de 60 segundos.">
+<defs><marker id="a3g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">ANTES: CADA CANAL CALCULA</text>
+<text x="480" y="26" class="t t-b t-m" style="letter-spacing:.08em">DESPUÉS: UNA REGLA, UN DUEÑO</text>
+<rect x="20" y="50" width="100" height="44" rx="8" class="d-casa"/>
+<text x="70" y="76.5" text-anchor="middle" class="t t-b">App</text>
+<line x1="122" y1="72" x2="148" y2="72" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<rect x="150" y="54" width="190" height="36" rx="8" class="caja" style="stroke:var(--warm);stroke-dasharray:5 3"/>
+<text x="245" y="77" text-anchor="middle" class="t t-s">«saldo = última factura»</text>
+<text x="430" y="78" text-anchor="end" class="t t-b k-warm t-mono" style="font-size:15px">US$ 52 ✗</text>
+<rect x="20" y="130" width="100" height="44" rx="8" class="d-casa"/>
+<text x="70" y="156.5" text-anchor="middle" class="t t-b">WhatsApp</text>
+<line x1="122" y1="152" x2="148" y2="152" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<rect x="150" y="134" width="190" height="36" rx="8" class="caja" style="stroke:var(--warm);stroke-dasharray:5 3"/>
+<text x="245" y="157" text-anchor="middle" class="t t-s">tabla de precios vieja</text>
+<text x="430" y="158" text-anchor="end" class="t t-b k-warm t-mono" style="font-size:15px">US$ 29 ✗</text>
+<rect x="20" y="210" width="100" height="44" rx="8" class="d-casa"/>
+<text x="70" y="236.5" text-anchor="middle" class="t t-b">Contacto</text>
+<line x1="122" y1="232" x2="148" y2="232" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<rect x="150" y="214" width="190" height="36" rx="8" class="caja" style="stroke:var(--warm);stroke-dasharray:5 3"/>
+<text x="245" y="237" text-anchor="middle" class="t t-s">copia horaria en el CRM</text>
+<text x="430" y="238" text-anchor="end" class="t t-b k-warm t-mono" style="font-size:15px">US$ 32 ✗</text>
+<rect x="20" y="290" width="100" height="44" rx="8" class="d-casa"/>
+<text x="70" y="316.5" text-anchor="middle" class="t t-b">Web</text>
+<line x1="122" y1="312" x2="148" y2="312" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<rect x="150" y="294" width="190" height="36" rx="8" class="caja" style="stroke:var(--warm);stroke-dasharray:5 3"/>
+<text x="245" y="317" text-anchor="middle" class="t t-s">copia de anoche</text>
+<text x="430" y="318" text-anchor="end" class="t t-b k-warm t-mono" style="font-size:15px">US$ 44 ✗</text>
+<line x1="450" y1="40" x2="450" y2="380" class="vida"/>
+<rect x="470" y="50" width="100" height="44" rx="8" class="d-casa"/>
+<text x="520" y="76.5" text-anchor="middle" class="t t-b">App</text>
+<line x1="572" y1="72" x2="618" y2="190" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<text x="880" y="78" text-anchor="end" class="t t-b k-enl t-mono" style="font-size:15px">US$ 24 ✓</text>
+<rect x="470" y="130" width="100" height="44" rx="8" class="d-casa"/>
+<text x="520" y="156.5" text-anchor="middle" class="t t-b">WhatsApp</text>
+<line x1="572" y1="152" x2="618" y2="190" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<text x="880" y="158" text-anchor="end" class="t t-b k-enl t-mono" style="font-size:15px">US$ 24 ✓</text>
+<rect x="470" y="210" width="100" height="44" rx="8" class="d-casa"/>
+<text x="520" y="236.5" text-anchor="middle" class="t t-b">Contacto</text>
+<line x1="572" y1="232" x2="618" y2="190" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<text x="880" y="238" text-anchor="end" class="t t-b k-enl t-mono" style="font-size:15px">US$ 24 ✓</text>
+<rect x="470" y="290" width="100" height="44" rx="8" class="d-casa"/>
+<text x="520" y="316.5" text-anchor="middle" class="t t-b">Web</text>
+<line x1="572" y1="312" x2="618" y2="190" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<text x="880" y="318" text-anchor="end" class="t t-b k-enl t-mono" style="font-size:15px">US$ 24 ✓</text>
+<rect x="620" y="160" width="70" height="60" rx="8" class="c-tra"/>
+<text x="655" y="194.5" text-anchor="middle" class="t t-b">APIs</text>
+<text x="655" y="236" text-anchor="middle" class="t t-s t-m">caché 60 s</text>
+<line x1="692" y1="190" x2="708" y2="190" class="ln" style="stroke-width:1.8" marker-end="url(#a3g-a)"/>
+<rect x="710" y="150" width="90" height="80" rx="10" class="d-sis" style="stroke-width:2"/>
+<text x="755" y="176" text-anchor="middle" class="t t-b t-s">Factur. ★</text>
+<text x="755" y="196" text-anchor="middle" class="t t-s t-mono">52 − 8 − 20</text>
+<text x="755" y="216" text-anchor="middle" class="t t-b t-mono">= 24</text>
+<text x="450" y="396" text-anchor="middle" class="t t-b">Los canales muestran y capturan; la regla vive en el dueño del dato.</text>
+</svg></div><figcaption><b>«¿Cuánto debo?»: cuatro reglas o una.</b> Dos paneles. A la izquierda, «antes»: cuatro canales (app, WhatsApp, centro de contacto y web), cada uno con su propia regla y su propia fuente (la última factura, una tabla de precios vieja, una copia horaria en el CRM, una copia nocturna), y cuatro respuestas distintas en rojo: 52, 29, 32 y 44 dólares. A la derecha, «después»: los cuatro canales piden por la pasarela de APIs a la facturación (★), que aplica la única regla (factura de 52, menos crédito de 8, menos pago de 20) y devuelve 24 dólares a los cuatro, en verde. Una nota en la pasarela: caché de 60 segundos.</figcaption></figure><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>«¿Cuánto debo?» por cuatro canales</h3></div><p class="hint">Haz la pregunta de Carmen por la web, la app, WhatsApp y el centro de contacto, y mira el camino de cada respuesta. Con «Cada canal calcula por su cuenta», cada uno usa su propia regla y su propia copia; con «Todos preguntan a la facturación», pasan por la pasarela de APIs. Después pulsa «Carmen paga los US$ 24,00» y mira qué canales se enteran.</p><style>
+[id="03-lab-2"] .a3d-lienzo{overflow-x:auto}
+[id="03-lab-2"] svg{display:block;width:100%;min-width:560px;height:auto;font-family:var(--f-display)}
+[id="03-lab-2"] .a3d-canal{fill:var(--d-casa-s);stroke:var(--d-casa);stroke-width:1.4}
+[id="03-lab-2"] .a3d-copia{fill:var(--paper);stroke:var(--warm);stroke-width:1.4;stroke-dasharray:5 3}
+[id="03-lab-2"] .a3d-apis{fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4}
+[id="03-lab-2"] .a3d-fact{fill:var(--d-sis-s);stroke:var(--d-sis);stroke-width:2}
+[id="03-lab-2"] .a3d-t{fill:var(--ink);font-size:13px;font-weight:700}
+[id="03-lab-2"] .a3d-s{fill:var(--muted);font-size:11px}
+[id="03-lab-2"] .a3d-ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+[id="03-lab-2"] .a3d-ln.a3d-mal{stroke:var(--warm)}
+[id="03-lab-2"] .a3d-res{font-size:16px;font-weight:700;font-family:var(--f-mono)}
+[id="03-lab-2"] .a3d-ok{fill:var(--good)} [id="03-lab-2"] .a3d-no{fill:var(--warm)}
+[id="03-lab-2"] .a3d-cuenta{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px;font:500 .84rem var(--f-display)}
+[id="03-lab-2"] .a3d-cuenta span{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+[id="03-lab-2"] .a3d-cuenta b{font-family:var(--f-mono)}
+</style>
+<div class="btns" role="group" aria-label="Cómo responde cada canal">
+  <button type="button" id="a3d-cada" aria-pressed="true">Cada canal calcula por su cuenta</button>
+  <button type="button" id="a3d-una" aria-pressed="false">Todos preguntan a la facturación</button>
+</div>
+<div class="btns">
+  <button type="button" id="a3d-paga">Carmen paga los US$ 24,00</button>
+  <button type="button" id="a3d-reini">Volver al jueves</button>
+</div>
+<div class="a3d-cuenta" id="a3d-cuenta" aria-label="La cuenta de Carmen en la facturación"></div>
+<div class="a3d-lienzo"><svg id="a3d-svg" viewBox="0 0 640 330" role="img" aria-label="Cuatro canales responden cuánto debe Carmen: el camino de cada respuesta y el monto que muestra"></svg></div>
+<div class="readout texto" id="a3d-out" aria-live="polite"></div></div></section>
+<section><h2>Con quién habla cada uno: la pantalla del agente</h2><div class="prose"><p>La pantalla de Lucía es el mejor ejemplo de todo el capítulo junto. Cuando entra la llamada de Carmen, en unos dos segundos tiene que mostrar quién es, qué contrató, cuánto debe, si su ONT está en línea y con qué potencia, y si su Wi-Fi funciona. Son datos de seis dueños: el CRM, el pedido, la facturación, el gestor de OLT y el ACS, más el catálogo si Carmen quiere cambiar de plan.</p><p>El camino es el del BFF, con una pieza más al principio:</p><ol class="steps"><li><span>La central recibe la llamada y el IVR identifica a Carmen por su número de cliente.</span></li><li><span>La CTI le pide al CRM la ficha de Carmen y la abre en la pantalla de Lucía.</span></li><li><span>La pantalla le pide al BFF del centro de contacto, en la pasarela de APIs, el resto: «cliente 48214, pantalla del agente».</span></li><li><span>El BFF pide en paralelo el plan al pedido, el saldo a la facturación, el estado y la potencia de la ONT al gestor de OLT y el estado del Wi-Fi al ACS.</span></li><li><span>Junta las respuestas y las devuelve a la pantalla de Lucía.</span></li></ol><p>Si Carmen pide subir de plan, la pantalla vuelve a pasar por la pasarela para preguntarle al catálogo qué planes puede contratar en su casa, y el pedido de cambio lo crea el pedido comercial, no la pantalla. La pantalla del agente no tiene una sola regla de negocio: es una ventana con seis vidrios, cada uno a un dueño distinto.</p></div><figure class="fig fig-flujo" id="03-diagrama-8"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 470" role="img" style="min-width:720px" aria-label="Cómo se arma la pantalla de Lucía. Participantes arriba: el centro de contacto con su central, IVR y CTI, el CRM, la pasarela de APIs con el BFF, el pedido, la facturación, el gestor de OLT y el ACS. El tiempo corre hacia abajo. Uno, entra la llamada de Carmen. Dos, el IVR la identifica como cliente 48214. Tres, la CTI pide la ficha al CRM y cuatro, la recibe. Cinco, la pantalla pide al BFF la pantalla del agente. Seis a nueve, el BFF pide en paralelo el plan, el saldo, el estado y la potencia de la ONT y el estado del Wi-Fi. Diez, el BFF devuelve todo junto. A la derecha, las fases: identificar, ficha y pantalla.">
+<defs><marker id="a3h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="10" y="14" width="100" height="40" rx="8" class="d-casa"/>
+<text x="60" y="38.5" text-anchor="middle" class="t t-b">Contacto</text>
+<line x1="60" y1="54" x2="60" y2="440" class="vida"/>
+<rect x="122" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="172" y="38.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="172" y1="54" x2="172" y2="440" class="vida"/>
+<rect x="234" y="14" width="100" height="40" rx="8" class="c-tra"/>
+<text x="284" y="38.5" text-anchor="middle" class="t t-b">APIs (BFF)</text>
+<line x1="284" y1="54" x2="284" y2="440" class="vida"/>
+<rect x="346" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="396" y="38.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="396" y1="54" x2="396" y2="440" class="vida"/>
+<rect x="458" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="508" y="38.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="508" y1="54" x2="508" y2="440" class="vida"/>
+<rect x="570" y="14" width="100" height="40" rx="8" class="c-red"/>
+<text x="620" y="38.5" text-anchor="middle" class="t t-b">Gestor OLT</text>
+<line x1="620" y1="54" x2="620" y2="440" class="vida"/>
+<rect x="682" y="14" width="100" height="40" rx="8" class="c-red"/>
+<text x="732" y="38.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="732" y1="54" x2="732" y2="440" class="vida"/>
+<path d="M60 74 h34 v20 h-32" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="100" y="88" class="t">① entra la llamada de Carmen</text>
+<path d="M60 114 h34 v20 h-32" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="100" y="128" class="t">② IVR: cliente 48214</text>
+<line x1="63" y1="168" x2="169" y2="168" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="68" y="161" class="t">③ ficha (CTI)</text>
+<line x1="169" y1="204" x2="63" y2="204" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="68" y="197" class="t">④ ficha de Carmen</text>
+<line x1="63" y1="246" x2="281" y2="246" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="68" y="239" class="t">⑤ pantalla del agente</text>
+<line x1="287" y1="288" x2="393" y2="288" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="292" y="281" class="t">⑥ plan</text>
+<line x1="287" y1="318" x2="505" y2="318" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="292" y="311" class="t">⑦ saldo</text>
+<line x1="287" y1="348" x2="617" y2="348" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="292" y="341" class="t">⑧ ONT y potencia</text>
+<line x1="287" y1="378" x2="729" y2="378" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="292" y="371" class="t">⑨ Wi-Fi</text>
+<line x1="281" y1="420" x2="63" y2="420" class="ln" style="stroke-width:1.8" marker-end="url(#a3h-a)"/>
+<text x="68" y="413" class="t">⑩ todo junto</text>
+<text x="292" y="400" class="t t-s t-m">pedidos ⑥ a ⑨ en paralelo</text>
+<rect x="800" y="70" width="8" height="70" rx="4" class="d-casa"/>
+<text x="818" y="103" class="t t-b">Identificar</text>
+<text x="818" y="120" class="t t-m t-s">2 pasos</text>
+<rect x="800" y="152" width="8" height="64" rx="4" class="d-casa"/>
+<text x="818" y="182" class="t t-b">Ficha</text>
+<text x="818" y="199" class="t t-m t-s">2 mensajes</text>
+<rect x="800" y="230" width="8" height="202" rx="4" class="d-casa"/>
+<text x="818" y="329" class="t t-b">Pantalla</text>
+<text x="818" y="346" class="t t-m t-s">6 mensajes</text>
+<text x="10" y="462" class="t t-s t-m">Todas son API (pide y espera): las flechas hacia la izquierda son las respuestas de cada pedido.</text>
+</svg></div><figcaption><b>Cómo se arma la pantalla de Lucía.</b> Participantes arriba: el centro de contacto (central, IVR y CTI), el CRM, la pasarela de APIs, el pedido, la facturación, el gestor de OLT y el ACS. El tiempo corre hacia abajo. ① Entra la llamada de Carmen. ② El IVR la identifica: cliente 48214. ③ La CTI pide la ficha al CRM y ④ la recibe. ⑤ La pantalla pide al BFF «pantalla del agente, 48214». ⑥ a ⑨: el BFF pide en paralelo el plan, el saldo, el estado y la potencia de la ONT y el estado del Wi-Fi. ⑩ El BFF devuelve todo junto. A la derecha, las fases: identificar, ficha y pantalla, con la cantidad de mensajes de cada una.</figcaption></figure></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de la capa de canales y del CRM, del catálogo común del curso:</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Registrar un prospecto</td><td>CRM</td><td>Centro de contacto, tiendas, web</td></tr><tr><td>Ver la historia de llamadas y casos de un cliente</td><td>CRM</td><td>Centro de contacto</td></tr><tr><td>Ver los datos de contacto del cliente</td><td>CRM</td><td>Centro de contacto, facturación, FSM</td></tr><tr><td>Registrar una queja formal</td><td>CRM</td><td>Centro de contacto, tickets</td></tr><tr><td>Saber por qué canal llegó un cliente</td><td>CRM</td><td>Lago de datos</td></tr><tr><td>Atender por WhatsApp</td><td>Centro de contacto</td><td>CRM</td></tr><tr><td>Poner a un cliente en la cola correcta del IVR</td><td>Centro de contacto</td><td>CRM, tickets</td></tr><tr><td>Grabar una llamada</td><td>Centro de contacto</td><td>—</td></tr><tr><td>Calcular cuántos agentes hacen falta por hora</td><td>Centro de contacto</td><td>Lago de datos</td></tr><tr><td>Iniciar sesión en la app o en el portal</td><td>Identidad</td><td>App, web</td></tr><tr><td>Armar la pantalla de inicio de la app</td><td>APIs (BFF)</td><td>Facturación, CRM, ACS</td></tr><tr><td>Mostrar el saldo en la app y en la web</td><td>Facturación</td><td>APIs, app, web</td></tr><tr><td>Cambiar la clave del Wi-Fi desde la app</td><td>ACS</td><td>App, APIs</td></tr><tr><td>Registrar una venta en la tienda</td><td>Pedido</td><td>Tiendas, CRM, catálogo</td></tr><tr><td>Ver las metas de venta de cada vendedor</td><td>Tiendas</td><td>CRM</td></tr><tr><td>Publicar la página de planes y precios</td><td>Web</td><td>Catálogo</td></tr><tr><td>Recibir avisos en el celular</td><td>App</td><td>CRM, gestión de servicio</td></tr></tbody></table></div><p>Mira la columna del dueño: de diecisiete funciones que el cliente o el agente hacen «en un canal», solo seis son de verdad de un canal (atender, encolar, grabar, dimensionar, las metas y publicar la página), y una séptima, recibir avisos, lo es solo en parte: la app es dueña de las preferencias del celular, pero el aviso de una falla lo decide la gestión de servicio. El resto es del CRM, de la facturación, del ACS, del pedido o de identidad, aunque se vea en la pantalla de un canal.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira cómo describe al cliente una API estándar del TM Forum</h3></div><p>El TM Forum publica las <b>Open APIs</b>, contratos de API estándar para los sistemas de un operador. La del CRM es la <b>TMF629 Customer Management</b>. Vas a leer su contrato, escrito en <b>OpenAPI</b> (el formato estándar para describir una API), directamente en el navegador, sin instalar nada.</p><ol class="steps"><li><span>Abre el <a href="https://github.com/tmforum-apis/TMF629_CustomerManagement" target="_blank" rel="noopener">repositorio de la TMF629 en GitHub</a> y haz clic en el archivo <code>TMF629-Customer_Management-v5.0.1.oas.yaml</code>.</span></li><li><span>Pulsa el botón <i>Raw</i> para ver el texto completo y busca (Ctrl+F, o Cmd+F en Mac) <code>/customer:</code>. Mira qué operaciones ofrece: listar, crear, leer, modificar y borrar clientes.</span></li><li><span>Busca <code>contactMedium</code> y después <code>account:</code> y <code>paymentMethod</code>. Fíjate en qué tipo usa cada uno: <code>ContactMedium</code>, <code>AccountRef</code> y <code>PaymentMethodRef</code>.</span></li><li><span>Busca <code>listener/customerCreateEvent</code>: es el aviso que manda el CRM cuando se crea un cliente.</span></li><li><span>Si quieres verlo dibujado, abre <a href="https://editor.swagger.io" target="_blank" rel="noopener">editor.swagger.io</a>, borra el ejemplo y pega el texto completo del archivo.</span></li></ol><p><b>Qué observar:</b> el cliente de la TMF629 guarda <b>dentro</b> sus medios de contacto (teléfonos, correos, direcciones de contacto), porque el CRM es su dueño; en cambio, la cuenta y el medio de pago aparecen como <b>referencias</b> (<code>AccountRef</code>, <code>PaymentMethodRef</code>: un identificador y un enlace), porque sus dueños son la facturación y pagos. Es la regla del capítulo 2 escrita en un estándar internacional. Los eventos (<code>customerCreateEvent</code>, <code>customerStateChangeEvent</code>) son la forma en que los demás sistemas se enteran de un cliente nuevo sin preguntar; el capítulo 9 los usa en el bus. El archivo es largo: no hace falta leerlo entero, basta con encontrar esas palabras.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región lanzó su app de autogestión en pocos meses y, para que fuera rápida, la conectó a una copia de la base de facturación que se cargaba cada noche. Durante el primer ciclo de cobranza, la app siguió mostrando deuda a los clientes que habían pagado esa mañana, y el centro de contacto recibió cientos de llamadas de clientes que querían saber si su pago había llegado. La corrección no fue mejorar la copia, sino eliminarla: la app pasó a pedir el saldo a la facturación por la pasarela de APIs, con una caché de pocos segundos. Las llamadas por «ya pagué y sigue apareciendo la deuda» casi desaparecieron.</p></div><div class="prose"><p>Lo que te llevas de este capítulo es la frontera de toda la capa de canales: <b>los canales muestran y capturan; las reglas y los datos viven detrás, en un solo lugar para todos</b>. La web, la app, el centro de contacto y las tiendas son mostradores; el CRM recuerda a cada cliente y cada conversación; y lo demás (el precio, el saldo, el plan, el Wi-Fi) se pide a su dueño por la pasarela de APIs. El siguiente capítulo presenta a esos dueños del lado del dinero: el catálogo, el pedido, la facturación, los pagos y el ERP.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la web y la app de Fibra Ejemplo hablan solo con la pasarela de APIs y con identidad?</summary><p>Para no tener que conocer la dirección ni las reglas de cada sistema de atrás, y para que ningún canal pueda saltarse la autenticación ni las reglas del dueño de cada dato.</p></details><details><summary>¿Qué hace un BFF y qué no hace?</summary><p>Junta en un solo pedido lo que necesita una pantalla: pide a varios sistemas en paralelo y devuelve la respuesta armada. No calcula saldos ni decide reglas de negocio, ni guarda datos.</p></details><details><summary>¿De qué datos es dueño el centro de contacto y de cuáles no?</summary><p>Es dueño de las grabaciones, los registros de llamadas, las colas, los tiempos de espera y las tipificaciones. No es dueño de la historia del cliente (la guarda el CRM) ni de ningún dato de la red.</p></details><details><summary>El CRM muestra el saldo de Carmen en la vista 360. ¿Es dueño del saldo?</summary><p>No. Lo pide a la facturación en el momento; si lo copiara en un campo propio, tendría una segunda versión que tarde o temprano no coincidiría.</p></details><details><summary>¿Por qué la omnicanalidad es un problema de arquitectura y no solo de experiencia?</summary><p>Porque exige decidir dónde se guarda cada interacción y quién puede leerla: si cada canal guarda su propia historia, nadie tiene la completa. En Fibra Ejemplo, el dueño de las interacciones es el CRM.</p></details><details><summary>En el caso de las cuatro respuestas de Carmen, ¿cuál era el error de arquitectura?</summary><p>Que cada canal calculaba la deuda con su propia regla y su propia copia de los datos. La regla debe vivir solo en la facturación, y los canales deben pedirle el saldo.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son OAuth 2.0 y OpenID Connect, y por qué la app no debería guardar la contraseña del cliente?<small>Pista: busca «OAuth 2.0 authorization code PKCE app móvil».</small></li><li>¿Cómo limita una pasarela de APIs la cantidad de pedidos por minuto (<i>rate limiting</i>) y por qué lo hace?<small>Pista: busca «token bucket rate limiting».</small></li><li>¿Qué es SIP y en qué se diferencia una troncal SIP de una línea telefónica tradicional?<small>Pista: busca «SIP trunking explicado».</small></li><li>¿Qué es GraphQL y por qué algunos equipos lo usan en lugar de un BFF por pantalla?<small>Pista: busca «GraphQL vs Backend for Frontend».</small></li><li>¿Qué condiciones pone Meta para que una empresa use la API de WhatsApp Business?<small>Pista: busca «WhatsApp Business Platform plantillas de mensaje ventana de 24 horas».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/35-atencion-al-cliente.html" target="_blank" rel="noopener">Atención al cliente, capítulo 35 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/call-center/10-omnicanalidad.html" target="_blank" rel="noopener">Omnicanalidad, capítulo 10 de Cómo funciona un call center <small>lectura</small></a><a class="vid" href="https://samnewman.io/patterns/architectural/bff/" target="_blank" rel="noopener">El patrón Backend for Frontend (Sam Newman, inglés) <small>lectura</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF629_CustomerManagement" target="_blank" rel="noopener">TMF629 Customer Management, la Open API del TM Forum (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="03-lab-1"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var C={
+    web:{pant:'«Mi cuenta» del portal',fl:[['web','apis','Mi cuenta'],['apis','identidad','¿quién es?'],['apis','facturacion','saldo y factura'],['apis','pedido','plan contratado'],['apis','catalogo','planes para su casa'],['apis','factibilidad','¿hay cobertura?']],
+      txt:'La web hace un solo pedido a su BFF. La pasarela confirma con identidad quién es y reparte: el saldo a la facturación, el plan al pedido, las ofertas al catálogo y la cobertura a la factibilidad.'},
+    app:{pant:'pantalla de inicio de la app',fl:[['app','apis','pantalla de inicio'],['apis','identidad','¿quién es?'],['apis','crm','nombre'],['apis','facturacion','saldo'],['apis','pedido','plan'],['apis','acs','estado del Wi-Fi']],
+      txt:'La app tampoco conoce a ningún dueño: un pedido al BFF, y el BFF pide el nombre al CRM, el saldo a la facturación, el plan al pedido y el estado del Wi-Fi al ACS. La app solo dibuja.'},
+    contacto:{pant:'pantalla de Lucía en Contacto Uno',fl:[['cliente','contacto','llamada al 0800'],['contacto','crm','ficha de 48214 (CTI)'],['contacto','apis','pantalla del agente'],['apis','pedido','plan'],['apis','facturacion','saldo'],['apis','gestor_olt','ONT y potencia'],['apis','acs','Wi-Fi'],['contacto','tickets','abrir un ticket']],
+      txt:'Como las tiendas, el centro de contacto habla directo con el CRM: la CTI abre la ficha al entrar la llamada. El resto de la pantalla llega por el BFF del agente: plan, saldo, estado y potencia de la ONT y Wi-Fi. Si hace falta, abre un ticket.'},
+    tiendas:{pant:'pantalla de venta de Andrés',fl:[['tiendas','crm','prospecto'],['tiendas','apis','venta'],['apis','factibilidad','¿hay cobertura?'],['apis','catalogo','ofertas y precios'],['apis','pedido','crear el pedido']],
+      txt:'La tienda registra el prospecto en el CRM y, por la pasarela, consulta cobertura y ofertas y crea el pedido. No tiene precios propios ni guarda el pedido: lo único suyo son las metas de Andrés.'}
+  };
+  function nombre(id){var s=MapaFibra.sistema(id);return s?s.corto:id;}
+  var mapa=MapaFibra.dibujar(q('.a3c-mapa'),{version:2,conexiones:false,ficha:'breve',
+    titulo:'Mapa de Fibra Ejemplo, versión 2: canales, CRM y pasarela de APIs encendidos; las flechas muestran qué consulta el canal elegido'});
+  function elegir(c){
+    Array.prototype.forEach.call(q('#a3c-canales').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===c?'true':'false');});
+    var x=C[c], ins={}, res=[c], dest=[];
+    var fl=x.fl.map(function(f){if(res.indexOf(f[1])<0)res.push(f[1]);if(f[0]!==c&&res.indexOf(f[0])<0)res.push(f[0]);
+      if(['apis','identidad'].indexOf(f[1])<0&&f[1]!==c&&f[1]!=='contacto'){ins[f[1]]='★';dest.push(nombre(f[1]));}
+      return {de:f[0],a:f[1],dato:f[2],tipo:'api',estado:'act'};});
+    mapa.flechas(fl).insignias(ins).resaltar(res);
+    var fant=dest.filter(function(n,i){var id=x.fl.filter(function(f){return nombre(f[1])===n;})[0][1];return MapaFibra.datos.versiones['2'].indexOf(id)<0;});
+    q('#a3c-out').innerHTML='<p style="margin:0"><b>'+nombre(c)+'</b> · '+x.pant+': '+x.fl.length+' pedidos, todos de tipo API. Dueños de lo que muestra (★): '+dest.join(', ')+'.</p><p style="margin:0">'+x.txt+'</p>'+
+      (fant.length?'<p style="margin:0">Todavía como fantasmas en esta versión del mapa: '+fant.join(', ')+'. Se presentan en los capítulos 4 a 7.</p>':'');
+  }
+  Array.prototype.forEach.call(q('#a3c-canales').children,function(b){b.addEventListener('click',function(){elegir(b.dataset.c);});});
+  elegir('app');
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="03-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var st={modo:'cada',pagoFinal:false};
+  function verdad(){var f=52,cr=8,p=20+(st.pagoFinal?24:0);return {f:f,cr:cr,p:p,s:f-cr-p};}
+  var CAN=[
+    {n:'Web (portal)',fuente:'copia de anoche',calc:function(v){return v.f-v.cr;},por:'usa una copia de la facturación que se carga cada noche: tiene el crédito, no ve los pagos de hoy'},
+    {n:'App',fuente:'«saldo = última factura»',calc:function(v){return v.f;},por:'muestra la última factura y no resta pagos ni créditos'},
+    {n:'WhatsApp (bot)',fuente:'tabla de precios vieja',calc:function(v){return 49-v.p;},por:'parte del precio viejo del plan (US$ 49,00) y le resta los pagos; no conoce el crédito'},
+    {n:'Centro de contacto',fuente:'copia horaria en el CRM',calc:function(v){return v.f-v.p+(st.pagoFinal?24:0);},por:'el guion resta pagos con una copia que se refresca cada hora: no ve el crédito y todavía no ve el pago de recién'}
+  ];
+  function m(x){return 'US$ '+x.toFixed(2).replace('.',',');}
+  function svg(){
+    var v=verdad(), h='';
+    h+='<defs><marker id="a3d-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+    if(st.modo==='una'){
+      h+='<rect x="250" y="40" width="110" height="250" rx="10" class="a3d-apis"/><text x="305" y="160" text-anchor="middle" class="a3d-t">APIs</text><text x="305" y="178" text-anchor="middle" class="a3d-s">caché 60 s</text>';
+      h+='<rect x="400" y="125" width="120" height="80" rx="10" class="a3d-fact"/><text x="460" y="158" text-anchor="middle" class="a3d-t">Facturación ★</text><text x="460" y="178" text-anchor="middle" class="a3d-s">52 − 8 − '+v.p+'</text>';
+      h+='<line x1="362" y1="165" x2="398" y2="165" class="a3d-ln" marker-end="url(#a3d-fl)"/>';
+    }
+    CAN.forEach(function(c,i){
+      var y=40+i*65, r=st.modo==='una'?v.s:c.calc(v), ok=r===v.s;
+      h+='<rect x="10" y="'+y+'" width="140" height="50" rx="8" class="a3d-canal"/><text x="80" y="'+(y+30)+'" text-anchor="middle" class="a3d-t">'+c.n+'</text>';
+      if(st.modo==='cada'){
+        h+='<line x1="152" y1="'+(y+25)+'" x2="218" y2="'+(y+25)+'" class="a3d-ln a3d-mal" marker-end="url(#a3d-fl)"/>';
+        h+='<rect x="220" y="'+(y+5)+'" width="200" height="40" rx="8" class="a3d-copia"/><text x="320" y="'+(y+30)+'" text-anchor="middle" class="a3d-s">'+c.fuente+'</text>';
+      }else{
+        h+='<line x1="152" y1="'+(y+25)+'" x2="248" y2="'+(y+25)+'" class="a3d-ln" marker-end="url(#a3d-fl)"/>';
+      }
+      h+='<text x="630" y="'+(y+31)+'" text-anchor="end" class="a3d-res '+(ok?'a3d-ok':'a3d-no')+'">'+m(r)+(ok?' ✓':' ✗')+'</text>';
+    });
+    h+='<text x="10" y="318" class="a3d-s">Respuesta correcta, la de la facturación: '+m(v.s)+'</text>';
+    q('#a3d-svg').innerHTML=h;
+    var bien=CAN.filter(function(c){return (st.modo==='una'?v.s:c.calc(v))===v.s;}).length;
+    q('#a3d-cuenta').innerHTML='<span>Factura de noviembre <b>'+m(v.f)+'</b></span><span>Nota de crédito <b>−'+m(v.cr)+'</b></span><span>Pago del jueves <b>−'+m(20)+'</b></span>'+(st.pagoFinal?'<span>Pago de recién <b>−'+m(24)+'</b></span>':'')+'<span>Saldo real <b>'+m(v.s)+'</b></span>';
+    var t;
+    if(st.modo==='cada'){
+      t='<p style="margin:0"><b>'+bien+' de 4</b> canales dicen lo correcto. Cada uno tiene su regla y su copia:</p><ul style="margin:.3em 0 0;padding-left:1.2em">'+CAN.map(function(c){return '<li><b>'+c.n+'</b> '+c.por+'.</li>';}).join('')+'</ul>';
+      if(st.pagoFinal)t+='<p style="margin:0">Carmen ya pagó todo, pero ningún canal le dice US$ 0,00: los cuatro le siguen mostrando deuda, cada uno distinta.</p>';
+    }else{
+      t='<p style="margin:0"><b>4 de 4</b> canales dicen '+m(v.s)+'. Los cuatro piden el saldo por la pasarela de APIs a la facturación, la única que aplica la regla. '+(st.pagoFinal?'El pago de recién aparece en todos en cuanto vence la caché de 60 segundos.':'Si mañana cambia el precio o la regla, cambia en un solo lugar.')+'</p>';
+    }
+    q('#a3d-out').innerHTML=t;
+  }
+  function modo(mo){st.modo=mo;q('#a3d-cada').setAttribute('aria-pressed',mo==='cada');q('#a3d-una').setAttribute('aria-pressed',mo==='una');svg();}
+  q('#a3d-cada').addEventListener('click',function(){modo('cada');});
+  q('#a3d-una').addEventListener('click',function(){modo('una');});
+  q('#a3d-paga').addEventListener('click',function(){st.pagoFinal=true;svg();});
+  q('#a3d-reini').addEventListener('click',function(){st.pagoFinal=false;svg();});
+  svg();
+})();
+</script>
+</body>
+</html>

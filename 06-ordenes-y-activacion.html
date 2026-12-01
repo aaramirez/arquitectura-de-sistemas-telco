@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Órdenes y activación · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="ordenes-y-activacion">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 20</span><h1>De la orden a la red: gestor de órdenes, orquestador y sistemas de activación</h1><p class="lede">Una venta firmada todavía no es Internet en la casa. Entre el pedido y la luz verde de la ONT hay un gestor de órdenes que reparte el trabajo, un orquestador que lo ejecuta paso a paso y tres sistemas que les hablan a los equipos. Este capítulo presenta a los cinco y la regla que los ordena: el negocio solo le habla al orquestador.</p></header>
+<section><div class="prose"><p>Carmen firmó. En el CRM ya existe el pedido comercial <code>PC-48213</code>, «Hogar 500 + Voz» para la casa 214, y el puerto 6 de la <code>NAP-ACA-14</code> está reservado a su nombre (capítulo 5). Pero en la central Norte nada cambió: la <code>OLT-NORTE-1</code> no conoce su ONT, RADIUS no tiene una cuenta para su línea y nadie configuró su Wi-Fi. El pedido dice <b>qué</b> compró Carmen; falta que alguien decida <b>cómo</b> se entrega, en qué orden y con qué sistema.</p><p>Ese trabajo lo hacen cinco sistemas de la capa de operación. Dos organizan: el <b>gestor de órdenes</b>, que convierte el pedido en una orden de servicio con sus tareas, y el <b>orquestador</b>, que ejecuta los pasos técnicos. Tres ejecutan: el <b>gestor de OLT</b>, el <b>ACS</b> y <b>RADIUS</b>, que son los únicos que les hablan a los equipos de la red. Este capítulo los presenta con su ficha y explica por qué conviene que el resto del mapa no les hable directamente.</p></div><figure class="fig fig-mapa" id="06-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" style="min-width:720px" aria-label="Mapa de los sistemas de Fibra Ejemplo, versión 5. Encendidos, en la capa de operación, el gestor de órdenes y el orquestador, y los tres sistemas de activación: gestor de OLT, ACS y RADIUS; debajo, en la franja de la red, los equipos que configuran: OLT-NORTE-1, la ONT y los BNG. Una flecha discontinua va del pedido al gestor de órdenes (el evento pedido creado), una continua de órdenes al orquestador, y tres continuas del orquestador a los sistemas de activación, que a su vez bajan a sus equipos. Atenuado, el resto del mapa.">
+<defs><marker id="f06a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06a-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06a-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06a-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06a-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06a-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06a-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06a-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="10.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="25.0" class="t t-b t-s k-casa">CANALES</text>
+<rect x="12.0" y="86.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="101.0" class="t t-b t-s k-sis">NEGOCIO</text>
+<rect x="12.0" y="162.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="177.0" class="t t-b t-s k-tra">INTEGRACIÓN</text>
+<rect x="12.0" y="238.0" width="748.0" height="116.0" rx="10" class="caja"/>
+<text x="22.0" y="253.0" class="t t-b t-s k-red">OPERACIÓN</text>
+<rect x="12.0" y="426.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="441.0" class="t t-b t-s k-enl">DATOS</text>
+<rect x="772.0" y="10.0" width="116.0" height="486.0" rx="10" class="caja"/>
+<text x="782.0" y="25.0" class="t t-b t-s k-apl">Transversales</text>
+<rect x="12.0" y="360.0" width="748.0" height="60.0" rx="10" class="caja ln-d"/>
+<text x="22.0" y="375.0" class="t t-b t-s k-inet">LA RED</text>
+<g class="apagado">
+<rect x="22.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="71.0" y="56.5" text-anchor="middle" class="t t-b">Web</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="176.0" y="56.5" text-anchor="middle" class="t t-b">App</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="281.0" y="49.5" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="281.0" y="63.5" text-anchor="middle" class="t t-b">contacto</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="386.0" y="56.5" text-anchor="middle" class="t t-b">Tiendas</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="56.5" text-anchor="middle" class="t t-b">Técnico</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="701.0" y="56.5" text-anchor="middle" class="t t-b">Cliente</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="71.0" y="132.5" text-anchor="middle" class="t t-b">CRM</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="176.0" y="132.5" text-anchor="middle" class="t t-b">Catálogo</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="281.0" y="132.5" text-anchor="middle" class="t t-b">Pedido</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="386.0" y="132.5" text-anchor="middle" class="t t-b">Mediación</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="491.0" y="132.5" text-anchor="middle" class="t t-b">Facturación</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="596.0" y="125.5" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="596.0" y="139.5" text-anchor="middle" class="t t-b">cobranza</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="701.0" y="132.5" text-anchor="middle" class="t t-b">ERP</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="184.0" width="98.0" height="40.0" rx="8" class="c-tra"/>
+<text x="71.0" y="208.5" text-anchor="middle" class="t t-b">APIs</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="184.0" width="623.0" height="40.0" rx="8" class="c-tra"/>
+<text x="438.5" y="208.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="71.0" y="284.5" text-anchor="middle" class="t t-b">GIS</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="176.0" y="284.5" text-anchor="middle" class="t t-b">Inventario</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="281.0" y="284.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="284.5" text-anchor="middle" class="t t-b">IPAM</text>
+</g>
+<g>
+<rect x="442.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="491.0" y="284.5" text-anchor="middle" class="t t-b">Órdenes</text>
+</g>
+<g>
+<rect x="547.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="596.0" y="284.5" text-anchor="middle" class="t t-b">Orquestador</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="701.0" y="284.5" text-anchor="middle" class="t t-b">FSM</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="71.0" y="330.5" text-anchor="middle" class="t t-b">Tickets</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="176.0" y="323.5" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="176.0" y="337.5" text-anchor="middle" class="t t-b">servicio</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="281.0" y="330.5" text-anchor="middle" class="t t-b">NMS</text>
+</g>
+<g>
+<rect x="337.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="386.0" y="323.5" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="386.0" y="337.5" text-anchor="middle" class="t t-b">OLT</text>
+</g>
+<g>
+<rect x="442.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="491.0" y="330.5" text-anchor="middle" class="t t-b">ACS</text>
+</g>
+<g>
+<rect x="547.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="596.0" y="330.5" text-anchor="middle" class="t t-b">RADIUS</text>
+</g>
+<g>
+<rect x="337.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="386.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">OLT-NORTE-1</text>
+</g>
+<g>
+<rect x="442.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="491.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">ONT</text>
+</g>
+<g>
+<rect x="547.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">BNG-NORTE-1/2</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="448.0" width="203.0" height="40.0" rx="8" class="c-enl"/>
+<text x="123.5" y="472.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="448.0" width="98.0" height="40.0" rx="8" class="c-enl"/>
+<text x="281.0" y="472.5" text-anchor="middle" class="t t-b">BI e IA</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="50.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="78.5" text-anchor="middle" class="t t-b">Identidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="210.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="238.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="370.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="398.5" text-anchor="middle" class="t t-b">CMDB</text>
+</g>
+<path d="M281 148 L281 236 Q281 244 300 250 L470 258" class="ln ln-d s-red" marker-end="url(#f06a-red)" style="stroke-width:2"/>
+<rect x="286.0" y="186.0" width="112.0" height="20.0" rx="5" class="caja"/>
+<text x="342.0" y="200.0" text-anchor="middle" class="t t-s">pedido.creado</text>
+<line x1="540.0" y1="280.0" x2="545.0" y2="280.0" class="ln s-red" marker-end="url(#f06a-red)"/>
+<path d="M596 300 Q 560 304 400 306" class="ln s-red" marker-end="url(#f06a-red)" style="stroke-width:1.6"/>
+<line x1="586.0" y1="300.0" x2="520.0" y2="306.0" class="ln s-red" marker-end="url(#f06a-red)" style="stroke-width:1.6"/>
+<line x1="600.0" y1="300.0" x2="600.0" y2="306.0" class="ln s-red" marker-end="url(#f06a-red)" style="stroke-width:1.6"/>
+<line x1="386.0" y1="346.0" x2="386.0" y2="380.0" class="ln s-red" marker-end="url(#f06a-red)" style="stroke-width:1.6"/>
+<line x1="491.0" y1="346.0" x2="491.0" y2="380.0" class="ln s-red" marker-end="url(#f06a-red)" style="stroke-width:1.6"/>
+<line x1="596.0" y1="346.0" x2="596.0" y2="380.0" class="ln s-red" marker-end="url(#f06a-red)" style="stroke-width:1.6"/>
+<rect x="12.0" y="512.0" width="748.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="537.0" text-anchor="middle" class="t t-b">Este capítulo: quién traduce la venta en configuración y quién le habla a cada equipo</text>
+</svg></div><figcaption><b>El mapa de Fibra Ejemplo, versión 5.</b> Encendidos, el gestor de órdenes y el orquestador en la fila de arriba de la operación, y los tres sistemas de activación en la de abajo: gestor de OLT, ACS y RADIUS. Debajo, en la franja punteada de la red, los equipos que cada uno configura: la <code>OLT-NORTE-1</code>, la ONT de la casa y los BNG. La flecha discontinua del pedido al gestor de órdenes es un evento (el pedido avisa que se creó); las continuas bajan, siempre en el mismo sentido, del gestor de órdenes al orquestador, del orquestador a la activación y de cada sistema de activación a su equipo.</figcaption></figure></section>
+<section><h2>La analogía del director de orquesta</h2><div class="analogia"><b>Imagínalo así</b><p>Un director de orquesta no toca ningún instrumento. Tiene la partitura completa y sabe en qué compás entra cada sección: primero las cuerdas, después los vientos, al final todos juntos. Si el oboe se pierde, el director lo nota, espera y le vuelve a marcar la entrada. Los músicos, en cambio, no leen la partitura entera: cada uno tiene la suya y sabe tocar su instrumento mejor que nadie. Y el público no le grita al violinista qué tocar: le compra la entrada al teatro, y el teatro le entrega al director el programa de la noche.</p></div><div class="prose"><p>En Fibra Ejemplo, el público es Carmen, la boletería es el pedido y el programa de la noche es la <b>orden de servicio</b>. El <b>gestor de órdenes</b> recibe el programa y decide qué hay que hacer. El <b>orquestador</b> es el director: tiene la partitura del alta y le marca la entrada a cada sistema. Los músicos son el gestor de OLT, el ACS y RADIUS, cada uno experto en su equipo. Y la regla de la analogía es la regla del capítulo: nadie del público le habla directo a un músico.</p></div><figure class="fig fig-comparacion" id="06-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 531" role="img" style="min-width:860px" aria-label="Fichas de los cinco sistemas del capítulo, con la forma fija de siete partes. Cinco columnas del color de la capa de operación: gestor de órdenes, orquestador, gestor de OLT, ACS y RADIUS. Filas: qué hace, qué no hace, de qué datos es dueño (con estrella), con quién habla, quién lo usa, ejemplos del mercado y a fondo en. El gestor de órdenes es dueño de las órdenes y su estado; el orquestador, del estado de cada paso; el gestor de OLT, de la configuración aplicada en las OLT; el ACS, de la configuración de cada equipo de casa; RADIUS, de las cuentas de acceso y los registros de sesión.">
+<defs><marker id="f06b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06b-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06b-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06b-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06b-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06b-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06b-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06b-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06b-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="154.0" y="12.0" width="180.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="244.0" y="38.5" text-anchor="middle" class="t t-b">Gestor de órdenes</text>
+<rect x="342.0" y="12.0" width="180.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="432.0" y="38.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="530.0" y="12.0" width="180.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="620.0" y="38.5" text-anchor="middle" class="t t-b">Gestor de OLT</text>
+<rect x="718.0" y="12.0" width="180.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="808.0" y="38.5" text-anchor="middle" class="t t-b">ACS</text>
+<rect x="906.0" y="12.0" width="180.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="996.0" y="38.5" text-anchor="middle" class="t t-b">RADIUS (AAA)</text>
+<rect x="12.0" y="70.0" width="134.0" height="89.0" rx="6" class="caja"/>
+<text x="22.0" y="89.0" class="t t-b">Qué hace</text>
+<rect x="154.0" y="70.0" width="180.0" height="89.0" rx="6" class="caja"/>
+<text x="162.0" y="89.0" class="t" style="font-size:12px">Convierte el pedido</text>
+<text x="162.0" y="104.0" class="t" style="font-size:12px">comercial en órdenes de</text>
+<text x="162.0" y="119.0" class="t" style="font-size:12px">servicio con sus tareas y</text>
+<text x="162.0" y="134.0" class="t" style="font-size:12px">lleva su estado hasta el</text>
+<text x="162.0" y="149.0" class="t" style="font-size:12px">cierre</text>
+<rect x="342.0" y="70.0" width="180.0" height="89.0" rx="6" class="caja"/>
+<text x="350.0" y="89.0" class="t" style="font-size:12px">Descompone la orden en</text>
+<text x="350.0" y="104.0" class="t" style="font-size:12px">pasos, llama a cada sistema</text>
+<text x="350.0" y="119.0" class="t" style="font-size:12px">de activación en su orden,</text>
+<text x="350.0" y="134.0" class="t" style="font-size:12px">reintenta y deshace</text>
+<rect x="530.0" y="70.0" width="180.0" height="89.0" rx="6" class="caja"/>
+<text x="538.0" y="89.0" class="t" style="font-size:12px">Autoriza y da de baja ONT,</text>
+<text x="538.0" y="104.0" class="t" style="font-size:12px">aplica perfiles y VLAN, y lee</text>
+<text x="538.0" y="119.0" class="t" style="font-size:12px">estados y potencias</text>
+<rect x="718.0" y="70.0" width="180.0" height="89.0" rx="6" class="caja"/>
+<text x="726.0" y="89.0" class="t" style="font-size:12px">Configura el equipo de la</text>
+<text x="726.0" y="104.0" class="t" style="font-size:12px">casa por TR-069 o TR-369:</text>
+<text x="726.0" y="119.0" class="t" style="font-size:12px">Wi-Fi, voz, firmware y</text>
+<text x="726.0" y="134.0" class="t" style="font-size:12px">diagnósticos</text>
+<rect x="906.0" y="70.0" width="180.0" height="89.0" rx="6" class="caja"/>
+<text x="914.0" y="89.0" class="t" style="font-size:12px">Autentica la línea, entrega el</text>
+<text x="914.0" y="104.0" class="t" style="font-size:12px">plan y la IP al BNG, registra</text>
+<text x="914.0" y="119.0" class="t" style="font-size:12px">cada sesión y manda el CoA</text>
+<rect x="12.0" y="165.0" width="134.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="184.0" class="t t-b">Qué no hace</text>
+<rect x="154.0" y="165.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="162.0" y="184.0" class="t" style="font-size:12px">No configura equipos; no</text>
+<text x="162.0" y="199.0" class="t" style="font-size:12px">conoce precios</text>
+<rect x="342.0" y="165.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="350.0" y="184.0" class="t" style="font-size:12px">No toca equipos: llama a la</text>
+<text x="350.0" y="199.0" class="t" style="font-size:12px">activación; no decide qué se</text>
+<text x="350.0" y="214.0" class="t" style="font-size:12px">vende</text>
+<rect x="530.0" y="165.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="538.0" y="184.0" class="t" style="font-size:12px">No decide el plan; no</text>
+<text x="538.0" y="199.0" class="t" style="font-size:12px">configura el Wi-Fi (eso es</text>
+<text x="538.0" y="214.0" class="t" style="font-size:12px">del ACS)</text>
+<rect x="718.0" y="165.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="726.0" y="184.0" class="t" style="font-size:12px">No autoriza la ONT en la</text>
+<text x="726.0" y="199.0" class="t" style="font-size:12px">OLT; no sabe cuánto debe el</text>
+<text x="726.0" y="214.0" class="t" style="font-size:12px">cliente</text>
+<rect x="906.0" y="165.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="914.0" y="184.0" class="t" style="font-size:12px">No sabe si el cliente pagó (se</text>
+<text x="914.0" y="199.0" class="t" style="font-size:12px">lo dice la orden); no</text>
+<text x="914.0" y="214.0" class="t" style="font-size:12px">configura la OLT</text>
+<rect x="12.0" y="230.0" width="134.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="249.0" class="t t-b k-warm">★ Dueño de</text>
+<rect x="154.0" y="230.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="162.0" y="249.0" class="t" style="font-size:12px">Órdenes de servicio y su</text>
+<text x="162.0" y="264.0" class="t" style="font-size:12px">estado</text>
+<rect x="342.0" y="230.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="350.0" y="249.0" class="t" style="font-size:12px">El estado de cada paso de la</text>
+<text x="350.0" y="264.0" class="t" style="font-size:12px">ejecución</text>
+<rect x="530.0" y="230.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="538.0" y="249.0" class="t" style="font-size:12px">Configuración aplicada en</text>
+<text x="538.0" y="264.0" class="t" style="font-size:12px">las OLT · estados y</text>
+<text x="538.0" y="279.0" class="t" style="font-size:12px">potencias leídos</text>
+<rect x="718.0" y="230.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="726.0" y="249.0" class="t" style="font-size:12px">Configuración y firmware</text>
+<text x="726.0" y="264.0" class="t" style="font-size:12px">de cada equipo de casa</text>
+<rect x="906.0" y="230.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="914.0" y="249.0" class="t" style="font-size:12px">Cuentas de acceso y su</text>
+<text x="914.0" y="264.0" class="t" style="font-size:12px">perfil · registros de sesión</text>
+<rect x="12.0" y="295.0" width="134.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="314.0" class="t t-b">Con quién habla</text>
+<rect x="154.0" y="295.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="162.0" y="314.0" class="t" style="font-size:12px">Pedido, orquestador, FSM,</text>
+<text x="162.0" y="329.0" class="t" style="font-size:12px">pagos, bus de eventos</text>
+<rect x="342.0" y="295.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="350.0" y="314.0" class="t" style="font-size:12px">Órdenes, inventario, IPAM,</text>
+<text x="350.0" y="329.0" class="t" style="font-size:12px">gestor de OLT, ACS,</text>
+<text x="350.0" y="344.0" class="t" style="font-size:12px">RADIUS, bus</text>
+<rect x="530.0" y="295.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="538.0" y="314.0" class="t" style="font-size:12px">Orquestador, OLT,</text>
+<text x="538.0" y="329.0" class="t" style="font-size:12px">inventario, NMS, tickets</text>
+<rect x="718.0" y="295.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="726.0" y="314.0" class="t" style="font-size:12px">Orquestador, ONT, tickets,</text>
+<text x="726.0" y="329.0" class="t" style="font-size:12px">APIs</text>
+<rect x="906.0" y="295.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="914.0" y="314.0" class="t" style="font-size:12px">Orquestador, BNG, IPAM,</text>
+<text x="914.0" y="329.0" class="t" style="font-size:12px">mediación, lago, tickets</text>
+<rect x="12.0" y="360.0" width="134.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="379.0" class="t t-b">Quién lo usa</text>
+<rect x="154.0" y="360.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="162.0" y="379.0" class="t" style="font-size:12px">Aprovisionamiento, back</text>
+<text x="162.0" y="394.0" class="t" style="font-size:12px">office técnico</text>
+<rect x="342.0" y="360.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="350.0" y="379.0" class="t" style="font-size:12px">Aprovisionamiento,</text>
+<text x="350.0" y="394.0" class="t" style="font-size:12px">desarrollo</text>
+<rect x="530.0" y="360.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="538.0" y="379.0" class="t" style="font-size:12px">Aprovisionamiento, NOC,</text>
+<text x="538.0" y="394.0" class="t" style="font-size:12px">soporte</text>
+<rect x="718.0" y="360.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="726.0" y="379.0" class="t" style="font-size:12px">Soporte, atención y clientes</text>
+<text x="726.0" y="394.0" class="t" style="font-size:12px">(Wi-Fi desde la app)</text>
+<rect x="906.0" y="360.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="914.0" y="379.0" class="t" style="font-size:12px">Ingeniería de red, soporte</text>
+<rect x="12.0" y="410.0" width="134.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="429.0" class="t t-b">Ejemplos del</text>
+<text x="22.0" y="444.0" class="t t-b">mercado</text>
+<rect x="154.0" y="410.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="162.0" y="429.0" class="t" style="font-size:12px">Módulos de órdenes de</text>
+<text x="162.0" y="444.0" class="t" style="font-size:12px">suites OSS; Camunda como</text>
+<text x="162.0" y="459.0" class="t" style="font-size:12px">motor de procesos</text>
+<rect x="342.0" y="410.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="350.0" y="429.0" class="t" style="font-size:12px">Camunda, Temporal, Cisco</text>
+<text x="350.0" y="444.0" class="t" style="font-size:12px">NSO, ONAP SO</text>
+<rect x="530.0" y="410.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="538.0" y="429.0" class="t" style="font-size:12px">SmartOLT, gestores de cada</text>
+<text x="538.0" y="444.0" class="t" style="font-size:12px">fabricante, VOLTHA</text>
+<rect x="718.0" y="410.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="726.0" y="429.0" class="t" style="font-size:12px">GenieACS, Axiros AXACT</text>
+<rect x="906.0" y="410.0" width="180.0" height="59.0" rx="6" class="caja"/>
+<text x="914.0" y="429.0" class="t" style="font-size:12px">FreeRADIUS, Radiator</text>
+<rect x="12.0" y="475.0" width="134.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="494.0" class="t t-b">A fondo en</text>
+<rect x="154.0" y="475.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="162.0" y="494.0" class="t" style="font-size:12px">OSS, cap. 6</text>
+<rect x="342.0" y="475.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="350.0" y="494.0" class="t" style="font-size:12px">OSS, cap. 7</text>
+<rect x="530.0" y="475.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="538.0" y="494.0" class="t" style="font-size:12px">Gestores de OLT</text>
+<rect x="718.0" y="475.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="726.0" y="494.0" class="t" style="font-size:12px">Gestión remota de equipos</text>
+<rect x="906.0" y="475.0" width="180.0" height="44.0" rx="6" class="caja"/>
+<text x="914.0" y="494.0" class="t" style="font-size:12px">RADIUS y AAA · BNG ·</text>
+<text x="914.0" y="509.0" class="t" style="font-size:12px">Automatizar el BNG</text>
+</svg></div><figcaption><b>Las cinco fichas, lado a lado.</b> Una columna por sistema y una fila por cada parte de la ficha. La fila «Qué no hace» cuenta la historia del capítulo: el gestor de órdenes no configura equipos, el orquestador no los toca, y los tres sistemas de activación no deciden el plan ni saben si el cliente pagó. En «★ Dueño de» cada uno tiene su dato: las órdenes, el estado de cada paso, la configuración de las OLT, la de los equipos de casa y las cuentas de acceso.</figcaption></figure></section>
+<section><h2>Ficha del gestor de órdenes</h2><div class="prose"><p>Cuando el CRM crea el pedido <code>PC-48213</code>, el sistema de pedidos publica un aviso: <code>pedido.creado</code>. El <b>gestor de órdenes</b> (<i>service order management</i>, gestión de órdenes de servicio) lo escucha y hace tres cosas.</p><p>Primero, <b>traduce</b>. El pedido habla el idioma del catálogo: «Hogar 500 + Voz». El gestor de órdenes lo convierte en el idioma de la operación: dos servicios técnicos, el acceso a Internet con el perfil <code>acceso-500-250</code> y la configuración de la casa con el perfil <code>hogar-500-voz</code>. Esa traducción vive en una tabla que une cada producto del catálogo comercial con los servicios técnicos que lo forman: un producto se arma con uno o varios.</p><p>Segundo, <b>crea la orden de servicio</b> y le da su propio número: <code>OS-77120</code>. Desde ese momento hay dos identificadores para la misma venta, y ninguno reemplaza al otro: el pedido es del negocio y la orden es de la operación.</p><p>Tercero, <b>reparte el trabajo y lleva la cuenta</b>. Una parte va al orquestador, que hace los pasos técnicos, y otra al <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo), que agenda la visita del técnico. Mientras tanto, el gestor de órdenes mantiene el estado de la orden y avisa al pedido de cada avance, para que el CRM y atención sepan en qué va.</p></div><figure class="fig fig-esquema" id="06-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" style="min-width:820px" aria-label="Del pedido a las tareas. Arriba, el pedido comercial PC-48213 (Hogar 500 + Voz, casa 214) avisa con el evento pedido creado y el gestor de órdenes crea la orden de servicio OS-77120, con dos servicios: acceso-500-250 e hogar-500-voz. Debajo, las tareas en cuatro fases, de izquierda a derecha. Preparar: confirmar el puerto 0/5/3 y la ONT 5 en el inventario y anotar la IP 100.64.12.142 en el IPAM. Visita: la instalación del jueves a las 9:00 en el FSM. Activar: primero autorizar la ONT en el gestor de OLT; después, a la vez, la cuenta en RADIUS y el perfil en el ACS. Verificar: la sesión abierta. Flechas de dependencia entre tareas.">
+<defs><marker id="f06c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06c-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06c-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06c-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06c-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06c-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06c-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06c-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06c-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="18.0" width="230.0" height="60.0" rx="8" class="d-sis" style="stroke-width:2"/>
+<text x="135.0" y="45.0" text-anchor="middle" class="t t-b">Pedido PC-48213</text>
+<text x="135.0" y="59.0" text-anchor="middle" class="t t-m t-s">Hogar 500 + Voz · casa 214</text>
+<line x1="252.0" y1="48.0" x2="338.0" y2="48.0" class="ln ln-d s-red" marker-end="url(#f06c-red)" style="stroke-width:1.8"/>
+<text x="295.0" y="40.0" text-anchor="middle" class="t t-s">pedido.creado</text>
+<rect x="340.0" y="18.0" width="270.0" height="60.0" rx="8" class="c-red" style="stroke-width:2.4"/>
+<text x="475.0" y="45.0" text-anchor="middle" class="t t-b">Orden de servicio OS-77120</text>
+<text x="475.0" y="59.0" text-anchor="middle" class="t t-m t-s">gestor de órdenes</text>
+<line x1="612.0" y1="40.0" x2="676.0" y2="30.0" class="ln s-red" marker-end="url(#f06c-red)"/>
+<line x1="612.0" y1="58.0" x2="676.0" y2="66.0" class="ln s-red" marker-end="url(#f06c-red)"/>
+<rect x="680.0" y="12.0" width="300.0" height="32.0" rx="8" class="caja"/>
+<text x="830.0" y="31.5" text-anchor="middle" class="t t-b t-s">acceso-500-250 · Internet 500/250</text>
+<rect x="680.0" y="52.0" width="300.0" height="32.0" rx="8" class="caja"/>
+<text x="830.0" y="71.5" text-anchor="middle" class="t t-b t-s">hogar-500-voz · Wi-Fi y voz de la casa</text>
+<rect x="20.0" y="110.0" width="230.0" height="330.0" rx="10" class="caja"/>
+<text x="32.0" y="132.0" class="t t-b k-red">1 · Preparar</text>
+<rect x="262.0" y="110.0" width="200.0" height="330.0" rx="10" class="caja"/>
+<text x="274.0" y="132.0" class="t t-b k-red">2 · Visita</text>
+<rect x="474.0" y="110.0" width="330.0" height="330.0" rx="10" class="caja"/>
+<text x="486.0" y="132.0" class="t t-b k-red">3 · Activar</text>
+<rect x="816.0" y="110.0" width="164.0" height="330.0" rx="10" class="caja"/>
+<text x="828.0" y="132.0" class="t t-b k-red">4 · Verificar</text>
+<rect x="40.0" y="160.0" width="190.0" height="62.0" rx="8" class="c-red" style="stroke-width:1.8"/>
+<text x="135.0" y="188.0" text-anchor="middle" class="t t-b">Confirmar 0/5/3, ONT 5</text>
+<text x="135.0" y="202.0" text-anchor="middle" class="t t-m t-s">inventario</text>
+<rect x="40.0" y="270.0" width="190.0" height="62.0" rx="8" class="c-red" style="stroke-width:1.8"/>
+<text x="135.0" y="298.0" text-anchor="middle" class="t t-b">IP 100.64.12.142</text>
+<text x="135.0" y="312.0" text-anchor="middle" class="t t-m t-s">IPAM</text>
+<rect x="282.0" y="215.0" width="160.0" height="62.0" rx="8" class="caja" style="stroke-width:1.8"/>
+<text x="362.0" y="243.0" text-anchor="middle" class="t t-b">Instalar: jueves 9:00</text>
+<text x="362.0" y="257.0" text-anchor="middle" class="t t-m t-s">FSM (lo pide órdenes)</text>
+<rect x="488.0" y="215.0" width="140.0" height="62.0" rx="8" class="c-red" style="stroke-width:1.8"/>
+<text x="558.0" y="243.0" text-anchor="middle" class="t t-b">Autorizar la ONT</text>
+<text x="558.0" y="257.0" text-anchor="middle" class="t t-m t-s">gestor de OLT</text>
+<rect x="652.0" y="160.0" width="140.0" height="62.0" rx="8" class="c-red" style="stroke-width:1.8"/>
+<text x="722.0" y="188.0" text-anchor="middle" class="t t-b">Cuenta PLAN-500</text>
+<text x="722.0" y="202.0" text-anchor="middle" class="t t-m t-s">RADIUS</text>
+<rect x="652.0" y="270.0" width="140.0" height="62.0" rx="8" class="c-red" style="stroke-width:1.8"/>
+<text x="722.0" y="298.0" text-anchor="middle" class="t t-b">Perfil de la casa</text>
+<text x="722.0" y="312.0" text-anchor="middle" class="t t-m t-s">ACS</text>
+<rect x="830.0" y="215.0" width="136.0" height="62.0" rx="8" class="c-red" style="stroke-width:1.8"/>
+<text x="898.0" y="243.0" text-anchor="middle" class="t t-b">Sesión abierta</text>
+<text x="898.0" y="257.0" text-anchor="middle" class="t t-m t-s">verificación</text>
+<line x1="232.0" y1="191.0" x2="279.0" y2="246.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<line x1="232.0" y1="301.0" x2="279.0" y2="246.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<line x1="444.0" y1="246.0" x2="485.0" y2="246.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<line x1="630.0" y1="246.0" x2="649.0" y2="191.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<line x1="630.0" y1="246.0" x2="649.0" y2="301.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<line x1="794.0" y1="191.0" x2="827.0" y2="246.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<line x1="794.0" y1="301.0" x2="827.0" y2="246.0" class="ln s-red" marker-end="url(#f06c-red)" style="stroke-width:1.6"/>
+<text x="722.0" y="252.0" text-anchor="middle" class="t t-s t-m">a la vez</text>
+<text x="500.0" y="470.0" text-anchor="middle" class="t t-m">La visita la pide el gestor de órdenes al FSM; todo lo que toca sistemas de la red lo ejecuta el orquestador.</text>
+</svg></div><figcaption><b>Del pedido a las tareas.</b> Arriba, el pedido <code>PC-48213</code> avisa con el evento <code>pedido.creado</code> y el gestor de órdenes crea la <code>OS-77120</code> con sus dos servicios. Abajo, las tareas en cuatro fases, de izquierda a derecha, con flechas de dependencia: no se puede autorizar la ONT antes de la visita, porque la serie de la ONT la carga el técnico; RADIUS y el ACS van a la vez, después de la OLT; y la verificación espera a los dos. La única tarea en blanco, la visita, la pide el gestor de órdenes al FSM; todas las azules las ejecuta el orquestador.</figcaption></figure><div class="prose"><p>Para que todos los sistemas usen las mismas palabras, la orden tiene una lista cerrada de <b>estados</b> (<i>states</i>): recibida, en curso, pendiente, retenida, completada, fallida. El TM Forum la fija en su Open API <b>TMF641</b> (<i>Service Ordering</i>, pedido de servicios), el contrato público que muchos operadores y proveedores usan para que un sistema le pida servicios a otro. El curso <a href="https://aaramirez.github.io/oss/06-orden-de-servicio.html" target="_blank" rel="noopener">OSS, cap. 6 «La orden de servicio»</a> explica cada estado y los hitos que ve el cliente. Puedes leer ese contrato tú mismo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee el contrato de una orden de servicio</h3></div><p>Vas a descargar la especificación pública de la TMF641, versión 4.1.0, desde el repositorio del TM Forum en GitHub, y a mostrar sus rutas y sus listas de estados con un programa corto de Python que solo usa la biblioteca estándar. Guarda el programa como <code>contrato.py</code> (también está en la carpeta <code>cap06</code> del <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>).</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import json, sys, urllib.request</span>
+<span class="ln"></span>
+<span class="ln">with urllib.request.urlopen(sys.argv[1], timeout=30) as r:</span>
+<span class="ln">    spec = json.loads(r.read())</span>
+<span class="ln">info = spec.get("info", {})</span>
+<span class="ln">print(f"{info.get('title')} · versión {info.get('version')} · base {spec.get('basePath', '')}")</span>
+<span class="ln">print("\nRutas:")</span>
+<span class="ln">for ruta, metodos in spec.get("paths", {}).items():</span>
+<span class="ln">    print(f"  {', '.join(m.upper() for m in metodos if m != 'parameters'):&lt;28} {ruta}")</span>
+<span class="ln">print("\nListas cerradas de valores (enum):")</span>
+<span class="ln">for nombre, d in spec.get("definitions", {}).items():</span>
+<span class="ln">    if "enum" in d:</span>
+<span class="ln">        print(f"  {nombre}: {', '.join(d['enum'])}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python contrato.py https://raw.githubusercontent.com/tmforum-apis/TMF641_ServiceOrder/main/TMF641-ServiceOrdering-v4.1.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 contrato.py https://raw.githubusercontent.com/tmforum-apis/TMF641_ServiceOrder/main/TMF641-ServiceOrdering-v4.1.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Busca en la lista de rutas <code>/serviceOrder</code>: es la puerta por donde el sistema de pedidos crea la orden (<code>POST</code>) y la consulta (<code>GET</code>).</span></li><li><span>Busca las rutas que empiezan con <code>/listener/</code>: son los avisos que el gestor de órdenes publica para quien quiera escucharlos.</span></li><li><span>En las listas de valores, busca <code>ServiceOrderStateType</code> y <code>ServiceStateType</code>.</span></li></ol><p><b>Qué observar:</b> la orden tiene once estados posibles (<code>acknowledged</code>, <code>inProgress</code>, <code>held</code>, <code>completed</code>, <code>failed</code> y los demás), y esa lista es la misma para cualquier operador que use el contrato: por eso atención, el CRM y el tablero de la gerencia pueden mostrar el estado sin inventar palabras. Entre los avisos aparecen <code>serviceOrderStateChangeEvent</code> (cambió el estado), <code>serviceOrderMilestoneEvent</code> (un hito, como «instalación agendada») y <code>serviceOrderJeopardyEvent</code> (la orden está en riesgo de atrasarse). Fíjate también en <code>ServiceStateType</code>: los estados del servicio, no de la orden, empiezan en <code>feasibilityChecked</code> y <code>reserved</code>, los dos pasos del capítulo 5. Si el archivo cambia de nombre, búscalo en el repositorio <code>tmforum-apis/TMF641_ServiceOrder</code>.</p></div><div class="prose"><ul><li><b>Qué hace:</b> descompone el pedido en órdenes de servicio, manda la visita al FSM y la configuración al orquestador, y avisa al pedido cuando termina.</li><li><b>Qué no hace:</b> no configura equipos y no conoce precios.</li><li><b>★ Dueño de:</b> las órdenes de servicio y su estado.</li><li><b>Con quién habla:</b> el pedido, el orquestador, el FSM, pagos (las órdenes de corte y reconexión del capítulo 15 nacen ahí) y el bus de eventos.</li><li><b>Quién lo usa:</b> aprovisionamiento y el back office técnico, que atiende las órdenes que se traban.</li><li><b>Ejemplos del mercado:</b> los módulos de órdenes de las suites OSS, y motores de procesos genéricos como Camunda, sobre los que algunos operadores lo construyen.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/06-orden-de-servicio.html" target="_blank" rel="noopener">OSS, cap. 6 «La orden de servicio: del pedido comercial a las tareas técnicas»</a>.</li></ul></div></section>
+<section><h2>Ficha del orquestador</h2><div class="prose"><p>El <b>orquestador</b> (<i>orchestrator</i>) recibe del gestor de órdenes la parte técnica de la <code>OS-77120</code> y la ejecuta. Tiene la «partitura» del alta, que en Fibra Ejemplo es siempre la misma y viene del curso OSS: <b>primero la OLT; después, a la vez, RADIUS y el ACS; al final, la verificación.</b> Antes de eso prepara los recursos: confirma en el inventario la reserva del puerto <code>0/5/3</code> con la ONT 5 y le pide al <b>IPAM</b> (el sistema de las direcciones IP del capítulo 5) que anote <code>100.64.12.142</code> para la línea.</p><p>Lo que distingue a un orquestador de un programa que llama a tres sistemas en fila es lo que hace cuando algo sale mal:</p><ul><li><b>Espera.</b> La visita del técnico puede llegar dos días después. El orquestador guarda el estado de cada paso y retoma cuando llega el aviso del FSM con la serie <code>EJMP0002D214</code>.</li><li><b>Reintenta.</b> Si el gestor de OLT no responde, prueba de nuevo unas cuantas veces, con pausas cada vez más largas, antes de declarar el paso fallido.</li><li><b>Deshace.</b> Si un paso falla de forma definitiva, ejecuta la <b>compensación</b> (<i>compensation</i>) de cada paso ya hecho, en orden inverso: borra la cuenta de RADIUS, desautoriza la ONT, devuelve la IP al pool y libera el puerto.</li><li><b>Avisa.</b> Cada paso terminado, retenido o fallido queda registrado, y el gestor de órdenes se entera.</li></ul></div><figure class="fig fig-flujo" id="06-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 578" role="img" style="min-width:920px" aria-label="Diagrama de secuencia de la activación del alta de Carmen (OS-77120). Participantes: gestor de órdenes, FSM, orquestador, inventario, IPAM, gestor de OLT, OLT-NORTE-1, RADIUS, BNG, ACS y ONT; el tiempo corre hacia abajo. Órdenes pasa la parte técnica al orquestador; el orquestador confirma el puerto en el inventario y anota la IP en el IPAM; órdenes pide la visita al FSM y el FSM avisa con un evento que terminó, con la serie EJMP0002D214. Entonces el orquestador pide autorizar la ONT al gestor de OLT, que configura la OLT; después crea la cuenta en RADIUS y pide el perfil al ACS, que configura la ONT; la ONT se conecta y el BNG le pregunta a RADIUS, que responde PLAN-500. Al final el orquestador avisa que la orden quedó verificada. A la derecha, las fases.">
+<defs><marker id="f06d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06d-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06d-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06d-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06d-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06d-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06d-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06d-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="24.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="69.0" y="37.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<rect x="122.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="167.0" y="37.5" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="220.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="265.0" y="37.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="318.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="363.0" y="37.5" text-anchor="middle" class="t t-b">Inventario</text>
+<rect x="416.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="461.0" y="37.5" text-anchor="middle" class="t t-b">IPAM</text>
+<rect x="514.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="559.0" y="37.5" text-anchor="middle" class="t t-b">Gestor OLT</text>
+<rect x="612.0" y="14.0" width="90.0" height="40.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="657.0" y="37.5" text-anchor="middle" class="t t-b">OLT</text>
+<rect x="710.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="755.0" y="37.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="808.0" y="14.0" width="90.0" height="40.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="853.0" y="37.5" text-anchor="middle" class="t t-b">BNG</text>
+<rect x="906.0" y="14.0" width="90.0" height="40.0" rx="8" class="c-red"/>
+<text x="951.0" y="37.5" text-anchor="middle" class="t t-b">ACS</text>
+<rect x="1004.0" y="14.0" width="90.0" height="40.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="1049.0" y="37.5" text-anchor="middle" class="t t-b">ONT</text>
+<line x1="69.0" y1="54.0" x2="69.0" y2="564.0" class="vida"/>
+<line x1="167.0" y1="54.0" x2="167.0" y2="564.0" class="vida"/>
+<line x1="265.0" y1="54.0" x2="265.0" y2="564.0" class="vida"/>
+<line x1="363.0" y1="54.0" x2="363.0" y2="564.0" class="vida"/>
+<line x1="461.0" y1="54.0" x2="461.0" y2="564.0" class="vida"/>
+<line x1="559.0" y1="54.0" x2="559.0" y2="564.0" class="vida"/>
+<line x1="657.0" y1="54.0" x2="657.0" y2="564.0" class="vida"/>
+<line x1="755.0" y1="54.0" x2="755.0" y2="564.0" class="vida"/>
+<line x1="853.0" y1="54.0" x2="853.0" y2="564.0" class="vida"/>
+<line x1="951.0" y1="54.0" x2="951.0" y2="564.0" class="vida"/>
+<line x1="1049.0" y1="54.0" x2="1049.0" y2="564.0" class="vida"/>
+<line x1="72.0" y1="88.0" x2="262.0" y2="88.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="33.8" y="68.0" width="266.5" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="167.0" y="80.0" text-anchor="middle" class="t t-s">① OS-77120: acceso-500-250 y hogar-500-voz</text>
+<line x1="268.0" y1="128.0" x2="360.0" y2="128.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="240.0" y="108.0" width="148.0" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="314.0" y="120.0" text-anchor="middle" class="t t-s">② confirmar 0/5/3, ONT 5</text>
+<line x1="268.0" y1="168.0" x2="458.0" y2="168.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="263.3" y="148.0" width="199.4" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="363.0" y="160.0" text-anchor="middle" class="t t-s">③ IP para 0/5/3:5 → 100.64.12.142</text>
+<line x1="72.0" y1="208.0" x2="164.0" y2="208.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="54.6" y="188.0" width="126.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="118.0" y="200.0" text-anchor="middle" class="t t-s">④ instalar: jueves 9:00</text>
+<line x1="164.0" y1="248.0" x2="72.0" y2="248.0" class="ln ln-d s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="20.2" y="228.0" width="195.7" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="118.0" y="240.0" text-anchor="middle" class="t t-s">⑤ visita terminada: EJMP0002D214</text>
+<line x1="268.0" y1="288.0" x2="556.0" y2="288.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="300.6" y="268.0" width="222.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="412.0" y="280.0" text-anchor="middle" class="t t-s">⑥ autorizar EJMP0002D214 en 0/5/3/5</text>
+<line x1="562.0" y1="328.0" x2="654.0" y2="328.0" class="ln" marker-end="url(#f06d-a)" style="stroke-width:1.8"/>
+<rect x="532.4" y="308.0" width="151.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="608.0" y="320.0" text-anchor="middle" class="t t-s">⑦ alta de la ONT 5 en 0/5/3</text>
+<line x1="268.0" y1="368.0" x2="752.0" y2="368.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="429.6" y="348.0" width="160.9" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="510.0" y="360.0" text-anchor="middle" class="t t-s">⑧ cuenta 0/5/3:5, PLAN-500</text>
+<line x1="268.0" y1="408.0" x2="948.0" y2="408.0" class="ln s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="540.4" y="388.0" width="135.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="608.0" y="400.0" text-anchor="middle" class="t t-s">⑨ perfil hogar-500-voz</text>
+<line x1="954.0" y1="448.0" x2="1046.0" y2="448.0" class="ln" marker-end="url(#f06d-a)" style="stroke-width:1.8"/>
+<rect x="920.3" y="428.0" width="159.5" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="1000.0" y="440.0" text-anchor="middle" class="t t-s">⑩ Wi-Fi y voz (02) 555-0148</text>
+<line x1="850.0" y1="488.0" x2="758.0" y2="488.0" class="ln" marker-end="url(#f06d-a)" style="stroke-width:1.8"/>
+<rect x="708.7" y="468.0" width="190.6" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="804.0" y="480.0" text-anchor="middle" class="t t-s">⑪ Access-Request → PLAN-500, IP</text>
+<line x1="262.0" y1="528.0" x2="72.0" y2="528.0" class="ln ln-d s-red" marker-end="url(#f06d-red)" style="stroke-width:1.8"/>
+<rect x="101.2" y="508.0" width="131.6" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="167.0" y="520.0" text-anchor="middle" class="t t-s">⑫ OS-77120 verificada</text>
+<rect x="1114.0" y="74.0" width="8.0" height="104.0" rx="4" class="c-red"/>
+<text x="1130.0" y="124.0" class="t t-b">Preparar</text>
+<text x="1130.0" y="141.0" class="t t-m t-s">3 mensajes</text>
+<rect x="1114.0" y="194.0" width="8.0" height="64.0" rx="4" class="c-red"/>
+<text x="1130.0" y="224.0" class="t t-b">Visita</text>
+<text x="1130.0" y="241.0" class="t t-m t-s">días después</text>
+<rect x="1114.0" y="274.0" width="8.0" height="64.0" rx="4" class="c-red"/>
+<text x="1130.0" y="304.0" class="t t-b">Primero la OLT</text>
+<text x="1130.0" y="321.0" class="t t-m t-s">2 mensajes</text>
+<rect x="1114.0" y="354.0" width="8.0" height="104.0" rx="4" class="c-red"/>
+<text x="1130.0" y="404.0" class="t t-b">RADIUS y ACS</text>
+<text x="1130.0" y="421.0" class="t t-m t-s">a la vez</text>
+<rect x="1114.0" y="474.0" width="8.0" height="64.0" rx="4" class="c-red"/>
+<text x="1130.0" y="504.0" class="t t-b">Verificar</text>
+<text x="1130.0" y="521.0" class="t t-m t-s">2 mensajes</text>
+</svg></div><figcaption><b>La activación del alta de Carmen, mensaje por mensaje.</b> Once participantes arriba y el tiempo hacia abajo. En la fase «Preparar» (① a ③), el gestor de órdenes pasa la parte técnica al orquestador, que confirma el puerto y anota la IP. En «Visita» (④ y ⑤), el FSM agenda la instalación y avisa con un evento que terminó, días después. Entonces empieza la activación: ⑥ y ⑦, primero la OLT; ⑧ a ⑩, RADIUS y el ACS a la vez, y el ACS configura la ONT con el Wi-Fi y la línea <code>(02) 555-0148</code>. En ⑪, la ONT se conecta y el BNG le pregunta a RADIUS, que responde con <code>PLAN-500</code> y la IP. En ⑫, el orquestador avisa que la orden quedó verificada. Las flechas grises son las que bajan a los equipos.</figcaption></figure><div class="prose"><p>Las mismas ideas se ven mejor en movimiento. El laboratorio anima el alta completa sobre el mapa.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 5</h3></div><p class="hint">Avanza el alta de Carmen paso a paso, desde el pedido, y mira encenderse el gestor de órdenes, el orquestador y cada sistema de activación, con el dato que recibe cada uno. Cambia lo que se escribe sobre la flecha: el dato, la Open API del TM Forum que implementa ese paso o lo que pasa en palabras. La lectura cuenta cuántos de los cinco sistemas del capítulo ya trabajaron.</p><style>
+[id="06-lab-1"] .a6a-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Qué parte del alta
+    <select id="a6a-desde">
+      <option value="7">Desde el pedido: orden y activación (pasos 8 a 23)</option>
+      <option value="0">Toda el alta, del primer mensaje al cobro</option>
+    </select></label>
+  <label>Sobre cada flecha
+    <select id="a6a-et">
+      <option value="dato">El dato que cruza</option>
+      <option value="tmf">La Open API del TM Forum, si la tiene</option>
+      <option value="mensaje">Lo que pasa, en palabras</option>
+    </select></label>
+</div>
+<div class="a6a-mapa"></div>
+<div class="readout texto" id="a6a-out" aria-live="polite"></div>
+<script src="mapa/mapa.js"></script></div><div class="prose"><ul><li><b>Qué hace:</b> ejecuta los pasos de cada orden en el orden correcto, reintenta y compensa, y es el único al que le habla el negocio para tocar la red.</li><li><b>Qué no hace:</b> no toca los equipos (llama a los sistemas de activación) y no decide qué se vende.</li><li><b>★ Dueño de:</b> el estado de cada paso de la ejecución.</li><li><b>Con quién habla:</b> el gestor de órdenes, el inventario, el IPAM, el gestor de OLT, el ACS, RADIUS y el bus de eventos.</li><li><b>Quién lo usa:</b> aprovisionamiento, que mira por qué una orden se detuvo, y desarrollo, que escribe las partituras.</li><li><b>Ejemplos del mercado:</b> motores de flujos genéricos como Camunda y Temporal, y orquestadores de red como Cisco NSO y el de ONAP.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/07-orquestacion.html" target="_blank" rel="noopener">OSS, cap. 7 «Orquestación: el director que coordina los sistemas»</a>. El diseño de las compensaciones y de las órdenes atascadas está en el capítulo 10 de este curso, <a href="10-orquestacion-y-sagas.html">Orquestación y sagas</a>.</li></ul></div></section>
+<section><h2>Ficha del gestor de OLT</h2><div class="prose"><p>La <b>OLT</b> (<i>Optical Line Terminal</i>, terminal de línea óptica) es el equipo de la central que ilumina la fibra hacia las casas; la de Las Acacias es la <code>OLT-NORTE-1</code>, con 8 puertos <b>GPON</b> (<i>Gigabit-capable Passive Optical Network</i>, red óptica pasiva con capacidad de gigabits) en su tarjeta 5. Una OLT no es un sistema: es un equipo que obedece. El que le da las órdenes es el <b>gestor de OLT</b> (<i>OLT manager</i>), el software que sabe hablar con las OLT de cada marca.</p><p>En el alta, el orquestador le pide una sola cosa: «autoriza la ONT <code>EJMP0002D214</code> en la posición <code>0/5/3/5</code> con el perfil <code>acceso-500-250</code>». El gestor de OLT la traduce a lo que entiende la OLT, se conecta y la configura. Autorizar significa que la OLT acepte esa ONT por su número de serie y le asigne su lugar en el puerto, sus <b>VLAN</b> (<i>Virtual LAN</i>, red local virtual: los carriles separados de cada servicio) y su perfil de velocidad en la fibra compartida.</p><p>El gestor de OLT también <b>lee</b>: el estado de cada ONT, su potencia óptica (Carmen llega con −21,4 dBm, dentro del rango de −8 a −27 dBm de una ONT clase B+) y las alarmas. Esas lecturas son las que usa atención cuando Carmen llama sin servicio, como se verá en el capítulo 7.</p><ul><li><b>Qué hace:</b> autoriza y da de baja ONT, aplica perfiles y VLAN, y lee estados, potencias y alarmas de las ONT.</li><li><b>Qué no hace:</b> no decide qué plan tiene el cliente (se lo dice la orden) y no configura el Wi-Fi de la casa, que es del ACS.</li><li><b>★ Dueño de:</b> la configuración aplicada en las OLT y los estados y potencias leídos de las ONT.</li><li><b>Con quién habla:</b> el orquestador, las OLT, el inventario (al que le cuenta qué ONT existen de verdad), el NMS y el sistema de tickets.</li><li><b>Quién lo usa:</b> aprovisionamiento, el NOC y soporte.</li><li><b>Ejemplos del mercado:</b> SmartOLT, los gestores que vende cada fabricante con sus OLT y el proyecto abierto VOLTHA.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/gestores-de-olt/temario.html" target="_blank" rel="noopener">Gestores de OLT</a>, que construye uno de punta a punta; su capítulo 13, <a href="https://aaramirez.github.io/gestores-de-olt/13-acs-radius-y-bng.html" target="_blank" rel="noopener">ACS, RADIUS y BNG</a>, cuenta esta misma alta desde adentro del gestor.</li></ul></div></section>
+<section><h2>Ficha del ACS</h2><div class="prose"><p>La ONT de Carmen es, además, un router con Wi-Fi y un puerto de teléfono. Alguien tiene que ponerle el nombre y la clave del Wi-Fi, configurar la línea <code>(02) 555-0148</code> y, con los años, actualizarle el <b>firmware</b> (el programa interno del equipo). Ese es el <b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración), el sistema de la gestión remota de equipos.</p><p>El ACS habla con el equipo de la casa por <b>TR-069</b> (<i>Technical Report 069</i>, informe técnico 069), la norma del Broadband Forum para gestionar equipos de cliente, o por su sucesora, <b>TR-369</b> (también llamada USP, <i>User Services Platform</i>, plataforma de servicios al usuario). Tiene una particularidad que importa para el orquestador: en TR-069 <b>el equipo llama primero</b>. El orquestador no puede «empujar» la configuración a una ONT que todavía no existe para el ACS; lo que hace es dejarle al ACS una ficha («cuando se presente el equipo <code>EJMP0002D214</code>, cárgale el perfil <code>hogar-500-voz</code>»), y el ACS la aplica cuando la ONT se conecta por primera vez. Por eso el ACS va después de la OLT: sin la ONT autorizada, el equipo no tiene cómo llamar.</p><ul><li><b>Qué hace:</b> configura el Wi-Fi y la voz, actualiza el firmware, y hace diagnósticos y reinicios a distancia.</li><li><b>Qué no hace:</b> no autoriza la ONT en la OLT y no sabe cuánto debe el cliente.</li><li><b>★ Dueño de:</b> la configuración y el firmware de cada equipo de casa.</li><li><b>Con quién habla:</b> el orquestador, la ONT, el sistema de tickets (para los diagnósticos) y la pasarela de APIs, por donde la app del cliente cambia la clave del Wi-Fi.</li><li><b>Quién lo usa:</b> soporte, atención y los propios clientes desde la app.</li><li><b>Ejemplos del mercado:</b> GenieACS y Axiros AXACT.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/gestion-remota-de-equipos/temario.html" target="_blank" rel="noopener">Gestión remota de equipos</a>; su capítulo 2, <a href="https://aaramirez.github.io/gestion-remota-de-equipos/02-quien-configura-que.html" target="_blank" rel="noopener">Quién configura qué</a>, traza la misma frontera entre la OLT y el ACS.</li></ul></div></section>
+<section><h2>Ficha de RADIUS, AAA y el BNG</h2><div class="prose"><p>La última pieza decide si la casa navega y a qué velocidad. Cuando la ONT de Carmen se conecta, su tráfico llega al <b>BNG</b> (<i>Broadband Network Gateway</i>, puerta de enlace de banda ancha), el equipo que abre la sesión de cada casa hacia Internet. En la central Norte son dos, <code>BNG-NORTE-1</code> (principal) y <code>BNG-NORTE-2</code> (respaldo). El BNG no sabe nada de Carmen: le pregunta a <b>RADIUS</b> (<i>Remote Authentication Dial-In User Service</i>, servicio de autenticación remota), el servidor de <b>AAA</b> (<i>Authentication, Authorization and Accounting</i>: autenticar, autorizar y contar).</p><p>La conversación es corta. El BNG manda un <code>Access-Request</code> con la identidad de la línea, que en Fibra Ejemplo es el circuito <code>OLT-NORTE-1 xpon 0/5/3:5</code>. RADIUS busca la cuenta, comprueba que esté habilitada y responde con un <code>Access-Accept</code> que lleva la política <code>PLAN-500</code> y la dirección <code>100.64.12.142</code>. Desde ahí, el BNG le reporta a RADIUS cuánto se usa la sesión: esa es la parte de contar. Fibra Ejemplo tiene dos servidores, <code>radius-1</code> y <code>radius-2</code>.</p><p>En el alta, el orquestador solo le pide a RADIUS una cosa: <b>crear la cuenta de la línea</b> con su plan. RADIUS también es la puerta para cambiar una sesión abierta sin cortarla: con un <b>CoA</b> (<i>Change of Authorization</i>, cambio de autorización, <a href="https://www.rfc-editor.org/rfc/rfc5176" target="_blank" rel="noopener">RFC 5176</a>) le dice al BNG «esta sesión ahora es <code>PLAN-500</code>» o «esta sesión queda suspendida». En el curso <a href="https://aaramirez.github.io/automatizacion-del-bng/temario.html" target="_blank" rel="noopener">Automatizar el BNG</a>, el programa que manda esos CoA se llama <b>servicio de órdenes</b>, lo lleva Ramiro y vive junto al servidor RADIUS: es la puerta de entrada del sistema RADIUS para las órdenes que llegan del orquestador, y el único que manda CoA. No hay que confundirlo con el gestor de órdenes de este capítulo, que está más arriba en el mapa y no le habla nunca al BNG.</p><ul><li><b>Qué hace:</b> autentica la línea, le entrega al BNG el plan y la IP, registra cada sesión y, con su servicio de órdenes, manda el CoA que cambia o corta el plan.</li><li><b>Qué no hace:</b> no sabe si el cliente pagó (se lo dice la orden) y no configura la OLT.</li><li><b>★ Dueño de:</b> las cuentas de acceso con su perfil y los registros de sesión (<i>accounting</i>).</li><li><b>Con quién habla:</b> el orquestador, el BNG, el IPAM, la mediación (que cuenta el uso), el lago de datos y el sistema de tickets.</li><li><b>Quién lo usa:</b> ingeniería de red y soporte.</li><li><b>Ejemplos del mercado:</b> FreeRADIUS y Radiator.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/radius-y-aaa/temario.html" target="_blank" rel="noopener">RADIUS y AAA</a> para el protocolo, <a href="https://aaramirez.github.io/bng/06-cambiar-en-caliente.html" target="_blank" rel="noopener">BNG, cap. 6 «Cambiar en caliente»</a> para el CoA y <a href="https://aaramirez.github.io/automatizacion-del-bng/08-el-servicio-de-ordenes.html" target="_blank" rel="noopener">Automatizar el BNG, cap. 8 «El servicio de órdenes»</a> para el programa que los manda.</li></ul></div></section>
+<section><h2>Quién toca qué</h2><div class="prose"><p>Con los cinco sistemas presentados, la regla del capítulo se puede decir en una línea: <b>el negocio solo le habla al orquestador</b> (a través del gestor de órdenes), y <b>solo los sistemas de activación les hablan a los equipos</b>. Parece burocracia. Es lo contrario: es lo que permite que el mapa crezca.</p><p>Mira primero qué pasa sin la regla. Si el CRM, el pedido y la facturación le hablaran cada uno directo al gestor de OLT, al ACS, a RADIUS, al inventario y al IPAM, cada par de sistemas necesitaría su propia integración: su contrato, su código, sus pruebas y alguien que la mantenga. Con ocho sistemas son 28 conexiones; con doce, 66. Y cada sistema de negocio tendría que conocer la partitura del alta: qué va primero, qué se deshace si falla.</p></div><figure class="fig fig-comparacion" id="06-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" role="img" style="min-width:760px" aria-label="Antes y después. A la izquierda, todo con todo: ocho sistemas (CRM, pedido, facturación, inventario, IPAM, gestor de OLT, ACS y RADIUS) en círculo, unidos cada uno con cada uno por 28 líneas; cada línea es una integración que hay que construir y mantener. A la derecha, los mismos ocho sistemas alrededor del orquestador: el pedido le habla al gestor de órdenes y este al orquestador, y el orquestador es el único que les habla a los sistemas de activación. Quedan 8 conexiones.">
+<defs><marker id="f06e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06e-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06e-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06e-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06e-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06e-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06e-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06e-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06e-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<line x1="240.0" y1="85.0" x2="346.1" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="85.0" x2="390.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="85.0" x2="346.1" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="85.0" x2="240.0" y2="385.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="85.0" x2="133.9" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="85.0" x2="90.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="85.0" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="128.9" x2="390.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="128.9" x2="346.1" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="128.9" x2="240.0" y2="385.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="128.9" x2="133.9" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="128.9" x2="90.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="128.9" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="390.0" y1="235.0" x2="346.1" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="390.0" y1="235.0" x2="240.0" y2="385.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="390.0" y1="235.0" x2="133.9" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="390.0" y1="235.0" x2="90.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="390.0" y1="235.0" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="341.1" x2="240.0" y2="385.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="341.1" x2="133.9" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="341.1" x2="90.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="346.1" y1="341.1" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="385.0" x2="133.9" y2="341.1" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="385.0" x2="90.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="240.0" y1="385.0" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="133.9" y1="341.1" x2="90.0" y2="235.0" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="133.9" y1="341.1" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<line x1="90.0" y1="235.0" x2="133.9" y2="128.9" class="ln s-warm" style="stroke-width:1;opacity:.6"/>
+<rect x="192.0" y="67.0" width="96.0" height="36.0" rx="8" class="d-sis"/>
+<text x="240.0" y="88.5" text-anchor="middle" class="t t-b t-s">CRM</text>
+<rect x="298.1" y="110.9" width="96.0" height="36.0" rx="8" class="d-sis"/>
+<text x="346.1" y="132.4" text-anchor="middle" class="t t-b t-s">Pedido</text>
+<rect x="342.0" y="217.0" width="96.0" height="36.0" rx="8" class="d-sis"/>
+<text x="390.0" y="238.5" text-anchor="middle" class="t t-b t-s">Facturación</text>
+<rect x="298.1" y="323.1" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="346.1" y="344.6" text-anchor="middle" class="t t-b t-s">Inventario</text>
+<rect x="192.0" y="367.0" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="240.0" y="388.5" text-anchor="middle" class="t t-b t-s">IPAM</text>
+<rect x="85.9" y="323.1" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="133.9" y="344.6" text-anchor="middle" class="t t-b t-s">Gestor OLT</text>
+<rect x="42.0" y="217.0" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="90.0" y="238.5" text-anchor="middle" class="t t-b t-s">ACS</text>
+<rect x="85.9" y="110.9" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="133.9" y="132.4" text-anchor="middle" class="t t-b t-s">RADIUS</text>
+<text x="240.0" y="430.0" text-anchor="middle" class="t t-b k-warm">Todo con todo: 8 sistemas, 28 conexiones</text>
+<rect x="670.0" y="213.0" width="120.0" height="44.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="730.0" y="238.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="761.8" y1="207.4" x2="812.7" y2="150.1" class="ln s-red" style="stroke-width:1.6"/>
+<line x1="761.8" y1="262.6" x2="812.7" y2="319.9" class="ln s-red" style="stroke-width:1.6"/>
+<line x1="730.0" y1="274.0" x2="730.0" y2="355.0" class="ln s-red" style="stroke-width:1.6"/>
+<line x1="698.2" y1="262.6" x2="647.3" y2="319.9" class="ln s-red" style="stroke-width:1.6"/>
+<line x1="685.0" y1="235.0" x2="613.0" y2="235.0" class="ln s-red" style="stroke-width:1.6"/>
+<line x1="698.2" y1="207.4" x2="647.3" y2="150.1" class="ln s-red" style="stroke-width:1.6"/>
+<rect x="682.0" y="67.0" width="96.0" height="36.0" rx="8" class="d-sis"/>
+<text x="730.0" y="88.5" text-anchor="middle" class="t t-b t-s">CRM</text>
+<rect x="788.1" y="110.9" width="96.0" height="36.0" rx="8" class="d-sis"/>
+<text x="836.1" y="124.9" text-anchor="middle" class="t t-b t-s">Pedido →</text>
+<text x="836.1" y="139.9" text-anchor="middle" class="t t-b t-s">órdenes</text>
+<rect x="832.0" y="217.0" width="96.0" height="36.0" rx="8" class="d-sis"/>
+<text x="880.0" y="238.5" text-anchor="middle" class="t t-b t-s">Facturación</text>
+<rect x="788.1" y="323.1" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="836.1" y="344.6" text-anchor="middle" class="t t-b t-s">Inventario</text>
+<rect x="682.0" y="367.0" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="730.0" y="388.5" text-anchor="middle" class="t t-b t-s">IPAM</text>
+<rect x="575.9" y="323.1" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="623.9" y="344.6" text-anchor="middle" class="t t-b t-s">Gestor OLT</text>
+<rect x="532.0" y="217.0" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="580.0" y="238.5" text-anchor="middle" class="t t-b t-s">ACS</text>
+<rect x="575.9" y="110.9" width="96.0" height="36.0" rx="8" class="c-red"/>
+<text x="623.9" y="132.4" text-anchor="middle" class="t t-b t-s">RADIUS</text>
+<line x1="778.0" y1="85.0" x2="806.1" y2="110.9" class="ln"/>
+<line x1="870.0" y1="217.0" x2="846.1" y2="146.9" class="ln ln-d"/>
+<text x="730.0" y="430.0" text-anchor="middle" class="t t-b k-red">Con un orquestador: 8 conexiones</text>
+</svg></div><figcaption><b>Todo con todo frente a un orquestador.</b> A la izquierda, ocho sistemas en círculo, unidos cada uno con cada uno: 28 líneas rojas, cada una una integración. A la derecha, los mismos ocho alrededor del orquestador: el CRM y la facturación hablan con el pedido, el pedido con el gestor de órdenes y este con el orquestador, que es el único que llama a los sistemas de activación. Quedan 8 conexiones, y cada sistema tiene una sola frontera hacia la red.</figcaption></figure><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Todo con todo frente a un orquestador</h3></div><p class="hint">Agrega sistemas con el deslizador y mira crecer las conexiones punto a punto. Después pon el orquestador en medio y compara: cuántas conexiones quedan, cuántas integraciones cambian si Fibra Ejemplo compra una OLT de otra marca y cuántos sistemas necesitan saber hablarle a la red.</p><style>
+[id="06-lab-2"] .a6b-lienzo{overflow-x:auto}
+[id="06-lab-2"] svg{min-width:340px;width:100%;max-width:560px;margin:0 auto;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="06-lab-2"] svg .con{stroke:var(--warm);stroke-width:1.2;opacity:.55}
+[id="06-lab-2"] svg .con.orq{stroke:var(--c-red);stroke-width:2;opacity:.9}
+[id="06-lab-2"] svg .n-neg{fill:var(--d-sis-s);stroke:var(--d-sis);stroke-width:1.5}
+[id="06-lab-2"] svg .n-op{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.5}
+[id="06-lab-2"] svg .n-orq{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:3}
+[id="06-lab-2"] svg .tx{fill:var(--ink);font-size:12px;font-weight:700}
+[id="06-lab-2"] .a6b-cifras{display:flex;flex-wrap:wrap;gap:8px 28px;font-family:var(--f-mono);font-size:1.2rem}
+[id="06-lab-2"] .a6b-cifras em{display:block;font-style:normal;font-family:var(--f-display);font-size:.74rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+</style>
+<div class="ctls">
+  <label class="ctl">Sistemas conectados <output id="a6b-nv">6</output><input type="range" id="a6b-n" min="3" max="12" step="1" value="6" aria-label="Número de sistemas conectados"></label>
+</div>
+<div class="btns" role="group" aria-label="Forma de conectar">
+  <button type="button" id="a6b-p2p" aria-pressed="true">Todo con todo</button>
+  <button type="button" id="a6b-orq" aria-pressed="false">Con un orquestador en medio</button>
+</div>
+<div class="a6b-lienzo"><svg id="a6b-svg" viewBox="0 0 560 420" role="img" aria-label="Los sistemas en círculo y las conexiones entre ellos"></svg></div>
+<div class="a6b-cifras" aria-live="polite">
+  <div><em>Conexiones</em><b id="a6b-c">15</b></div>
+  <div><em>Integraciones que cambian si cambia la OLT</em><b id="a6b-o">5</b></div>
+  <div><em>Sistemas que saben hablarle a la red</em><b id="a6b-r">6</b></div>
+</div>
+<div class="readout texto" id="a6b-out" aria-live="polite"></div></div><div class="prose"><p>La regla también dice qué atajos están prohibidos, y son atajos tentadores. Un vendedor que quiere «activar ya» a un cliente y pide un botón en el CRM que autorice la ONT. Un área de cobranza que quiere cortar a los morosos con un script que le habla directo a RADIUS. Un ingeniero que cambia el perfil de una sesión a mano en el BNG un sábado de madrugada. Cada atajo funciona el primer día; después, nadie sabe por qué el inventario dice una cosa y la red otra, y el orquestador ya no puede deshacer lo que no hizo.</p></div><figure class="fig fig-arquitectura" id="06-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:760px" aria-label="Quién toca qué. Cuatro franjas de arriba abajo: negocio (CRM, pedido, facturación, pagos y cobranza), orden (gestor de órdenes y orquestador), activación (gestor de OLT, ACS y RADIUS) y la red (OLT-NORTE-1, la ONT y los BNG). Las flechas permitidas bajan por un solo camino: el pedido avisa al gestor de órdenes, este pasa la orden al orquestador, el orquestador llama a los tres sistemas de activación y cada uno le habla a su equipo. Tres flechas rojas tachadas muestran los atajos prohibidos: el CRM autorizando la ONT directo en el gestor de OLT, pagos cortando al moroso directo en RADIUS, y un script del NOC cambiando el BNG a mano.">
+<defs><marker id="f06f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06f-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06f-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06f-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06f-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06f-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06f-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06f-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06f-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="14.0" width="956.0" height="96.0" rx="10" class="caja"/>
+<text x="24.0" y="32.0" class="t t-b t-s k-sis">NEGOCIO</text>
+<rect x="12.0" y="124.0" width="956.0" height="96.0" rx="10" class="caja"/>
+<text x="24.0" y="142.0" class="t t-b t-s k-red">ORDEN</text>
+<rect x="12.0" y="234.0" width="956.0" height="96.0" rx="10" class="caja"/>
+<text x="24.0" y="252.0" class="t t-b t-s k-red">ACTIVACIÓN</text>
+<rect x="12.0" y="344.0" width="956.0" height="96.0" rx="10" class="caja ln-d"/>
+<text x="24.0" y="362.0" class="t t-b t-s k-inet">LA RED</text>
+<rect x="140.0" y="40.0" width="140.0" height="46.0" rx="8" class="d-sis" style="stroke-width:2"/>
+<text x="210.0" y="66.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="300.0" y="40.0" width="140.0" height="46.0" rx="8" class="d-sis" style="stroke-width:2"/>
+<text x="370.0" y="66.5" text-anchor="middle" class="t t-b">Pedido</text>
+<rect x="460.0" y="40.0" width="140.0" height="46.0" rx="8" class="d-sis" style="stroke-width:2"/>
+<text x="530.0" y="66.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="620.0" y="40.0" width="140.0" height="46.0" rx="8" class="d-sis" style="stroke-width:2"/>
+<text x="690.0" y="66.5" text-anchor="middle" class="t t-b">Pagos y cobranza</text>
+<rect x="300.0" y="150.0" width="140.0" height="46.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="370.0" y="176.5" text-anchor="middle" class="t t-b">Gestor de órdenes</text>
+<rect x="520.0" y="150.0" width="140.0" height="46.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="590.0" y="176.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="300.0" y="260.0" width="140.0" height="46.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="370.0" y="286.5" text-anchor="middle" class="t t-b">Gestor de OLT</text>
+<rect x="520.0" y="260.0" width="140.0" height="46.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="590.0" y="286.5" text-anchor="middle" class="t t-b">ACS</text>
+<rect x="740.0" y="260.0" width="140.0" height="46.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="810.0" y="286.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="300.0" y="370.0" width="140.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="370.0" y="396.5" text-anchor="middle" class="t t-b t-mono t-s">OLT-NORTE-1</text>
+<rect x="520.0" y="370.0" width="140.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="590.0" y="396.5" text-anchor="middle" class="t t-b t-mono t-s">ONT</text>
+<rect x="740.0" y="370.0" width="140.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="810.0" y="396.5" text-anchor="middle" class="t t-b t-mono t-s">BNG-NORTE-1/2</text>
+<line x1="370.0" y1="88.0" x2="370.0" y2="147.0" class="ln ln-d s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="442.0" y1="173.0" x2="517.0" y2="173.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="590.0" y1="198.0" x2="370.0" y2="257.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="590.0" y1="198.0" x2="590.0" y2="257.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="590.0" y1="198.0" x2="810.0" y2="257.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="370.0" y1="308.0" x2="370.0" y2="367.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="590.0" y1="308.0" x2="590.0" y2="367.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<line x1="810.0" y1="308.0" x2="810.0" y2="367.0" class="ln s-red" marker-end="url(#f06f-red)" style="stroke-width:1.8"/>
+<path d="M160 88 C 120 180, 200 250, 297 280" class="ln ln-d s-warm" marker-end="url(#f06f-warm)" style="stroke-width:2"/>
+<text x="176.0" y="214.0" text-anchor="middle" class="t t-b k-warm" style="font-size:20px">✕</text>
+<text x="60.0" y="236.0" class="t t-s k-warm">el CRM autoriza la ONT</text>
+<path d="M750 88 C 820 140, 840 200, 830.0 257" class="ln ln-d s-warm" marker-end="url(#f06f-warm)" style="stroke-width:2"/>
+<text x="836.0" y="170.0" text-anchor="middle" class="t t-b k-warm" style="font-size:20px">✕</text>
+<text x="850.0" y="150.0" class="t t-s k-warm">pagos corta en RADIUS</text>
+<rect x="880.0" y="300.0" width="80.0" height="34.0" rx="8" class="caja" style="stroke-dasharray:4 3"/>
+<text x="920.0" y="320.5" text-anchor="middle" class="t t-b t-s">script</text>
+<line x1="900.0" y1="336.0" x2="870.0" y2="367.0" class="ln ln-d s-warm" marker-end="url(#f06f-warm)" style="stroke-width:2"/>
+<text x="908.0" y="356.0" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">✕</text>
+</svg></div><figcaption><b>Quién toca qué.</b> Cuatro franjas: negocio, orden, activación y la red. Las flechas azules son el único camino permitido: el pedido avisa al gestor de órdenes, este le pasa la orden al orquestador, el orquestador llama a los tres sistemas de activación y cada uno le habla a su equipo. Las tres flechas rojas tachadas son los atajos prohibidos: el CRM que autoriza la ONT, pagos que corta directo en RADIUS y un script que cambia el BNG a mano.</figcaption></figure><div class="prose"><p>La regla tiene una consecuencia práctica que conviene mirar de cerca: si el camino es uno solo, también hay un solo lugar donde se ve qué pasó cuando algo falla. Apaga un sistema a mitad del alta y míralo.</p></div><div class="lab" id="06-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Apaga un sistema</h3></div><p class="hint">Elige qué sistema se cae a mitad del alta de Carmen (el ACS, RADIUS, el gestor de OLT o el IPAM) y mira en el mapa dónde se corta el flujo. Las tres columnas dicen qué quedó hecho, en qué paso se cortó y qué quedó pendiente; la lectura cuenta quién se entera y qué habría que deshacer si el fallo fuera definitivo.</p><style>
+[id="06-lab-3"] .a6c-mapa{min-width:0}
+[id="06-lab-3"] .a6c-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+[id="06-lab-3"] .a6c-col{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+[id="06-lab-3"] .a6c-col b{font-family:var(--f-display);font-size:.85rem}
+[id="06-lab-3"] .a6c-col ul{margin:4px 0 0;padding-left:1.1em;font-size:.86rem;font-family:var(--f-body)}
+[id="06-lab-3"] .a6c-ok b{color:var(--good)} [id="06-lab-3"] .a6c-mal b{color:var(--warm)} [id="06-lab-3"] .a6c-pend b{color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Sistema que se cae a mitad del alta
+    <select id="a6c-sis">
+      <option value="acs">ACS</option>
+      <option value="radius">RADIUS</option>
+      <option value="gestor_olt">Gestor de OLT</option>
+      <option value="ipam">IPAM</option>
+      <option value="">Ninguno</option>
+    </select></label>
+</div>
+<div class="a6c-mapa"></div>
+<div class="a6c-cols" aria-live="polite">
+  <div class="a6c-col a6c-ok"><b>Quedó hecho</b><ul id="a6c-ok"></ul></div>
+  <div class="a6c-col a6c-mal"><b>Dónde se cortó</b><ul id="a6c-mal"></ul></div>
+  <div class="a6c-col a6c-pend"><b>Quedó pendiente</b><ul id="a6c-pend"></ul></div>
+</div>
+<div class="readout texto" id="a6c-out"></div>
+<script src="mapa/mapa.js"></script></div><div class="prose"><p>Fíjate en lo que el laboratorio muestra cuando cae el ACS: la OLT ya autorizó la ONT y RADIUS ya creó la cuenta, así que Carmen podría navegar, pero su Wi-Fi tiene la configuración de fábrica y su teléfono no funciona. El orquestador lo sabe porque es el único que llevaba la cuenta de los pasos. Sin él, cada sistema sabría su parte y nadie sabría que la orden quedó a medias.</p></div></section>
+<section><h2>Abstraer al fabricante</h2><div class="prose"><p>Fibra Ejemplo tiene OLT de dos marcas: la <code>OLT-NORTE-1</code>, de la marca A, y la <code>OLT-NORTE-3</code>, de la marca B. Cada marca se configura distinto: una por consola, con comandos de texto (<b>CLI</b>, <i>Command-Line Interface</i>, interfaz de línea de comandos), y otra por <b>NETCONF</b> (<i>Network Configuration Protocol</i>, protocolo de configuración de red), que manda la configuración como documentos <b>XML</b> (<i>Extensible Markup Language</i>, lenguaje de marcado extensible) descritos con modelos <b>YANG</b> (<i>Yet Another Next Generation</i>, el lenguaje en que se escriben esos modelos). Si el orquestador tuviera que saber eso, cada marca nueva obligaría a reescribir la partitura del alta.</p><p>Por eso la orden que el orquestador le manda al gestor de OLT es <b>la misma para todas las marcas</b>: acción, serie, posición y perfil. El gestor de OLT tiene un <b>modelo común</b> (qué es una ONT, un puerto, un perfil, una VLAN) y, debajo, un <b>driver</b> (controlador) por marca que traduce ese modelo a los comandos de cada equipo.</p></div><figure class="fig fig-arquitectura" id="06-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" style="min-width:820px" aria-label="Abstraer al fabricante. A la izquierda, una orden con la misma forma para cualquier marca: autorizar la ONT con su serie, su posición y su perfil; arriba la de Carmen en la OLT-NORTE-1 y abajo la de otra casa en la OLT-NORTE-3. En el centro, el gestor de OLT con un modelo común y un driver por marca. A la derecha, cada driver traduce la orden al idioma de su equipo: el de la marca A, a comandos de consola para la OLT-NORTE-1 (firmware A-5.2); el de la marca B, a una configuración por NETCONF para la OLT-NORTE-3 (firmware B-21.4). Los comandos son ilustrativos, no de un fabricante real.">
+<defs><marker id="f06g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06g-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f06g-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f06g-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f06g-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f06g-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f06g-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f06g-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f06g-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="40.0" width="270.0" height="150.0" rx="10" class="caja"/>
+<text x="34.0" y="64.0" class="t t-b t-s k-red">Orden (igual para todas las marcas)</text>
+<text x="34.0" y="90.0" class="t t-mono t-s">acción: autorizar ONT</text>
+<text x="34.0" y="112.0" class="t t-mono t-s">serie: EJMP0002D214</text>
+<text x="34.0" y="134.0" class="t t-mono t-s">posición: OLT-NORTE-1 0/5/3/5</text>
+<text x="34.0" y="156.0" class="t t-mono t-s">perfil: acceso-500-250</text>
+<rect x="20.0" y="230.0" width="270.0" height="150.0" rx="10" class="caja"/>
+<text x="34.0" y="254.0" class="t t-b t-s k-red">La misma forma, otra casa</text>
+<text x="34.0" y="280.0" class="t t-mono t-s">acción: autorizar ONT</text>
+<text x="34.0" y="302.0" class="t t-mono t-s">serie: EJMP0003A0D2</text>
+<text x="34.0" y="324.0" class="t t-mono t-s">posición: OLT-NORTE-3 0/2/1/12</text>
+<text x="34.0" y="346.0" class="t t-mono t-s">perfil: acceso-200-100</text>
+<rect x="370.0" y="30.0" width="250.0" height="360.0" rx="12" class="c-red" style="stroke-width:2.2"/>
+<text x="495.0" y="58.0" text-anchor="middle" class="t t-b">Gestor de OLT</text>
+<rect x="390.0" y="80.0" width="210.0" height="60.0" rx="8" class="caja"/>
+<text x="495.0" y="107.0" text-anchor="middle" class="t t-b">Modelo común</text>
+<text x="495.0" y="121.0" text-anchor="middle" class="t t-m t-s">ONT, puerto, perfil, VLAN</text>
+<rect x="390.0" y="180.0" width="210.0" height="56.0" rx="8" class="caja"/>
+<text x="495.0" y="205.0" text-anchor="middle" class="t t-b">Driver marca A</text>
+<text x="495.0" y="219.0" text-anchor="middle" class="t t-m t-s">consola (CLI)</text>
+<rect x="390.0" y="290.0" width="210.0" height="56.0" rx="8" class="caja"/>
+<text x="495.0" y="315.0" text-anchor="middle" class="t t-b">Driver marca B</text>
+<text x="495.0" y="329.0" text-anchor="middle" class="t t-m t-s">NETCONF y YANG</text>
+<line x1="495.0" y1="142.0" x2="495.0" y2="177.0" class="ln" marker-end="url(#f06g-a)"/>
+<path d="M390 120 C 360 150, 360 300, 387 316" class="ln" marker-end="url(#f06g-a)"/>
+<line x1="292.0" y1="115.0" x2="386.0" y2="110.0" class="ln s-red" marker-end="url(#f06g-red)" style="stroke-width:1.8"/>
+<line x1="292.0" y1="305.0" x2="386.0" y2="120.0" class="ln s-red" marker-end="url(#f06g-red)" style="stroke-width:1.8"/>
+<rect x="700.0" y="40.0" width="280.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="840.0" y="66.5" text-anchor="middle" class="t t-b t-s">OLT-NORTE-1 · marca A · A-5.2</text>
+<rect x="700.0" y="96.0" width="280.0" height="90.0" rx="8" class="caja"/>
+<text x="712.0" y="118.0" class="t t-mono t-s">interface gpon 0/5</text>
+<text x="712.0" y="138.0" class="t t-mono t-s">ont add 3 5 sn EJMP0002D214</text>
+<text x="712.0" y="158.0" class="t t-mono t-s">ont 3 5 profile acceso-500-250</text>
+<text x="712.0" y="178.0" class="t t-mono t-s">commit</text>
+<rect x="700.0" y="220.0" width="280.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="840.0" y="246.5" text-anchor="middle" class="t t-b t-s">OLT-NORTE-3 · marca B · B-21.4</text>
+<rect x="700.0" y="276.0" width="280.0" height="110.0" rx="8" class="caja"/>
+<text x="712.0" y="296.0" class="t t-mono t-s">&lt;edit-config&gt;</text>
+<text x="712.0" y="315.0" class="t t-mono t-s">  &lt;onu id=&quot;12&quot; pon=&quot;0/2/1&quot;&gt;</text>
+<text x="712.0" y="334.0" class="t t-mono t-s">    &lt;serial&gt;EJMP0003A0D2&lt;/serial&gt;</text>
+<text x="712.0" y="353.0" class="t t-mono t-s">    &lt;profile&gt;acceso-200-100&lt;/profile&gt;</text>
+<text x="712.0" y="372.0" class="t t-mono t-s">&lt;/edit-config&gt;</text>
+<line x1="602.0" y1="208.0" x2="698.0" y2="140.0" class="ln s-red" marker-end="url(#f06g-red)" style="stroke-width:1.8"/>
+<line x1="602.0" y1="318.0" x2="698.0" y2="320.0" class="ln s-red" marker-end="url(#f06g-red)" style="stroke-width:1.8"/>
+<text x="840.0" y="412.0" text-anchor="middle" class="t t-s t-m">comandos ilustrativos, no de un fabricante real</text>
+</svg></div><figcaption><b>Una orden, dos marcas.</b> A la izquierda, dos órdenes con la misma forma: la de Carmen en la <code>OLT-NORTE-1</code> y la de otra casa en la <code>OLT-NORTE-3</code>. En el centro, el gestor de OLT con su modelo común y un driver por marca. A la derecha, lo que cada driver le manda a su equipo: comandos de consola para la marca A, una configuración por NETCONF para la marca B. Los comandos son ilustrativos: cada fabricante tiene los suyos. Lo que importa es dónde vive la diferencia: solo en el driver.</figcaption></figure><div class="prose"><p>El mismo principio se repite en cada sistema de activación. El ACS habla TR-069 con unos equipos y TR-369 con otros, y el orquestador le pide lo mismo a los dos. RADIUS traduce un plan abstracto («Hogar 500») a los atributos que entiende cada marca de BNG. La regla general: <b>cuanto más arriba en el mapa, más abstracta la orden; cuanto más abajo, más cerca de la marca.</b> El curso <a href="https://aaramirez.github.io/gestores-de-olt/06-el-driver-por-marca.html" target="_blank" rel="noopener">Gestores de OLT, cap. 6 «El driver por marca»</a> construye esa capa de traducción, y <a href="https://aaramirez.github.io/oss/08-activacion.html" target="_blank" rel="noopener">OSS, cap. 8 «Activación»</a> muestra los adaptadores de los tres destinos de un alta FTTH.</p><h3>¿Qué sistema lo hace?</h3><p>Las funciones de este capítulo, con su dueño (★) y los que solo consultan (◇), del catálogo común del curso.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Crear la orden de servicio a partir del pedido</td><td>Gestor de órdenes</td><td>Pedido, orquestador</td></tr><tr><td>Saber en qué estado está una orden de servicio</td><td>Gestor de órdenes</td><td>CRM, Contacto Uno, pedido</td></tr><tr><td>Saber en qué paso técnico se quedó una instalación</td><td>Orquestador</td><td>Gestor de órdenes, observabilidad</td></tr><tr><td>Reintentar un paso que falló</td><td>Orquestador</td><td>Gestor de órdenes</td></tr><tr><td>Deshacer los pasos de un alta que falló</td><td>Orquestador</td><td>Gestor de órdenes, inventario</td></tr><tr><td>Autorizar la ONT en la OLT</td><td>Gestor de OLT</td><td>Orquestador, inventario</td></tr><tr><td>Ver la potencia de la ONT</td><td>Gestor de OLT</td><td>Tickets, Contacto Uno, NMS, FSM</td></tr><tr><td>Dar de alta una OLT nueva en el gestor</td><td>Gestor de OLT</td><td>Inventario, NMS</td></tr><tr><td>Reiniciar la ONT a distancia</td><td>ACS</td><td>Tickets, Contacto Uno</td></tr><tr><td>Actualizar el firmware de las ONT</td><td>ACS</td><td>CMDB, tickets</td></tr><tr><td>Configurar la línea de voz en el equipo</td><td>ACS</td><td>Orquestador</td></tr><tr><td>Ver los equipos conectados al Wi-Fi de la casa</td><td>ACS</td><td>Contacto Uno, app</td></tr><tr><td>Crear la cuenta de acceso de una línea</td><td>RADIUS</td><td>Orquestador</td></tr><tr><td>Subir la velocidad sin cortar la conexión</td><td>RADIUS</td><td>Orquestador, BNG</td></tr><tr><td>Ver si un cliente tiene sesión activa</td><td>RADIUS</td><td>Tickets, Contacto Uno</td></tr><tr><td>Cortar la navegación de un cliente moroso</td><td>RADIUS</td><td>Pagos, gestor de órdenes, BNG</td></tr><tr><td>Limitar la velocidad de cada sesión</td><td>BNG (equipo)</td><td>RADIUS</td></tr></tbody></table></div></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región creció con integraciones directas: el sistema comercial autorizaba las ONT llamando al gestor de OLT, la facturación suspendía a los morosos escribiendo en la base de RADIUS y el portal de clientes cambiaba el Wi-Fi hablándole al ACS. Cada conexión tenía sentido sola. El problema apareció al cambiar de proveedor de OLT en dos centrales: hubo que modificar y probar cinco sistemas distintos, de tres equipos distintos, y durante semanas las altas en esas centrales se hicieron a mano. La reforma puso un orquestador en medio y obligó a todos los sistemas de negocio a pedir servicios en lugar de configurar equipos. La siguiente migración de fabricante tocó solo el driver del gestor de OLT. La lección: cada atajo hacia la red es una integración que va a haber que reescribir el día que cambie el equipo.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención, cuando un cliente pregunta por su instalación pide el estado de la <b>orden de servicio</b> y el paso del <b>orquestador</b>, no el del pedido: el pedido dirá «en curso» durante días, la orden te dirá si falta la visita o si una activación quedó retenida. Si trabajas en ventas o en cobranza y te piden un botón que «active ya» o «corte ya», la respuesta correcta no es el botón sino una orden: tarda unos segundos más y deja todo registrado. Y si trabajas en red, cada cambio a mano en un equipo es una diferencia que el inventario y el orquestador no conocen; si no hay más remedio, regístralo como orden después.</p></div><div class="prose"><p>Lo que te llevas: <b>el negocio pide servicios; el orquestador los traduce en pasos, y solo los sistemas de activación les hablan a los equipos.</b> El gestor de órdenes decide qué hay que hacer, el orquestador lleva la partitura y la cuenta de cada paso, y el gestor de OLT, el ACS y RADIUS son los únicos que conocen las marcas. En el capítulo 7, esos mismos tres sistemas cambian de papel: dejan de configurar y se vuelven los sensores que ayudan a diagnosticar una falla.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre el pedido <code>PC-48213</code> y la orden <code>OS-77120</code>?</summary><p>El pedido es del negocio y dice qué compró Carmen («Hogar 500 + Voz»); la orden es de la operación y dice qué servicios técnicos hay que entregar (<code>acceso-500-250</code> y <code>hogar-500-voz</code>) con sus tareas. Los crean sistemas distintos y conviven: ninguno reemplaza al otro.</p></details><details><summary>¿Por qué el ACS va después de la OLT en el alta?</summary><p>Porque en TR-069 el equipo llama primero al ACS, y la ONT no puede conectarse hasta que la OLT la autorice. El orquestador deja la configuración preparada en el ACS y el ACS la aplica cuando la ONT se presenta.</p></details><details><summary>¿Qué cuatro cosas hace un orquestador además de llamar a los sistemas en orden?</summary><p>Espera (guarda el estado mientras llega la visita), reintenta (cuando un sistema no responde), deshace (compensa los pasos hechos si el fallo es definitivo) y avisa (registra cada paso y le informa al gestor de órdenes).</p></details><details><summary>Con diez sistemas conectados todos con todos, ¿cuántas integraciones hay? ¿Y con un orquestador en medio?</summary><p>Todo con todo, 10 × 9 ÷ 2 = 45; con un orquestador, 10.</p></details><details><summary>¿Dónde vive la diferencia entre una OLT de la marca A y una de la marca B?</summary><p>Solo en el driver de cada marca, dentro del gestor de OLT. La orden del orquestador tiene la misma forma para las dos.</p></details><details><summary>¿Qué sistema manda el CoA que sube a Elena de 200 a 500 Mbps sin cortarla?</summary><p>RADIUS, a través de su servicio de órdenes, a pedido del orquestador. El BNG aplica el cambio en la sesión abierta.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un motor de flujos de trabajo (<i>workflow engine</i>) y en qué se diferencia de un programa que llama a otros en orden?<small>Pista: busca «BPMN motor de procesos» o «durable execution».</small></li><li>¿Qué es el «retroceso exponencial» (<i>exponential backoff</i>) y por qué se usa al reintentar?<small>Pista: busca «exponential backoff jitter».</small></li><li>¿Qué diferencia hay entre los mensajes <code>Access-Accept</code>, <code>Access-Reject</code> y <code>Access-Challenge</code> de RADIUS?<small>Pista: busca «<a href="https://www.rfc-editor.org/rfc/rfc2865" target="_blank" rel="noopener">RFC 2865</a> tipos de paquete».</small></li><li>¿Qué es el ONU-ID y cuántas ONT puede atender como máximo un puerto GPON?<small>Pista: busca «UIT-T G.984.3 ONU-ID».</small></li><li>¿Por qué NETCONF trabaja con transacciones (<i>commit</i>) y qué ventaja tiene frente a mandar comandos sueltos por consola?<small>Pista: busca «<a href="https://www.rfc-editor.org/rfc/rfc6241" target="_blank" rel="noopener">RFC 6241</a> candidate datastore».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/07-orquestacion.html" target="_blank" rel="noopener">Orquestación: el director que coordina los sistemas, capítulo 7 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/08-activacion.html" target="_blank" rel="noopener">Activación: hablarle a la OLT, al ACS y al RADIUS, capítulo 8 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/38-el-orquestador.html" target="_blank" rel="noopener">El orquestador, capítulo 38 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/40-una-instalacion-sin-tocar-nada.html" target="_blank" rel="noopener">Una instalación sin tocar nada, capítulo 40 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF641_ServiceOrder" target="_blank" rel="noopener">Especificación TMF641 Service Ordering en GitHub (inglés) <small>norma</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="06-lab-1"]');
+  var cont=raiz.querySelector('.a6a-mapa'), out=raiz.querySelector('#a6a-out');
+  var ACT=['ordenes','orquestador','gestor_olt','acs','radius'];
+  var mapa=null;
+  function lectura(){
+    if(!mapa)return;
+    var i=mapa.estado().paso, ef=mapa.estadoFlujo();
+    if(i===null||!ef)return;
+    var desde=+raiz.querySelector('#a6a-desde').value, tocados={};
+    for(var k=desde;k<=i;k++){[ef.pasos[k].de,ef.pasos[k].a].forEach(function(id){if(ACT.indexOf(id)>=0)tocados[id]=true;});}
+    var p=ef.pasos[i], quien=MapaFibra.sistema(p.a), ids=Object.keys(tocados);
+    out.innerHTML='<p><b>Paso '+p.n+':</b> '+(quien?quien.nombre:p.a)+' recibe «'+p.dato+'»'+(p.tmf?' (Open API '+p.tmf+')':'')+'. '+
+      'Sistemas de órdenes y activación que ya trabajaron: <b>'+ids.length+' de 5</b>'+
+      (ids.length?' ('+ids.map(function(id){return MapaFibra.sistema(id).corto;}).join(', ')+')':'')+'.</p>';
+  }
+  function dibujar(conservar){
+    var desde=+raiz.querySelector('#a6a-desde').value;
+    if(conservar===true&&mapa&&mapa.estado().paso!==null)desde=Math.max(desde,mapa.estado().paso);
+    if(mapa)mapa.destruir();
+    mapa=null;
+    mapa=MapaFibra.dibujar(cont,{version:5,flujo:'alta',paso:desde,controles:['pasos'],
+      etiqueta:raiz.querySelector('#a6a-et').value,
+      titulo:'Mapa de Fibra Ejemplo, versión 5, con el alta de Carmen paso a paso',
+      alPaso:function(){setTimeout(lectura,0);}});
+    lectura();
+  }
+  raiz.querySelector('#a6a-desde').addEventListener('change',dibujar);
+  raiz.querySelector('#a6a-et').addEventListener('change',function(){dibujar(true);});
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="06-lab-2"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var SIS=[['Pedido','neg'],['Gestor OLT','op'],['RADIUS','op'],['ACS','op'],['Inventario','op'],['IPAM','op'],
+           ['CRM','neg'],['Facturación','neg'],['Pagos','neg'],['FSM','op'],['Tickets','op'],['NMS','op']];
+  var orq=false;
+  function dibujar(){
+    var n=+$('#a6b-n').value; $('#a6b-nv').textContent=n;
+    var cx=280,cy=210,r=165,pos=[],h='';
+    for(var i=0;i<n;i++){var a=2*Math.PI*i/n-Math.PI/2;pos.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
+    if(!orq){
+      for(var i=0;i<n;i++)for(var j=i+1;j<n;j++)h+='<line x1="'+pos[i][0]+'" y1="'+pos[i][1]+'" x2="'+pos[j][0]+'" y2="'+pos[j][1]+'" class="con"/>';
+    }else{
+      for(var i=0;i<n;i++)h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pos[i][0]+'" y2="'+pos[i][1]+'" class="con orq"/>';
+      h+='<rect x="'+(cx-58)+'" y="'+(cy-20)+'" width="116" height="40" rx="8" class="n-orq"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" class="tx">Orquestador</text>';
+    }
+    for(var i=0;i<n;i++){
+      h+='<rect x="'+(pos[i][0]-46)+'" y="'+(pos[i][1]-15)+'" width="92" height="30" rx="7" class="n-'+SIS[i][1]+'"/>'+
+         '<text x="'+pos[i][0]+'" y="'+(pos[i][1]+4)+'" text-anchor="middle" class="tx">'+SIS[i][0]+'</text>';
+    }
+    $('#a6b-svg').innerHTML=h;
+    var c=orq?n:n*(n-1)/2, o=orq?1:n-1;
+    var red=orq?1:n;
+    $('#a6b-c').textContent=c;$('#a6b-o').textContent=o;$('#a6b-r').textContent=orq?'1 (el orquestador)':n;
+    $('#a6b-out').innerHTML='<p>'+(orq?
+      'Con el orquestador en medio, cada sistema tiene <b>una sola frontera</b>: '+n+' conexiones para '+n+' sistemas. Si Fibra Ejemplo compra una OLT de otra marca, cambia el gestor de OLT y, como mucho, su conexión con el orquestador. El costo: el orquestador es una pieza crítica que tiene que estar siempre encendida y bien vigilada (el capítulo 10 la diseña).':
+      'Todo con todo, '+n+' sistemas necesitan <b>'+c+' conexiones</b>: n × (n − 1) ÷ 2. Cada una es un contrato, un código y una prueba que alguien mantiene. Si cambia la OLT, cambian las '+(n-1)+' integraciones que le hablan al gestor de OLT, y cada sistema necesita saber el orden de los pasos del alta. Agrega sistemas y mira cómo crece.')+'</p>';
+  }
+  function modo(v){orq=v;$('#a6b-orq').setAttribute('aria-pressed',v);$('#a6b-p2p').setAttribute('aria-pressed',!v);dibujar();}
+  $('#a6b-p2p').addEventListener('click',function(){modo(false);});
+  $('#a6b-orq').addEventListener('click',function(){modo(true);});
+  $('#a6b-n').addEventListener('input',dibujar);
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="06-lab-3"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var mapa=MapaFibra.dibujar($('.a6c-mapa'),{version:5,flujo:'alta',paso:7,controles:['pasos'],
+    titulo:'Mapa de Fibra Ejemplo con el alta de Carmen y un sistema apagado'});
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function li(p){return '<li>'+p.n+'. '+esc(MapaFibra.sistema(p.de)?MapaFibra.sistema(p.de).corto:p.de)+' → '+esc(MapaFibra.sistema(p.a)?MapaFibra.sistema(p.a).corto:p.a)+': '+esc(p.dato)+'</li>';}
+  function actualizar(){
+    var id=$('#a6c-sis').value, ap=id?[id]:[];
+    var r=MapaFibra.calcular('alta',ap);
+    mapa.apagados(ap);
+    var desde=7, ok='',mal='',pend='';
+    r.pasos.forEach(function(p,i){
+      if(i<desde||i>23)return;
+      if(p.estado==='ok')ok+=li(p);
+      else if(p.estado==='cortado')mal+=li(p).replace('</li>',' <i>('+esc(p.motivo)+')</i></li>');
+      else pend+=li(p);
+    });
+    $('#a6c-ok').innerHTML=ok||'<li>—</li>';$('#a6c-mal').innerHTML=mal||'<li>Nada: el alta termina.</li>';$('#a6c-pend').innerHTML=pend||'<li>—</li>';
+    if(r.corte){mapa.paso(r.corte-1);}else{mapa.paso(22);}
+    var txt;
+    if(!id)txt='Con todos los sistemas encendidos, la orden OS-77120 llega a «verificada» y el pedido avisa a facturación y al CRM.';
+    else{
+      var s=MapaFibra.sistema(id).nombre;
+      txt='<b>'+esc(s)+'</b> no responde en el paso '+r.corte+'. El orquestador es el único que se entera en el momento: recibe el error, deja la orden en estado «retenida» y la reintenta unas cuantas veces, porque una caída suele durar minutos. '+
+        'Si el sistema no vuelve, la orden pasa a la bandeja de excepciones con el paso y la causa, y el gestor de órdenes avisa al pedido que hay un atraso: así se entera atención si Carmen llama. '+
+        (r.compensaciones.length?'Solo si el fallo es definitivo se deshace lo hecho, en orden inverso: '+r.compensaciones.map(esc).join(' → ')+'. ':'')+
+        'Fíjate en que Carmen ya tiene la ONT instalada: deshacerlo todo por una caída de minutos sería peor que esperar.';
+    }
+    $('#a6c-out').innerHTML='<p>'+txt+'</p>';
+  }
+  $('#a6c-sis').addEventListener('change',actualizar);
+  actualizar();
+})();
+</script>
+</body>
+</html>

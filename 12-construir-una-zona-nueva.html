@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Construir una zona nueva · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="construir-una-zona-nueva">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 20</span><h1>Construir una zona nueva: de la demanda al primer cliente</h1><p class="lede">La fibra puede colgar de los postes durante semanas sin que nadie la venda. Este capítulo sigue a Las Acacias por los sistemas de Fibra Ejemplo, de los prospectos sin cobertura en el CRM a la factibilidad en verde, y muestra qué dato pasa de uno a otro y dónde se queda trabado.</p></header>
+<section><div class="prose"><p>Un lunes por la mañana, Fernando, el gerente de tecnología de Fibra Ejemplo, le hace a Silvana Ocampo una pregunta que parece fácil: «La obra de Las Acacias terminó el viernes. ¿Desde cuándo podemos vender?». Silvana, la arquitecta que dibuja el mapa de sistemas, no responde con una fecha. Responde con una lista: «Cuando el GIS tenga lo que de verdad se construyó, el inventario conozca las 32 cajas, el gestor de OLT tenga configurada la tarjeta 5, el BNG tenga el pool de direcciones, el NMS esté vigilando y el catálogo ofrezca los planes en ese barrio. Hoy tenemos tres de seis».</p><p>Ese es el tema del capítulo. Construir una zona nueva no termina con la fibra en el poste: termina cuando <b>todos los sistemas la conocen</b>. Aquí recorres ese camino por la Parte 4 del curso, la de los flujos de punta a punta. En la Parte 2 viste cada sistema con su ficha y en la Parte 3, cómo se hablan. Ahora los pones a trabajar juntos, con el mapa de Fibra Ejemplo encendiéndose paso a paso.</p></div></section>
+<section><h2>El recorrido del capítulo 39 de «Cómo funciona un telco», contado por sistemas</h2><div class="prose"><p>El capítulo <a href="https://aaramirez.github.io/telco/39-construir-la-red.html" target="_blank" rel="noopener">Construir la red</a> de «Cómo funciona un telco» cuenta la construcción de una zona desde el negocio: elegir dónde construir por demanda, competencia y costo por casa pasada; diseñar rutas, cajas y divisiones; pedir permisos; elegir entre obra aérea o subterránea; contratar cuadrillas; certificar con mediciones y documentar lo construido. Si no lo leíste, basta con esta idea: <b>una zona pasa por estudio, diseño, obra, certificación, documentación y liberación a ventas</b>, y cada etapa la hace un área distinta.</p><p>Este capítulo cuenta lo mismo con otra pregunta: <b>¿qué sistema actúa en cada etapa y qué dato le pasa al siguiente?</b> La respuesta tiene seis grupos de sistemas, de casi todas las capas del mapa:</p><ul><li><b>La demanda</b>, en la capa de negocio y la de datos: el <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente), donde quedan los prospectos sin cobertura; el <b>lago de datos</b> (<i>data lake</i>), que guarda la copia histórica, y el <b>BI</b> (<i>Business Intelligence</i>, inteligencia de negocio), el tablero que muestra la demanda por barrio.</li><li><b>El diseño</b>, en el <b>GIS</b> (<i>Geographic Information System</i>, sistema de información geográfica), el mapa digital de la planta.</li><li><b>Las compras y la obra</b>, en el <b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa), que lleva compras, bodega y pagos a contratistas, y en el <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo), que organiza el trabajo de las cuadrillas.</li><li><b>El inventario</b>, que convierte el plano en recursos que se pueden asignar: cajas, splitters y puertos.</li><li><b>El alta técnica</b>, en el gestor de OLT, el <b>IPAM</b> (<i>IP Address Management</i>, gestión de direcciones IP) y el <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red).</li><li><b>La venta</b>, en el catálogo, la factibilidad y otra vez el CRM, que cierra el círculo llamando a los que esperaban.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una empresa de autobuses que abre una ruta nueva. Pavimentar la calle no alcanza. Las paradas tienen que aparecer en el mapa de la app, la tarifa en la máquina de boletos, el recorrido en el sistema de despacho, los buses en el tablero de la central que los vigila y la ruta en la página donde la gente consulta cómo llegar. Si falta una de esas cosas, el bus pasa por la calle nueva pero nadie lo toma. Una zona de fibra es igual: la planta en la calle es la calle pavimentada, y cada sistema es una de esas pantallas.</p></div><figure class="fig fig-flujo" id="12-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1682 782" role="img" style="min-width:1311px" aria-label="Diagrama de secuencia del flujo zona nueva de Las Acacias, con dieciséis participantes: CRM, lago de datos, BI e IA, GIS, ERP, FSM, técnico, inventario, gestor de OLT, OLT-NORTE-1, IPAM, BNG-NORTE-1/2, NMS, catálogo, factibilidad y centro de contacto. Pasos: 1, lote del CRM al lago con los prospectos sin cobertura por dirección; 2, lote del lago al BI con la demanda por barrio; 3, el BI al GIS, zona elegida Las Acacias, 512 casas; 4, el GIS al ERP, lista de materiales; 5, el ERP al FSM, obra contratada; 6, el FSM al técnico, construir troncal, armario y cajas; 7, el técnico al FSM, mediciones y planos de lo construido; 8, el FSM al GIS, planta como construida; 9, el GIS al inventario, cajas, splitters y puertos vendibles; 10, el inventario al gestor de OLT, tarjeta 5 con 8 puertos GPON; 11, el gestor a la OLT, configurar los 8 puertos; 12, el IPAM al BNG, pool 100.64.12.0/22; 13, el NMS a la OLT, vigilar la tarjeta 5; 14, el catálogo a la factibilidad, Hogar 200, 500 y 1000 en Las Acacias; 15, evento de la factibilidad al CRM, zona liberada; 16, lote del CRM al centro de contacto, campaña a los interesados. A la derecha, cuatro fases: demanda, diseño y obra, alta técnica y liberar.">
+<defs><marker id="s121-cenl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="s121-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s121-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s121-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="82" height="46" rx="8" class="d-sis"/>
+<text x="70" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="70" y1="58" x2="70" y2="742" class="vida"/>
+<rect x="121" y="12" width="82" height="46" rx="8" class="c-enl"/>
+<text x="162" y="32" text-anchor="middle" class="t t-b">Lago de</text>
+<text x="162" y="47" text-anchor="middle" class="t t-b">datos</text>
+<line x1="162" y1="58" x2="162" y2="742" class="vida"/>
+<rect x="213" y="12" width="82" height="46" rx="8" class="c-enl"/>
+<text x="254" y="39.5" text-anchor="middle" class="t t-b">BI e IA</text>
+<line x1="254" y1="58" x2="254" y2="742" class="vida"/>
+<rect x="305" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="346" y="39.5" text-anchor="middle" class="t t-b">GIS</text>
+<line x1="346" y1="58" x2="346" y2="742" class="vida"/>
+<rect x="397" y="12" width="82" height="46" rx="8" class="d-sis"/>
+<text x="438" y="39.5" text-anchor="middle" class="t t-b">ERP</text>
+<line x1="438" y1="58" x2="438" y2="742" class="vida"/>
+<rect x="489" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="530" y="39.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="530" y1="58" x2="530" y2="742" class="vida"/>
+<rect x="581" y="12" width="82" height="46" rx="8" class="caja ln-d"/>
+<text x="622" y="39.5" text-anchor="middle" class="t t-b">Técnico</text>
+<line x1="622" y1="58" x2="622" y2="742" class="vida"/>
+<rect x="673" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="714" y="39.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="714" y1="58" x2="714" y2="742" class="vida"/>
+<rect x="765" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="806" y="32" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="806" y="47" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="806" y1="58" x2="806" y2="742" class="vida"/>
+<rect x="857" y="12" width="82" height="46" rx="8" class="d-inet"/>
+<text x="898" y="39.5" text-anchor="middle" class="t t-b t-s">OLT-NORTE-1</text>
+<line x1="898" y1="58" x2="898" y2="742" class="vida"/>
+<rect x="949" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="990" y="39.5" text-anchor="middle" class="t t-b">IPAM</text>
+<line x1="990" y1="58" x2="990" y2="742" class="vida"/>
+<rect x="1041" y="12" width="82" height="46" rx="8" class="d-inet"/>
+<text x="1082" y="39.5" text-anchor="middle" class="t t-b t-s">BNG-NORTE-1/2</text>
+<line x1="1082" y1="58" x2="1082" y2="742" class="vida"/>
+<rect x="1133" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="1174" y="39.5" text-anchor="middle" class="t t-b">NMS</text>
+<line x1="1174" y1="58" x2="1174" y2="742" class="vida"/>
+<rect x="1225" y="12" width="82" height="46" rx="8" class="d-sis"/>
+<text x="1266" y="39.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="1266" y1="58" x2="1266" y2="742" class="vida"/>
+<rect x="1317" y="12" width="82" height="46" rx="8" class="c-red"/>
+<text x="1358" y="39.5" text-anchor="middle" class="t t-b t-s">Factibilidad</text>
+<line x1="1358" y1="58" x2="1358" y2="742" class="vida"/>
+<rect x="1409" y="12" width="82" height="46" rx="8" class="d-casa"/>
+<text x="1450" y="32" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="1450" y="47" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="1450" y1="58" x2="1450" y2="742" class="vida"/>
+<line x1="72" y1="92" x2="159" y2="92" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s121-dsis)"/>
+<circle cx="86" cy="81" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="86" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="100" y="85" class="t">prospectos sin cobertura por dirección</text>
+<line x1="164" y1="132" x2="251" y2="132" class="ln" style="stroke:var(--c-enl);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s121-cenl)"/>
+<circle cx="178" cy="121" r="9" style="fill:var(--card);stroke:var(--c-enl);stroke-width:1.5"/>
+<text x="178" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="192" y="125" class="t">demanda por barrio</text>
+<line x1="256" y1="172" x2="343" y2="172" class="ln" style="stroke:var(--c-enl);stroke-width:1.8" marker-end="url(#s121-cenl)"/>
+<circle cx="270" cy="161" r="9" style="fill:var(--card);stroke:var(--c-enl);stroke-width:1.5"/>
+<text x="270" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="284" y="165" class="t">zona elegida: Las Acacias (512 casas)</text>
+<line x1="348" y1="212" x2="435" y2="212" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="362" cy="201" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="362" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="376" y="205" class="t">lista de materiales: cable, ARM-ACA-01, 32 NAP, splitters 1:8</text>
+<line x1="440" y1="252" x2="527" y2="252" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s121-dsis)"/>
+<circle cx="454" cy="241" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="454" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="468" y="245" class="t">obra contratada</text>
+<line x1="532" y1="292" x2="619" y2="292" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="546" cy="281" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="546" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="560" y="285" class="t">construir troncal, armario y cajas</text>
+<line x1="620" y1="332" x2="533" y2="332" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s121-muted)"/>
+<circle cx="546" cy="321" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="546" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="560" y="325" class="t">mediciones y planos de lo construido</text>
+<line x1="528" y1="372" x2="349" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="362" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="362" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="376" y="365" class="t">planta como construida</text>
+<line x1="348" y1="412" x2="711" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="362" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="362" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="376" y="405" class="t">cajas, splitters y puertos vendibles</text>
+<line x1="716" y1="452" x2="803" y2="452" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="730" cy="441" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="730" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="744" y="445" class="t">tarjeta 5 de OLT-NORTE-1: 8 puertos GPON</text>
+<line x1="808" y1="492" x2="895" y2="492" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="822" cy="481" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="822" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="836" y="485" class="t">configurar los 8 puertos de la tarjeta 5</text>
+<line x1="992" y1="532" x2="1079" y2="532" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="1006" cy="521" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="1006" y="524.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="1020" y="525" class="t">pool 100.64.12.0/22 de Las Acacias</text>
+<line x1="1172" y1="572" x2="901" y2="572" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s121-cred)"/>
+<circle cx="914" cy="561" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="914" y="564.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="928" y="565" class="t">vigilar la tarjeta 5 y sus puertos</text>
+<line x1="1268" y1="612" x2="1355" y2="612" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s121-dsis)"/>
+<circle cx="1222.4" cy="601" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="1222.4" y="604.8" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<text x="1236.4" y="605" class="t">Hogar 200, 500 y 1000 en Las Acacias</text>
+<line x1="1356" y1="652" x2="73" y2="652" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s121-cred)"/>
+<circle cx="86" cy="641" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="86" y="644.8" text-anchor="middle" class="t t-b" style="font-size:10px">15</text>
+<text x="100" y="645" class="t">zona liberada: factibilidad en verde</text>
+<line x1="72" y1="692" x2="1447" y2="692" class="ln" style="stroke:var(--d-sis);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s121-dsis)"/>
+<circle cx="86" cy="681" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="86" y="684.8" text-anchor="middle" class="t t-b" style="font-size:10px">16</text>
+<text x="100" y="685" class="t">campaña a los interesados</text>
+<rect x="1514" y="68" width="7" height="110" rx="3" class="c-red"/>
+<text x="1530" y="121" class="t t-b">Demanda</text>
+<text x="1530" y="136" class="t t-s t-m">lote nocturno y tablero</text>
+<rect x="1514" y="188" width="7" height="190" rx="3" class="c-red"/>
+<text x="1530" y="281" class="t t-b">Diseño y obra</text>
+<text x="1530" y="296" class="t t-s t-m">GIS, ERP y FSM</text>
+<rect x="1514" y="388" width="7" height="190" rx="3" class="c-red"/>
+<text x="1530" y="481" class="t t-b">Alta técnica</text>
+<text x="1530" y="496" class="t t-s t-m">inventario, OLT, IPAM y</text>
+<text x="1530" y="509" class="t t-s t-m">NMS</text>
+<rect x="1514" y="588" width="7" height="110" rx="3" class="c-red"/>
+<text x="1530" y="641" class="t t-b">Liberar</text>
+<text x="1530" y="656" class="t t-s t-m">catálogo, factibilidad</text>
+<text x="1530" y="669" class="t t-s t-m">y CRM</text>
+<line x1="30" y1="764" x2="64" y2="764" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s121-muted)"/>
+<text x="70" y="768" class="t t-s">pide (API)</text>
+<line x1="150" y1="764" x2="184" y2="764" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s121-muted)"/>
+<text x="190" y="768" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="764" x2="324" y2="764" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s121-muted)"/>
+<text x="330" y="768" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>El flujo «zona nueva» completo, como diagrama de secuencia.</b> Arriba, los dieciséis participantes, con el color de su capa (negocio en óxido, datos en verde, operación en azul, equipos de red en gris, técnico con borde de puntos). El tiempo corre hacia abajo. Cada flecha lleva el número del paso y el dato que cruza: la continua es una pregunta o una orden (API), la discontinua es un aviso por el bus (evento) y la de puntos es un lote, el archivo nocturno. A la derecha, las cuatro fases: la demanda (pasos 1 a 3), el diseño y la obra (4 a 8), el alta técnica (9 a 13) y la liberación (14 a 16). Fíjate en que el primer paso y el último salen del CRM: la zona empieza y termina en la gente que pidió fibra.</figcaption></figure><div class="prose"><p>El diagrama de secuencia tiene todo, pero es largo. Sobre el mapa de Fibra Ejemplo, el mismo recorrido se ve como un camino que baja por las capas y vuelve a subir.</p></div><figure class="fig fig-arquitectura" id="12-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 750" role="img" style="min-width:760px" aria-label="Mapa de Fibra Ejemplo por capas con el flujo zona nueva. Encendidos: CRM, ERP, catálogo y centro de contacto arriba; GIS, inventario, factibilidad, IPAM, FSM, NMS y gestor de OLT en la operación; técnico; OLT-NORTE-1 y BNG en la red; lago de datos y BI abajo. Los demás sistemas están atenuados. Dieciséis flechas numeradas siguen el flujo: del CRM baja al lago y al BI, sube al GIS y al ERP, pasa por el FSM y el técnico, vuelve al GIS, sigue al inventario, al gestor de OLT y a la OLT, del IPAM al BNG, del NMS a la OLT, del catálogo a la factibilidad, de la factibilidad al CRM y del CRM al centro de contacto. Debajo, la lista de los dieciséis pasos con el dato que cruza cada flecha.">
+<defs><marker id="m122-cenl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="m122-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="m122-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="m122-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="22" y="20" width="748" height="70" rx="10" class="caja"/>
+<text x="32" y="35" class="t t-b k-casa" style="letter-spacing:.06em;font-size:11px">CANALES</text>
+<rect x="22" y="96" width="748" height="70" rx="10" class="caja"/>
+<text x="32" y="111" class="t t-b k-sis" style="letter-spacing:.06em;font-size:11px">NEGOCIO</text>
+<rect x="22" y="172" width="748" height="70" rx="10" class="caja"/>
+<text x="32" y="187" class="t t-b k-tra" style="letter-spacing:.06em;font-size:11px">INTEGRACIÓN</text>
+<rect x="22" y="248" width="748" height="116" rx="10" class="caja"/>
+<text x="32" y="263" class="t t-b k-red" style="letter-spacing:.06em;font-size:11px">OPERACIÓN</text>
+<rect x="22" y="436" width="748" height="70" rx="10" class="caja"/>
+<text x="32" y="451" class="t t-b k-enl" style="letter-spacing:.06em;font-size:11px">DATOS</text>
+<rect x="782" y="20" width="116" height="486" rx="10" class="caja"/>
+<text x="792" y="35" class="t t-b k-apl" style="letter-spacing:.06em;font-size:11px">Transversales</text>
+<rect x="22" y="370" width="748" height="60" rx="10" class="caja ln-d"/>
+<text x="32" y="385" class="t t-b k-inet" style="letter-spacing:.06em;font-size:11px">LA RED</text>
+<g class="apagado">
+<rect x="32" y="42" width="98" height="40" rx="8" class="caja"/>
+<text x="81" y="65.5" text-anchor="middle" class="t t-b">Web</text>
+</g>
+<g class="apagado">
+<rect x="137" y="42" width="98" height="40" rx="8" class="caja"/>
+<text x="186" y="65.5" text-anchor="middle" class="t t-b">App</text>
+</g>
+<g>
+<rect x="242" y="42" width="98" height="40" rx="8" class="d-casa"/>
+<text x="291" y="58" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="291" y="73" text-anchor="middle" class="t t-b">contacto</text>
+</g>
+<g class="apagado">
+<rect x="347" y="42" width="98" height="40" rx="8" class="caja"/>
+<text x="396" y="65.5" text-anchor="middle" class="t t-b">Tiendas</text>
+</g>
+<g>
+<rect x="557" y="42" width="98" height="40" rx="8" class="caja ln-d"/>
+<text x="606" y="65.5" text-anchor="middle" class="t t-b">Técnico</text>
+</g>
+<g class="apagado">
+<rect x="662" y="42" width="98" height="40" rx="8" class="caja"/>
+<text x="711" y="65.5" text-anchor="middle" class="t t-b">Cliente</text>
+</g>
+<g>
+<rect x="32" y="118" width="98" height="40" rx="8" class="d-sis"/>
+<text x="81" y="141.5" text-anchor="middle" class="t t-b">CRM</text>
+</g>
+<g>
+<rect x="137" y="118" width="98" height="40" rx="8" class="d-sis"/>
+<text x="186" y="141.5" text-anchor="middle" class="t t-b">Catálogo</text>
+</g>
+<g class="apagado">
+<rect x="242" y="118" width="98" height="40" rx="8" class="caja"/>
+<text x="291" y="141.5" text-anchor="middle" class="t t-b">Pedido</text>
+</g>
+<g class="apagado">
+<rect x="347" y="118" width="98" height="40" rx="8" class="caja"/>
+<text x="396" y="141.5" text-anchor="middle" class="t t-b">Mediación</text>
+</g>
+<g class="apagado">
+<rect x="452" y="118" width="98" height="40" rx="8" class="caja"/>
+<text x="501" y="141.5" text-anchor="middle" class="t t-b">Facturación</text>
+</g>
+<g class="apagado">
+<rect x="557" y="118" width="98" height="40" rx="8" class="caja"/>
+<text x="606" y="134" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="606" y="149" text-anchor="middle" class="t t-b">cobranza</text>
+</g>
+<g>
+<rect x="662" y="118" width="98" height="40" rx="8" class="d-sis"/>
+<text x="711" y="141.5" text-anchor="middle" class="t t-b">ERP</text>
+</g>
+<g class="apagado">
+<rect x="32" y="194" width="98" height="40" rx="8" class="caja"/>
+<text x="81" y="217.5" text-anchor="middle" class="t t-b">APIs</text>
+</g>
+<g class="apagado">
+<rect x="137" y="194" width="623" height="40" rx="8" class="caja"/>
+<text x="448.5" y="217.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+</g>
+<g>
+<rect x="32" y="270" width="98" height="40" rx="8" class="c-red"/>
+<text x="81" y="293.5" text-anchor="middle" class="t t-b">GIS</text>
+</g>
+<g>
+<rect x="137" y="270" width="98" height="40" rx="8" class="c-red"/>
+<text x="186" y="293.5" text-anchor="middle" class="t t-b">Inventario</text>
+</g>
+<g>
+<rect x="242" y="270" width="98" height="40" rx="8" class="c-red"/>
+<text x="291" y="293.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+</g>
+<g>
+<rect x="347" y="270" width="98" height="40" rx="8" class="c-red"/>
+<text x="396" y="293.5" text-anchor="middle" class="t t-b">IPAM</text>
+</g>
+<g class="apagado">
+<rect x="452" y="270" width="98" height="40" rx="8" class="caja"/>
+<text x="501" y="293.5" text-anchor="middle" class="t t-b">Órdenes</text>
+</g>
+<g class="apagado">
+<rect x="557" y="270" width="98" height="40" rx="8" class="caja"/>
+<text x="606" y="293.5" text-anchor="middle" class="t t-b">Orquestador</text>
+</g>
+<g>
+<rect x="662" y="270" width="98" height="40" rx="8" class="c-red"/>
+<text x="711" y="293.5" text-anchor="middle" class="t t-b">FSM</text>
+</g>
+<g class="apagado">
+<rect x="32" y="316" width="98" height="40" rx="8" class="caja"/>
+<text x="81" y="339.5" text-anchor="middle" class="t t-b">Tickets</text>
+</g>
+<g class="apagado">
+<rect x="137" y="316" width="98" height="40" rx="8" class="caja"/>
+<text x="186" y="332" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="186" y="347" text-anchor="middle" class="t t-b">servicio</text>
+</g>
+<g>
+<rect x="242" y="316" width="98" height="40" rx="8" class="c-red"/>
+<text x="291" y="339.5" text-anchor="middle" class="t t-b">NMS</text>
+</g>
+<g>
+<rect x="347" y="316" width="98" height="40" rx="8" class="c-red"/>
+<text x="396" y="332" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="396" y="347" text-anchor="middle" class="t t-b">OLT</text>
+</g>
+<g class="apagado">
+<rect x="452" y="316" width="98" height="40" rx="8" class="caja"/>
+<text x="501" y="339.5" text-anchor="middle" class="t t-b">ACS</text>
+</g>
+<g class="apagado">
+<rect x="557" y="316" width="98" height="40" rx="8" class="caja"/>
+<text x="606" y="339.5" text-anchor="middle" class="t t-b">RADIUS</text>
+</g>
+<g>
+<rect x="347" y="392" width="98" height="32" rx="8" class="d-inet"/>
+<text x="396" y="411.5" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+</g>
+<g class="apagado">
+<rect x="452" y="392" width="98" height="32" rx="8" class="caja"/>
+<text x="501" y="411.5" text-anchor="middle" class="t t-b">ONT</text>
+</g>
+<g>
+<rect x="557" y="392" width="98" height="32" rx="8" class="d-inet"/>
+<text x="606" y="411.5" text-anchor="middle" class="t t-b">BNG-NORTE-1/2</text>
+</g>
+<g>
+<rect x="32" y="458" width="203" height="40" rx="8" class="c-enl"/>
+<text x="133.5" y="481.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+</g>
+<g>
+<rect x="242" y="458" width="98" height="40" rx="8" class="c-enl"/>
+<text x="291" y="481.5" text-anchor="middle" class="t t-b">BI e IA</text>
+</g>
+<g class="apagado">
+<rect x="788" y="60" width="104" height="48" rx="8" class="caja"/>
+<text x="840" y="87.5" text-anchor="middle" class="t t-b">Identidad</text>
+</g>
+<g class="apagado">
+<rect x="788" y="220" width="104" height="48" rx="8" class="caja"/>
+<text x="840" y="247.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+</g>
+<g class="apagado">
+<rect x="788" y="380" width="104" height="48" rx="8" class="caja"/>
+<text x="840" y="407.5" text-anchor="middle" class="t t-b">CMDB</text>
+</g>
+<path d="M90.2 161.0 Q146.8 301.9 135.4 453.0" class="ln" style="stroke:var(--d-sis);stroke-width:2;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m122-dsis)"/>
+<circle cx="129.795" cy="304.448" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="129.795" y="308.248" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<path d="M198.2 455.0 Q212.2 450.0 237.0 458.8" class="ln" style="stroke:var(--c-enl);stroke-width:2;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m122-cenl)"/>
+<circle cx="214.922" cy="453.45" r="9" style="fill:var(--card);stroke:var(--c-enl);stroke-width:1.5"/>
+<text x="214.922" y="457.25" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<path d="M274.2 455.0 Q206.0 361.6 124.6 315.0" class="ln" style="stroke:var(--c-enl);stroke-width:2" marker-end="url(#m122-cenl)"/>
+<circle cx="202.71" cy="373.324" r="9" style="fill:var(--card);stroke:var(--c-enl);stroke-width:1.5"/>
+<text x="202.71" y="377.124" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<path d="M133.0 270.5 Q386.6 175.1 657.0 144.2" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="390.809" cy="191.216" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390.809" y="195.016" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<path d="M711.0 161.0 Q711.0 214.0 711.0 265.0" class="ln" style="stroke:var(--d-sis);stroke-width:2" marker-end="url(#m122-dsis)"/>
+<circle cx="711" cy="213.5" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="711" y="217.3" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<path d="M704.9 267.0 Q678.5 166.8 623.3 87.0" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="671.297" cy="171.899" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="671.297" y="175.699" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<path d="M612.1 85.0 Q638.5 185.2 693.7 265.0" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#m122-muted)"/>
+<circle cx="645.703" cy="180.101" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="645.703" y="183.901" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<path d="M659.0 283.4 Q396.0 250.0 135.0 283.1" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="396.5" cy="266.635" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="396.5" y="270.435" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<path d="M121.2 267.0 Q133.5 260.0 142.2 265.0" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="132.625" cy="263" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="132.625" y="266.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<path d="M238.0 301.4 Q291.0 313.0 342.0 324.2" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="290.5" cy="312.89" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="290.5" y="316.69" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<path d="M396.0 359.0 Q396.0 372.0 396.0 387.0" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="396" cy="372.5" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="396" y="376.3" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<path d="M436.9 313.0 Q501.0 349.0 568.6 387.0" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="501.89" cy="349.5" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="501.89" y="353.3" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<path d="M324.5 359.0 Q343.5 372.0 365.4 387.0" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m122-cred)"/>
+<circle cx="344.229" cy="372.5" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="344.229" y="376.3" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<path d="M192.9 161.0 Q213.8 231.1 258.3 265.0" class="ln" style="stroke:var(--d-sis);stroke-width:2" marker-end="url(#m122-dsis)"/>
+<circle cx="219.694" cy="222.025" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="219.694" y="225.825" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<path d="M239.0 276.3 Q156.7 254.5 97.2 163.0" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m122-cred)"/>
+<circle cx="162.402" cy="237.066" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="162.402" y="240.866" text-anchor="middle" class="t t-b" style="font-size:10px">15</text>
+<path d="M133.0 133.6 Q196.2 128.2 255.2 87.0" class="ln" style="stroke:var(--d-sis);stroke-width:2;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m122-dsis)"/>
+<circle cx="195.157" cy="119.25" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="195.157" y="123.05" text-anchor="middle" class="t t-b" style="font-size:10px">16</text>
+<text x="20" y="540" class="t t-b">Los dieciséis pasos y el dato que cruza cada flecha</text>
+<circle cx="29" cy="562" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="29" y="565.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="44" y="566" class="t t-s">CRM → Lago de datos: prospectos sin cobertura por dirección</text>
+<circle cx="29" cy="583" r="9" style="fill:var(--card);stroke:var(--c-enl);stroke-width:1.5"/>
+<text x="29" y="586.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="44" y="587" class="t t-s">Lago de datos → BI e IA: demanda por barrio</text>
+<circle cx="29" cy="604" r="9" style="fill:var(--card);stroke:var(--c-enl);stroke-width:1.5"/>
+<text x="29" y="607.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="44" y="608" class="t t-s">BI e IA → GIS: zona elegida: Las Acacias (512 casas)</text>
+<circle cx="29" cy="625" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="29" y="628.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="44" y="629" class="t t-s">GIS → ERP: lista de materiales: cable, ARM-ACA-01, 32 NAP, splitters 1:8</text>
+<circle cx="29" cy="646" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="29" y="649.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="44" y="650" class="t t-s">ERP → FSM: obra contratada</text>
+<circle cx="29" cy="667" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="29" y="670.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="44" y="671" class="t t-s">FSM → Técnico: construir troncal, armario y cajas</text>
+<circle cx="29" cy="688" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="29" y="691.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="44" y="692" class="t t-s">Técnico → FSM: mediciones y planos de lo construido</text>
+<circle cx="29" cy="709" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="29" y="712.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="44" y="713" class="t t-s">FSM → GIS: planta como construida</text>
+<circle cx="479" cy="562" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="479" y="565.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="494" y="566" class="t t-s">GIS → Inventario: cajas, splitters y puertos vendibles</text>
+<circle cx="479" cy="583" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="479" y="586.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="494" y="587" class="t t-s">Inventario → Gestor de OLT: tarjeta 5 de OLT-NORTE-1: 8 puertos GPON</text>
+<circle cx="479" cy="604" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="479" y="607.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="494" y="608" class="t t-s">Gestor de OLT → OLT-NORTE-1: configurar los 8 puertos de la tarjeta 5</text>
+<circle cx="479" cy="625" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="479" y="628.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="494" y="629" class="t t-s">IPAM → BNG-NORTE-1/2: pool 100.64.12.0/22 de Las Acacias</text>
+<circle cx="479" cy="646" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="479" y="649.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="494" y="650" class="t t-s">NMS → OLT-NORTE-1: vigilar la tarjeta 5 y sus puertos</text>
+<circle cx="479" cy="667" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="479" y="670.8" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<text x="494" y="671" class="t t-s">Catálogo → Factibilidad: Hogar 200, 500 y 1000 en Las Acacias</text>
+<circle cx="479" cy="688" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="479" y="691.8" text-anchor="middle" class="t t-b" style="font-size:10px">15</text>
+<text x="494" y="692" class="t t-s">Factibilidad → CRM: zona liberada: factibilidad en verde</text>
+<circle cx="479" cy="709" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="479" y="712.8" text-anchor="middle" class="t t-b" style="font-size:10px">16</text>
+<text x="494" y="713" class="t t-s">CRM → Centro de contacto: campaña a los interesados</text>
+<line x1="24" y1="740" x2="58" y2="740" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#m122-muted)"/>
+<text x="64" y="744" class="t t-s">pide (API)</text>
+<line x1="144" y1="740" x2="178" y2="740" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#m122-muted)"/>
+<text x="184" y="744" class="t t-s">avisa (evento)</text>
+<line x1="284" y1="740" x2="318" y2="740" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m122-muted)"/>
+<text x="324" y="744" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>La zona nueva sobre el mapa de Fibra Ejemplo.</b> Las seis capas con las posiciones de siempre. Están encendidos los sistemas que participan en el flujo y atenuados los que no. Las flechas numeradas siguen los dieciséis pasos: el recorrido arranca en el CRM (negocio), baja al lago y al BI (datos), sube al GIS y al ERP, recorre la operación (FSM, inventario, gestor de OLT, IPAM, NMS), toca los equipos de la red (OLT-NORTE-1 y los BNG) y vuelve por el catálogo y la factibilidad al CRM y al centro de contacto. Los canales digitales, la integración y las transversales no aparecen: construir una zona casi no pasa por ellos.</figcaption></figure><div class="prose"><p>Recórrelo tú, paso a paso. Fíjate en qué sistemas se encienden juntos y cuáles quedan mirando.</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, flujo «zona nueva»</h3></div><p class="hint">Avanza de la demanda a la venta con «Siguiente» y mira qué sistema se enciende y qué dato le pasa al siguiente. Usa «Apagar un sistema» para ver qué pasa si el inventario o el gestor de OLT no están: qué pasos se cortan y dónde se queda trabada la zona.</p><style>
+[id="12-lab-1"] .a12a-mapa{min-width:0}
+</style>
+<div class="a12a-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>La demanda: prospectos sin cobertura en el CRM y el tablero que elige Las Acacias</h2><div class="prose"><p>Todo empieza con gente que pide algo que todavía no hay. Una vecina de Las Acacias escribe por WhatsApp a Contacto Uno, el centro de contacto tercerizado de Fibra Ejemplo, y pregunta si hay fibra en su casa. La factibilidad responde que no: el barrio no tiene red. Lucía, la agente, no cierra la conversación con un «lo siento». Registra en el CRM un <b>prospecto</b> (<i>lead</i>, cliente potencial) con su dirección normalizada y una marca: <b>sin cobertura</b>.</p><p>Ese registro parece poca cosa, pero es la materia prima de la decisión más cara del operador. Una zona como Las Acacias cuesta la troncal, el armario, la distribución, las cajas y la mano de obra antes de cobrar una sola factura. Por eso la pregunta «¿dónde construimos?» se responde con datos, y los datos salen de tres lugares:</p><ol class="steps"><li><span><b>El CRM</b>, dueño de los prospectos. Sabe quién pidió, cuándo y en qué dirección. Lo importante es la <b>dirección normalizada</b>: si cada agente escribe la casa a su manera, el tablero no puede contar cuántos pedidos hay por manzana. El capítulo <a href="02-fuente-de-verdad.html">De quién es cada dato</a> explica por qué la dirección es un dato maestro y el GIS su dueño.</span></li><li><span><b>El lago de datos</b>, que recibe cada noche, en un <b>lote</b> (<i>batch</i>, un archivo con todos los cambios del día), la copia de los prospectos sin cobertura. El lago no decide nada: guarda la historia para que se pueda analizar sin cargar al CRM.</span></li><li><span><b>El BI</b>, que cruza esa demanda con lo que sabe el GIS (cuántas casas tiene cada barrio y a qué distancia está la central más cercana) y con datos de mercado (competencia, nivel socioeconómico). El tablero ordena los barrios por retorno esperado.</span></li></ol><p>En el tablero de Fibra Ejemplo, Las Acacias aparece arriba: 512 casas, a unos 3 km de la central Norte, con muchos prospectos registrados y ningún competidor con fibra. Dirección lo elige, y ese es el paso 3 del flujo: una <b>decisión humana</b> que el BI informa, no un mensaje automático. En el diagrama es una flecha continua del BI al GIS porque es una orden: «diseñen Las Acacias».</p><p>Fíjate en el tipo de flecha de los pasos 1 y 2: <b>lotes</b>, no eventos. Nadie necesita saber en el segundo que alguien más pidió fibra en Las Acacias; basta con saberlo cada mañana. Es una decisión de integración que el capítulo <a href="09-apis-eventos-y-buses.html">APIs, eventos y buses</a> discute a fondo: un evento cuesta más infraestructura que un lote y solo se justifica cuando alguien tiene que reaccionar enseguida.</p><p>El CRM guarda además a esos prospectos <b>en espera</b>, con su consentimiento para que los contacten cuando haya red. Esa lista es la que se usa al final del flujo, en el paso 16. El curso de CRM la trata en su capítulo «Demanda sin cobertura y nuevos despliegues» (<a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">temario de CRM</a>).</p></div></section>
+<section><h2>El diseño en el GIS: rutas, cajas y splitters, y la lista de materiales que pasa al ERP</h2><div class="prose"><p>Con la zona elegida, ingeniería abre el GIS y dibuja la red sobre el plano del barrio. En Fibra Ejemplo el diseño de Las Acacias queda así: una troncal de unos 3 km desde la central Norte hasta el armario <code>ARM-ACA-01</code>, en la entrada del barrio; unos 1,4 km de cables de distribución por las calles; una caja <code>NAP-ACA-NN</code> por manzana, 32 en total, y una cascada de <b>splitters</b> (divisores ópticos) 1:8 × 1:8: ocho en el armario, uno por puerto PON, y dos en cada caja, uno por cada mitad de la manzana. Cada puerto PON de la <code>OLT-NORTE-1</code> atiende así 64 casas y cuatro manzanas. El detalle de por qué esa cascada y esas pérdidas (10,5 + 10,5 = 21,0 dB) está en el curso de GPON; aquí importa qué hace el GIS con el dibujo.</p><p>El GIS no es un programa de dibujo. Cada línea es un <b>objeto</b> con atributos: un cable tiene su número de hilos y su longitud; una caja, sus puertos y su posición; un splitter, su relación y la caja donde vive. Por eso del diseño sale, casi sin trabajo manual, una <b>lista de materiales</b> (<i>bill of materials</i>, BOM): metros de cable por tipo, un armario, 32 cajas, 72 splitters 1:8 (8 del armario más 64 de las cajas), herrajes, conectores y empalmes.</p><p>Esa lista es el paso 4 del flujo, del GIS al ERP. Es una flecha continua porque el ERP necesita responder: ¿hay stock en bodega? ¿Qué falta comprar? ¿A qué proveedor? El ERP es el dueño de las compras, de la bodega y del costo de la obra; el GIS es el dueño del diseño. Ninguno copia el trabajo del otro: el ERP no guarda la ruta del cable, y el GIS no sabe cuánto costó el armario.</p></div><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" style="min-width:760px" aria-label="Del diseño a la obra. A la izquierda, en el GIS, los objetos de Las Acacias: troncal de unos 3 km desde la central Norte, armario ARM-ACA-01, unos 1,4 km de distribución, 32 cajas NAP-ACA-01 a 32 y 72 splitters 1:8, 8 en el armario y 64 en las cajas. En el medio, la lista de materiales con sus renglones. A la derecha, el ERP: reserva lo que hay en bodega, emite órdenes de compra por lo que falta y contrata la obra, que pasa al FSM. Abajo, la regla: el GIS es dueño del diseño y el ERP, de las compras, la bodega y el costo.">
+<defs><marker id="m123-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="m123-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker></defs>
+<rect x="16" y="16" width="300" height="380" rx="12" class="c-red"/>
+<text x="30" y="40" class="t t-b k-red">GIS · el diseño (proyectado)</text>
+<rect x="30" y="56" width="272" height="46" rx="6" class="caja"/>
+<text x="42" y="75" class="t t-b">Troncal</text>
+<text x="42" y="92" class="t t-s t-m">≈ 3 km, central Norte → armario</text>
+<rect x="30" y="111" width="272" height="46" rx="6" class="caja"/>
+<text x="42" y="130" class="t t-b">Armario ARM-ACA-01</text>
+<text x="42" y="147" class="t t-s t-m">8 splitters 1:8, uno por puerto PON</text>
+<rect x="30" y="166" width="272" height="46" rx="6" class="caja"/>
+<text x="42" y="185" class="t t-b">Distribución</text>
+<text x="42" y="202" class="t t-s t-m">≈ 1,4 km por las calles</text>
+<rect x="30" y="221" width="272" height="46" rx="6" class="caja"/>
+<text x="42" y="240" class="t t-b">32 cajas NAP-ACA-NN</text>
+<text x="42" y="257" class="t t-s t-m">una por manzana</text>
+<rect x="30" y="276" width="272" height="46" rx="6" class="caja"/>
+<text x="42" y="295" class="t t-b">64 splitters 1:8</text>
+<text x="42" y="312" class="t t-s t-m">dos por caja, uno por media manzana</text>
+<rect x="30" y="331" width="272" height="46" rx="6" class="caja"/>
+<text x="42" y="350" class="t t-b">Acometidas</text>
+<text x="42" y="367" class="t t-s t-m">hasta ≈ 200 m, al instalar</text>
+<line x1="320" y1="206" x2="356" y2="206" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m123-cred)"/>
+<text x="338" y="196" text-anchor="middle" class="t t-s t-b">BOM</text>
+<rect x="360" y="16" width="260" height="380" rx="12" class="caja"/>
+<text x="374" y="40" class="t t-b">Lista de materiales (BOM)</text>
+<line x1="374" y1="80" x2="606" y2="80" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="70" class="t">cable troncal</text>
+<text x="604" y="70" text-anchor="end" class="t t-mono t-b">≈ 3.000 m</text>
+<line x1="374" y1="118" x2="606" y2="118" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="108" class="t">cable de distribución</text>
+<text x="604" y="108" text-anchor="end" class="t t-mono t-b">≈ 1.400 m</text>
+<line x1="374" y1="156" x2="606" y2="156" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="146" class="t">armario</text>
+<text x="604" y="146" text-anchor="end" class="t t-mono t-b">1</text>
+<line x1="374" y1="194" x2="606" y2="194" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="184" class="t">cajas NAP</text>
+<text x="604" y="184" text-anchor="end" class="t t-mono t-b">32</text>
+<line x1="374" y1="232" x2="606" y2="232" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="222" class="t">splitters 1:8</text>
+<text x="604" y="222" text-anchor="end" class="t t-mono t-b">72</text>
+<line x1="374" y1="270" x2="606" y2="270" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="260" class="t">conectores y empalmes</text>
+<text x="604" y="260" text-anchor="end" class="t t-mono t-b">por tramo</text>
+<line x1="374" y1="308" x2="606" y2="308" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="298" class="t">herrajes y postes</text>
+<text x="604" y="298" text-anchor="end" class="t t-mono t-b">por ruta</text>
+<line x1="374" y1="346" x2="606" y2="346" class="ln" style="stroke-dasharray:2 4"/>
+<text x="376" y="336" class="t">mano de obra</text>
+<text x="604" y="336" text-anchor="end" class="t t-mono t-b">por tramo</text>
+<line x1="624" y1="206" x2="660" y2="206" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m123-cred)"/>
+<rect x="664" y="16" width="280" height="380" rx="12" class="d-sis"/>
+<text x="678" y="40" class="t t-b k-sis">ERP · compras y bodega</text>
+<rect x="678" y="56" width="252" height="54" rx="6" class="caja"/>
+<text x="690" y="78" class="t t-b">¿Hay en bodega?</text>
+<text x="690" y="96" class="t t-s t-m">reserva el stock para la obra</text>
+<rect x="678" y="122" width="252" height="54" rx="6" class="caja"/>
+<text x="690" y="144" class="t t-b">¿Qué falta?</text>
+<text x="690" y="162" class="t t-s t-m">órdenes de compra al proveedor</text>
+<rect x="678" y="188" width="252" height="54" rx="6" class="caja"/>
+<text x="690" y="210" class="t t-b">Contrato de obra</text>
+<text x="690" y="228" class="t t-s t-m">alcance por tramo y precio</text>
+<rect x="678" y="254" width="252" height="54" rx="6" class="caja"/>
+<text x="690" y="276" class="t t-b">Salida de bodega</text>
+<text x="690" y="294" class="t t-s t-m">materiales al contratista</text>
+<rect x="678" y="320" width="252" height="54" rx="6" class="caja"/>
+<text x="690" y="342" class="t t-b">Pago por avance</text>
+<text x="690" y="360" class="t t-s t-m">contra tramo certificado</text>
+<rect x="678" y="396" width="252" height="0.1" rx="8" class="caja"/>
+<line x1="804" y1="396" x2="804" y2="426" class="ln" style="stroke:var(--d-sis);stroke-width:2" marker-end="url(#m123-dsis)"/>
+<rect x="744" y="428" width="120" height="34" rx="8" class="c-red"/>
+<text x="804" y="441" text-anchor="middle" class="t t-b">FSM: órdenes de</text>
+<text x="804" y="456" text-anchor="middle" class="t t-b">obra</text>
+<text x="16" y="424" class="t t-b k-red">★ GIS: dónde va cada cosa (diseño)</text>
+<text x="16" y="446" class="t t-b k-sis">★ ERP: cuánto cuesta y dónde está guardada</text>
+</svg></div><figcaption><b>Del diseño a la lista de materiales y a la obra.</b> A la izquierda, lo que dibuja el GIS en Las Acacias: la troncal, el armario <code>ARM-ACA-01</code>, la distribución, las 32 cajas NAP y los splitters 1:8, cada uno como un objeto con atributos. En el medio, la lista de materiales que resulta, renglón por renglón. A la derecha, lo que hace el ERP con cada renglón: reservar lo que hay en bodega, emitir órdenes de compra por lo que falta y, al final, la orden de servicio al contratista. Debajo, la regla de propiedad: el GIS es dueño de dónde va cada cosa (★ diseño) y el ERP, de cuánto cuesta y dónde está guardada (★ compras y bodega).</figcaption></figure><div class="prose"><p>Un detalle que ahorra muchos problemas: el diseño se guarda en el GIS con estado <b>proyectado</b> (<i>planned</i>). Todavía no existe en la calle, así que el inventario no lo ve como vendible. Si la factibilidad leyera el diseño proyectado como si fuera red construida, respondería «sí, hay fibra» a casas que van a esperar meses.</p></div></section>
+<section><h2>La obra: compras, contratistas y órdenes de trabajo en el FSM</h2><div class="prose"><p>Con los materiales comprados, compras contrata la obra. En Fibra Ejemplo lo hace un contratista, y eso cambia qué sistema lleva cada cosa:</p><ul><li><b>El ERP</b> lleva el contrato, las órdenes de compra, la salida de materiales de la bodega hacia el contratista y, al final, el pago contra avance certificado.</li><li><b>El FSM</b> lleva el trabajo en la calle: las <b>órdenes de trabajo</b> (<i>work orders</i>) por tramo (troncal, armario, distribución por calle, cajas por manzana), el avance diario y lo que las cuadrillas cargan desde su app: fotos, mediciones y ubicaciones.</li></ul><p>El paso 5 del flujo, del ERP al FSM, es «obra contratada»: el FSM recibe el alcance y crea las órdenes de trabajo. El paso 6 es el despacho al técnico (en una obra, al contratista y sus cuadrillas), y el paso 7 es lo que vuelve: <b>mediciones y planos de lo construido</b>.</p><p>En la práctica, el FSM de una obra se parece poco al de las instalaciones. Una instalación dura dos horas y tiene un cliente esperando; una obra dura semanas, se divide en tramos y la controla un supervisor que aprueba cada avance antes de que el ERP pague. El curso de <a href="https://aaramirez.github.io/gestion-de-servicio-en-campo/temario.html" target="_blank" rel="noopener">gestión de servicio en campo</a> trata las dos.</p><p>El error típico de esta etapa es de integración, no de obra: el contratista reporta avances en una planilla que llega por correo, alguien la copia a mano en el ERP para pagar, y el FSM nunca se entera. La obra existe para finanzas pero no para operación, y cuando hay que documentar lo construido nadie sabe qué tramo quedó distinto del diseño.</p></div></section>
+<section><h2>Certificar y documentar: mediciones, planos de lo construido y el inventario que se vuelve vendible</h2><div class="prose"><p>Antes de recibir la obra, Fibra Ejemplo la <b>certifica</b>: mide la potencia que llega a cada caja y revisa cada fibra con un <b>OTDR</b> (<i>Optical Time-Domain Reflectometer</i>, reflectómetro óptico en el dominio del tiempo), el instrumento que manda pulsos de luz por la fibra y escucha los ecos para encontrar empalmes con pérdida de más. Si un tramo no pasa, la obra vuelve al contratista y el ERP no paga ese tramo.</p><p>Después se <b>documenta</b>. Lo construido casi nunca es idéntico a lo diseñado: un poste estaba podrido y la ruta cambió, una caja se movió media cuadra. El plano final, el <b>as-built</b> («tal como se construyó»), es el paso 8: del FSM al GIS. El GIS cambia el estado de cada objeto de <b>proyectado</b> a <b>construido</b> y corrige lo que se movió.</p><p>Recién entonces llega el paso 9, el que convierte la planta en algo vendible: <b>del GIS al inventario</b>. El inventario de red no guarda cables ni postes; guarda <b>recursos asignables</b>: cada caja con sus puertos libres u ocupados, cada splitter con el puerto PON que lo alimenta y cada puerto PON con su capacidad. Ahí la casa 214, por ejemplo, queda asociada al puerto 6 de la <code>NAP-ACA-14</code>, que cuelga del puerto <code>0/5/3</code> de la <code>OLT-NORTE-1</code>. Sin esa cadena, cuando Carmen Díaz pida fibra en el capítulo siguiente, la factibilidad no podrá contestar.</p></div><figure class="fig fig-esquema" id="12-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 300" role="img" style="min-width:800px" aria-label="Los ocho estados de la zona Las Acacias de izquierda a derecha: con demanda (lo cambia el CRM con los prospectos sin cobertura), elegida (BI, tablero de demanda), diseñada (GIS, planta proyectada), en obra (FSM, órdenes de obra que paga el ERP), construida y certificada (FSM, mediciones y OTDR), documentada (GIS, as-built construido), con recursos y alta técnica (inventario, puertos, OLT, IPAM y NMS) y liberada a ventas (factibilidad, evento zona liberada). Arriba, la respuesta a un cliente que pregunta si hay fibra en su casa: no en los siete primeros estados, aunque la fibra ya está en el poste desde el cuarto, y sí solo en el último.">
+<defs><marker id="m124-cenl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="m124-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<rect x="16" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="72" y="128.5" text-anchor="middle" class="t t-b">Con demanda</text>
+<text x="72" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<rect x="22" y="180" width="100" height="34" rx="8" class="d-sis"/>
+<text x="72" y="200.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="72.0" y1="156" x2="72.0" y2="178" class="ln ln-d"/>
+<text x="72" y="232" text-anchor="middle" class="t t-s t-m">prospectos sin</text>
+<text x="72" y="245" text-anchor="middle" class="t t-s t-m">cobertura</text>
+<rect x="144" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="200" y="128.5" text-anchor="middle" class="t t-b">Elegida</text>
+<text x="200" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<line x1="129" y1="125" x2="142" y2="125" class="ln" style="stroke:var(--c-enl);stroke-width:2" marker-end="url(#m124-cenl)"/>
+<rect x="150" y="180" width="100" height="34" rx="8" class="c-enl"/>
+<text x="200" y="200.5" text-anchor="middle" class="t t-b">BI e IA</text>
+<line x1="200.0" y1="156" x2="200.0" y2="178" class="ln ln-d"/>
+<text x="200" y="232" text-anchor="middle" class="t t-s t-m">tablero de</text>
+<text x="200" y="245" text-anchor="middle" class="t t-s t-m">demanda</text>
+<rect x="272" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="328" y="128.5" text-anchor="middle" class="t t-b">Diseñada</text>
+<text x="328" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<line x1="257" y1="125" x2="270" y2="125" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m124-cred)"/>
+<rect x="278" y="180" width="100" height="34" rx="8" class="c-red"/>
+<text x="328" y="200.5" text-anchor="middle" class="t t-b">GIS</text>
+<line x1="328.0" y1="156" x2="328.0" y2="178" class="ln ln-d"/>
+<text x="328" y="232" text-anchor="middle" class="t t-s t-m">planta proyectada</text>
+<rect x="400" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="456" y="128.5" text-anchor="middle" class="t t-b">En obra</text>
+<text x="456" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<text x="456" y="84" text-anchor="middle" class="t t-s t-m">fibra en el poste</text>
+<line x1="385" y1="125" x2="398" y2="125" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m124-cred)"/>
+<rect x="406" y="180" width="100" height="34" rx="8" class="c-red"/>
+<text x="456" y="200.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="456.0" y1="156" x2="456.0" y2="178" class="ln ln-d"/>
+<text x="456" y="232" text-anchor="middle" class="t t-s t-m">órdenes de obra</text>
+<text x="456" y="245" text-anchor="middle" class="t t-s t-m">(ERP paga)</text>
+<rect x="528" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="584" y="121" text-anchor="middle" class="t t-b">Construida y</text>
+<text x="584" y="136" text-anchor="middle" class="t t-b">certificada</text>
+<text x="584" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<text x="584" y="84" text-anchor="middle" class="t t-s t-m">fibra en el poste</text>
+<line x1="513" y1="125" x2="526" y2="125" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m124-cred)"/>
+<rect x="534" y="180" width="100" height="34" rx="8" class="c-red"/>
+<text x="584" y="200.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="584.0" y1="156" x2="584.0" y2="178" class="ln ln-d"/>
+<text x="584" y="232" text-anchor="middle" class="t t-s t-m">mediciones y OTDR</text>
+<rect x="656" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="712" y="128.5" text-anchor="middle" class="t t-b">Documentada</text>
+<text x="712" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<text x="712" y="84" text-anchor="middle" class="t t-s t-m">fibra en el poste</text>
+<line x1="641" y1="125" x2="654" y2="125" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m124-cred)"/>
+<rect x="662" y="180" width="100" height="34" rx="8" class="c-red"/>
+<text x="712" y="200.5" text-anchor="middle" class="t t-b">GIS</text>
+<line x1="712.0" y1="156" x2="712.0" y2="178" class="ln ln-d"/>
+<text x="712" y="232" text-anchor="middle" class="t t-s t-m">as-built:</text>
+<text x="712" y="245" text-anchor="middle" class="t t-s t-m">construido</text>
+<rect x="784" y="96" width="112" height="58" rx="8" class="caja"/>
+<text x="840" y="121" text-anchor="middle" class="t t-b">Con recursos y</text>
+<text x="840" y="136" text-anchor="middle" class="t t-b">alta técnica</text>
+<text x="840" y="66" text-anchor="middle" class="t t-m">«no»</text>
+<text x="840" y="84" text-anchor="middle" class="t t-s t-m">fibra en el poste</text>
+<line x1="769" y1="125" x2="782" y2="125" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m124-cred)"/>
+<rect x="790" y="180" width="100" height="34" rx="8" class="c-red"/>
+<text x="840" y="200.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="840.0" y1="156" x2="840.0" y2="178" class="ln ln-d"/>
+<text x="840" y="232" text-anchor="middle" class="t t-s t-m">puertos, OLT,</text>
+<text x="840" y="245" text-anchor="middle" class="t t-s t-m">IPAM, NMS</text>
+<rect x="912" y="96" width="112" height="58" rx="8" class="c-enl"/>
+<text x="968" y="121" text-anchor="middle" class="t t-b">Liberada a</text>
+<text x="968" y="136" text-anchor="middle" class="t t-b">ventas</text>
+<text x="968" y="66" text-anchor="middle" class="t t-b k-enl">«sí, hay fibra»</text>
+<line x1="897" y1="125" x2="910" y2="125" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m124-cred)"/>
+<rect x="918" y="180" width="100" height="34" rx="8" class="c-red"/>
+<text x="968" y="200.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<line x1="968.0" y1="156" x2="968.0" y2="178" class="ln ln-d"/>
+<text x="968" y="232" text-anchor="middle" class="t t-s t-m">evento zona</text>
+<text x="968" y="245" text-anchor="middle" class="t t-s t-m">liberada</text>
+<text x="16" y="30" class="t t-b">¿Hay fibra en mi casa? Lo que responde la factibilidad en cada estado</text>
+<text x="16" y="286" class="t t-s t-m">Debajo de cada estado: el sistema que lo cambia y el dato que lo dispara</text>
+</svg></div><figcaption><b>Los estados de una zona y quién cambia cada uno.</b> Una línea de izquierda a derecha con los ocho estados de Las Acacias: con demanda, elegida, diseñada (proyectada en el GIS), en obra, construida y certificada, documentada (as-built en el GIS), con recursos en el inventario y alta técnica, y liberada a ventas. Debajo de cada flecha, el sistema que hace el cambio y el dato que lo dispara, con el color de su capa. Arriba, en gris, lo que un cliente que pregunta «¿hay fibra en mi casa?» recibe en cada estado: «no» hasta el último, aunque la fibra ya esté en el poste desde el cuarto.</figcaption></figure></section>
+<section><h2>Dar de alta la zona: la OLT en el gestor, los pools en el IPAM, el NMS que la vigila y el catálogo que la ofrece</h2><div class="prose"><p>Con el inventario cargado, la zona existe para los sistemas de planta, pero la red todavía no está lista para conectar a nadie. Faltan cuatro altas técnicas, los pasos 10 a 14 del flujo:</p><ol class="steps"><li><span><b>La OLT en el gestor de OLT</b> (pasos 10 y 11). El inventario le pasa al gestor de OLT la tarjeta 5 de la <code>OLT-NORTE-1</code> con sus ocho puertos GPON, y el gestor los configura en el equipo: los perfiles de línea, las VLAN del barrio (100 para Internet, 30 para voz, 50 para gestión y 40 para la televisión) y la plantilla con que va a autorizar cada ONT nueva. El curso de <a href="https://aaramirez.github.io/gestores-de-olt/temario.html" target="_blank" rel="noopener">Gestores de OLT</a> muestra ese trabajo por dentro.</span></li><li><span><b>Las direcciones en el IPAM y el BNG</b> (paso 12). El IPAM, dueño de las direcciones, asigna al barrio el pool <code>100.64.12.0/22</code>, unas mil direcciones para las 512 casas con holgura para crecer, y lo deja configurado en el <code>BNG-NORTE-1</code> y su respaldo, el <code>BNG-NORTE-2</code>. Sin ese pool, la ONT de la primera clienta se conectaría y no recibiría dirección.</span></li><li><span><b>La vigilancia en el NMS</b> (paso 13). El NMS empieza a vigilar la tarjeta 5 y sus puertos: alarmas, potencias y disponibilidad. Una zona que se vende sin estar vigilada es una zona donde la primera falla la descubre el cliente.</span></li><li><span><b>La oferta en el catálogo</b> (paso 14). El catálogo agrega Las Acacias a la cobertura comercial de los planes Hogar 200, Hogar 500 y Hogar 1000, con y sin voz, y le pasa esa regla a la factibilidad. El catálogo decide qué se vende en una zona; la red decide si se puede entregar.</span></li></ol></div><figure class="fig fig-comparacion" id="12-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1018 434" role="img" style="min-width:760px" aria-label="Matriz de quién tiene que conocer la zona Las Acacias. Filas: demanda por dirección (dueño CRM; consultan lago, BI y factibilidad), diseño de la planta (dueño GIS; consultan ERP y FSM), materiales y costo de obra (dueño ERP; consultan GIS y FSM), órdenes de obra y avance (dueño FSM; consultan ERP y GIS), cajas y puertos asignables (dueño inventario; consultan GIS, factibilidad y gestor de OLT), puertos PON configurados (dueño gestor de OLT; consultan inventario, NMS y factibilidad), pool de direcciones (dueño IPAM; consulta inventario), vigilancia de la tarjeta 5 (dueño NMS; consultan gestor de OLT y factibilidad) y planes ofrecidos en la zona (dueño catálogo; consultan factibilidad y CRM). Cada fila tiene una sola estrella; la factibilidad no es dueña de nada y consulta cinco datos.">
+<defs></defs>
+<text x="243" y="30" text-anchor="middle" class="t t-s t-b">CRM</text>
+<rect x="214" y="58" width="58" height="10" rx="3" class="d-sis"/>
+<text x="309" y="30" text-anchor="middle" class="t t-s t-b">Lago de</text>
+<text x="309" y="43" text-anchor="middle" class="t t-s t-b">datos</text>
+<rect x="280" y="58" width="58" height="10" rx="3" class="c-enl"/>
+<text x="375" y="30" text-anchor="middle" class="t t-s t-b">BI e IA</text>
+<rect x="346" y="58" width="58" height="10" rx="3" class="c-enl"/>
+<text x="441" y="30" text-anchor="middle" class="t t-s t-b">GIS</text>
+<rect x="412" y="58" width="58" height="10" rx="3" class="c-red"/>
+<text x="507" y="30" text-anchor="middle" class="t t-s t-b">ERP</text>
+<rect x="478" y="58" width="58" height="10" rx="3" class="d-sis"/>
+<text x="573" y="30" text-anchor="middle" class="t t-s t-b">FSM</text>
+<rect x="544" y="58" width="58" height="10" rx="3" class="c-red"/>
+<text x="639" y="30" text-anchor="middle" class="t t-s t-b">Inventario</text>
+<rect x="610" y="58" width="58" height="10" rx="3" class="c-red"/>
+<text x="705" y="30" text-anchor="middle" class="t t-s t-b">Gestor de</text>
+<text x="705" y="43" text-anchor="middle" class="t t-s t-b">OLT</text>
+<rect x="676" y="58" width="58" height="10" rx="3" class="c-red"/>
+<text x="771" y="30" text-anchor="middle" class="t t-s t-b">IPAM</text>
+<rect x="742" y="58" width="58" height="10" rx="3" class="c-red"/>
+<text x="837" y="30" text-anchor="middle" class="t t-s t-b">NMS</text>
+<rect x="808" y="58" width="58" height="10" rx="3" class="c-red"/>
+<text x="903" y="30" text-anchor="middle" class="t t-s t-b">Catálogo</text>
+<rect x="874" y="58" width="58" height="10" rx="3" class="d-sis"/>
+<text x="969" y="30" text-anchor="middle" class="t t-s t-b">Factibilidad</text>
+<rect x="940" y="58" width="58" height="10" rx="3" class="c-red"/>
+<rect x="10" y="78" width="998" height="34" rx="4" class="caja" style="stroke:none;fill:var(--paper)"/>
+<text x="18" y="100" class="t">Demanda por dirección</text>
+<text x="243" y="101" text-anchor="middle" class="t t-b k-sis" style="font-size:16px">★</text>
+<text x="309" y="101" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="375" y="101" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="969" y="101" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="18" y="134" class="t">Diseño de la planta</text>
+<text x="441" y="135" text-anchor="middle" class="t t-b k-red" style="font-size:16px">★</text>
+<text x="507" y="135" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="573" y="135" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<rect x="10" y="146" width="998" height="34" rx="4" class="caja" style="stroke:none;fill:var(--paper)"/>
+<text x="18" y="168" class="t">Materiales y costo de obra</text>
+<text x="441" y="169" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="507" y="169" text-anchor="middle" class="t t-b k-sis" style="font-size:16px">★</text>
+<text x="573" y="169" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="18" y="202" class="t">Órdenes de obra y avance</text>
+<text x="441" y="203" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="507" y="203" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="573" y="203" text-anchor="middle" class="t t-b k-red" style="font-size:16px">★</text>
+<rect x="10" y="214" width="998" height="34" rx="4" class="caja" style="stroke:none;fill:var(--paper)"/>
+<text x="18" y="236" class="t">Cajas y puertos asignables</text>
+<text x="441" y="237" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="639" y="237" text-anchor="middle" class="t t-b k-red" style="font-size:16px">★</text>
+<text x="705" y="237" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="969" y="237" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="18" y="270" class="t">Puertos PON configurados</text>
+<text x="639" y="271" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="705" y="271" text-anchor="middle" class="t t-b k-red" style="font-size:16px">★</text>
+<text x="837" y="271" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="969" y="271" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<rect x="10" y="282" width="998" height="34" rx="4" class="caja" style="stroke:none;fill:var(--paper)"/>
+<text x="18" y="304" class="t">Pool de direcciones</text>
+<text x="639" y="305" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="771" y="305" text-anchor="middle" class="t t-b k-red" style="font-size:16px">★</text>
+<text x="18" y="338" class="t">Vigilancia de la tarjeta 5</text>
+<text x="705" y="339" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="837" y="339" text-anchor="middle" class="t t-b k-red" style="font-size:16px">★</text>
+<text x="969" y="339" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<rect x="10" y="350" width="998" height="34" rx="4" class="caja" style="stroke:none;fill:var(--paper)"/>
+<text x="18" y="372" class="t">Planes ofrecidos en la zona</text>
+<text x="243" y="373" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="903" y="373" text-anchor="middle" class="t t-b k-sis" style="font-size:16px">★</text>
+<text x="969" y="373" text-anchor="middle" class="t t-m" style="font-size:16px">◇</text>
+<text x="18" y="414" class="t t-s t-m">★ dueño: lo crea y lo corrige   ◇ consulta: lo lee y guarda la referencia</text>
+</svg></div><figcaption><b>¿Quién tiene que conocer Las Acacias?</b> Una matriz con los nueve datos de la zona en las filas (demanda por dirección, diseño de la planta, materiales y costo, órdenes de obra, cajas y puertos asignables, puertos PON configurados, pool de direcciones, vigilancia y planes ofrecidos) y los sistemas en las columnas, con el color de su capa. La estrella (★) marca al dueño de cada dato, el único que lo crea y lo corrige; el rombo (◇), a los que lo consultan. Cada fila tiene una sola estrella. La columna de la factibilidad no tiene ninguna: no es dueña de nada, consulta cuatro datos y responde con ellos.</figcaption></figure><div class="prose"><p>Fíjate en el orden. No se puede configurar la tarjeta antes de que el inventario la tenga, ni ofrecer los planes antes de que la red esté lista. Pero los pasos 12 y 13 no dependen uno del otro: el IPAM puede preparar el pool mientras el gestor configura la OLT. En la práctica, una zona bien llevada tiene una <b>lista de verificación</b> con las altas técnicas y un dueño por renglón, y la zona no se libera hasta que todas están en verde.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Dibuja el flujo «zona nueva» en Mermaid</h3></div><p>Escribe tú mismo el diagrama de secuencia de este capítulo con Mermaid, un lenguaje de texto que se convierte en diagrama. Solo necesitas el navegador.</p><ol class="steps"><li><span>Abre <a href="https://mermaid.live" target="_blank" rel="noopener">mermaid.live</a>, borra el ejemplo del editor de la izquierda y pega este texto:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sequenceDiagram</span>
+<span class="ln">    participant CRM</span>
+<span class="ln">    participant Lago as Lago de datos</span>
+<span class="ln">    participant BI as BI e IA</span>
+<span class="ln">    participant GIS</span>
+<span class="ln">    participant ERP</span>
+<span class="ln">    participant FSM</span>
+<span class="ln">    participant Tec as Técnico</span>
+<span class="ln">    participant Inv as Inventario</span>
+<span class="ln">    participant GO as Gestor de OLT</span>
+<span class="ln">    participant OLT as OLT-NORTE-1</span>
+<span class="ln">    participant IPAM</span>
+<span class="ln">    participant BNG as BNG-NORTE-1/2</span>
+<span class="ln">    participant NMS</span>
+<span class="ln">    participant Cat as Catálogo</span>
+<span class="ln">    participant Fac as Factibilidad</span>
+<span class="ln">    participant CC as Centro de contacto</span>
+<span class="ln">    CRM--)Lago: 1. prospectos sin cobertura (lote)</span>
+<span class="ln">    Lago--)BI: 2. demanda por barrio (lote)</span>
+<span class="ln">    BI-&gt;&gt;GIS: 3. zona elegida: Las Acacias (512 casas)</span>
+<span class="ln">    GIS-&gt;&gt;ERP: 4. lista de materiales</span>
+<span class="ln">    ERP-&gt;&gt;FSM: 5. obra contratada</span>
+<span class="ln">    FSM-&gt;&gt;Tec: 6. construir troncal, armario y cajas</span>
+<span class="ln">    Tec-&gt;&gt;FSM: 7. mediciones y planos de lo construido</span>
+<span class="ln">    FSM-&gt;&gt;GIS: 8. planta como construida</span>
+<span class="ln">    GIS-&gt;&gt;Inv: 9. cajas, splitters y puertos vendibles</span>
+<span class="ln">    Inv-&gt;&gt;GO: 10. tarjeta 5: 8 puertos GPON</span>
+<span class="ln">    GO-&gt;&gt;OLT: 11. configurar los 8 puertos</span>
+<span class="ln">    IPAM-&gt;&gt;BNG: 12. pool 100.64.12.0/22</span>
+<span class="ln">    NMS-&gt;&gt;OLT: 13. vigilar la tarjeta 5</span>
+<span class="ln">    Cat-&gt;&gt;Fac: 14. planes en Las Acacias</span>
+<span class="ln">    Fac--&gt;&gt;CRM: 15. zona liberada (evento)</span>
+<span class="ln">    CRM--)CC: 16. campaña a los interesados (lote)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Compara el dibujo con la figura del flujo completo de este capítulo.</span></li><li><span>Mueve la línea <code>participant IPAM</code> justo debajo de <code>participant GO as Gestor de OLT</code> y mira cómo cambian las flechas.</span></li><li><span>Agrega, después del paso 9, una nota con <code>Note over GIS,Inv: la zona ya es vendible para el inventario</code> y un paso nuevo que falte, por ejemplo la carga del pool en el inventario lógico.</span></li></ol><p><b>Qué observar:</b> Mermaid dibuja <code>-&gt;&gt;</code> como línea continua y <code>--)</code> o <code>--&gt;&gt;</code> como línea punteada, igual que las API y los eventos del curso, pero no distingue un lote de un evento: por eso el texto de las flechas 1, 2 y 16 lo dice entre paréntesis. Fíjate también en que el orden de los <code>participant</code> cambia el largo de las flechas sin cambiar el flujo: un buen diagrama pone juntos a los sistemas que más se hablan.</p></div></section>
+<section><h2>Liberar a ventas: la factibilidad en verde y la campaña a los interesados</h2><div class="prose"><p>El paso 15 es el que Fernando estaba esperando: la factibilidad publica en el bus el evento <b>zona liberada</b>, y desde ese momento cualquier consulta de una dirección de Las Acacias responde «sí». La factibilidad no es dueña de ningún dato de la zona. Lo que hace es <b>combinar</b> cuatro respuestas: el GIS dice qué caja atiende esa dirección, el inventario dice si la caja tiene un puerto libre, el gestor de OLT y el NMS dicen que el puerto PON está en servicio, y el catálogo dice qué planes se venden ahí. Si las cuatro dicen que sí, la casa es <b>conectable</b>.</p><p>Esa palabra importa. «Cómo funciona un telco» separa tres números que en las reuniones se confunden:</p><ul><li><b>Casas pasadas</b> (<i>homes passed</i>): la red pasa por la cuadra. Las Acacias tiene 512 desde que termina la obra.</li><li><b>Casas conectables</b> (<i>serviceable homes</i>): además hay un puerto libre a distancia de acometida, la potencia certificada está en rango y la dirección está en los sistemas. Solo estas se pueden vender.</li><li><b>Casas conectadas</b> (<i>homes connected</i>): ya tienen un cliente con servicio activo. En Las Acacias, la meta es el 40 % el primer año, unas 205.</li></ul></div><figure class="fig fig-comparacion" id="12-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" style="min-width:700px" aria-label="Tres barras con las 512 casas de Las Acacias. Casas pasadas: 512, las cuenta el GIS cuando la planta está construida; la mira ingeniería y responde dónde llega la red. Casas conectables: 512 cuando la zona está liberada, las responde la factibilidad combinando GIS, inventario, gestor de OLT y catálogo; la mira ventas y responde a quién se le puede vender. Casas conectadas: unas 205 al primer año, el 40 por ciento, las saben el inventario y la facturación; la mira finanzas y responde quién paga.">
+<defs></defs>
+<text x="16" y="44" class="t t-b">Casas pasadas</text>
+<rect x="260" y="30" width="520" height="30" rx="6" class="caja"/>
+<rect x="260" y="30" width="520" height="30" rx="6" class="c-red"/>
+<text x="270" y="50" class="t t-b">512: la red llega a la cuadra</text>
+<text x="16" y="62" class="t t-s t-m">Ingeniería · ¿dónde llega la red?</text>
+<text x="260" y="82" class="t t-s t-m">lo sabe: GIS</text>
+<text x="796" y="50" class="t t-b t-mono">512</text>
+<text x="16" y="142" class="t t-b">Casas conectables</text>
+<rect x="260" y="128" width="520" height="30" rx="6" class="caja"/>
+<rect x="260" y="128" width="520" height="30" rx="6" class="c-red"/>
+<text x="270" y="148" class="t t-b">512 cuando la zona se libera (0 antes)</text>
+<text x="16" y="160" class="t t-s t-m">Ventas · ¿a quién se le puede vender?</text>
+<text x="260" y="180" class="t t-s t-m">lo sabe: GIS, Inventario, Gestor de OLT, Catálogo (los combina la factibilidad)</text>
+<text x="796" y="148" class="t t-b t-mono">512</text>
+<text x="16" y="240" class="t t-b">Casas conectadas</text>
+<rect x="260" y="226" width="520" height="30" rx="6" class="caja"/>
+<rect x="260" y="226" width="208.203" height="30" rx="6" class="c-red"/>
+<text x="270" y="246" class="t t-b">≈ 205 el primer año (40 %)</text>
+<text x="16" y="258" class="t t-s t-m">Finanzas · ¿quién paga?</text>
+<text x="260" y="278" class="t t-s t-m">lo sabe: Inventario, Facturación</text>
+<text x="796" y="246" class="t t-b t-mono">205</text>
+<text x="16" y="318" class="t t-s t-m">Un solo barrio, tres números distintos según qué sistema lo cuente</text>
+</svg></div><figcaption><b>Pasadas, conectables y conectadas: el mismo barrio contado por tres sistemas.</b> Tres barras horizontales con las 512 casas de Las Acacias. La primera, las casas pasadas, la cuenta el GIS cuando la planta está construida. La segunda, las conectables, la responde la factibilidad combinando el GIS, el inventario, el gestor de OLT y el catálogo, y solo se llena cuando la zona está liberada. La tercera, las conectadas, la saben el inventario (recursos asignados) y la facturación (servicios que se cobran): 205 al cabo del primer año. Debajo de cada barra, el área que mira ese número y la pregunta que responde.</figcaption></figure><div class="prose"><p>El paso 16 cierra el círculo. El CRM toma a los prospectos que esperaban (los mismos que en el paso 1 se registraron sin cobertura) y los pasa en un lote a Contacto Uno para una campaña: «ya hay fibra en su casa». Es la venta más barata que tiene un operador: el cliente ya la pidió. Si el CRM no guardó esos prospectos con su dirección normalizada y su permiso de contacto, esa venta se pierde.</p></div></section>
+<section><h2>Dónde se rompe: la obra sin documentar, la zona que nadie libera y los prospectos que nadie llama</h2><div class="prose"><p>Un flujo de punta a punta se entiende de verdad cuando se mira dónde se corta. La zona nueva tiene tres cortes clásicos, y los tres pasan en una frontera entre sistemas, no dentro de uno.</p><p><b>La obra sin documentar.</b> El contratista terminó, el ERP pagó, pero el as-built nunca llegó al GIS (se corta el paso 8). La red existe en la calle y no en los sistemas: el inventario no tiene cajas, la factibilidad dice «no» y los vendedores ven a los vecinos con la fibra en el poste. Meses después, cuando alguien carga el plano a las apuradas, lo hace a partir del diseño y no de lo construido, y aparecen cajas que no están donde dice el mapa. Lo que evita este corte es una regla de integración: <b>el ERP no paga el último tramo de la obra hasta que el FSM confirma que el GIS recibió el as-built</b>.</p><p><b>La zona que nadie libera.</b> Todas las altas técnicas están hechas, pero nadie dispara la liberación (se corta el paso 15). Pasa cuando la liberación es una tarea manual que depende de que alguien revise una planilla. La zona queda semanas en un limbo caro: la inversión está hecha y no genera ingresos. Lo que la evita es convertir la lista de verificación en un estado del sistema: la factibilidad libera sola cuando todos los renglones están en verde, y avisa si uno lleva días en rojo.</p><p><b>Los prospectos que nadie llama.</b> La zona se liberó, pero el CRM nunca recibió el aviso, o lo recibió y nadie armó la campaña (se corta el paso 16). Los que pidieron fibra hace seis meses se enteran por un volante del competidor. Lo que lo evita es que el evento «zona liberada» tenga un suscriptor con dueño: alguien de ventas que responde por esa lista.</p></div><figure class="fig fig-esquema" id="12-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" role="img" style="min-width:760px" aria-label="Tres cortes de la zona nueva, antes y después. Primero: la obra sin documentar, el paso 8 del FSM al GIS no ocurre; finanzas ve la obra pagada y ventas ve que no hay fibra; la regla que lo evita es que el ERP pague el último tramo solo con el as-built confirmado en el GIS. Segundo: la zona que nadie libera, el paso 15 de la factibilidad al CRM no ocurre; todo está en verde pero la factibilidad sigue en rojo; lo evita la liberación automática cuando la lista de verificación está completa. Tercero: los prospectos que nadie llama, el paso 16 del CRM al centro de contacto no ocurre; el cliente que pidió fibra se entera por la competencia; lo evita un suscriptor con dueño en ventas para el evento zona liberada.">
+<defs><marker id="m127-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="m127-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="m127-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="16" y="26" class="t t-b">Antes: el paso que no ocurre</text>
+<text x="520" y="26" class="t t-b">Después: la regla en la misma frontera</text>
+<rect x="10" y="46" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="68" class="t t-b">La obra sin documentar</text>
+<rect x="24" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="102.5" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="330" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="382" y="102.5" text-anchor="middle" class="t t-b">GIS</text>
+<line x1="132" y1="99" x2="326" y2="99" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#m127-muted)"/>
+<text x="229" y="84" text-anchor="middle" class="t t-s">8 · planta como construida</text>
+<path d="M220 91l18 16M238 91l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="140" class="t t-s t-m">Finanzas: obra pagada · Ventas: «no hay fibra»</text>
+<rect x="530" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="102.5" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="850" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="902" y="102.5" text-anchor="middle" class="t t-b">GIS</text>
+<line x1="638" y1="99" x2="846" y2="99" class="ln" style="stroke:var(--c-red);stroke-width:2.4" marker-end="url(#m127-cred)"/>
+<path d="M733 100l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="140" class="t t-s k-enl t-b">El ERP paga el último tramo solo con el as-built confirmado en el GIS</text>
+<rect x="10" y="164" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="186" class="t t-b">La zona que nadie libera</text>
+<rect x="24" y="198" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="220.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<rect x="330" y="198" width="104" height="38" rx="8" class="d-sis"/>
+<text x="382" y="220.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="132" y1="217" x2="326" y2="217" class="ln" style="stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m127-muted)"/>
+<text x="229" y="202" text-anchor="middle" class="t t-s">15 · zona liberada</text>
+<path d="M220 209l18 16M238 209l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="258" class="t t-s t-m">Todo en verde, pero la factibilidad sigue en rojo</text>
+<rect x="530" y="198" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="220.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<rect x="850" y="198" width="104" height="38" rx="8" class="d-sis"/>
+<text x="902" y="220.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="638" y1="217" x2="846" y2="217" class="ln" style="stroke:var(--c-red);stroke-width:2.4;stroke-dasharray:6 4" marker-end="url(#m127-cred)"/>
+<path d="M733 218l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="258" class="t t-s k-enl t-b">Liberación automática cuando la lista de verificación está completa</text>
+<rect x="10" y="282" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="304" class="t t-b">Los prospectos que nadie llama</text>
+<rect x="24" y="316" width="104" height="38" rx="8" class="d-sis"/>
+<text x="76" y="338.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="330" y="316" width="104" height="38" rx="8" class="d-casa"/>
+<text x="382" y="331" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="382" y="346" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="132" y1="335" x2="326" y2="335" class="ln" style="stroke:var(--muted);stroke-width:2;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m127-muted)"/>
+<text x="229" y="320" text-anchor="middle" class="t t-s">16 · campaña a los interesados</text>
+<path d="M220 327l18 16M238 327l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="376" class="t t-s t-m">El cliente que pidió fibra se entera por la competencia</text>
+<rect x="530" y="316" width="104" height="38" rx="8" class="d-sis"/>
+<text x="582" y="338.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="850" y="316" width="104" height="38" rx="8" class="d-casa"/>
+<text x="902" y="331" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="902" y="346" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="638" y1="335" x2="846" y2="335" class="ln" style="stroke:var(--d-sis);stroke-width:2.4;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m127-dsis)"/>
+<path d="M733 336l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="376" class="t t-s k-enl t-b">El evento zona liberada tiene un suscriptor con dueño en ventas</text>
+<line x1="490" y1="40" x2="490" y2="398" class="ln ln-d"/>
+</svg></div><figcaption><b>Tres cortes en la zona nueva, antes y después.</b> Tres filas, una por corte. A la izquierda, el corte: el paso que no ocurre marcado con una cruz sobre el flujo (el as-built que no llega al GIS, el evento de zona liberada que nadie dispara y el lote de campaña que no sale del CRM) y lo que ve cada área: finanzas ve la obra pagada, ventas ve la factibilidad en rojo, el cliente ve la fibra en el poste. A la derecha, la regla que lo evita, sobre la misma frontera: el pago atado al as-built, la liberación automática con su lista de verificación y el suscriptor con dueño.</figcaption></figure><div class="prose"><p>Ahora arma tú el diagrama. Tienes los datos que cruzan cada flecha; falta saber quién se los pasa a quién.</p></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma el diagrama de secuencia</h3></div><p class="hint">Para cada paso de la zona nueva, elige qué sistema envía el dato y cuál lo recibe, entre el CRM, el GIS, el ERP, el FSM, el inventario, el gestor de OLT, el catálogo y los demás. Tu diagrama se dibuja a la izquierda. Aprieta «Comparar» para ver la versión resuelta del flujo y cuántas flechas acertaste.</p><style>
+[id="12-lab-2"] .a12b-pasos{display:grid;gap:6px;margin:8px 0;max-height:420px;overflow:auto;padding-right:4px}
+[id="12-lab-2"] .a12b-fila{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+[id="12-lab-2"] .a12b-fila.ok{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="12-lab-2"] .a12b-fila.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="12-lab-2"] .a12b-n{font:700 .85rem var(--f-mono);color:var(--muted)}
+[id="12-lab-2"] .a12b-dato{font:500 .9rem var(--f-display)}
+[id="12-lab-2"] .a12b-sel{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+[id="12-lab-2"] .a12b-sel select{flex:1 1 120px;min-width:0}
+[id="12-lab-2"] .a12b-fijo{font:600 .85rem var(--f-display);color:var(--ink)}
+[id="12-lab-2"] svg{display:block;width:100%;min-width:640px;height:auto;font-family:var(--f-display);background:var(--card);border-radius:8px}
+[id="12-lab-2"] svg .a12b-vida{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 5}
+[id="12-lab-2"] svg .a12b-cab{font-size:11px;font-weight:700;fill:var(--ink)}
+[id="12-lab-2"] svg .a12b-num{font:700 10px var(--f-mono);fill:var(--muted)}
+</style>
+<p class="hint">Los pasos 2, 12 y 13 ya están puestos. Completa los demás: en cada fila, quién envía el dato y quién lo recibe.</p>
+<div class="a12b-pasos" id="a12b-pasos"></div>
+<div class="btns">
+  <button type="button" class="primary" id="a12b-comp">Comparar con la versión resuelta</button>
+  <button type="button" id="a12b-sol" aria-pressed="false">Mostrar la versión resuelta</button>
+  <button type="button" id="a12b-rei">Empezar de nuevo</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="a12b-svg" viewBox="0 0 960 560" role="img" aria-label="Tu diagrama de secuencia de la zona nueva: una línea de vida por sistema y una flecha por cada paso que completaste"></svg></div>
+<div class="readout texto" id="a12b-out" aria-live="polite">Completa las flechas y aprieta «Comparar».</div>
+<script src="mapa/mapa.js"></script></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región que crecía barrio por barrio tenía siempre el mismo síntoma: entre el fin de la obra y la primera venta pasaban varias semanas. Cuando dibujó el flujo por sistemas, encontró que la obra se daba por terminada en el sistema de compras, pero la carga de lo construido en el mapa dependía de una sola persona que la hacía cuando podía. Movió la carga del as-built a la app de las cuadrillas, ató el último pago al contratista a esa carga y puso un tablero con el estado de cada zona. El tiempo entre obra y venta bajó a días, y lo primero que se vendió fue la lista de prospectos en espera.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en ventas, la pregunta útil no es «¿cuándo termina la obra?» sino «¿cuándo se libera la zona?»: son fechas distintas. Si trabajas en finanzas, una obra pagada sin as-built en el GIS es un activo que todavía no puede generar ingresos. Si trabajas en sistemas, cada renglón de la lista de verificación de una zona es una integración: si hoy es una planilla, ahí hay un flujo para automatizar. Y si trabajas en atención, registrar bien al prospecto sin cobertura, con su dirección normalizada, es lo que hace que meses después alguien lo llame.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de este capítulo, del catálogo común del curso. La estrella (★) es el dueño y el rombo (◇), quien consulta.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Registrar demanda sin cobertura</td><td>CRM</td><td>Factibilidad, BI e IA</td></tr><tr><td>Elegir el próximo barrio a construir</td><td>BI e IA</td><td>CRM, lago de datos, GIS</td></tr><tr><td>Diseñar la red de un barrio</td><td>GIS</td><td>ERP</td></tr><tr><td>Comprar los materiales de la obra</td><td>ERP</td><td>GIS</td></tr><tr><td>Controlar la obra del contratista</td><td>FSM</td><td>ERP, GIS</td></tr><tr><td>Liberar una zona a ventas</td><td>Factibilidad</td><td>Catálogo, CRM, inventario</td></tr></tbody></table></div></div><div class="quiz"><h3>Pruébate</h3><details><summary>La obra de Las Acacias terminó y el contratista ya cobró. ¿Por qué la factibilidad todavía responde «no» a una casa del barrio?</summary><p>Porque la factibilidad no mira la calle sino los sistemas: hasta que el as-built llega al GIS, el inventario no tiene las cajas y los puertos, el gestor de OLT no configuró la tarjeta y el catálogo no ofrece los planes, la casa no es conectable.</p></details><details><summary>¿Por qué los pasos del CRM al lago y del lago al BI son lotes y no eventos?</summary><p>Porque nadie tiene que reaccionar en el segundo a un prospecto nuevo sin cobertura: la decisión de construir se toma con la demanda acumulada, y para eso basta un archivo nocturno, más barato que un evento.</p></details><details><summary>¿Quién es dueño del diseño de la red y quién del costo de la obra?</summary><p>El GIS es dueño del diseño (dónde va cada cable, caja y splitter); el ERP, de las compras, la bodega y el costo. Ninguno copia el dato del otro.</p></details><details><summary>¿Qué diferencia hay entre una casa pasada y una conectable?</summary><p>La pasada tiene la red en la cuadra; la conectable, además, tiene un puerto libre a distancia de acometida, potencia certificada y la dirección en los sistemas. Solo la conectable se puede vender.</p></details><details><summary>¿Qué dos altas técnicas de la zona pueden hacerse al mismo tiempo, y cuál tiene que esperar a las demás?</summary><p>El pool de direcciones en el IPAM y el BNG y la vigilancia en el NMS no dependen uno del otro. La oferta en el catálogo y la liberación esperan a que la red esté lista.</p></details><details><summary>¿Qué regla evita la obra sin documentar?</summary><p>Atar el último pago al contratista (en el ERP) a la confirmación de que el as-built llegó al GIS (por el FSM).</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la normalización de direcciones y qué estándares usan los servicios postales para escribir una dirección de una sola forma?<small>Pista: busca «normalización de direcciones postales» y «UPU S42».</small></li><li>¿Qué formatos de archivo usan los GIS para intercambiar planta (como GeoJSON o shapefile) y qué guarda cada uno?<small>Pista: busca «GeoJSON <a href="https://www.rfc-editor.org/rfc/rfc7946" target="_blank" rel="noopener">RFC 7946</a>».</small></li><li>¿Qué es un reflectómetro óptico (OTDR) por dentro y cómo calcula a qué distancia está un empalme?<small>Pista: busca «OTDR retrodispersión de Rayleigh».</small></li><li>¿Cómo se calcula el costo por casa pasada y qué indicadores usa un operador para decidir si un barrio es rentable?<small>Pista: busca «cost per home passed FTTH Council».</small></li><li>¿Qué diferencia hay entre un almacén de datos (<i>data warehouse</i>) y un lago de datos (<i>data lake</i>)?<small>Pista: busca «data warehouse vs data lake».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/39-construir-la-red.html" target="_blank" rel="noopener">Construir la red, capítulo 39 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/05-factibilidad-y-asignacion.html" target="_blank" rel="noopener">Factibilidad, reserva y asignación de recursos, del curso de OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/03-inventario-fisico.html" target="_blank" rel="noopener">Inventario físico, del curso de OSS <small>lectura</small></a><a class="vid" href="https://mermaid.js.org/syntax/sequenceDiagram.html" target="_blank" rel="noopener">Diagramas de secuencia en Mermaid (inglés) <small>referencia</small></a><a class="vid" href="https://c4model.com" target="_blank" rel="noopener">El modelo C4 para diagramas de arquitectura (inglés) <small>referencia</small></a></div><div class="prose"><p>Lo que te llevas de este capítulo cabe en una frase: <b>una zona está lista para vender cuando todos los sistemas la conocen, no cuando la fibra llega al poste.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="12-lab-1"]');
+  MapaFibra.dibujar(raiz.querySelector('.a12a-mapa'),{
+    flujo:'zona-nueva',
+    controles:['pasos','apagar'],
+    apagable:true,
+    conexiones:false,
+    titulo:'Mapa de Fibra Ejemplo con el flujo zona nueva paso a paso: de los prospectos sin cobertura en el CRM a la campaña del centro de contacto; la flecha resaltada es el paso actual y lleva escrito el dato que cruza'
+  });
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="12-lab-2"]');
+  var NS='http://www.w3.org/2000/svg';
+  var F=MapaFibra.flujo('zona-nueva'), P=F.pasos;
+  var orden=[];
+  P.forEach(function(p){[p.de,p.a].forEach(function(i){if(orden.indexOf(i)<0)orden.push(i);});});
+  var abrev={crm:'CRM',lago:'Lago',bi:'BI',gis:'GIS',erp:'ERP',fsm:'FSM',tecnico:'Técnico',inventario:'Invent.',gestor_olt:'G. OLT',olt:'OLT',ipam:'IPAM',bng:'BNG',nms:'NMS',catalogo:'Catálogo',factibilidad:'Factib.',contacto:'Contacto'};
+  var color={canales:'--d-casa',negocio:'--d-sis',integracion:'--c-tra',operacion:'--c-red',datos:'--c-enl',transversales:'--c-apl',red:'--d-inet',personas:'--muted'};
+  var fijos=[1,11,12];
+  var lista=raiz.querySelector('#a12b-pasos'), svg=raiz.querySelector('#a12b-svg'), out=raiz.querySelector('#a12b-out');
+  var comparado=false, solucion=false;
+  function nom(i){return MapaFibra.sistema(i).corto||MapaFibra.sistema(i).nombre;}
+  function opciones(){
+    var o='<option value="">¿quién?</option>';
+    orden.slice().sort(function(a,b){return nom(a).localeCompare(nom(b),'es');}).forEach(function(i){o+='<option value="'+i+'">'+nom(i)+'</option>';});
+    return o;
+  }
+  var opts=opciones();
+  P.forEach(function(p,k){
+    var f=document.createElement('div'); f.className='a12b-fila'; f.dataset.k=k;
+    var fijo=fijos.indexOf(k)>=0;
+    f.innerHTML='<span class="a12b-n">'+(k+1)+'</span><span class="a12b-dato">'+p.dato+'</span><span class="a12b-sel">'+
+      (fijo?'<span class="a12b-fijo">'+nom(p.de)+' → '+nom(p.a)+'</span>':
+      '<select aria-label="Paso '+(k+1)+': quién envía" data-r="de">'+opts+'</select><span aria-hidden="true">→</span><select aria-label="Paso '+(k+1)+': quién recibe" data-r="a">'+opts+'</select>')+'</span>';
+    lista.appendChild(f);
+  });
+  function elegido(k){
+    if(fijos.indexOf(k)>=0) return {de:P[k].de,a:P[k].a};
+    var f=lista.children[k];
+    return {de:f.querySelector('[data-r="de"]').value,a:f.querySelector('[data-r="a"]').value};
+  }
+  function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+  function dibujar(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var lane=58, x0=20, y0=70, fila=29;
+    var defs=el('defs',{});
+    ['--muted','--c-enl','--warm','--ink'].forEach(function(v){
+      var m=document.createElementNS(NS,'marker');m.setAttribute('id','a12b-m'+v.replace(/-/g,''));m.setAttribute('viewBox','0 0 10 10');m.setAttribute('refX','9');m.setAttribute('refY','5');m.setAttribute('markerWidth','7');m.setAttribute('markerHeight','7');m.setAttribute('orient','auto-start-reverse');
+      var pa=document.createElementNS(NS,'path');pa.setAttribute('d','M0 0L10 5L0 10z');pa.setAttribute('style','fill:var('+v+')');m.appendChild(pa);defs.appendChild(m);
+    });
+    var X={};
+    orden.forEach(function(i,n){
+      var x=x0+lane/2+n*lane; X[i]=x;
+      var c=color[MapaFibra.sistema(i).capa];
+      el('rect',{x:x-lane/2+3,y:14,width:lane-6,height:30,rx:6,style:'fill:var(--card);stroke:var('+c+');stroke-width:1.5'});
+      el('text',{x:x,y:33,'text-anchor':'middle','class':'a12b-cab'},abrev[i]);
+      el('line',{x1:x,y1:44,x2:x,y2:y0+fila*P.length,'class':'a12b-vida'});
+    });
+    var bien=0;
+    P.forEach(function(p,k){
+      var y=y0+k*fila, u=elegido(k);
+      el('text',{x:4,y:y+4,'class':'a12b-num'},String(k+1));
+      var correcto=u.de===p.de&&u.a===p.a;
+      if(correcto)bien++;
+      if(solucion||(comparado&&!correcto)){
+        var x1=X[p.de],x2=X[p.a],d=x2>x1?1:-1;
+        el('line',{x1:x1+d*2,y1:y,x2:x2-d*3,y2:y,style:'stroke:var(--c-enl);stroke-width:5;opacity:.35'+(p.tipo!=='api'?';stroke-dasharray:6 4':'')});
+      }
+      if(u.de&&u.a&&u.de!==u.a){
+        var a1=X[u.de],a2=X[u.a],dd=a2>a1?1:-1;
+        var v=comparado?(correcto?'--c-enl':'--warm'):'--ink';
+        el('line',{x1:a1+dd*2,y1:y,x2:a2-dd*3,y2:y,style:'stroke:var('+v+');stroke-width:2','marker-end':'url(#a12b-m'+v.replace(/-/g,'')+')'});
+      }
+    });
+    return bien;
+  }
+  function marcar(){
+    var bien=dibujar(), malos=[];
+    P.forEach(function(p,k){
+      var f=lista.children[k], u=elegido(k), ok=u.de===p.de&&u.a===p.a;
+      f.classList.toggle('ok',comparado&&ok); f.classList.toggle('mal',comparado&&!ok);
+      if(!ok)malos.push(k);
+    });
+    if(!comparado){out.textContent='Completaste '+P.filter(function(p,k){var u=elegido(k);return u.de&&u.a;}).length+' de '+P.length+' flechas. Aprieta «Comparar» cuando quieras.';return;}
+    if(!malos.length){out.innerHTML='<b>Las 16 flechas coinciden con el flujo.</b> Fíjate en las tres que no son API: los lotes 1, 2 y 16 (de puntos) y el evento 15 (discontinuo). Todo lo demás es una orden o una pregunta que espera respuesta.';return;}
+    var k=malos[0], p=P[k];
+    out.innerHTML='<b>Acertaste '+bien+' de 16.</b> La franja verde muestra la flecha correcta de las que fallaste. Por ejemplo, el paso '+(k+1)+' («'+p.dato+'») va de <b>'+nom(p.de)+'</b> a <b>'+nom(p.a)+'</b>: '+p.mensaje;
+  }
+  raiz.querySelector('#a12b-comp').addEventListener('click',function(){comparado=true;marcar();});
+  var bs=raiz.querySelector('#a12b-sol');
+  bs.addEventListener('click',function(){solucion=!solucion;bs.setAttribute('aria-pressed',String(solucion));bs.textContent=solucion?'Ocultar la versión resuelta':'Mostrar la versión resuelta';marcar();});
+  raiz.querySelector('#a12b-rei').addEventListener('click',function(){
+    [].forEach.call(lista.querySelectorAll('select'),function(s){s.value='';});
+    comparado=false;solucion=false;bs.setAttribute('aria-pressed','false');bs.textContent='Mostrar la versión resuelta';marcar();
+  });
+  lista.addEventListener('change',function(){marcar();});
+  svg.setAttribute('viewBox','0 0 '+(20+58*orden.length+10)+' '+(70+29*P.length+10));
+  marcar();
+})();
+</script>
+</body>
+</html>

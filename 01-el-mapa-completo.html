@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El mapa completo · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="el-mapa-completo">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 20</span><h1>El mapa completo: los sistemas de un telco en seis capas</h1><p class="lede">Un operador de fibra, aun pequeño, tiene una treintena de sistemas que se reparten el trabajo. Este capítulo los pone en un solo dibujo de seis capas, presenta a Fibra Ejemplo y enseña a leer un mapa de sistemas para contestar la pregunta que ordena todo el curso: ¿qué sistema lo hace?</p></header>
+<section><div class="prose"><p>Es lunes, nueve de la mañana, en la sala de reuniones de <b>Fibra Ejemplo</b>, un proveedor de Internet por fibra con unos cien mil clientes. <b>Fernando</b>, el gerente de tecnología, abre la reunión con una pregunta que parece sencilla: «Cuando una clienta cambia la clave del Wi-Fi desde la app, ¿qué sistema lo hace?».</p><p>La jefa de ventas dice que la app. El supervisor de atención dice que el CRM, porque ahí queda registrado. Un ingeniero de red dice que la ONT, porque la clave vive en el equipo de la casa. Los tres tienen un pedazo de razón y ninguno tiene la respuesta completa. <b>Silvana Ocampo</b>, la arquitecta de sistemas de la empresa, se levanta, toma un marcador y dibuja en la pizarra seis franjas, una encima de otra. «Antes de contestar», dice, «pongamos todos los sistemas en el mismo dibujo».</p><p>Ese dibujo es el <b>mapa de sistemas</b> de Fibra Ejemplo, y es el hilo de todo este curso. Aquí lo verás completo por primera vez: qué sistema vive en cada capa, qué hace cada uno en una frase y quién lo usa. Al final del capítulo sabrás contestar la pregunta de Fernando y, con el buscador del mapa, cualquier otra parecida.</p></div><figure class="fig fig-capas" id="01-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" role="img" style="min-width:680px" aria-label="Mapa de los sistemas de Fibra Ejemplo en seis capas. Arriba, los canales (web, app, centro de contacto y tiendas) y las personas (técnico y cliente). Debajo, el negocio: CRM, catálogo, pedido, mediación, facturación, pagos y cobranza y ERP. En el medio, la integración: la pasarela de APIs y el bus de eventos. Después, la operación: GIS, inventario, factibilidad, IPAM, gestor de órdenes, orquestador y FSM en una fila, y tickets, gestión de servicio, NMS, gestor de OLT, ACS y RADIUS en otra. Debajo, los equipos de la red que esos sistemas configuran: OLT-NORTE-1, la ONT y los BNG. Abajo, los datos: lago de datos y BI e IA. A la derecha, una columna transversal con identidad, observabilidad y CMDB. Las flechas de ejemplo muestran que la continua es pedir y la discontinua es avisar por el bus, con el dato escrito encima.">
+<defs><marker id="a1m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="12" y="10" width="748" height="70" rx="10" class="caja"/>
+<text x="22" y="25" class="t t-b k-casa" style="letter-spacing:.06em">CANALES</text>
+<text x="95.8" y="25" class="t t-m">· Por dónde entra el cliente</text>
+<rect x="12" y="86" width="748" height="70" rx="10" class="caja"/>
+<text x="22" y="101" class="t t-b k-sis" style="letter-spacing:.06em">NEGOCIO</text>
+<text x="95.8" y="101" class="t t-m">· Qué se vende y qué se cobra</text>
+<rect x="12" y="162" width="748" height="70" rx="10" class="caja"/>
+<text x="22" y="177" class="t t-b k-tra" style="letter-spacing:.06em">INTEGRACIÓN</text>
+<text x="133.4" y="177" class="t t-m">· Cómo se hablan</text>
+<rect x="12" y="238" width="748" height="116" rx="10" class="caja"/>
+<text x="22" y="253" class="t t-b k-red" style="letter-spacing:.06em">OPERACIÓN</text>
+<text x="114.60000000000001" y="253" class="t t-m">· Cómo se entrega y se repara</text>
+<rect x="12" y="426" width="748" height="70" rx="10" class="caja"/>
+<text x="22" y="441" class="t t-b k-enl" style="letter-spacing:.06em">DATOS</text>
+<text x="77.0" y="441" class="t t-m">· Qué se aprende</text>
+<rect x="772" y="10" width="116" height="486" rx="10" class="caja"/>
+<text x="782" y="25" class="t t-b k-apl">Transversales</text>
+<rect x="12" y="360" width="748" height="60" rx="10" class="caja ln-d"/>
+<text x="22" y="375" class="t t-b k-inet" style="letter-spacing:.06em">LA RED</text>
+<text x="86.4" y="375" class="t t-m">· Los equipos que los sistemas configuran (no son sistemas)</text>
+<rect x="22" y="32" width="98" height="40" rx="8" class="d-casa"/>
+<text x="71" y="56.5" text-anchor="middle" class="t t-b">Web</text>
+<rect x="127" y="32" width="98" height="40" rx="8" class="d-casa"/>
+<text x="176" y="56.5" text-anchor="middle" class="t t-b">App</text>
+<rect x="232" y="32" width="98" height="40" rx="8" class="d-casa"/>
+<text x="281" y="49.5" text-anchor="middle" class="t t-b">Centro de</text><text x="281" y="63.5" text-anchor="middle" class="t t-b">contacto</text>
+<rect x="337" y="32" width="98" height="40" rx="8" class="d-casa"/>
+<text x="386" y="56.5" text-anchor="middle" class="t t-b">Tiendas</text>
+<rect x="547" y="32" width="98" height="40" rx="8" class="caja ln-d"/>
+<text x="596" y="56.5" text-anchor="middle" class="t t-b">Técnico</text>
+<rect x="652" y="32" width="98" height="40" rx="8" class="caja ln-d"/>
+<text x="701" y="56.5" text-anchor="middle" class="t t-b">Cliente</text>
+<rect x="22" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="71" y="132.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="127" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="176" y="132.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<rect x="232" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="281" y="132.5" text-anchor="middle" class="t t-b">Pedido</text>
+<rect x="337" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="386" y="132.5" text-anchor="middle" class="t t-b">Mediación</text>
+<rect x="442" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="491" y="132.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="547" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="596" y="125.5" text-anchor="middle" class="t t-b">Pagos y</text><text x="596" y="139.5" text-anchor="middle" class="t t-b">cobranza</text>
+<rect x="652" y="108" width="98" height="40" rx="8" class="d-sis"/>
+<text x="701" y="132.5" text-anchor="middle" class="t t-b">ERP</text>
+<rect x="22" y="184" width="98" height="40" rx="8" class="c-tra"/>
+<text x="71" y="208.5" text-anchor="middle" class="t t-b">APIs</text>
+<rect x="127" y="184" width="623" height="40" rx="8" class="c-tra"/>
+<text x="438" y="208.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+<rect x="22" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="71" y="284.5" text-anchor="middle" class="t t-b">GIS</text>
+<rect x="127" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="176" y="284.5" text-anchor="middle" class="t t-b">Inventario</text>
+<rect x="232" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="281" y="284.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<rect x="337" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="386" y="284.5" text-anchor="middle" class="t t-b">IPAM</text>
+<rect x="442" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="491" y="284.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<rect x="547" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="596" y="284.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="652" y="260" width="98" height="40" rx="8" class="c-red"/>
+<text x="701" y="284.5" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="22" y="306" width="98" height="40" rx="8" class="c-red"/>
+<text x="71" y="330.5" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="127" y="306" width="98" height="40" rx="8" class="c-red"/>
+<text x="176" y="323.5" text-anchor="middle" class="t t-b">Gestión de</text><text x="176" y="337.5" text-anchor="middle" class="t t-b">servicio</text>
+<rect x="232" y="306" width="98" height="40" rx="8" class="c-red"/>
+<text x="281" y="330.5" text-anchor="middle" class="t t-b">NMS</text>
+<rect x="337" y="306" width="98" height="40" rx="8" class="c-red"/>
+<text x="386" y="323.5" text-anchor="middle" class="t t-b">Gestor de</text><text x="386" y="337.5" text-anchor="middle" class="t t-b">OLT</text>
+<rect x="442" y="306" width="98" height="40" rx="8" class="c-red"/>
+<text x="491" y="330.5" text-anchor="middle" class="t t-b">ACS</text>
+<rect x="547" y="306" width="98" height="40" rx="8" class="c-red"/>
+<text x="596" y="330.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="337" y="382" width="98" height="32" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="386" y="402.5" text-anchor="middle" class="t t-b t-mono t-s">OLT-NORTE-1</text>
+<rect x="442" y="382" width="98" height="32" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="491" y="402.5" text-anchor="middle" class="t t-b t-mono t-s">ONT</text>
+<rect x="547" y="382" width="98" height="32" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="596" y="402.5" text-anchor="middle" class="t t-b t-mono t-s">BNG-NORTE-1/2</text>
+<rect x="22" y="448" width="203" height="40" rx="8" class="c-enl"/>
+<text x="124" y="472.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+<rect x="232" y="448" width="98" height="40" rx="8" class="c-enl"/>
+<text x="281" y="472.5" text-anchor="middle" class="t t-b">BI e IA</text>
+<rect x="778" y="50" width="104" height="48" rx="8" class="c-apl"/>
+<text x="830" y="78.5" text-anchor="middle" class="t t-b">Identidad</text>
+<rect x="778" y="210" width="104" height="48" rx="8" class="c-apl"/>
+<text x="830" y="238.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+<rect x="778" y="370" width="104" height="48" rx="8" class="c-apl"/>
+<text x="830" y="398.5" text-anchor="middle" class="t t-b">CMDB</text>
+<path d="M71 148 Q122 174 262 151" class="ln" marker-end="url(#a1m-a)"/>
+<path d="M302 148 L302 194 L491 194 L491 257" class="ln ln-d" marker-end="url(#a1m-a)"/>
+<line x1="20" y1="528" x2="60" y2="528" class="ln"/><text x="68" y="532" class="t">API: pide y espera</text>
+<line x1="220" y1="528" x2="260" y2="528" class="ln ln-d"/><text x="268" y="532" class="t">evento: avisa por el bus</text>
+<rect x="460" y="518" width="22" height="20" rx="4" class="caja ln-d"/><text x="490" y="532" class="t">equipo o persona (no es sistema)</text>
+<text x="740" y="532" class="t"><tspan class="k-warm">★</tspan> dueño del dato</text>
+</svg></div><figcaption><b>El mapa de sistemas de Fibra Ejemplo.</b> Seis capas de arriba abajo. Arriba, los <b>canales</b> (verde azulado): web, app, centro de contacto y tiendas, junto a las dos personas que empiezan los flujos, el técnico y el cliente. Debajo, el <b>negocio</b> (óxido): CRM, catálogo, pedido, mediación, facturación, pagos y cobranza y ERP. En el medio, la <b>integración</b> (violeta): la pasarela de APIs y el bus de eventos. Después, la <b>operación</b> (azul), en dos filas de sistemas, y debajo, con borde punteado, los equipos de la red que esos sistemas configuran: la <code>OLT-NORTE-1</code>, la ONT de la casa y los BNG de la central Norte. Abajo, los <b>datos</b> (verde): el lago de datos y BI e IA. A la derecha, la columna de los <b>transversales</b> (rosa): identidad, observabilidad y CMDB. Las dos flechas de ejemplo muestran la regla de lectura: la continua es pedir y esperar la respuesta; la discontinua es avisar por el bus.</figcaption></figure></section>
+<section><h2>La analogía del aeropuerto</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un aeropuerto. Los pasajeros entran por los <b>mostradores</b>, las máquinas de autoservicio y la app de la aerolínea: son los canales. Detrás, cada <b>aerolínea</b> vende pasajes, guarda las reservas y cobra. La <b>torre de control</b>, los equipos de rampa y mantenimiento hacen que los aviones salgan a tiempo y lleguen enteros. Las <b>cintas de equipaje</b> llevan cada maleta del mostrador al avión correcto sin que nadie la cargue a mano. Las <b>pantallas</b> de salidas y llegadas muestran lo que pasa, y las estadísticas de fin de mes dicen qué rutas convienen. Y por todas partes hay <b>seguridad</b>: credenciales, controles y cámaras que no pertenecen a ninguna área, sino a todas.</p></div><div class="prose"><p>Nadie en un aeropuerto espera que el mostrador aterrice el avión, ni que la torre de control venda pasajes. Cada parte tiene su trabajo, y lo hace bien porque <b>no hace el de las demás</b>. Lo que sí espera todo el mundo es que se hablen: la reserva que se vendió en la app aparece en el mostrador, la maleta que se despachó llega al avión, y el retraso que decidió la torre aparece en la pantalla.</p><p>Un operador de telecomunicaciones funciona igual. Los canales son los mostradores; el negocio, las aerolíneas; la operación, la torre y la rampa; la integración, las cintas; los datos, las pantallas y las estadísticas; y los sistemas transversales, la seguridad y las cámaras. La analogía no es perfecta (un operador no tiene aviones), pero sirve para una idea que repetiremos todo el curso: <b>cada sistema tiene un trabajo, y los problemas serios aparecen en las fronteras entre ellos.</b></p></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:700px" aria-label="Del aeropuerto al operador. A la izquierda, seis partes de un aeropuerto: mostradores y app, aerolíneas, cintas de equipaje, torre de control y rampa, pantallas y estadísticas, y seguridad. A la derecha, la capa del operador que cumple el mismo papel, con su color, dos sistemas de ejemplo y la pregunta que responde: canales (app, centro de contacto; por dónde entra el cliente), negocio (CRM, facturación; qué se vende y qué se cobra), integración (APIs, bus de eventos; cómo se hablan), operación (gestor de OLT, ACS; cómo se entrega y se repara), datos (lago de datos, BI; qué se aprende) y transversales (identidad, observabilidad; qué lo protege y lo vigila todo).">
+<defs><marker id="a1b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="150" y="26" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">EN EL AEROPUERTO</text>
+<text x="640" y="26" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">EN FIBRA EJEMPLO</text>
+<rect x="30" y="44" width="240" height="54" rx="10" class="caja"/>
+<text x="150" y="67" text-anchor="middle" class="t t-b">Mostradores y app</text>
+<text x="150" y="85" text-anchor="middle" class="t t-m t-s">donde entra el pasajero</text>
+<line x1="274" y1="71" x2="446" y2="71" class="ln ln-d" marker-end="url(#a1b-a)"/>
+<rect x="450" y="44" width="410" height="54" rx="10" class="d-casa"/>
+<text x="466" y="66" class="t t-b k-casa">Canales</text>
+<text x="466" y="85" class="t">App · Centro de contacto</text>
+<text x="846" y="66" text-anchor="end" class="t t-m t-s">Por dónde entra el cliente</text>
+<rect x="30" y="114" width="240" height="54" rx="10" class="caja"/>
+<text x="150" y="137" text-anchor="middle" class="t t-b">Aerolíneas</text>
+<text x="150" y="155" text-anchor="middle" class="t t-m t-s">venden, reservan y cobran</text>
+<line x1="274" y1="141" x2="446" y2="141" class="ln ln-d" marker-end="url(#a1b-a)"/>
+<rect x="450" y="114" width="410" height="54" rx="10" class="d-sis"/>
+<text x="466" y="136" class="t t-b k-sis">Negocio</text>
+<text x="466" y="155" class="t">CRM · Facturación</text>
+<text x="846" y="136" text-anchor="end" class="t t-m t-s">Qué se vende y qué se cobra</text>
+<rect x="30" y="184" width="240" height="54" rx="10" class="caja"/>
+<text x="150" y="207" text-anchor="middle" class="t t-b">Cintas de equipaje</text>
+<text x="150" y="225" text-anchor="middle" class="t t-m t-s">llevan cada maleta a su avión</text>
+<line x1="274" y1="211" x2="446" y2="211" class="ln ln-d" marker-end="url(#a1b-a)"/>
+<rect x="450" y="184" width="410" height="54" rx="10" class="c-tra"/>
+<text x="466" y="206" class="t t-b k-tra">Integración</text>
+<text x="466" y="225" class="t">APIs · Bus de eventos</text>
+<text x="846" y="206" text-anchor="end" class="t t-m t-s">Cómo se hablan</text>
+<rect x="30" y="254" width="240" height="54" rx="10" class="caja"/>
+<text x="150" y="277" text-anchor="middle" class="t t-b">Torre y rampa</text>
+<text x="150" y="295" text-anchor="middle" class="t t-m t-s">hacen que el avión salga</text>
+<line x1="274" y1="281" x2="446" y2="281" class="ln ln-d" marker-end="url(#a1b-a)"/>
+<rect x="450" y="254" width="410" height="54" rx="10" class="c-red"/>
+<text x="466" y="276" class="t t-b k-red">Operación</text>
+<text x="466" y="295" class="t">Gestor de OLT · ACS</text>
+<text x="846" y="276" text-anchor="end" class="t t-m t-s">Cómo se entrega y se repara</text>
+<rect x="30" y="324" width="240" height="54" rx="10" class="caja"/>
+<text x="150" y="347" text-anchor="middle" class="t t-b">Pantallas y estadísticas</text>
+<text x="150" y="365" text-anchor="middle" class="t t-m t-s">muestran y enseñan</text>
+<line x1="274" y1="351" x2="446" y2="351" class="ln ln-d" marker-end="url(#a1b-a)"/>
+<rect x="450" y="324" width="410" height="54" rx="10" class="c-enl"/>
+<text x="466" y="346" class="t t-b k-enl">Datos</text>
+<text x="466" y="365" class="t">Lago de datos · BI</text>
+<text x="846" y="346" text-anchor="end" class="t t-m t-s">Qué se aprende</text>
+<rect x="30" y="394" width="240" height="54" rx="10" class="caja"/>
+<text x="150" y="417" text-anchor="middle" class="t t-b">Seguridad y cámaras</text>
+<text x="150" y="435" text-anchor="middle" class="t t-m t-s">en todas partes a la vez</text>
+<line x1="274" y1="421" x2="446" y2="421" class="ln ln-d" marker-end="url(#a1b-a)"/>
+<rect x="450" y="394" width="410" height="54" rx="10" class="c-apl"/>
+<text x="466" y="416" class="t t-b k-apl">Transversales</text>
+<text x="466" y="435" class="t">Identidad · Observabilidad</text>
+<text x="846" y="416" text-anchor="end" class="t t-m t-s">Qué lo protege y lo vigila</text>
+</svg></div><figcaption><b>Del aeropuerto al operador.</b> Dos columnas unidas por líneas. A la izquierda, las seis partes del aeropuerto: mostradores y app, aerolíneas, cintas de equipaje, torre y rampa, pantallas y estadísticas, y seguridad. A la derecha, la capa del operador que cumple el mismo papel, con su color y dos sistemas de ejemplo: canales (app, centro de contacto), negocio (CRM, facturación), integración (APIs, bus de eventos), operación (gestor de OLT, ACS), datos (lago de datos, BI) y transversales (identidad, observabilidad). Debajo de cada par, la pregunta que responde la capa.</figcaption></figure></section>
+<section><h2>De BSS y OSS a seis capas</h2><div class="prose"><p>El <a href="https://aaramirez.github.io/telco/33-oss-y-bss.html" target="_blank" rel="noopener">capítulo 33 de «Cómo funciona un telco»</a> parte los sistemas de un operador en dos familias. Los <b>BSS</b> (<i>Business Support Systems</i>, sistemas de soporte al negocio) se ocupan del cliente, el producto y el dinero: el catálogo, el CRM, el pedido, la facturación y la cobranza. Los <b>OSS</b> (<i>Operations Support Systems</i>, sistemas de soporte a la operación) se ocupan de la red y el servicio: el inventario, la activación, el monitoreo y el trabajo de campo. El BSS habla de clientes y planes; el OSS, de puertos y equipos. Ese capítulo también presenta los mapas del <b>TM Forum</b>, la asociación de la industria que publica marcos comunes; aquí volveremos a ellos en el capítulo 11.</p><p>La frontera entre BSS y OSS sigue siendo útil, y la usaremos. Pero cuando Silvana intentó poner todos los sistemas de Fibra Ejemplo en una de las dos columnas, le sobraron cajas por cuatro lados:</p><ul><li><b>Lo que une a los dos.</b> La <b>pasarela de APIs</b> y el <b>bus de eventos</b> no son del negocio ni de la operación: son las cintas de equipaje. Una <b>API</b> (<i>Application Programming Interface</i>, interfaz de programación de aplicaciones) es la puerta por la que un sistema le pide algo a otro y espera la respuesta; un <b>bus de eventos</b> (<i>event bus</i>) reparte avisos («pedido creado», «pago recibido») a todos los sistemas que quieran enterarse. Sin ellos, cada sistema tendría que conocer la dirección y el idioma de todos los demás.</li><li><b>Lo que mira a los dos.</b> El <b>lago de datos</b> (<i>data lake</i>) recibe copias de todos los sistemas para analizar la historia, y <b>BI</b> (<i>Business Intelligence</i>, inteligencia de negocios) arma tableros y modelos con esas copias. No atienden a ningún cliente en vivo.</li><li><b>Lo que protege y vigila a todos.</b> La <b>identidad</b> (quién es cada persona o sistema y qué puede hacer), la <b>observabilidad</b> (seguir una orden de punta a punta por todos los sistemas) y la <b>CMDB</b> (<i>Configuration Management Database</i>, base de datos de gestión de la configuración), el inventario de los propios sistemas y de los servidores donde corren. No pertenecen a ninguna capa: las cruzan todas.</li><li><b>Lo que está en la frontera.</b> El pedido comercial es negocio, pero su trabajo es pasarle la orden a la operación. Pagos y cobranza es negocio, pero de ahí sale la orden de suspender a un cliente en la red. La mediación es negocio, pero lee el uso que cuenta un sistema de la operación. Los problemas más caros del operador viven justo ahí.</li></ul><p>Por eso el curso usa <b>seis capas</b> en lugar de dos columnas. El BSS sigue siendo «canales y negocio», y el OSS, «operación»; las otras tres capas hacen visible lo que la frontera de dos columnas esconde.</p></div><figure class="fig fig-comparacion" id="01-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" style="min-width:720px" aria-label="Dos columnas o seis capas. A la izquierda, el dibujo clásico: una columna BSS con canales, CRM, catálogo, pedido, facturación y pagos, y una columna OSS con inventario, órdenes, gestor de OLT, ACS, RADIUS y NMS, unidas por una flecha de doble punta con un signo de pregunta. Debajo quedan sueltas siete cajas que no entran en ninguna: APIs, bus de eventos, lago de datos, BI, identidad, observabilidad y CMDB. A la derecha, las mismas cajas en seis capas: canales y negocio arriba, integración en el medio, operación debajo, datos abajo y transversales en una columna a la derecha. Ninguna caja queda suelta.">
+<defs><marker id="a1c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="200" y="24" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">ANTES: DOS COLUMNAS</text>
+<text x="660" y="24" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">AHORA: SEIS CAPAS</text>
+<rect x="30" y="40" width="150" height="250" rx="10" class="caja"/>
+<text x="105" y="60" text-anchor="middle" class="t t-b k-sis">BSS</text>
+<rect x="45" y="70" width="120" height="28" rx="8" class="d-casa"/>
+<text x="105" y="88.5" text-anchor="middle" class="t t-b">Canales</text>
+<rect x="45" y="105" width="120" height="28" rx="8" class="d-sis"/>
+<text x="105" y="123.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="45" y="140" width="120" height="28" rx="8" class="d-sis"/>
+<text x="105" y="158.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<rect x="45" y="175" width="120" height="28" rx="8" class="d-sis"/>
+<text x="105" y="193.5" text-anchor="middle" class="t t-b">Pedido</text>
+<rect x="45" y="210" width="120" height="28" rx="8" class="d-sis"/>
+<text x="105" y="228.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="45" y="245" width="120" height="28" rx="8" class="d-sis"/>
+<text x="105" y="263.5" text-anchor="middle" class="t t-b">Pagos</text>
+<rect x="220" y="40" width="150" height="250" rx="10" class="caja"/>
+<text x="295" y="60" text-anchor="middle" class="t t-b k-red">OSS</text>
+<rect x="235" y="70" width="120" height="28" rx="8" class="c-red"/>
+<text x="295" y="88.5" text-anchor="middle" class="t t-b">Inventario</text>
+<rect x="235" y="105" width="120" height="28" rx="8" class="c-red"/>
+<text x="295" y="123.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<rect x="235" y="140" width="120" height="28" rx="8" class="c-red"/>
+<text x="295" y="158.5" text-anchor="middle" class="t t-b">Gestor de OLT</text>
+<rect x="235" y="175" width="120" height="28" rx="8" class="c-red"/>
+<text x="295" y="193.5" text-anchor="middle" class="t t-b">ACS</text>
+<rect x="235" y="210" width="120" height="28" rx="8" class="c-red"/>
+<text x="295" y="228.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="235" y="245" width="120" height="28" rx="8" class="c-red"/>
+<text x="295" y="263.5" text-anchor="middle" class="t t-b">NMS</text>
+<line x1="184" y1="165" x2="216" y2="165" class="ln" style="stroke-width:1.8" marker-end="url(#a1c-a)" marker-start="url(#a1c-a)"/>
+<text x="200" y="152" text-anchor="middle" class="t t-b k-warm" style="font-size:18px">?</text>
+<text x="200" y="318" text-anchor="middle" class="t t-b k-warm">Sin lugar:</text>
+<rect x="30" y="332" width="80" height="30" rx="8" class="c-tra"/>
+<text x="70" y="351.5" text-anchor="middle" class="t t-b">APIs</text>
+<rect x="118" y="332" width="80" height="30" rx="8" class="c-tra"/>
+<text x="158" y="351.5" text-anchor="middle" class="t t-b">Bus</text>
+<rect x="206" y="332" width="80" height="30" rx="8" class="c-enl"/>
+<text x="246" y="351.5" text-anchor="middle" class="t t-b">Lago</text>
+<rect x="294" y="332" width="80" height="30" rx="8" class="c-enl"/>
+<text x="334" y="351.5" text-anchor="middle" class="t t-b">BI</text>
+<rect x="30" y="372" width="80" height="30" rx="8" class="c-apl"/>
+<text x="70" y="391.5" text-anchor="middle" class="t t-b">Identidad</text>
+<rect x="118" y="372" width="80" height="30" rx="8" class="c-apl"/>
+<text x="158" y="391.5" text-anchor="middle" class="t t-b">Observab.</text>
+<rect x="206" y="372" width="80" height="30" rx="8" class="c-apl"/>
+<text x="246" y="391.5" text-anchor="middle" class="t t-b">CMDB</text>
+<line x1="415" y1="40" x2="415" y2="420" class="vida"/>
+<rect x="445" y="40" width="330" height="46" rx="8" class="caja"/>
+<text x="453" y="54" class="t-xs t-b k-casa">CANALES</text>
+<rect x="453" y="58" width="74" height="24" rx="8" class="d-casa"/>
+<text x="490" y="74.5" text-anchor="middle" class="t t-b t-s">Web</text>
+<rect x="533" y="58" width="74" height="24" rx="8" class="d-casa"/>
+<text x="570" y="74.5" text-anchor="middle" class="t t-b t-s">App</text>
+<rect x="613" y="58" width="74" height="24" rx="8" class="d-casa"/>
+<text x="650" y="74.5" text-anchor="middle" class="t t-b t-s">Contacto</text>
+<rect x="693" y="58" width="74" height="24" rx="8" class="d-casa"/>
+<text x="730" y="74.5" text-anchor="middle" class="t t-b t-s">Tiendas</text>
+<rect x="445" y="92" width="330" height="46" rx="8" class="caja"/>
+<text x="453" y="106" class="t-xs t-b k-sis">NEGOCIO</text>
+<rect x="453" y="110" width="58" height="24" rx="8" class="d-sis"/>
+<text x="482" y="126.5" text-anchor="middle" class="t t-b t-s">CRM</text>
+<rect x="517" y="110" width="58" height="24" rx="8" class="d-sis"/>
+<text x="546" y="126.5" text-anchor="middle" class="t t-b t-s">Catálogo</text>
+<rect x="581" y="110" width="58" height="24" rx="8" class="d-sis"/>
+<text x="610" y="126.5" text-anchor="middle" class="t t-b t-s">Pedido</text>
+<rect x="645" y="110" width="58" height="24" rx="8" class="d-sis"/>
+<text x="674" y="126.5" text-anchor="middle" class="t t-b t-s">Factur.</text>
+<rect x="709" y="110" width="58" height="24" rx="8" class="d-sis"/>
+<text x="738" y="126.5" text-anchor="middle" class="t t-b t-s">Pagos</text>
+<rect x="445" y="144" width="330" height="46" rx="8" class="caja"/>
+<text x="453" y="158" class="t-xs t-b k-tra">INTEGRACIÓN</text>
+<rect x="453" y="162" width="74" height="24" rx="8" class="c-tra"/>
+<text x="490" y="178.5" text-anchor="middle" class="t t-b t-s">APIs</text>
+<rect x="533" y="162" width="234" height="24" rx="8" class="c-tra"/>
+<text x="650" y="178.5" text-anchor="middle" class="t t-b t-s">Bus de eventos</text>
+<rect x="445" y="196" width="330" height="76" rx="8" class="caja"/>
+<text x="453" y="210" class="t-xs t-b k-red">OPERACIÓN</text>
+<rect x="453" y="214" width="74" height="24" rx="8" class="c-red"/>
+<text x="490" y="230.5" text-anchor="middle" class="t t-b t-s">Inventario</text>
+<rect x="533" y="214" width="74" height="24" rx="8" class="c-red"/>
+<text x="570" y="230.5" text-anchor="middle" class="t t-b t-s">Órdenes</text>
+<rect x="613" y="214" width="74" height="24" rx="8" class="c-red"/>
+<text x="650" y="230.5" text-anchor="middle" class="t t-b t-s">Gestor OLT</text>
+<rect x="693" y="214" width="74" height="24" rx="8" class="c-red"/>
+<text x="730" y="230.5" text-anchor="middle" class="t t-b t-s">ACS</text>
+<rect x="453" y="243" width="74" height="24" rx="8" class="c-red"/>
+<text x="490" y="259.5" text-anchor="middle" class="t t-b t-s">RADIUS</text>
+<rect x="533" y="243" width="74" height="24" rx="8" class="c-red"/>
+<text x="570" y="259.5" text-anchor="middle" class="t t-b t-s">NMS</text>
+<rect x="613" y="243" width="74" height="24" rx="8" class="c-red"/>
+<text x="650" y="259.5" text-anchor="middle" class="t t-b t-s">Tickets</text>
+<rect x="693" y="243" width="74" height="24" rx="8" class="c-red"/>
+<text x="730" y="259.5" text-anchor="middle" class="t t-b t-s">FSM</text>
+<rect x="445" y="278" width="330" height="46" rx="8" class="caja"/>
+<text x="453" y="292" class="t-xs t-b k-enl">DATOS</text>
+<rect x="453" y="296" width="154" height="24" rx="8" class="c-enl"/>
+<text x="530" y="312.5" text-anchor="middle" class="t t-b t-s">Lago de datos</text>
+<rect x="613" y="296" width="74" height="24" rx="8" class="c-enl"/>
+<text x="650" y="312.5" text-anchor="middle" class="t t-b t-s">BI e IA</text>
+<rect x="785" y="40" width="100" height="284" rx="8" class="caja"/>
+<text x="835" y="56" text-anchor="middle" class="t-xs t-b k-apl">TRANSVERS.</text>
+<rect x="793" y="80" width="84" height="34" rx="8" class="c-apl"/>
+<text x="835" y="101.5" text-anchor="middle" class="t t-b t-s">Identidad</text>
+<rect x="793" y="160" width="84" height="34" rx="8" class="c-apl"/>
+<text x="835" y="181.5" text-anchor="middle" class="t t-b t-s">Observab.</text>
+<rect x="793" y="240" width="84" height="34" rx="8" class="c-apl"/>
+<text x="835" y="261.5" text-anchor="middle" class="t t-b t-s">CMDB</text>
+<text x="660" y="356" text-anchor="middle" class="t t-m">BSS = canales + negocio · OSS = operación</text>
+<text x="660" y="378" text-anchor="middle" class="t t-b">Integración, datos y transversales</text>
+<text x="660" y="398" text-anchor="middle" class="t t-b">tienen ahora su propio lugar.</text>
+</svg></div><figcaption><b>Dos columnas o seis capas.</b> A la izquierda, el dibujo clásico: una columna BSS y una columna OSS, y entre ellas una flecha de doble punta con un signo de pregunta. Abajo, fuera de las columnas, quedan sueltas siete cajas que no entran en ninguna: APIs, bus de eventos, lago de datos, BI, identidad, observabilidad y CMDB. A la derecha, las mismas cajas ordenadas en seis capas: canales y negocio (lo que antes era BSS), integración en el medio, operación (lo que antes era OSS), datos abajo y transversales en una columna a la derecha. Ninguna caja queda suelta.</figcaption></figure></section>
+<section><h2>Las seis capas</h2><div class="prose"><p>Cada capa responde a una pregunta. Si aprendes las seis preguntas, sabes dónde buscar cualquier sistema, aunque no lo conozcas.</p><p><b>Canales: ¿por dónde entra el cliente?</b> La web y el portal de <b>autogestión</b> (<i>self-service</i>), la app del celular, el <b>centro de contacto</b> (<i>contact center</i>), con su central telefónica, su <b>IVR</b> (<i>Interactive Voice Response</i>, respuesta de voz interactiva) y su bandeja de WhatsApp, y las tiendas con la fuerza de ventas. Los canales muestran y capturan; no deciden precios ni guardan la historia del cliente.</p><p><b>Negocio: ¿qué se vende y qué se cobra?</b> El <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente), que conoce a cada cliente; el <b>catálogo</b> de productos, que dice qué se vende y a qué precio; el <b>pedido comercial</b>, que guarda lo que pidió cada cliente; la <b>mediación</b>, que cuenta el uso y le pone precio; la <b>facturación</b>; <b>pagos y cobranza</b>; y el <b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa), que lleva la contabilidad, las compras y la bodega.</p><p><b>Integración: ¿cómo se hablan?</b> La pasarela de APIs, por donde los canales piden datos, y el bus de eventos, por donde los sistemas se avisan. Es la capa más delgada del dibujo y la que más decisiones de diseño concentra: le dedicamos la parte 3 del curso.</p><p><b>Operación: ¿cómo se entrega y se repara?</b> La capa más poblada. El <b>GIS</b> (<i>Geographic Information System</i>, sistema de información geográfica) con el mapa de la planta; el <b>inventario de red</b>; la <b>factibilidad</b>, que contesta «¿se puede instalar aquí?»; el <b>IPAM</b> (<i>IP Address Management</i>, gestión de direcciones IP); el <b>gestor de órdenes</b> y el <b>orquestador</b>, que convierten un pedido en trabajo; el <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo), que agenda a los técnicos; el sistema de <b>tickets</b>; la <b>gestión de servicio</b>, que traduce una alarma en clientes afectados; el <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red), que vigila los equipos; el <b>gestor de OLT</b>; el <b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración), que configura el equipo de la casa; y <b>RADIUS</b> (<i>Remote Authentication Dial-In User Service</i>, servicio de autenticación remota de usuarios), que autoriza la conexión de cada casa y le dice al BNG qué plan aplicar.</p><p><b>Datos: ¿qué se aprende?</b> El lago de datos y BI e IA. Son copias con fecha: sirven para mirar hacia atrás y predecir, nunca para decidir qué tiene contratado un cliente ahora.</p><p><b>Transversales: ¿qué lo protege y lo vigila todo?</b> Identidad y accesos, observabilidad y CMDB.</p><p>Debajo de la operación, el mapa dibuja con borde punteado la <b>red</b>: la <b>OLT</b> (<i>Optical Line Terminal</i>, terminal de línea óptica) de la central, la <b>ONT</b> (<i>Optical Network Terminal</i>, terminal de red óptica) de cada casa y el <b>BNG</b> (<i>Broadband Network Gateway</i>, puerta de enlace de banda ancha), que abre la sesión de Internet de cada cliente. No son sistemas en el sentido de este curso, sino los equipos que los sistemas configuran; cada uno tiene su propio curso.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 1</h3></div><p class="hint">Pasa el cursor (o toca, o recorre con la tecla Tab) cada sistema y mira su capa, su función en una frase y el curso que lo explica a fondo. Usa «Capas a la vista» para quedarte solo con lo que antes se llamaba BSS o solo con el OSS, y mira qué cajas desaparecen. Al tocar un sistema se dibujan sus conexiones.</p><style>
+[id="01-lab-1"] .a1m-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Versión del mapa
+    <select id="a1m-ver">
+      <option value="1">Versión 1: el mapa completo (este capítulo)</option>
+      <option value="2">Versión 2: canales y CRM (capítulo 3)</option>
+      <option value="3">Versión 3: + catálogo, pedido y dinero (capítulo 4)</option>
+      <option value="4">Versión 4: + inventario y factibilidad (capítulo 5)</option>
+      <option value="5">Versión 5: + órdenes y activación (capítulo 6)</option>
+      <option value="6">Versión 6: + vigilar, atender y reparar (capítulo 7)</option>
+      <option value="7">Versión 7: + datos y transversales (capítulo 8)</option>
+      <option value="8">Versión 8: + bus de eventos (capítulo 9)</option>
+    </select></label>
+  <label>Capas a la vista
+    <select id="a1m-capas">
+      <option value="todas">Las seis capas y la red</option>
+      <option value="bss">Solo lo que se llamaba BSS: canales y negocio</option>
+      <option value="oss">Solo lo que se llamaba OSS: operación y la red</option>
+      <option value="resto">Lo que no entraba en ninguna: integración, datos y transversales</option>
+    </select></label>
+</div>
+<div class="a1m-mapa"></div>
+<div class="readout texto" id="a1m-out" aria-live="polite"></div>
+<script src="mapa/mapa.js"></script></div><div class="prose"><p>Ahora pon a prueba tu propio mapa mental. El siguiente laboratorio te da veinticuatro sistemas sueltos, algunos con nombres que todavía no viste explicados; usa las seis preguntas para ponerlos en su capa.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿En qué capa va?</h3></div><p class="hint">Toca un sistema y después la capa donde crees que va (o arrástralo con el mouse). Cuando termines, pulsa «Revisar»: el laboratorio te dice cuáles confundiste, por qué, y los marca en el mapa. «Mezclar» empieza de nuevo con otro orden.</p><style>
+[id="01-lab-2"] .a1c-pozo{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border:1px dashed var(--line);border-radius:10px;background:var(--paper)}
+[id="01-lab-2"] .a1c-capas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+[id="01-lab-2"] .a1c-capa{border:2px solid var(--a1c-c,var(--line));border-radius:10px;background:var(--card);padding:8px;display:grid;gap:6px;align-content:start;min-height:92px;cursor:pointer;min-width:0}
+[id="01-lab-2"] .a1c-capa:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[id="01-lab-2"] .a1c-capa.a1c-sobre{background:var(--accent-soft)}
+[id="01-lab-2"] .a1c-capa h4{margin:0;font:700 .86rem var(--f-display);color:var(--a1c-c,var(--ink))}
+[id="01-lab-2"] .a1c-capa small{font:500 .78rem var(--f-display);color:var(--muted)}
+[id="01-lab-2"] .a1c-dentro{display:flex;flex-wrap:wrap;gap:6px}
+[id="01-lab-2"] .a1c-ficha{font:600 .84rem var(--f-display);padding:5px 9px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:grab;touch-action:manipulation}
+[id="01-lab-2"] .a1c-ficha[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+[id="01-lab-2"] .a1c-ficha.a1c-bien{border-color:var(--good);background:var(--good-soft)}
+[id="01-lab-2"] .a1c-ficha.a1c-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="01-lab-2"] .a1c-ficha.a1c-bien::after{content:" ✓";color:var(--good)}
+[id="01-lab-2"] .a1c-ficha.a1c-mal::after{content:" ✗";color:var(--warm)}
+[id="01-lab-2"] .a1c-mapa{min-width:0}
+[id="01-lab-2"] .a1c-lista{margin:.3em 0 0;padding-left:1.2em}
+</style>
+<p class="hint">Sistemas sin ubicar (toca uno y después su capa):</p>
+<div class="a1c-pozo" id="a1c-pozo" aria-label="Sistemas sin ubicar"></div>
+<div class="a1c-capas" id="a1c-capas"></div>
+<div class="btns">
+  <button type="button" id="a1c-revisar">Revisar</button>
+  <button type="button" id="a1c-mezclar">Mezclar y empezar de nuevo</button>
+</div>
+<div class="readout texto" id="a1c-out" aria-live="polite"></div>
+<div class="a1c-mapa" id="a1c-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Fibra Ejemplo y sus sistemas</h2><div class="prose"><p>Fibra Ejemplo es el operador ficticio que recorre todos los cursos de Telco de esta biblioteca. Tiene unos cien mil clientes de <b>FTTH</b> (<i>Fiber To The Home</i>, fibra hasta el hogar) en tres ciudades y ocho centrales. La que más usaremos es la <b>central Norte</b>, que atiende el barrio <b>Las Acacias</b>: 512 casas en 32 manzanas, colgadas de la tarjeta 5 de la <code>OLT-NORTE-1</code>, con sus sesiones abiertas en <code>BNG-NORTE-1</code> y <code>BNG-NORTE-2</code>. Vende tres planes, «Hogar 200», «Hogar 500» y «Hogar 1000», con televisión y telefonía opcional («+ Voz»).</p><p>La clienta que recorre los flujos del curso es <b>Carmen Díaz</b>, de la casa 214 de Las Acacias. Su alta empezó con un mensaje de WhatsApp al centro de contacto, se volvió el pedido comercial <code>PC-48213</code> y la orden de servicio <code>OS-77120</code>, y terminó con su ONT <code>EJMP0002D214</code> encendida en el puerto <code>0/5/3</code> y el plan «Hogar 500 + Voz». En los capítulos de flujos verás también su falla, su mudanza al barrio Los Pinos y su baja; el cambio de plan de <b>Elena Paredes</b>, de 200 a 500 megas; y el corte por mora de <b>Marcos Ibáñez</b>.</p><p>¿Cuántos sistemas hacen falta para que Carmen navegue y pague? En el mapa hay <b>treinta y una cajas</b> de sistemas. Puede parecer mucho para un operador mediano, y aquí hay una distinción que conviene hacer desde el principio: <b>una caja del mapa es una función, no necesariamente un producto</b>. Un operador pequeño puede resolver el CRM, la facturación y la cobranza con una sola plataforma de gestión para proveedores de Internet; otro tiene un producto distinto para cada una. Pero las funciones están siempre: alguien tiene que saber quién es Carmen, qué contrató, qué puerto ocupa, qué dirección IP tiene y cuánto debe. Por eso aun un operador chico tiene, contadas por función, veinte sistemas o más.</p><p>En Fibra Ejemplo, algunas cajas tienen nombre propio que ya conocerás de otros cursos: el centro de contacto lo opera <b>Contacto Uno</b>, una empresa tercerizada donde <b>Lucía</b> atiende la cola de Fibra Ejemplo; RADIUS son dos servidores, <code>radius-1</code> y <code>radius-2</code>; el gestor de OLT habla con las OLT de dos marcas; y el orquestador, junto al servicio de órdenes, es el único que le manda cambios a la red.</p></div><figure class="fig fig-esquema" id="01-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Qué sistema sabe qué de Carmen. En el centro, Carmen Díaz, casa 214 de Las Acacias. A su alrededor, ocho sistemas con el color de su capa y el dato que guardan de ella: el CRM, su nombre y su teléfono; el pedido, el plan Hogar 500 más Voz con el pedido PC-48213; la facturación, su cuenta y su saldo; el gestor de órdenes, la orden OS-77120; el inventario, el puerto 0/5/3 y la ONT EJMP0002D214; el IPAM, la dirección 100.64.12.142; RADIUS, la cuenta OLT-NORTE-1 xpon 0/5/3:5 con PLAN-500; y el ACS, el Wi-Fi y la voz de su ONT. Ninguna caja tiene a Carmen completa.">
+<defs><marker id="a1d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="355" y="192" width="190" height="76" rx="38" class="caja" style="stroke-dasharray:5 3;stroke-width:2"/>
+<text x="450" y="224" text-anchor="middle" class="t t-b" style="font-size:17px">Carmen Díaz</text>
+<text x="450" y="246" text-anchor="middle" class="t t-m">casa 214, Las Acacias</text>
+<rect x="40" y="40" width="240" height="70" rx="10" class="d-sis"/>
+<text x="54" y="62" class="t t-b k-sis">CRM</text>
+<text x="54" y="82" class="t t-mono t-s">Carmen Díaz</text>
+<text x="54" y="99" class="t t-mono t-s">teléfono y correo</text>
+<line x1="229.012" y1="111.886" x2="373.612" y2="189.172" class="ln ln-d"/>
+<rect x="330" y="20" width="240" height="70" rx="10" class="d-sis"/>
+<text x="344" y="42" class="t t-b k-sis">Pedido</text>
+<text x="344" y="62" class="t t-mono t-s">Hogar 500 + Voz</text>
+<text x="344" y="79" class="t t-mono t-s">PC-48213</text>
+<line x1="450" y1="94" x2="450" y2="186" class="ln ln-d"/>
+<rect x="620" y="40" width="240" height="70" rx="10" class="d-sis"/>
+<text x="634" y="62" class="t t-b k-sis">Facturación</text>
+<text x="634" y="82" class="t t-mono t-s">cuenta y saldo</text>
+<text x="634" y="99" class="t t-mono t-s">facturas del mes</text>
+<line x1="670.988" y1="111.886" x2="526.388" y2="189.172" class="ln ln-d"/>
+<rect x="660" y="196" width="240" height="70" rx="10" class="c-red"/>
+<text x="674" y="218" class="t t-b k-red">Órdenes</text>
+<text x="674" y="238" class="t t-mono t-s">OS-77120</text>
+<text x="674" y="255" class="t t-mono t-s">instalación cumplida</text>
+<line x1="656" y1="230.624" x2="551" y2="230.306" class="ln ln-d"/>
+<rect x="620" y="350" width="240" height="70" rx="10" class="c-red"/>
+<text x="634" y="372" class="t t-b k-red">Inventario</text>
+<text x="634" y="392" class="t t-mono t-s">puerto 0/5/3, ONT 5</text>
+<text x="634" y="409" class="t t-mono t-s">EJMP0002D214</text>
+<line x1="670.988" y1="348.114" x2="526.388" y2="270.828" class="ln ln-d"/>
+<rect x="330" y="362" width="240" height="70" rx="10" class="c-red"/>
+<text x="344" y="384" class="t t-b k-red">IPAM</text>
+<text x="344" y="404" class="t t-mono t-s">100.64.12.142</text>
+<text x="344" y="421" class="t t-mono t-s">pool de Las Acacias</text>
+<line x1="450" y1="358" x2="450" y2="274" class="ln ln-d"/>
+<rect x="40" y="350" width="240" height="70" rx="10" class="c-red"/>
+<text x="54" y="372" class="t t-b k-red">RADIUS</text>
+<text x="54" y="392" class="t t-mono t-s">OLT-NORTE-1 xpon 0/5/3:5</text>
+<text x="54" y="409" class="t t-mono t-s">PLAN-500</text>
+<line x1="229.012" y1="348.114" x2="373.612" y2="270.828" class="ln ln-d"/>
+<rect x="0" y="196" width="240" height="70" rx="10" class="c-red"/>
+<text x="14" y="218" class="t t-b k-red">ACS</text>
+<text x="14" y="238" class="t t-mono t-s">Wi-Fi y voz</text>
+<text x="14" y="255" class="t t-mono t-s">(02) 555-0148</text>
+<line x1="244" y1="230.624" x2="349" y2="230.306" class="ln ln-d"/>
+<text x="450" y="456" text-anchor="middle" class="t t-m">Cada sistema guarda su pedazo y lo une a los demás por un identificador.</text>
+</svg></div><figcaption><b>Qué sistema sabe qué de Carmen.</b> En el centro, Carmen Díaz, casa 214. A su alrededor, ocho cajas con el color de su capa y el dato que cada una guarda: el CRM, su nombre y su teléfono; el pedido, el plan «Hogar 500 + Voz» (<code>PC-48213</code>); la facturación, su saldo; el gestor de órdenes, la orden <code>OS-77120</code>; el inventario, el puerto <code>0/5/3</code> y la ONT <code>EJMP0002D214</code>; el IPAM, la dirección <code>100.64.12.142</code>; RADIUS, la cuenta <code>OLT-NORTE-1 xpon 0/5/3:5</code> con <code>PLAN-500</code>; el ACS, el Wi-Fi y la voz. Ninguna caja tiene a Carmen completa.</figcaption></figure></section>
+<section><h2>Producto, servicio y recurso: la línea entre negocio y operación</h2><div class="prose"><p>Hay una forma de ver por qué el negocio y la operación necesitan sistemas distintos: hablan de cosas distintas, aunque usen las mismas palabras. La industria distingue tres niveles, que el curso de OSS explica a fondo en su <a href="https://aaramirez.github.io/oss/02-producto-servicio-recurso.html" target="_blank" rel="noopener">capítulo 2, «Producto, servicio y recurso»</a>:</p><ul><li>El <b>producto</b> (<i>product</i>) es lo que se vende y se cobra: «Hogar 500 + Voz», con su precio y su contrato. Vive en el catálogo y en el pedido.</li><li>El <b>servicio</b> (<i>service</i>) es lo que el cliente recibe y la red tiene que cumplir: un acceso a Internet de 500/250 Mbps y una línea de voz, la <code>(02) 555-0148</code>. Es la promesa técnica, sin precio. Lo crea el gestor de órdenes.</li><li>El <b>recurso</b> (<i>resource</i>) es lo que se gasta para cumplir el servicio: el puerto <code>0/5/3</code> de la <code>OLT-NORTE-1</code>, la ONT <code>EJMP0002D214</code>, la dirección <code>100.64.12.142</code>, la cuenta en RADIUS con la política <code>PLAN-500</code>, el perfil <code>acceso-500-250</code> en la OLT. Lo llevan el inventario, el IPAM y los sistemas de activación.</li></ul><p>La línea entre negocio y operación pasa entre el producto y el servicio. Un cambio de precio no toca ningún recurso; el cambio de ONT de Carmen por una avería no toca su producto. Cuando un sistema mezcla los niveles (un catálogo que guarda puertos, un inventario que guarda precios), cada cambio empieza a romper cosas en el lado equivocado.</p></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" style="min-width:720px" aria-label="Producto, servicio y recurso de Carmen. Arriba, en el color del negocio, el producto Hogar 500 más Voz, con el pedido PC-48213, cuyo dueño es el pedido comercial. Una línea discontinua marca la frontera entre negocio y operación. En el medio, en azul, los dos servicios que el producto promete: acceso a Internet de 500/250 Mbps y voz (02) 555-0148, creados por la orden OS-77120 en el gestor de órdenes. Abajo, los recursos que cumplen esos servicios, cada uno con el sistema que lo lleva: puerto 0/5/3 y ONT EJMP0002D214 en el inventario, perfil acceso-500-250 en el gestor de OLT, dirección 100.64.12.142 en el IPAM, cuenta con PLAN-500 en RADIUS y configuración de voz en el ACS.">
+<defs><marker id="a1e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="30" class="t t-b k-sis" style="letter-spacing:.08em">PRODUCTO</text>
+<text x="20" y="48" class="t t-m t-s">lo que se vende</text>
+<rect x="300" y="14" width="300" height="66" rx="10" class="d-sis"/>
+<text x="450" y="40" text-anchor="middle" class="t t-b" style="font-size:16px">Hogar 500 + Voz</text>
+<text x="450" y="62" text-anchor="middle" class="t t-m t-s">pedido PC-48213 · dueño: Pedido</text>
+<line x1="20" y1="112" x2="880" y2="112" class="ln ln-d" style="stroke-width:2"/>
+<text x="880" y="104" text-anchor="end" class="t t-m t-s">frontera negocio / operación</text>
+<text x="20" y="150" class="t t-b k-red" style="letter-spacing:.08em">SERVICIO</text>
+<text x="20" y="168" class="t t-m t-s">lo que se promete</text>
+<rect x="190" y="134" width="250" height="62" rx="10" class="c-red"/>
+<text x="315" y="160" text-anchor="middle" class="t t-b">Acceso a Internet</text>
+<text x="315" y="180" text-anchor="middle" class="t t-mono t-s">500/250 Mbps</text>
+<rect x="470" y="134" width="250" height="62" rx="10" class="c-red"/>
+<text x="595" y="160" text-anchor="middle" class="t t-b">Voz</text>
+<text x="595" y="180" text-anchor="middle" class="t t-mono t-s">(02) 555-0148</text>
+<text x="880" y="160" text-anchor="end" class="t t-m t-s">orden OS-77120</text>
+<text x="880" y="176" text-anchor="end" class="t t-m t-s">dueño: Órdenes</text>
+<line x1="400" y1="80" x2="330" y2="132" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="500" y1="80" x2="580" y2="132" class="ln" marker-end="url(#a1e-a)"/>
+<text x="20" y="262" class="t t-b k-red" style="letter-spacing:.08em">RECURSO</text>
+<text x="20" y="280" class="t t-m t-s">lo que se gasta</text>
+<rect x="130" y="300" width="118" height="60" rx="8" class="caja"/>
+<text x="189" y="325" text-anchor="middle" class="t t-mono t-s t-b">Puerto 0/5/3</text>
+<text x="189" y="346" text-anchor="middle" class="t t-s k-red">Inventario</text>
+<rect x="256" y="300" width="118" height="60" rx="8" class="caja"/>
+<text x="315" y="325" text-anchor="middle" class="t t-mono t-s t-b">ONT EJMP0002D214</text>
+<text x="315" y="346" text-anchor="middle" class="t t-s k-red">Inventario</text>
+<rect x="382" y="300" width="118" height="60" rx="8" class="caja"/>
+<text x="441" y="325" text-anchor="middle" class="t t-mono t-s t-b">acceso-500-250</text>
+<text x="441" y="346" text-anchor="middle" class="t t-s k-red">Gestor de OLT</text>
+<rect x="508" y="300" width="118" height="60" rx="8" class="caja"/>
+<text x="567" y="325" text-anchor="middle" class="t t-mono t-s t-b">100.64.12.142</text>
+<text x="567" y="346" text-anchor="middle" class="t t-s k-red">IPAM</text>
+<rect x="634" y="300" width="118" height="60" rx="8" class="caja"/>
+<text x="693" y="325" text-anchor="middle" class="t t-mono t-s t-b">Cuenta PLAN-500</text>
+<text x="693" y="346" text-anchor="middle" class="t t-s k-red">RADIUS</text>
+<rect x="760" y="300" width="118" height="60" rx="8" class="caja"/>
+<text x="819" y="325" text-anchor="middle" class="t t-mono t-s t-b">Línea en la ONT</text>
+<text x="819" y="346" text-anchor="middle" class="t t-s k-red">ACS</text>
+<line x1="315" y1="196" x2="189" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="315" y1="196" x2="315" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="315" y1="196" x2="441" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="315" y1="196" x2="567" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="315" y1="196" x2="693" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="595" y1="196" x2="819" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<line x1="595" y1="196" x2="315" y2="298" class="ln" marker-end="url(#a1e-a)"/>
+<text x="450" y="400" text-anchor="middle" class="t t-m">Cambiar el precio no toca ningún recurso; cambiar la ONT por una avería no toca el producto.</text>
+</svg></div><figcaption><b>Producto, servicio y recurso de Carmen.</b> Tres franjas de arriba abajo. Arriba, en el color del negocio, el producto «Hogar 500 + Voz» con su pedido <code>PC-48213</code> y su dueño, el pedido comercial. En el medio, en azul, los dos servicios que promete: acceso a Internet de 500/250 Mbps y voz <code>(02) 555-0148</code>, creados por la orden <code>OS-77120</code>. Abajo, los recursos que los cumplen: puerto <code>0/5/3</code>, ONT <code>EJMP0002D214</code>, perfil <code>acceso-500-250</code>, dirección <code>100.64.12.142</code>, cuenta RADIUS con <code>PLAN-500</code> y la configuración de voz en la ONT, cada uno con el sistema que lo lleva. Una línea discontinua entre el producto y los servicios marca la frontera entre negocio y operación.</figcaption></figure></section>
+<section><h2>Cómo leer un mapa de sistemas</h2><div class="prose"><p>Un mapa de sistemas es un dibujo con reglas, como un plano de metro. Si conoces las reglas, lo lees sin que nadie te lo explique. Las de este curso son cinco, y valen para el mapa interactivo, para todas las figuras y para lo que dibujes tú:</p><ol class="steps"><li><span><b>Una caja es un sistema</b>, con su nombre corto y el color de su capa. Siempre está en el mismo lugar del mapa.</span></li><li><span><b>Una flecha continua es pedir</b>: una API. El que pide espera la respuesta, como una llamada telefónica. Si el otro no contesta, el que pide se entera en el momento.</span></li><li><span><b>Una flecha discontinua es avisar</b>: un evento por el bus. El que avisa no espera; los que se suscribieron se enteran cuando pueden, como un mensaje en un grupo.</span></li><li><span><b>Una flecha de puntos es un lote</b>: un archivo o un proceso programado que corre, por ejemplo, cada noche.</span></li><li><span><b>El dato que cruza va escrito sobre la flecha.</b> Y el dueño de un dato se marca con una estrella (★); el que solo lo consulta, con un rombo (◇).</span></li></ol><h3>El modelo C4 en una línea</h3><p>Un solo mapa no sirve para todas las preguntas. Para un gerente basta saber que Fibra Ejemplo habla con un banco y con Contacto Uno; para un desarrollador hace falta ver qué base de datos usa el gestor de órdenes. El <b>modelo C4</b> (<i>C4 model</i>), propuesto por Simon Brown, ordena eso en cuatro niveles de zoom, como un mapa que se acerca: <b>contexto</b> (<i>context</i>: el sistema completo, sus usuarios y los sistemas externos), <b>contenedores</b> (<i>containers</i>: las aplicaciones y bases de datos que lo forman, que es el nivel del mapa de este curso), <b>componentes</b> (<i>components</i>: las piezas de cada aplicación) y <b>código</b> (<i>code</i>). Junto con los <b>ADR</b> (<i>Architecture Decision Records</i>, registros de decisiones de arquitectura), las notas cortas donde Silvana anota cada decisión y su porqué, C4 se estudia a fondo en el curso de <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/temario.html" target="_blank" rel="noopener">Ingeniería de software</a>. Aquí nos alcanza con saber en qué nivel estamos.</p></div><figure class="fig fig-esquema" id="01-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" style="min-width:720px" aria-label="Cómo se lee una figura de este curso y en qué nivel del C4 está. Arriba, la gramática: una caja de sistema con el color de su capa; una flecha continua de la app a la pasarela de APIs con el dato saldo de Carmen escrito encima, que es pedir y esperar; una flecha discontinua de pagos al bus con pago.recibido, que es avisar; una flecha de puntos de pagos al ERP con la conciliación del día, que es un lote; una caja de borde punteado para un equipo o una persona; y las marcas estrella para el dueño de un dato y rombo para el que solo consulta. Abajo, cuatro marcos encajados, los niveles del C4: contexto, contenedores, componentes y código. El curso vive en el nivel de contenedores.">
+<defs><marker id="a1f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">LA GRAMÁTICA DEL MAPA</text>
+<rect x="20" y="44" width="90" height="36" rx="8" class="d-casa"/>
+<text x="65" y="66.5" text-anchor="middle" class="t t-b">App</text>
+<rect x="250" y="44" width="90" height="36" rx="8" class="c-tra"/>
+<text x="295" y="66.5" text-anchor="middle" class="t t-b">APIs</text>
+<line x1="112" y1="62" x2="248" y2="62" class="ln" style="stroke-width:1.8" marker-end="url(#a1f-a)"/>
+<text x="180" y="54" text-anchor="middle" class="t">saldo de Carmen</text>
+<text x="180" y="98" text-anchor="middle" class="t t-m t-s">continua: pide y espera</text>
+<rect x="20" y="118" width="90" height="36" rx="8" class="d-sis"/>
+<text x="65" y="140.5" text-anchor="middle" class="t t-b">Pagos</text>
+<rect x="250" y="118" width="90" height="36" rx="8" class="c-tra"/>
+<text x="295" y="140.5" text-anchor="middle" class="t t-b">Bus</text>
+<line x1="112" y1="136" x2="248" y2="136" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a1f-a)"/>
+<text x="180" y="128" text-anchor="middle" class="t">pago.recibido</text>
+<text x="180" y="172" text-anchor="middle" class="t t-m t-s">discontinua: avisa y no espera</text>
+<rect x="20" y="192" width="90" height="36" rx="8" class="d-sis"/>
+<text x="65" y="214.5" text-anchor="middle" class="t t-b">Pagos</text>
+<rect x="250" y="192" width="90" height="36" rx="8" class="d-sis"/>
+<text x="295" y="214.5" text-anchor="middle" class="t t-b">ERP</text>
+<line x1="112" y1="210" x2="248" y2="210" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a1f-a)"/>
+<text x="180" y="202" text-anchor="middle" class="t">conciliación del día</text>
+<text x="180" y="246" text-anchor="middle" class="t t-m t-s">de puntos: lote programado</text>
+<rect x="420" y="44" width="120" height="36" rx="8" class="d-sis"/>
+<text x="480" y="66.5" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="552" y="60" class="t">caja = sistema, con el</text>
+<text x="552" y="76" class="t">color de su capa</text>
+<rect x="420" y="118" width="120" height="36" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="480" y="140.5" text-anchor="middle" class="t t-b t-mono">ONT</text>
+<text x="552" y="134" class="t">borde punteado = equipo</text>
+<text x="552" y="150" class="t">o persona, no sistema</text>
+<rect x="420" y="192" width="120" height="36" rx="8" class="d-sis"/>
+<text x="480" y="215" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="532" y="205" text-anchor="middle" class="t k-warm">★</text>
+<rect x="700" y="192" width="120" height="36" rx="8" class="d-casa"/>
+<text x="760" y="215" text-anchor="middle" class="t t-b">App</text>
+<text x="812" y="205" text-anchor="middle" class="t k-warm">◇</text>
+<text x="552" y="248" class="t">★ dueño del saldo</text>
+<text x="700" y="248" class="t">◇ solo lo muestra</text>
+<line x1="20" y1="268" x2="880" y2="268" class="vida"/>
+<text x="20" y="292" class="t t-b t-m" style="letter-spacing:.08em">LOS CUATRO NIVELES DEL C4</text>
+<rect x="20" y="304" width="860" height="186" rx="10" class="caja"/>
+<text x="32" y="326" class="t t-b">1 · Contexto</text>
+<text x="170" y="326" class="t t-m">Fibra Ejemplo como una caja, con clientes, Contacto Uno, banco y proveedores</text>
+<rect x="50" y="348" width="800" height="134" rx="10" class="caja c-tra" style="stroke-width:2"/>
+<text x="62" y="370" class="t t-b k-tra">2 · Contenedores</text>
+<text x="200" y="370" class="t">los sistemas del mapa: aquí vive este curso</text>
+<rect x="80" y="392" width="740" height="82" rx="10" class="caja"/>
+<text x="92" y="414" class="t t-b">3 · Componentes</text>
+<text x="230" y="414" class="t t-m">las piezas de un sistema</text>
+<rect x="110" y="436" width="680" height="30" rx="10" class="caja"/>
+<text x="122" y="458" class="t t-b">4 · Código</text>
+<text x="260" y="458" class="t t-m">clases y tablas</text>
+</svg></div><figcaption><b>Cómo se lee una figura de este curso, y en qué nivel de C4 está.</b> Arriba, la gramática del mapa: una caja de sistema con su color de capa; una flecha continua con el dato escrito encima («saldo de Carmen») que va de la app a la pasarela de APIs; una flecha discontinua («pago.recibido») que sale de pagos hacia el bus; una flecha de puntos («conciliación del día») que va de pagos al ERP; una caja de borde punteado para un equipo o una persona; y las marcas ★ dueño y ◇ consulta. Abajo, cuatro marcos encajados de mayor a menor, los cuatro niveles del C4: contexto (Fibra Ejemplo con el cliente, Contacto Uno, el banco y los proveedores), contenedores (los sistemas del mapa: aquí vive este curso), componentes (las piezas de un sistema) y código.</figcaption></figure><figure class="fig fig-arquitectura" id="01-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Fibra Ejemplo en el nivel de contexto del C4. En el centro, una sola caja grande: los sistemas de Fibra Ejemplo. Alrededor, quien la usa o habla con ella, con lo que cruza escrito sobre cada flecha: la clienta Carmen pide, paga y reclama por la app, la web y WhatsApp; Lucía, en Contacto Uno, atiende con la pantalla del agente; Jorge, el técnico de campo, recibe visitas y carga lo que instaló; el banco y la pasarela de pagos avisan los pagos; los proveedores de equipos reciben órdenes de compra y entregan ONT; el regulador y el fisco reciben reportes e impuestos. Abajo, la red de la central Norte, que los sistemas configuran.">
+<defs><marker id="a1g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="320" y="170" width="260" height="110" rx="14" class="d-sis" style="stroke-width:2.5"/>
+<text x="450" y="214" text-anchor="middle" class="t t-b" style="font-size:17px">Sistemas de</text>
+<text x="450" y="238" text-anchor="middle" class="t t-b" style="font-size:17px">Fibra Ejemplo</text>
+<text x="450" y="262" text-anchor="middle" class="t t-m t-s">los 31 del mapa, vistos desde afuera</text>
+<rect x="30" y="30" width="210" height="56" rx="28" class="caja" style="stroke-dasharray:5 3;stroke-width:1.6"/>
+<text x="135" y="55" text-anchor="middle" class="t t-b">Carmen, clienta</text>
+<text x="135" y="74" text-anchor="middle" class="t t-m t-s">persona</text>
+<line x1="135" y1="88" x2="350" y2="168" class="ln" style="stroke-width:1.8" marker-end="url(#a1g-a)"/>
+<text x="232" y="152" text-anchor="end" class="t">pide, paga, reclama</text>
+<rect x="330" y="20" width="210" height="56" rx="28" class="caja" style="stroke-dasharray:5 3;stroke-width:1.6"/>
+<text x="435" y="45" text-anchor="middle" class="t t-b">Lucía, Contacto Uno</text>
+<text x="435" y="64" text-anchor="middle" class="t t-m t-s">persona</text>
+<line x1="450" y1="78" x2="450" y2="168" class="ln" style="stroke-width:1.8" marker-end="url(#a1g-a)"/>
+<text x="458" y="128" text-anchor="start" class="t">atiende</text>
+<rect x="660" y="30" width="210" height="56" rx="28" class="caja" style="stroke-dasharray:5 3;stroke-width:1.6"/>
+<text x="765" y="55" text-anchor="middle" class="t t-b">Jorge, técnico</text>
+<text x="765" y="74" text-anchor="middle" class="t t-m t-s">persona</text>
+<line x1="765" y1="88" x2="550" y2="168" class="ln" style="stroke-width:1.8" marker-end="url(#a1g-a)"/>
+<text x="668" y="152" text-anchor="start" class="t">serie y potencia</text>
+<rect x="30" y="330" width="210" height="56" rx="8" class="caja"/>
+<text x="135" y="355" text-anchor="middle" class="t t-b">Banco y pasarela</text>
+<text x="135" y="374" text-anchor="middle" class="t t-m t-s">sistema externo</text>
+<line x1="135" y1="328" x2="340" y2="282" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a1g-a)"/>
+<text x="296" y="280" text-anchor="end" class="t">aviso de pago</text>
+<rect x="660" y="330" width="210" height="56" rx="8" class="caja"/>
+<text x="765" y="355" text-anchor="middle" class="t t-b">Proveedores</text>
+<text x="765" y="374" text-anchor="middle" class="t t-m t-s">sistema externo</text>
+<line x1="765" y1="328" x2="560" y2="282" class="ln" style="stroke-width:1.8" marker-end="url(#a1g-a)"/>
+<text x="604" y="280" text-anchor="start" class="t">órdenes de compra</text>
+<rect x="330" y="380" width="210" height="56" rx="8" class="caja"/>
+<text x="435" y="405" text-anchor="middle" class="t t-b">Regulador y fisco</text>
+<text x="435" y="424" text-anchor="middle" class="t t-m t-s">sistema externo</text>
+<line x1="450" y1="378" x2="450" y2="282" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a1g-a)"/>
+<text x="458" y="334" text-anchor="start" class="t">reportes e impuestos</text>
+</svg></div><figcaption><b>Fibra Ejemplo en el nivel de contexto.</b> En el centro, una sola caja grande: «Sistemas de Fibra Ejemplo». A su alrededor, quien la usa o habla con ella: la clienta Carmen (pide, paga y reclama por la app, la web y WhatsApp), Lucía en Contacto Uno (atiende con la pantalla del agente), Jorge, el técnico de campo (recibe visitas y carga lo que instaló), el banco y la pasarela de pagos (avisan los pagos), los proveedores de equipos (venden ONT y reciben órdenes de compra) y el regulador y el fisco (reciben reportes e impuestos). Abajo, la red de la central Norte, que los sistemas configuran. Cada flecha lleva escrito lo que cruza.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Dibuja el mapa de Fibra Ejemplo en Mermaid y en Structurizr</h3></div><p>Vas a dibujar el mapa con dos lenguajes de diagramas como código, en el navegador, sin instalar nada ni registrarte: <b>Mermaid</b>, que convierte texto en diagramas, y el <b>DSL</b> (<i>Domain-Specific Language</i>, lenguaje de dominio específico) de <b>Structurizr</b>, hecho para el modelo C4.</p><ol class="steps"><li><span>Abre <a href="https://mermaid.live" target="_blank" rel="noopener">mermaid.live</a>, borra el ejemplo del panel de código y pega este texto, que dibuja una parte del mapa con un <code>subgraph</code> por capa:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">flowchart TB</span>
+<span class="ln">  subgraph Canales</span>
+<span class="ln">    app[App]</span>
+<span class="ln">    contacto[Centro de contacto]</span>
+<span class="ln">  end</span>
+<span class="ln">  subgraph Negocio</span>
+<span class="ln">    crm[CRM]</span>
+<span class="ln">    catalogo[Catálogo]</span>
+<span class="ln">    pedido[Pedido]</span>
+<span class="ln">    facturacion[Facturación]</span>
+<span class="ln">  end</span>
+<span class="ln">  subgraph Integración</span>
+<span class="ln">    apis[APIs]</span>
+<span class="ln">    bus[(Bus de eventos)]</span>
+<span class="ln">  end</span>
+<span class="ln">  subgraph Operación</span>
+<span class="ln">    ordenes[Órdenes]</span>
+<span class="ln">    orquestador[Orquestador]</span>
+<span class="ln">    acs[ACS]</span>
+<span class="ln">    radius[RADIUS]</span>
+<span class="ln">  end</span>
+<span class="ln">  app --&gt;|saldo de Carmen| apis</span>
+<span class="ln">  apis --&gt; facturacion</span>
+<span class="ln">  contacto --&gt; crm</span>
+<span class="ln">  crm --&gt; pedido</span>
+<span class="ln">  pedido -.-&gt;|pedido.creado| bus</span>
+<span class="ln">  bus -.-&gt; ordenes</span>
+<span class="ln">  ordenes --&gt; orquestador</span>
+<span class="ln">  orquestador --&gt; radius</span>
+<span class="ln">  orquestador --&gt; acs</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 30 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Agrega las capas que faltan (datos y transversales) y los sistemas del mapa de este capítulo que todavía no dibujaste. Mira cómo cambia el acomodo cada vez que agregas una flecha.</span></li><li><span>Abre <a href="https://playground.structurizr.com" target="_blank" rel="noopener">playground.structurizr.com</a>, borra el ejemplo y pega este modelo, que tiene los dos primeros niveles del C4:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">workspace "Fibra Ejemplo" {</span>
+<span class="ln">  model {</span>
+<span class="ln">    cliente = person "Cliente" "Carmen y los demás clientes"</span>
+<span class="ln">    agente = person "Agente" "Lucía, en Contacto Uno"</span>
+<span class="ln">    banco = softwareSystem "Banco y pasarela" "Avisa los pagos"</span>
+<span class="ln">    fibra = softwareSystem "Sistemas de Fibra Ejemplo" {</span>
+<span class="ln">      app = container "App"</span>
+<span class="ln">      apis = container "Pasarela de APIs"</span>
+<span class="ln">      crm = container "CRM"</span>
+<span class="ln">      facturacion = container "Facturación"</span>
+<span class="ln">      pagos = container "Pagos y cobranza"</span>
+<span class="ln">    }</span>
+<span class="ln">    cliente -&gt; app "Pide su saldo y paga"</span>
+<span class="ln">    agente -&gt; crm "Atiende"</span>
+<span class="ln">    app -&gt; apis "Pide datos"</span>
+<span class="ln">    apis -&gt; facturacion "Saldo"</span>
+<span class="ln">    apis -&gt; crm "Datos de contacto"</span>
+<span class="ln">    banco -&gt; pagos "Aviso de pago"</span>
+<span class="ln">    pagos -&gt; facturacion "pago.recibido"</span>
+<span class="ln">  }</span>
+<span class="ln">  views {</span>
+<span class="ln">    systemContext fibra "Contexto" {</span>
+<span class="ln">      include *</span>
+<span class="ln">      autolayout lr</span>
+<span class="ln">    }</span>
+<span class="ln">    container fibra "Contenedores" {</span>
+<span class="ln">      include *</span>
+<span class="ln">      autolayout lr</span>
+<span class="ln">    }</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 31 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Pulsa el botón para dibujar (<i>Render</i>) y cambia entre las dos vistas, «Contexto» y «Contenedores», con el selector de diagramas.</span></li></ol><p><b>Qué observar:</b> en la vista de contexto, Fibra Ejemplo es una sola caja y las flechas internas desaparecen; al bajar a contenedores aparecen la app, la pasarela, el CRM, la facturación y pagos, y con ellos las flechas entre sistemas, que son las que importan en este curso. Fíjate también en lo que todavía no sabes dibujar: ¿la flecha de pagos a facturación es un pedido o un aviso? ¿Quién avisa al gestor de órdenes de un pedido nuevo? Los capítulos 4, 6 y 9 contestan esas preguntas. Si el área de dibujo de Structurizr cambia de nombre o de lugar, busca el botón que dibuja el texto; el modelo es el mismo.</p></div></section>
+<section><h2>Quién usa cada sistema</h2><div class="prose"><p>Un mapa de sistemas también es un mapa de personas. Cada área de Fibra Ejemplo pasa el día en dos o tres cajas y casi nunca ve las demás, y por eso cada una tiene su propia respuesta a la pregunta de Fernando.</p><ul><li><b>Ventas</b> trabaja en las pantallas de tienda y en el CRM, consulta el catálogo y la factibilidad, y crea pedidos. Andrés, el vendedor de tienda, nunca ve un puerto PON, pero su venta depende de que el inventario diga que hay uno libre.</li><li><b>Atención</b>, en Contacto Uno, vive en la pantalla del agente: un escritorio que junta el CRM, la facturación, el pedido y, para diagnosticar, el gestor de OLT y el ACS. Lucía consulta seis sistemas en cada llamada sin saber que son seis.</li><li><b>Finanzas y cobranza</b> trabajan en la facturación, en pagos y cobranza y en el ERP. De la cobranza sale la orden de suspensión que termina en el BNG.</li><li><b>Red y NOC</b> viven en el NMS, la gestión de servicio, los tickets, el gestor de OLT y el inventario.</li><li><b>Campo</b>: Jorge, el técnico, usa la app del FSM, que le dice adónde ir y le pide la serie de la ONT y la potencia que midió.</li><li><b>Sistemas y arquitectura</b>, donde trabaja Silvana, son los únicos que miran el mapa completo, y su trabajo es que las fronteras funcionen.</li></ul></div><figure class="fig fig-comparacion" id="01-diagrama-8"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 330" role="img" style="min-width:720px" aria-label="Quién usa qué. Una matriz con seis áreas en las filas y catorce sistemas en las columnas, agrupados por capa. Ventas trabaja en tiendas, CRM y pedido, y consulta catálogo y factibilidad. Atención trabaja en el centro de contacto, el CRM y los tickets, y consulta pedido, facturación, pagos y gestor de OLT. Finanzas y cobranza trabaja en facturación, pagos y ERP, y consulta CRM. Red y NOC trabaja en tickets, NMS y gestor de OLT, y consulta órdenes y factibilidad. Campo trabaja en el FSM y consulta órdenes y tickets. Sistemas y arquitectura consulta todos. Punto lleno: trabaja ahí todo el día; círculo vacío: consulta.">
+<defs><marker id="a1h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="158" y="14" width="58" height="40" rx="6" class="d-casa"/>
+<text x="187" y="38.5" text-anchor="middle" class="t t-b t-s">Tiendas</text>
+<rect x="220" y="14" width="58" height="40" rx="6" class="d-casa"/>
+<text x="249" y="38.5" text-anchor="middle" class="t t-b t-s">Contacto</text>
+<rect x="282" y="14" width="58" height="40" rx="6" class="d-sis"/>
+<text x="311" y="38.5" text-anchor="middle" class="t t-b t-s">CRM</text>
+<rect x="344" y="14" width="58" height="40" rx="6" class="d-sis"/>
+<text x="373" y="38.5" text-anchor="middle" class="t t-b t-s">Catálogo</text>
+<rect x="406" y="14" width="58" height="40" rx="6" class="d-sis"/>
+<text x="435" y="38.5" text-anchor="middle" class="t t-b t-s">Pedido</text>
+<rect x="468" y="14" width="58" height="40" rx="6" class="d-sis"/>
+<text x="497" y="38.5" text-anchor="middle" class="t t-b t-s">Factur.</text>
+<rect x="530" y="14" width="58" height="40" rx="6" class="d-sis"/>
+<text x="559" y="38.5" text-anchor="middle" class="t t-b t-s">Pagos</text>
+<rect x="592" y="14" width="58" height="40" rx="6" class="d-sis"/>
+<text x="621" y="38.5" text-anchor="middle" class="t t-b t-s">ERP</text>
+<rect x="654" y="14" width="58" height="40" rx="6" class="c-red"/>
+<text x="683" y="38.5" text-anchor="middle" class="t t-b t-s">Factib.</text>
+<rect x="716" y="14" width="58" height="40" rx="6" class="c-red"/>
+<text x="745" y="38.5" text-anchor="middle" class="t t-b t-s">Órdenes</text>
+<rect x="778" y="14" width="58" height="40" rx="6" class="c-red"/>
+<text x="807" y="38.5" text-anchor="middle" class="t t-b t-s">FSM</text>
+<rect x="840" y="14" width="58" height="40" rx="6" class="c-red"/>
+<text x="869" y="38.5" text-anchor="middle" class="t t-b t-s">Tickets</text>
+<rect x="902" y="14" width="58" height="40" rx="6" class="c-red"/>
+<text x="931" y="38.5" text-anchor="middle" class="t t-b t-s">NMS</text>
+<rect x="964" y="14" width="58" height="40" rx="6" class="c-red"/>
+<text x="993" y="32" text-anchor="middle" class="t t-b t-s">Gestor</text>
+<text x="993" y="45" text-anchor="middle" class="t t-b t-s">de OLT</text>
+<text x="146" y="92" text-anchor="end" class="t t-b">Ventas</text>
+<line x1="10" y1="104" x2="1020" y2="104" class="vida"/>
+<circle cx="187" cy="87" r="8" class="k-warm"/>
+<circle cx="311" cy="87" r="8" class="k-warm"/>
+<circle cx="373" cy="87" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="435" cy="87" r="8" class="k-warm"/>
+<circle cx="683" cy="87" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="146" y="128" text-anchor="end" class="t t-b">Atención</text>
+<line x1="10" y1="140" x2="1020" y2="140" class="vida"/>
+<circle cx="249" cy="123" r="8" class="k-warm"/>
+<circle cx="311" cy="123" r="8" class="k-warm"/>
+<circle cx="435" cy="123" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="497" cy="123" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="559" cy="123" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="869" cy="123" r="8" class="k-warm"/>
+<circle cx="993" cy="123" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="146" y="164" text-anchor="end" class="t t-b">Finanzas y cobranza</text>
+<line x1="10" y1="176" x2="1020" y2="176" class="vida"/>
+<circle cx="311" cy="159" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="497" cy="159" r="8" class="k-warm"/>
+<circle cx="559" cy="159" r="8" class="k-warm"/>
+<circle cx="621" cy="159" r="8" class="k-warm"/>
+<text x="146" y="200" text-anchor="end" class="t t-b">Red y NOC</text>
+<line x1="10" y1="212" x2="1020" y2="212" class="vida"/>
+<circle cx="683" cy="195" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="745" cy="195" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="869" cy="195" r="8" class="k-warm"/>
+<circle cx="931" cy="195" r="8" class="k-warm"/>
+<circle cx="993" cy="195" r="8" class="k-warm"/>
+<text x="146" y="236" text-anchor="end" class="t t-b">Campo</text>
+<line x1="10" y1="248" x2="1020" y2="248" class="vida"/>
+<circle cx="745" cy="231" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="807" cy="231" r="8" class="k-warm"/>
+<circle cx="869" cy="231" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="146" y="272" text-anchor="end" class="t t-b">Sistemas</text>
+<line x1="10" y1="284" x2="1020" y2="284" class="vida"/>
+<circle cx="187" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="249" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="311" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="373" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="435" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="497" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="559" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="621" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="683" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="745" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="807" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="869" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="931" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="993" cy="267" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<circle cx="190" cy="304" r="8" class="k-warm"/>
+<text x="204" y="309" class="t">trabaja ahí todo el día</text>
+<circle cx="420" cy="304" r="7" class="caja" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="434" y="309" class="t">consulta</text>
+</svg></div><figcaption><b>Quién usa qué.</b> Una matriz. En las filas, seis áreas: ventas, atención, finanzas y cobranza, red y NOC, campo, y sistemas. En las columnas, catorce sistemas agrupados por capa con su color: tiendas y centro de contacto (canales); CRM, catálogo, pedido, facturación, pagos y ERP (negocio); y factibilidad, órdenes, FSM, tickets, NMS y gestor de OLT (operación). Un punto lleno marca el sistema donde el área trabaja todo el día; un círculo vacío, el que solo consulta. La fila de sistemas tiene un punto en todas las columnas.</figcaption></figure><div class="prose"><p>La pregunta de Fernando tiene, entonces, una respuesta precisa. Cambiar la clave del Wi-Fi es una función del <b>ACS</b>, que es el dueño de la configuración de la ONT. La <b>app</b> es el canal donde Carmen lo pide y la <b>pasarela de APIs</b> es la puerta por donde pasa el pedido; el <b>CRM</b> puede registrar la interacción, pero no cambia nada; la <b>ONT</b> es el equipo donde la clave termina guardada, no el sistema que la decide. Esa forma de contestar, con el dueño y con los que solo consultan, es la que vas a practicar en todo el curso. Pruébalo con cualquier tarea que conozcas de tu trabajo.</p></div><div class="lab" id="01-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Qué sistema lo hace?</h3></div><p class="hint">Escribe una tarea como la dirías en tu área («cambiar la clave del wifi», «emitir la factura», «ver la potencia de la ONT», «saber si hay cobertura») y elige una de las coincidencias. El buscador te dice qué sistema es el dueño (★), cuáles solo consultan (◇) y en qué capítulo se explica, y lo marca en el mapa.</p><style>
+[id="01-lab-3"] .a1q-bus{min-width:0}
+</style>
+<p class="hint">Prueba también: «ver la potencia de la ONT», «emitir la factura», «saber si hay cobertura en una dirección», «registrar un prospecto», «cortar por mora».</p>
+<div class="a1q-bus"></div>
+<script src="mapa/mapa.js"></script></div><div class="ml"><b>En la práctica</b><p>Antes de pedir un cambio, un reporte o un dato, pregunta cuál es el sistema dueño. Una queja típica entre áreas es «el sistema no me deja», cuando en realidad se está intentando cambiar un dato en un sistema que solo lo consulta: el CRM no puede cambiar el plan de velocidad, la app no puede perdonar una deuda y el NMS no puede autorizar una ONT. Saber quién es el dueño te dice a quién pedírselo y en qué pantalla.</p></div></section>
+<section><h2>Cómo está armado el curso</h2><div class="prose"><p>El curso sigue el mapa de arriba abajo y después lo recorre de punta a punta:</p><ul><li><b>Parte 1, el mapa</b> (este capítulo y el siguiente): las seis capas y la pregunta que ordena el resto, <b>de quién es cada dato</b>.</li><li><b>Parte 2, una ficha por familia</b> (capítulos 3 a 8): canales y CRM; catálogo, pedido y dinero; inventario y factibilidad; órdenes y activación; vigilar, atender y reparar; datos y transversales. Cada sistema tiene una <b>ficha</b> con la misma forma: qué hace, qué no hace, de qué datos es dueño, con quién habla, quién lo usa, ejemplos del mercado y en qué curso se ve a fondo. Cada capítulo termina con su tabla «¿Qué sistema lo hace?».</li><li><b>Parte 3, cómo se hablan</b> (capítulos 9 a 11): APIs, eventos y buses; orquestación y sagas; los contratos del TM Forum.</li><li><b>Parte 4, los flujos de punta a punta</b> (capítulos 12 a 15): la zona nueva, el alta de Carmen del prospecto al cobro, la falla hasta la solución y el resto de la vida de un cliente.</li><li><b>Parte 5, las decisiones</b> (capítulos 16 a 20): los marcos de arquitectura, la gestión de servicios y el gobierno, la arquitectura empresarial, cómo migrar sin dejar de operar y el proyecto final.</li></ul><p>El mapa interactivo <b>crece capítulo a capítulo</b>. En la versión 1, la de este capítulo, ves todo encendido de una vez. A partir del capítulo 3, el mapa empieza casi apagado: en la versión 2 solo se encienden los canales, el CRM y la pasarela de APIs; en la 3 se suma el dinero; en la 4, el inventario; en la 5, las órdenes y la activación, con los equipos de la red; en la 6, vigilar y reparar; en la 7, los datos y los transversales; y en la 8, el bus de eventos. Las cajas que todavía no se presentaron se ven como fantasmas punteados en su mismo lugar, para que nunca pierdas la orientación. Con el selector de versión del laboratorio «El mapa de Fibra Ejemplo, versión 1» puedes recorrer ahora las ocho versiones.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región creció de veinte mil a ochenta mil clientes en cuatro años sumando sistemas a medida que los necesitaba: una plataforma de gestión para proveedores de Internet que hacía de CRM y de facturación, un gestor de OLT, un ACS, un sistema de tickets y varias planillas. Nadie tenía el dibujo completo. El primer trabajo de su nueva área de arquitectura no fue cambiar ningún sistema, sino dibujar el mapa, escribir en cada caja de qué datos era dueña y marcar cada flecha que se hacía a mano. Descubrieron que la mitad de los reclamos de facturación venían de dos de esas flechas manuales. El mapa no arregló nada por sí solo, pero dijo por dónde empezar.</p></div><div class="prose"><p>Lo que te llevas de este capítulo es una forma de mirar: <b>un mapa por capas convierte veinte sistemas en seis preguntas</b>, por dónde entra el cliente, qué se vende, cómo se entrega, cómo se hablan, qué se aprende y qué lo protege. Cuando aparezca un sistema nuevo, en este curso o en tu trabajo, pregúntale cuál de las seis contesta, de qué datos es dueño y con quién habla. El siguiente capítulo toma la pregunta más importante de las tres: de quién es cada dato.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué no alcanza con separar los sistemas en BSS y OSS?</summary><p>Porque quedan afuera los que unen a los dos (la pasarela de APIs y el bus de eventos), los que miran a los dos (el lago de datos y BI), los que protegen y vigilan a todos (identidad, observabilidad y CMDB), y porque los problemas más caros están en sistemas de frontera como el pedido o la cobranza.</p></details><details><summary>¿Qué pregunta responde cada una de las seis capas?</summary><p>Canales, por dónde entra el cliente; negocio, qué se vende y qué se cobra; integración, cómo se hablan; operación, cómo se entrega y se repara; datos, qué se aprende; transversales, qué lo protege y lo vigila todo.</p></details><details><summary>En un mapa de este curso, ¿qué diferencia hay entre una flecha continua y una discontinua?</summary><p>La continua es una API: el que pide espera la respuesta. La discontinua es un evento por el bus: el que avisa no espera y los suscritos se enteran cuando pueden.</p></details><details><summary>«Hogar 500 + Voz», el puerto <code>0/5/3</code> y un acceso a Internet de 500/250 Mbps: ¿cuál es producto, cuál servicio y cuál recurso?</summary><p>«Hogar 500 + Voz» es el producto (se vende y se cobra); el acceso de 500/250 Mbps es el servicio (lo que la red promete); el puerto <code>0/5/3</code> es un recurso (lo que se gasta para cumplirlo).</p></details><details><summary>Cuando Carmen cambia la clave del Wi-Fi desde la app, ¿qué sistema es el dueño de esa función y cuáles solo participan?</summary><p>El dueño es el ACS, que configura la ONT. La app es el canal donde lo pide y la pasarela de APIs, la puerta por donde pasa; el CRM, si acaso, registra la interacción.</p></details><details><summary>¿Por qué un operador pequeño puede tener veinte sistemas aunque haya comprado pocos productos?</summary><p>Porque una caja del mapa es una función, no un producto: una sola plataforma puede hacer de CRM, facturación y cobranza, pero las funciones (saber quién es el cliente, qué contrató, qué puerto ocupa, cuánto debe) están siempre.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es ODA (<i>Open Digital Architecture</i>) del TM Forum y en qué se diferencia del antiguo TAM?<small>Pista: busca «TM Forum Open Digital Architecture components».</small></li><li>¿Qué diferencia hay entre un lago de datos (<i>data lake</i>) y un almacén de datos (<i>data warehouse</i>)?</li><li>¿Qué son el inicio de sesión único (SSO) y el protocolo OpenID Connect, y por qué casi todos los sistemas de una empresa los usan?<small>Pista: busca «OpenID Connect explicado».</small></li><li>¿Qué es la vista 4+1 de Kruchten y qué tiene en común con el modelo C4?<small>Pista: busca «4+1 architectural view model».</small></li><li>¿Por qué Mermaid y Structurizr se llaman herramientas de «diagramas como código» y qué ventaja tiene guardar un diagrama en un repositorio?<small>Pista: busca «diagrams as code».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/33-oss-y-bss.html" target="_blank" rel="noopener">OSS y BSS: el mapa de los sistemas de un telco, capítulo 33 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/02-producto-servicio-recurso.html" target="_blank" rel="noopener">Producto, servicio y recurso, capítulo 2 del curso OSS <small>lectura</small></a><a class="vid" href="https://c4model.com" target="_blank" rel="noopener">El modelo C4 (Simon Brown, inglés) <small>referencia</small></a><a class="vid" href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noopener">Diagramas de flujo en Mermaid (inglés) <small>referencia</small></a><a class="vid" href="https://docs.structurizr.com/dsl" target="_blank" rel="noopener">El lenguaje DSL de Structurizr (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="01-lab-1"]');
+  var out=raiz.querySelector('#a1m-out');
+  var CAPAS={todas:null,bss:['personas','canales','negocio'],oss:['operacion','red'],resto:['integracion','datos','transversales']};
+  var TXT={todas:'Las seis capas a la vista: 31 sistemas y 3 equipos de la red.',
+    bss:'Esto es lo que el capítulo 33 de «Cómo funciona un telco» llama BSS: 11 sistemas de canales y negocio.',
+    oss:'Esto es el OSS: 13 sistemas de operación y los equipos que configuran.',
+    resto:'Estas 7 cajas no caben ni en el BSS ni en el OSS: unen, miran y protegen a todos los demás.'};
+  var NV={1:'todo encendido',2:'solo canales, CRM y APIs',3:'se suma el dinero',4:'se suman el inventario y la factibilidad',5:'se suman las órdenes, la activación y la red',6:'se suman vigilar, atender y reparar',7:'se suman los datos y los transversales',8:'se suma el bus de eventos'};
+  var estado={ver:'1',capas:'todas'};
+  function leer(){out.innerHTML=TXT[estado.capas]+' Versión '+estado.ver+': '+NV[estado.ver]+'. Toca un sistema para ver su ficha breve y con quién habla.';}
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a1m-mapa'),{version:1,conexiones:'tocado',ficha:'breve',
+    titulo:'Mapa de los sistemas de Fibra Ejemplo en seis capas. Cada sistema muestra su ficha breve al tocarlo o enfocarlo.',
+    alTocar:function(id){var s=MapaFibra.sistema(id);if(!s)return;var c=MapaFibra.datos.capas.filter(function(k){return k.id===s.capa;})[0];
+      out.innerHTML='<span><b>'+s.nombre+'</b> · capa <b>'+(c?c.nombre:s.capa)+'</b> ('+(c?c.pregunta.toLowerCase():'')+'). '+s.frase+(s.curso?' A fondo en el curso «'+s.curso.titulo+'».':'')+'</span>';}});
+  raiz.querySelector('#a1m-ver').addEventListener('change',function(e){estado.ver=e.target.value;mapa.version(e.target.value==='1'?1:+e.target.value);leer();});
+  raiz.querySelector('#a1m-capas').addEventListener('change',function(e){estado.capas=e.target.value;mapa.mostrarCapas(CAPAS[e.target.value]);leer();});
+  leer();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="01-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var IDS=['web','app','contacto','tiendas','crm','catalogo','mediacion','facturacion','pagos','erp','apis','bus','gis','inventario','factibilidad','ipam','fsm','nms','acs','radius','lago','bi','identidad','cmdb'];
+  var CAPAS=['canales','negocio','integracion','operacion','datos','transversales'];
+  var COLOR={canales:'--d-casa',negocio:'--d-sis',integracion:'--c-tra',operacion:'--c-red',datos:'--c-enl',transversales:'--c-apl'};
+  var PISTA={
+    contacto:'Es un canal: es por donde entra el cliente a hablar, aunque detrás tenga una central telefónica.',
+    tiendas:'Es un canal: el mismo pedido de la web, pedido desde otro mostrador.',
+    crm:'Es negocio: guarda quién es el cliente y su historia, no es la pantalla donde se atiende.',
+    catalogo:'Es negocio: dice qué se vende y a qué precio. No sabe nada de puertos ni equipos.',
+    mediacion:'Es negocio: lee el uso que cuenta la red, pero su trabajo es ponerle precio para facturarlo.',
+    pagos:'Es negocio: aunque de ahí sale la orden de suspender, no toca la red; la pide.',
+    erp:'Es negocio: lleva la contabilidad, las compras y la bodega de toda la empresa.',
+    apis:'Es integración: no tiene reglas ni datos propios; es la puerta por donde los canales piden.',
+    bus:'Es integración: reparte avisos entre sistemas, no guarda clientes ni pedidos.',
+    gis:'Es operación: es el mapa de la planta y de las direcciones, no un sistema de análisis de datos.',
+    inventario:'Es operación: sabe qué recursos de red existen y a quién están asignados.',
+    factibilidad:'Es operación: contesta «¿se puede?» mirando la planta y los puertos libres, aunque se lo pregunte ventas.',
+    ipam:'Es operación: reparte y anota las direcciones IP de la red.',
+    fsm:'Es operación: agenda y despacha a los técnicos de campo.',
+    nms:'Es operación: vigila los equipos de la red. Lo que vigila los sistemas es la observabilidad, que es transversal.',
+    acs:'Es operación: configura el equipo de la casa. La app solo lo pide.',
+    radius:'Es operación: autoriza la conexión de cada casa y le dice al BNG el plan. No es un sistema de identidad de empleados.',
+    lago:'Es datos: guarda copias con fecha para analizar; nunca es la fuente de verdad.',
+    bi:'Es datos: tableros y modelos que leen del lago, no de los sistemas en vivo.',
+    identidad:'Es transversal: el directorio y el inicio de sesión de empleados, técnicos, clientes y sistemas; lo usan todas las capas.',
+    cmdb:'Es transversal: el inventario de los sistemas y servidores. No confundir con el inventario de la red.',
+    web:'Es un canal: muestra y captura, pero no calcula precios ni deudas.',
+    app:'Es un canal: muestra el saldo y pide cambios, pero los hacen otros sistemas.',
+    facturacion:'Es negocio: calcula lo que debe cada cliente y emite la factura.'};
+  var NOMBRE_CAPA={};MapaFibra.datos.capas.forEach(function(c){NOMBRE_CAPA[c.id]=c;});
+  var sel=null, donde={};
+  var mapa=MapaFibra.dibujar(q('#a1c-mapa'),{version:1,ficha:'breve',conexiones:false,leyenda:false,
+    capas:['canales','negocio','integracion','operacion','datos','transversales'],
+    titulo:'Mapa de Fibra Ejemplo: después de revisar, se resaltan los sistemas que ubicaste mal'});
+  function ficha(id){
+    var b=document.createElement('button');b.type='button';b.className='a1c-ficha';b.draggable=true;
+    b.dataset.id=id;b.textContent=MapaFibra.sistema(id).corto;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(ev){ev.stopPropagation();elegir(b);});
+    b.addEventListener('dragstart',function(ev){ev.dataTransfer.setData('text/plain',id);elegir(b,true);});
+    return b;
+  }
+  function elegir(b,forzar){
+    if(sel&&sel!==b)sel.setAttribute('aria-pressed','false');
+    if(sel===b&&!forzar){b.setAttribute('aria-pressed','false');sel=null;return;}
+    sel=b;b.setAttribute('aria-pressed','true');
+    q('#a1c-out').textContent='Elegiste «'+b.textContent.replace(/ [✓✗]$/,'')+'». Ahora toca la capa donde va.';
+  }
+  function poner(id,capa){
+    var b=raiz.querySelector('.a1c-ficha[data-id="'+id+'"]');if(!b)return;
+    b.classList.remove('a1c-bien','a1c-mal');b.setAttribute('aria-pressed','false');
+    var dest=capa?q('.a1c-capa[data-capa="'+capa+'"] .a1c-dentro'):q('#a1c-pozo');
+    dest.appendChild(b);donde[id]=capa||null;sel=null;
+    var n=IDS.filter(function(i){return donde[i];}).length;
+    q('#a1c-out').textContent=n+' de '+IDS.length+' sistemas ubicados.'+(n===IDS.length?' Pulsa «Revisar».':'');
+  }
+  function armar(){
+    var cap=q('#a1c-capas');cap.innerHTML='';
+    CAPAS.forEach(function(c){
+      var d=document.createElement('div');d.className='a1c-capa';d.dataset.capa=c;d.tabIndex=0;d.setAttribute('role','button');
+      d.style.setProperty('--a1c-c','var('+COLOR[c]+')');
+      d.setAttribute('aria-label','Capa '+NOMBRE_CAPA[c].nombre+': '+NOMBRE_CAPA[c].pregunta);
+      d.innerHTML='<h4>'+NOMBRE_CAPA[c].nombre+'</h4><small>'+NOMBRE_CAPA[c].pregunta+'</small><div class="a1c-dentro"></div>';
+      d.addEventListener('click',function(){if(sel)poner(sel.dataset.id,c);});
+      d.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&sel){ev.preventDefault();poner(sel.dataset.id,c);}});
+      d.addEventListener('dragover',function(ev){ev.preventDefault();d.classList.add('a1c-sobre');});
+      d.addEventListener('dragleave',function(){d.classList.remove('a1c-sobre');});
+      d.addEventListener('drop',function(ev){ev.preventDefault();d.classList.remove('a1c-sobre');poner(ev.dataTransfer.getData('text/plain'),c);});
+      cap.appendChild(d);
+    });
+    var pozo=q('#a1c-pozo');pozo.innerHTML='';
+    pozo.addEventListener('dragover',function(ev){ev.preventDefault();});
+    pozo.addEventListener('drop',function(ev){ev.preventDefault();poner(ev.dataTransfer.getData('text/plain'),null);});
+    var orden=IDS.slice();for(var i=orden.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=orden[i];orden[i]=orden[j];orden[j]=t;}
+    orden.forEach(function(id){pozo.appendChild(ficha(id));donde[id]=null;});
+    sel=null;mapa.resaltar([]);
+    q('#a1c-out').textContent='0 de '+IDS.length+' sistemas ubicados.';
+  }
+  q('#a1c-revisar').addEventListener('click',function(){
+    var mal=[],faltan=0;
+    IDS.forEach(function(id){
+      var b=raiz.querySelector('.a1c-ficha[data-id="'+id+'"]');b.classList.remove('a1c-bien','a1c-mal');
+      if(!donde[id]){faltan++;return;}
+      if(donde[id]===MapaFibra.sistema(id).capa)b.classList.add('a1c-bien');else{b.classList.add('a1c-mal');mal.push(id);}
+    });
+    var ub=IDS.length-faltan, bien=ub-mal.length;
+    var h='<p style="margin:0"><b>'+bien+' de '+ub+'</b> bien ubicados'+(faltan?' ('+faltan+' sin ubicar)':'')+'.';
+    if(mal.length){
+      h+=' Los que confundiste, marcados en el mapa:</p><ul class="a1c-lista">'+mal.map(function(id){var s=MapaFibra.sistema(id);
+        return '<li><b>'+s.corto+'</b> (lo pusiste en '+NOMBRE_CAPA[donde[id]].nombre.toLowerCase()+'): '+PISTA[id]+'</li>';}).join('')+'</ul>';
+    }else{h+=(faltan?'':' Ninguna confusión: ya sabes leer el mapa.')+'</p>';}
+    q('#a1c-out').innerHTML=h;
+    mapa.resaltar(mal.length?mal:IDS);
+  });
+  q('#a1c-mezclar').addEventListener('click',armar);
+  armar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="01-lab-3"]');
+  MapaFibra.buscador(raiz.querySelector('.a1q-bus'),{inicial:'cambiar la clave del wifi',rotulo:'¿Qué quieres hacer? Escríbelo como lo dirías en tu área'});
+})();
+</script>
+</body>
+</html>

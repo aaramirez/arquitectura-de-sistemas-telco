@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APIs, eventos y buses · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="apis-eventos-y-buses">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 20</span><h1>Cómo se hablan los sistemas: APIs, eventos y buses</h1><p class="lede">Los sistemas de Fibra Ejemplo se hablan de dos maneras: preguntan y esperan la respuesta, o avisan lo que pasó y siguen con lo suyo. Este capítulo enseña a distinguirlas, muestra las cuatro formas de conectar un mapa que crece y termina con la tabla que dice qué va por API, qué va por evento y qué todavía viaja en un archivo de noche.</p></header>
+<section><div class="prose"><p>Un martes a las once de la mañana, la facturación de <b>Fibra Ejemplo</b> se quedó sin responder durante veinte minutos por una actualización que salió mal. Lo que pasó en esos veinte minutos sorprendió a todos. La app de los clientes se colgó en la pantalla de inicio: cada vez que alguien la abría, la app le preguntaba a la facturación cuánto debía y se quedaba esperando. Contacto Uno, el centro de contacto, no podía decirle a nadie su saldo. Pero las altas siguieron como si nada: Jorge instaló dos casas en Las Acacias, el gestor de órdenes las activó, y cuando la facturación volvió, se enteró de las dos y abrió sus cuentas con la fecha correcta.</p><p><b>Fernando</b>, el gerente de tecnología, le pidió a <b>Silvana Ocampo</b>, la arquitecta de sistemas, que le explicara por qué la misma caída rompió unas cosas y no otras. Silvana dibujó dos flechas en la pizarra, una continua y una discontinua. «La app le <i>pregunta</i> a la facturación y necesita la respuesta ya: si la facturación no está, la app no puede seguir. El gestor de órdenes, en cambio, le <i>avisa</i> a la facturación que un servicio quedó activo, y el aviso espera en el bus hasta que alguien lo lea. Son dos formas de hablarse, y cada frontera del mapa tiene que elegir una».</p><p>Este capítulo es sobre esa elección. Los capítulos 3 a 8 presentaron cada sistema con su ficha; aquí se mira el espacio entre las cajas.</p></div></section>
+<section><h2>La analogía de la llamada y el mensaje de voz</h2><div class="analogia"><b>Imagínalo así</b><p>Necesitas saber si tu hermana puede recoger a los niños hoy. La llamas: suena, contesta, le preguntas, te responde y cuelgas. Mientras dura la llamada no haces otra cosa, y si no contesta, te quedas sin respuesta y tienes que decidir qué hacer. Otro día solo quieres contarle a la familia que conseguiste trabajo. Dejas un mensaje en el grupo y sigues con tu día. No sabes quién lo leyó ni cuándo; tu primo lo verá a la noche, cuando prenda el teléfono, y el mensaje lo estará esperando.</p></div><div class="prose"><p>La llamada es una conversación <b>síncrona</b> (<i>synchronous</i>): los dos están presentes a la vez, uno pregunta y el otro responde, y el que pregunta espera. El mensaje es <b>asíncrono</b> (<i>asynchronous</i>): el que avisa no espera, y cada destinatario lo recibe cuando puede. Ninguna de las dos es mejor: sirven para cosas distintas. Llamas cuando necesitas la respuesta para seguir; dejas un mensaje cuando a otros les importa lo que pasó.</p><p>En el mapa de Fibra Ejemplo, la llamada es una <b>API</b> y el mensaje es un <b>evento</b>. Desde el capítulo 1 se dibujan distinto: la flecha continua es pedir y esperar; la discontinua es avisar por el bus.</p></div></section>
+<section><h2>Síncrono: la API que responde ahora</h2><div class="prose"><p>Una <b>API</b> (<i>Application Programming Interface</i>, interfaz de programación de aplicaciones) es la puerta por la que un sistema les ofrece a otros lo que sabe o lo que hace: «pregúntame el saldo de una cuenta», «pídeme que reserve un puerto». La mayoría de las APIs entre sistemas modernos viajan sobre <b>HTTP</b> (<i>Hypertext Transfer Protocol</i>, protocolo de transferencia de hipertexto), el mismo de la web, y siguen el estilo <b>REST</b> (<i>Representational State Transfer</i>, transferencia de estado representacional): cada cosa tiene una dirección (<code>/cuentas/48214/saldo</code>) y se le aplican unas pocas operaciones (<code>GET</code> para leer, <code>POST</code> para crear, <code>PATCH</code> para cambiar). La respuesta trae un código: <code>200</code> si salió bien, <code>404</code> si no existe, <code>503</code> si el sistema no está disponible.</p><p>En Fibra Ejemplo hay tres preguntas que siempre van por API, porque quien pregunta no puede seguir sin la respuesta:</p><ul><li><b>La factibilidad.</b> Lucía, en Contacto Uno, tiene a una vecina en la línea: «¿llega la fibra a mi casa?». El CRM le pregunta a factibilidad y la respuesta tiene que llegar mientras la clienta espera.</li><li><b>El saldo.</b> Carmen abre la app y quiere ver cuánto debe. La app le pregunta a la pasarela de APIs, la pasarela a la facturación, y la respuesta vuelve a la pantalla en unas décimas de segundo.</li><li><b>El estado de la ONT.</b> Un agente que atiende un reclamo le pregunta al gestor de OLT si la ONT de la casa está en línea y con qué potencia.</li></ul></div><figure class="fig fig-flujo" id="09-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" style="min-width:720px" aria-label="Diagrama de secuencia de una consulta síncrona: «¿cuánto debo?». Participantes: Carmen, la app, la pasarela de APIs y la facturación. Arriba, el caso normal: Carmen pregunta en la app, la app pide el saldo a la pasarela, la pasarela se lo pide a la facturación, la facturación responde que la cuenta está al día y la respuesta vuelve a la pantalla; la app espera unos 0,3 segundos con Carmen mirando. Abajo, el caso con la facturación caída: la pasarela pregunta, nadie responde, después de 3 segundos devuelve un error 504 y la app le muestra a Carmen que no pudo consultar su saldo. A la derecha, una barra por fase.">
+<defs><marker id="s91-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s91-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s91-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="18.0" y="14" width="104" height="40" rx="8" class="caja ln-d"/>
+<text x="70.0" y="38.5" text-anchor="middle" class="t t-b">Carmen</text>
+<line x1="70" y1="54" x2="70" y2="494" class="vida"/>
+<rect x="198.0" y="14" width="104" height="40" rx="8" class="d-casa"/>
+<text x="250.0" y="38.5" text-anchor="middle" class="t t-b">App</text>
+<line x1="250" y1="54" x2="250" y2="494" class="vida"/>
+<rect x="388.0" y="14" width="104" height="40" rx="8" class="c-tra"/>
+<text x="440.0" y="38.5" text-anchor="middle" class="t t-b">APIs</text>
+<line x1="440" y1="54" x2="440" y2="494" class="vida"/>
+<rect x="588.0" y="14" width="104" height="40" rx="8" class="d-sis"/>
+<text x="640.0" y="38.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="640" y1="54" x2="640" y2="494" class="vida"/>
+<rect x="245" y="134" width="10" height="132" rx="3" class="d-casa"/>
+<text x="238" y="205" text-anchor="end" class="t t-m t-s">espera</text>
+<line x1="74" y1="96" x2="246" y2="96" class="ln" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="160.0" y="89" text-anchor="middle" class="t">① ¿cuánto debo?</text>
+<line x1="254" y1="140" x2="436" y2="140" class="ln" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="345.0" y="133" text-anchor="middle" class="t">② GET saldo de la cuenta 48214</text>
+<line x1="444" y1="182" x2="636" y2="182" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="540.0" y="175" text-anchor="middle" class="t">③ ¿saldo de la cuenta 48214?</text>
+<line x1="636" y1="224" x2="444" y2="224" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="540.0" y="217" text-anchor="middle" class="t t-m">④ 200: al día, vence el día 5</text>
+<line x1="436" y1="262" x2="254" y2="262" class="ln" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="345.0" y="255" text-anchor="middle" class="t t-m">⑤ saldo para la pantalla</text>
+<line x1="20" y1="292" x2="760" y2="292" class="vida" style="stroke-dasharray:6 4"/>
+<text x="24" y="310" class="t t-b k-warm">Si la facturación no responde</text>
+<rect x="245" y="336" width="10" height="120" rx="3" class="d-casa"/>
+<text x="238" y="400" text-anchor="end" class="t t-m t-s">espera</text>
+<line x1="254" y1="340" x2="436" y2="340" class="ln" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="345.0" y="333" text-anchor="middle" class="t">⑥ GET saldo de la cuenta 48214</text>
+<line x1="444" y1="380" x2="636" y2="380" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#s91-a)"/>
+<text x="540.0" y="373" text-anchor="middle" class="t">⑦ ¿saldo de la cuenta 48214?</text>
+<path d="M628 368l24 24M652 368l-24 24" class="ln s-warm" style="stroke-width:3"/>
+<line x1="436" y1="424" x2="254" y2="424" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#s91-w)"/>
+<text x="345.0" y="417" text-anchor="middle" class="t k-warm">⑧ 504: sin respuesta en 3 s</text>
+<line x1="246" y1="462" x2="74" y2="462" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#s91-w)"/>
+<text x="160.0" y="455" text-anchor="middle" class="t k-warm">⑨ «no pudimos consultar»</text>
+<rect x="780" y="80" width="8" height="196" rx="4" class="c-tra"/>
+<text x="796" y="170" class="t t-b">Pide y espera</text>
+<text x="796" y="187" class="t t-m">5 mensajes · 0,3 s</text>
+<rect x="780" y="326" width="8" height="146" rx="4" class="d-sis"/>
+<text x="796" y="392" class="t t-b k-warm">Receptor caído</text>
+<text x="796" y="409" class="t t-m">3 s de espera</text>
+<text x="796" y="426" class="t t-m">y un error</text>
+</svg></div><figcaption><b>Una pregunta síncrona: «¿cuánto debo?».</b> Cuatro participantes: Carmen, la app, la pasarela de APIs y la facturación; el tiempo corre hacia abajo. Arriba, el caso normal: la pregunta baja de la app a la facturación (① a ③) y la respuesta sube (④ y ⑤); mientras tanto, la app espera (la barra sobre su línea de vida). Abajo, la facturación caída: la pasarela pregunta, nadie contesta, y a los 3 segundos devuelve un error <code>504</code> que la app convierte en «no pudimos consultar tu saldo». A la derecha, una barra por fase.</figcaption></figure><div class="prose"><p>La figura muestra la virtud y el costo de una API. La virtud: la respuesta es la verdad del momento, sacada del dueño del dato (la facturación es la ★ del saldo, como se vio en el capítulo 4). El costo: <b>quien pregunta depende de que el otro esté</b>. Si la facturación no responde, la app no tiene a quién más preguntarle. Por eso toda API se usa con un <b>tiempo de espera</b> (<i>timeout</i>): cuánto se espera antes de rendirse. Sin él, la app se quedaría colgada para siempre, que es lo que pasó aquel martes con una versión vieja de la app que no lo tenía bien puesto.</p><p>Hay un segundo costo, más escondido: <b>las esperas se suman</b>. Si la app pregunta a la pasarela, la pasarela a la facturación y la facturación al catálogo para saber el precio del plan, el tiempo que espera Carmen es la suma de las tres esperas, y la probabilidad de que algo falle es la suma de las tres probabilidades. Una cadena de cinco APIs síncronas es tan frágil como su eslabón más lento. La regla práctica de Silvana: una API debe responder con lo que su sistema sabe, sin llamar a su vez a otros tres.</p></div></section>
+<section><h2>Asíncrono: el evento que avisa</h2><div class="prose"><p>Un <b>evento</b> (<i>event</i>) es un aviso de algo que ya pasó: «se creó el pedido PC-48213», «el servicio de la orden OS-77120 quedó activo», «se recibió el pago de la cuenta 48214». Se escribe en pasado, porque no pide nada: cuenta un hecho. El sistema que lo emite no sabe ni le importa quién lo va a leer.</p><p>Los eventos viajan por un <b>bus de eventos</b> (<i>event bus</i>), el sistema de la capa de integración que los recibe y los reparte. Las palabras que hay que conocer son pocas:</p><ul><li>Cada clase de aviso va en un <b>tema</b> (<i>topic</i>): <code>pedido.creado</code>, <code>servicio.activado</code>, <code>pago.recibido</code>.</li><li>El que avisa <b>publica</b> (<i>publish</i>) en el tema. Los interesados <b>se suscriben</b> (<i>subscribe</i>). Al patrón completo se le dice <b>publicar y suscribirse</b> (<i>publish/subscribe</i>, o <i>pub/sub</i>).</li><li>En los buses modernos, cada tema es un registro que solo crece: cada aviso queda guardado con su número de <b>posición</b> (<i>offset</i>), y nadie lo borra al leerlo.</li><li>Cada sistema que escucha lo hace con su <b>grupo de consumidores</b> (<i>consumer group</i>). El bus recuerda, por cada grupo, hasta qué posición leyó. Por eso, si el CRM se apaga un rato, al volver recibe lo que se publicó mientras tanto.</li></ul></div><figure class="fig fig-esquema" id="09-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" style="min-width:720px" aria-label="Un evento publicado en el bus y sus suscriptores. A la izquierda, el pedido publica el aviso pedido.creado con una flecha discontinua y no sabe quién lo va a leer. En el medio, el bus guarda el tema pedido.creado como un registro de cinco avisos numerados del 1 al 5 que nadie borra, y debajo la posición de cada grupo de consumidores: gestor de órdenes, facturación y lago de datos van en el 5; el CRM, que estuvo apagado, va en el 3 y tiene 2 avisos esperando. A la derecha, los cuatro suscriptores reciben el mismo aviso con flechas discontinuas y cada uno hace algo distinto con él.">
+<defs><marker id="s92-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s92-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s92-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20" y="175" width="120" height="56" rx="8" class="d-sis"/>
+<text x="80.0" y="200.0" text-anchor="middle" class="t t-b">Pedido</text>
+<text x="80.0" y="215.0" text-anchor="middle" class="t t-m t-s">publica y se olvida</text>
+<line x1="140" y1="203" x2="196" y2="203" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s92-a)"/>
+<text x="168" y="193" text-anchor="middle" class="t t-m t-s">aviso</text>
+<rect x="200" y="50" width="360" height="330" rx="12" class="c-tra"/>
+<text x="380" y="78" text-anchor="middle" class="t t-b">Bus de eventos</text>
+<text x="380" y="98" text-anchor="middle" class="t t-mono">tema pedido.creado</text>
+<rect x="222" y="120" width="60" height="54" rx="6" class="caja"/>
+<text x="252" y="142" text-anchor="middle" class="t t-b">#1</text>
+<text x="252" y="162" text-anchor="middle" class="t t-m t-s">aviso</text>
+<rect x="286" y="120" width="60" height="54" rx="6" class="caja"/>
+<text x="316" y="142" text-anchor="middle" class="t t-b">#2</text>
+<text x="316" y="162" text-anchor="middle" class="t t-m t-s">aviso</text>
+<rect x="350" y="120" width="60" height="54" rx="6" class="caja"/>
+<text x="380" y="142" text-anchor="middle" class="t t-b">#3</text>
+<text x="380" y="162" text-anchor="middle" class="t t-m t-s">aviso</text>
+<rect x="414" y="120" width="60" height="54" rx="6" class="caja"/>
+<text x="444" y="142" text-anchor="middle" class="t t-b">#4</text>
+<text x="444" y="162" text-anchor="middle" class="t t-m t-s">aviso</text>
+<rect x="478" y="120" width="60" height="54" rx="6" class="caja"/>
+<text x="508" y="142" text-anchor="middle" class="t t-b">#5</text>
+<text x="508" y="162" text-anchor="middle" class="t t-m t-s">aviso</text>
+<text x="380" y="196" text-anchor="middle" class="t t-m t-s">cada aviso queda con su posición; nadie lo borra</text>
+<text x="214" y="234" class="t">órdenes</text>
+<line x1="330" y1="230" x2="502" y2="230" class="ln" style="stroke-width:1.4" marker-end="url(#s92-a)"/>
+<text x="512" y="234" class="t t-s t-m">va en #5</text>
+<text x="214" y="266" class="t">facturación</text>
+<line x1="330" y1="262" x2="502" y2="262" class="ln" style="stroke-width:1.4" marker-end="url(#s92-a)"/>
+<text x="512" y="266" class="t t-s t-m">va en #5</text>
+<text x="214" y="298" class="t">lago de datos</text>
+<line x1="330" y1="294" x2="502" y2="294" class="ln" style="stroke-width:1.4" marker-end="url(#s92-a)"/>
+<text x="512" y="298" class="t t-s t-m">va en #5</text>
+<text x="214" y="330" class="t k-warm t-b">CRM</text>
+<line x1="330" y1="326" x2="374" y2="326" class="ln s-warm" style="stroke-width:1.4" marker-end="url(#s92-w)"/>
+<text x="384" y="330" class="t t-s k-warm">va en #3 · faltan 2</text>
+<text x="380" y="360" text-anchor="middle" class="t t-m t-s">posición confirmada de cada grupo</text>
+<rect x="640" y="40" width="220" height="60" rx="8" class="c-red"/>
+<text x="750.0" y="67.0" text-anchor="middle" class="t t-b">Gestor de órdenes</text>
+<text x="750.0" y="82.0" text-anchor="middle" class="t t-s t-m">crea la orden OS-77120</text>
+<line x1="560" y1="215" x2="636" y2="70" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s92-a)"/>
+<rect x="640" y="136" width="220" height="60" rx="8" class="d-sis"/>
+<text x="750.0" y="163.0" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="750.0" y="178.0" text-anchor="middle" class="t t-s t-m">prepara la cuenta</text>
+<line x1="560" y1="215" x2="636" y2="166" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s92-a)"/>
+<rect x="640" y="232" width="220" height="60" rx="8" class="c-enl"/>
+<text x="750.0" y="259.0" text-anchor="middle" class="t t-b">Lago de datos</text>
+<text x="750.0" y="274.0" text-anchor="middle" class="t t-s t-m">guarda una copia</text>
+<line x1="560" y1="215" x2="636" y2="262" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s92-a)"/>
+<rect x="640" y="328" width="220" height="60" rx="8" class="d-sis"/>
+<text x="750.0" y="355.0" text-anchor="middle" class="t t-b">CRM</text>
+<text x="750.0" y="370.0" text-anchor="middle" class="t t-s k-warm">apagado: se entera al volver</text>
+<line x1="560" y1="215" x2="636" y2="358" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s92-w)"/>
+<text x="30" y="280" class="t t-m t-s">El emisor no</text>
+<text x="30" y="295" class="t t-m t-s">conoce a nadie:</text>
+<text x="30" y="310" class="t t-m t-s">solo al tema.</text>
+</svg></div><figcaption><b>Un evento y sus suscriptores.</b> A la izquierda, el pedido publica <code>pedido.creado</code> y se olvida. En el medio, el bus guarda el tema como un registro de avisos numerados del 1 al 5, y debajo, la posición de cada grupo: órdenes, facturación y el lago de datos van en el 5; el CRM, que estuvo apagado, va en el 3 y tiene 2 avisos esperándolo. A la derecha, los cuatro suscriptores reciben el mismo aviso y cada uno hace algo distinto: el gestor de órdenes crea la orden de servicio, la facturación prepara la cuenta, el lago guarda una copia y el CRM se entera al volver.</figcaption></figure><div class="prose"><p>El evento cambia la pregunta de quién depende de quién. Con una API, el que pregunta depende del que responde. Con un evento, <b>el que avisa no depende de nadie</b>: publica y sigue. Y los que escuchan dependen del bus, no del emisor: si el pedido se apaga después de publicar, los avisos ya están guardados. Esa es la razón por la que aquel martes las altas siguieron: el gestor de órdenes publicó <code>servicio.activado</code>, el aviso esperó en el bus y la facturación lo leyó al volver, con la fecha original adentro.</p><p>A cambio, el evento tiene dos costos. El primero: <b>el que avisa no sabe si alguien hizo algo</b>. Si la facturación tiene un error y descarta el aviso, el gestor de órdenes no se entera. El segundo: <b>los demás se enteran un poco después</b>, segundos o minutos, y durante ese rato el mapa no está de acuerdo consigo mismo; el capítulo siguiente le pone nombre a eso, la consistencia eventual. Para el primer costo, los buses tienen dos herramientas. Un aviso se marca como leído (se <b>confirma</b>) solo <i>después</i> de procesarlo; si el consumidor se cae a la mitad, lo vuelve a recibir. Eso se llama entrega <b>al menos una vez</b> (<i>at-least-once</i>), y obliga a que cada consumidor reconozca un aviso repetido, por eso cada uno lleva un identificador único. Y si procesar un aviso falla una y otra vez, se aparta a una <b>cola de mensajes muertos</b> (<i>dead letter queue</i>) para que una persona lo mire, en lugar de trabar a todos los que vienen detrás.</p></div><figure class="fig fig-comparacion" id="09-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:680px" aria-label="Tabla que compara una API con un evento en seis filas. Quién empieza: en la API, el que necesita algo; en el evento, el que hizo algo. Si espera la respuesta: la API sí, el evento no. Si sabe quién recibe: la API llama a uno; el evento publica en un tema sin saber quién escucha. Si el receptor se cae: la API da un error inmediato; el aviso del evento espera en el bus. Cuándo conviene: la API cuando hace falta el dato ya; el evento cuando a otros les importa lo que pasó. En Fibra Ejemplo: factibilidad, saldo y estado de la ONT van por API; pedido creado y pago recibido van por evento.">
+<defs><marker id="s93-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s93-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s93-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="270" y="12" width="300" height="78" rx="8" class="c-tra"/>
+<text x="420" y="36" text-anchor="middle" class="t t-b">API: pedir</text>
+<text x="420" y="54" text-anchor="middle" class="t t-m t-s">como una llamada</text>
+<line x1="320" y1="74" x2="520" y2="74" class="ln" style="stroke-width:2" marker-end="url(#s93-a)"/>
+<rect x="586" y="12" width="300" height="78" rx="8" class="c-tra"/>
+<text x="736" y="36" text-anchor="middle" class="t t-b">Evento: avisar</text>
+<text x="736" y="54" text-anchor="middle" class="t t-m t-s">como un mensaje de voz</text>
+<line x1="636" y1="74" x2="836" y2="74" class="ln ln-d" style="stroke-width:2" marker-end="url(#s93-a)"/>
+<rect x="14" y="102" width="872" height="46" rx="6" class="caja"/>
+<text x="26" y="130" class="t t-b">Quién empieza</text>
+<text x="420" y="130" text-anchor="middle" class="t">el que necesita algo</text>
+<text x="736" y="130" text-anchor="middle" class="t">el que hizo algo</text>
+<rect x="14" y="154" width="872" height="46" rx="6" class="caja"/>
+<text x="26" y="182" class="t t-b">¿Espera la respuesta?</text>
+<text x="420" y="182" text-anchor="middle" class="t">sí: se queda esperando</text>
+<text x="736" y="182" text-anchor="middle" class="t">no: avisa y sigue</text>
+<rect x="14" y="206" width="872" height="46" rx="6" class="caja"/>
+<text x="26" y="234" class="t t-b">¿Sabe quién recibe?</text>
+<text x="420" y="234" text-anchor="middle" class="t">sí: llama a uno</text>
+<text x="736" y="234" text-anchor="middle" class="t">no: publica en un tema</text>
+<rect x="14" y="258" width="872" height="46" rx="6" class="caja"/>
+<text x="26" y="286" class="t t-b">Si el receptor se cae</text>
+<text x="420" y="286" text-anchor="middle" class="t">error inmediato</text>
+<text x="736" y="286" text-anchor="middle" class="t">el aviso espera en el bus</text>
+<rect x="14" y="310" width="872" height="46" rx="6" class="caja"/>
+<text x="26" y="338" class="t t-b">Cuándo conviene</text>
+<text x="420" y="338" text-anchor="middle" class="t">hace falta el dato ya</text>
+<text x="736" y="338" text-anchor="middle" class="t">a otros les importa lo que pasó</text>
+<rect x="14" y="362" width="872" height="46" rx="6" class="caja"/>
+<text x="26" y="390" class="t t-b">En Fibra Ejemplo</text>
+<text x="420" y="390" text-anchor="middle" class="t">factibilidad, saldo, ONT</text>
+<text x="736" y="390" text-anchor="middle" class="t">pedido.creado, pago.recibido</text>
+</svg></div><figcaption><b>API o evento, en seis preguntas.</b> Quién empieza (el que necesita algo, o el que hizo algo); si espera la respuesta; si sabe quién recibe; qué pasa si el receptor se cae (error inmediato, o el aviso espera en el bus); cuándo conviene; y ejemplos de Fibra Ejemplo. Arriba, cada columna con su flecha: continua para la API, discontinua para el evento.</figcaption></figure><div class="prose"><p>En el mercado, los buses de eventos más conocidos son <b>Apache Kafka</b> y <b>Redpanda</b>, que guardan cada tema como un registro con posiciones, y <b>RabbitMQ</b>, que nació como un repartidor de colas y hoy también guarda registros. Los tres son de código abierto. En la práctica que sigue usas uno mínimo, escrito en un solo archivo de Python para este curso, que hace lo mismo en pequeño.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Publica <code>pedido.creado</code> y suscribe tres sistemas</h3></div><p>Vas a correr el bus de eventos mínimo del curso, un solo archivo de Python que guarda los temas en una base SQLite, publicar el pedido de Carmen y escucharlo con tres consumidores: la facturación, el gestor de órdenes y el CRM. Después apagas el CRM, publicas otros dos pedidos y lo vuelves a encender. Necesitas Python 3.8 o más nuevo; no hay nada más que instalar.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Invoke-WebRequest -Uri https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip -OutFile arquitectura-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive arquitectura-ejemplo.zip -DestinationPath .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd arquitectura-ejemplo/cap09</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python demo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -LO https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip arquitectura-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd arquitectura-ejemplo/cap09</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 demo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span><code>demo.py</code> enciende los tres consumidores como procesos separados, publica el alta de Carmen (<code>PC-48213</code>), apaga el CRM de golpe, publica dos pedidos más y lo vuelve a encender. Lee la salida de arriba abajo.</span></li><li><span>Hazlo ahora a mano. Abre tres terminales en la carpeta <code>cap09</code> y en cada una corre un consumidor: <code>python consumidor.py facturacion</code>, <code>python consumidor.py ordenes</code> y <code>python consumidor.py crm</code> (en macOS y Linux, <code>python3</code>).</span></li><li><span>En una cuarta terminal, publica con <code>python publicar_pedido.py</code> y mira cómo reaccionan los tres.</span></li><li><span>Apaga el CRM con Ctrl+C, publica <code>python publicar_pedido.py casa219</code> y <code>python publicar_pedido.py elena</code>, y mira el estado del bus con <code>python ../bus/bus.py estado</code>. Vuelve a encender el CRM.</span></li></ol><p><b>Qué observar:</b> <code>publicar_pedido.py</code> termina enseguida: no espera a nadie y no sabe quién escucha. Los tres consumidores reciben el mismo aviso y cada uno hace algo distinto. Con el CRM apagado, <code>estado</code> muestra que su grupo va atrasado (2 pendientes) mientras los otros están al día; al volver, el CRM recibe los dos avisos en orden y dice cuántos segundos esperaron en el bus. Kafka, Redpanda y RabbitMQ hacen lo mismo a escala de producción, con los temas repartidos en varios servidores y copiados para no perderlos.</p></div></section>
+<section><h2>Punto a punto, ESB, iPaaS y bus de eventos: cuatro formas de conectar</h2><div class="prose"><p>Hasta aquí, dos formas de hablar. Ahora, cuatro formas de tender los cables entre los sistemas, que no son excluyentes: un operador real suele tener un poco de cada una.</p><p><b>Punto a punto</b> (<i>point-to-point</i>). Cada sistema se conecta directamente con los que necesita: el CRM con la facturación, la facturación con el ERP, el pedido con el gestor de órdenes. Es lo natural al empezar, cuando hay cuatro sistemas, y no necesita nada en el medio. El problema aparece al crecer: con <i>n</i> sistemas que se hablan todos con todos hay <i>n</i> × (<i>n</i> − 1) ÷ 2 conexiones posibles. Con 6 son 15; con 20, 190. Cada conexión tiene su formato, sus pruebas y alguien que la mantiene, y cambiar un sistema obliga a tocar todas las que llegan a él. A eso se le dice el «código espagueti» de la integración.</p><p><b>ESB</b> (<i>Enterprise Service Bus</i>, bus de servicios empresarial). Un sistema central al que se conectan todos, que <b>enruta</b> (decide a quién va cada mensaje), <b>traduce</b> formatos y aplica <b>reglas</b> («si el pedido es de una pyme, mandarlo también a ventas corporativas»). Fue la respuesta de los años 2000 al espagueti. Resolvió el número de conexiones, pero creó otro problema: la lógica de negocio se fue acumulando en el centro, en manos de un solo equipo, y cada cambio de cualquier área terminaba en su cola de trabajo. Ejemplos del mercado: MuleSoft, WSO2 y Apache Camel como biblioteca de enrutamiento.</p><p><b>iPaaS</b> (<i>Integration Platform as a Service</i>, plataforma de integración como servicio). La versión en la nube de la misma idea: conectores ya hechos para los sistemas más comunes (un CRM en la nube, un ERP, una pasarela de pagos) y flujos que se arman de forma visual, sin programar. Sirve mucho cuando varios sistemas son a su vez servicios en la nube. Se paga por uso, y tiene el mismo riesgo que el ESB si se llena de reglas. Ejemplos: Boomi, Workato y el propio MuleSoft en su versión en la nube.</p><p><b>Bus de eventos.</b> Los sistemas publican lo que pasó y se suscriben a lo que les importa. Cada uno se conecta una sola vez, al bus; nadie conoce a nadie, y el bus no tiene reglas de negocio: reparte. Las reglas se quedan en los sistemas, que es donde están sus dueños. Es la opción que eligió Fibra Ejemplo para los avisos entre sistemas, y por eso el bus aparece en la versión 8 del mapa. Para las preguntas que necesitan respuesta ya, usa además la pasarela de APIs, que no traduce ni enruta reglas: autentica, limita y arma las pantallas de los canales.</p></div><figure class="fig fig-comparacion" id="09-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" style="min-width:720px" aria-label="Cuatro formas de conectar los mismos seis sistemas. Arriba a la izquierda, punto a punto: cada sistema se conecta con los que necesita y con seis sistemas ya hay hasta quince conexiones, cada una con su formato. Arriba a la derecha, un ESB: todos se conectan a un bus central que enruta, traduce y aplica reglas; son seis conexiones, pero la lógica se acumula en el centro. Abajo a la izquierda, una iPaaS: una plataforma en la nube con conectores listos para sistemas conocidos, que se configura en lugar de programarse. Abajo a la derecha, un bus de eventos: los sistemas publican avisos con flechas discontinuas y se suscriben a los temas que les importan; seis conexiones, nadie conoce a nadie y las reglas se quedan en los extremos.">
+<defs><marker id="s94-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s94-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s94-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="262" rx="12" class="caja"/>
+<text x="28" y="38" class="t t-b">Punto a punto</text>
+<rect x="458" y="14" width="428" height="262" rx="12" class="caja"/>
+<text x="472" y="38" class="t t-b">ESB (bus de servicios empresarial)</text>
+<rect x="14" y="290" width="428" height="262" rx="12" class="caja"/>
+<text x="28" y="314" class="t t-b">iPaaS (integración como servicio)</text>
+<rect x="458" y="290" width="428" height="262" rx="12" class="caja"/>
+<text x="472" y="314" class="t t-b">Bus de eventos</text>
+<line x1="228.0" y1="74.0" x2="143.8" y2="110.0" class="ln" style="stroke-width:1.1"/>
+<line x1="228.0" y1="74.0" x2="143.8" y2="182.0" class="ln" style="stroke-width:1.1"/>
+<line x1="228.0" y1="74.0" x2="228.0" y2="218.0" class="ln" style="stroke-width:1.1"/>
+<line x1="228.0" y1="74.0" x2="312.2" y2="182.0" class="ln" style="stroke-width:1.1"/>
+<line x1="228.0" y1="74.0" x2="312.2" y2="110.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="110.0" x2="143.8" y2="182.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="110.0" x2="228.0" y2="218.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="110.0" x2="312.2" y2="182.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="110.0" x2="312.2" y2="110.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="182.0" x2="228.0" y2="218.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="182.0" x2="312.2" y2="182.0" class="ln" style="stroke-width:1.1"/>
+<line x1="143.8" y1="182.0" x2="312.2" y2="110.0" class="ln" style="stroke-width:1.1"/>
+<line x1="228.0" y1="218.0" x2="312.2" y2="182.0" class="ln" style="stroke-width:1.1"/>
+<line x1="228.0" y1="218.0" x2="312.2" y2="110.0" class="ln" style="stroke-width:1.1"/>
+<line x1="312.2" y1="182.0" x2="312.2" y2="110.0" class="ln" style="stroke-width:1.1"/>
+<rect x="189.0" y="61.0" width="78" height="26" rx="6" class="d-sis"/>
+<text x="228.0" y="78.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<rect x="104.80000000000001" y="97.0" width="78" height="26" rx="6" class="d-sis"/>
+<text x="143.8" y="114.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<rect x="104.80000000000001" y="169.0" width="78" height="26" rx="6" class="d-sis"/>
+<text x="143.8" y="186.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<rect x="189.0" y="205.0" width="78" height="26" rx="6" class="d-sis"/>
+<text x="228.0" y="222.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<rect x="273.2" y="169.0" width="78" height="26" rx="6" class="d-sis"/>
+<text x="312.2" y="186.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<rect x="273.2" y="97.0" width="78" height="26" rx="6" class="d-sis"/>
+<text x="312.2" y="114.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<text x="28" y="248" class="t t-s">15 conexiones posibles, cada una con su formato.</text>
+<text x="28" y="263" class="t t-s t-m">Cada sistema conoce a los demás.</text>
+<rect x="602" y="120" width="140" height="52" rx="8" class="c-tra"/>
+<text x="672.0" y="143.0" text-anchor="middle" class="t t-b">ESB</text>
+<text x="672.0" y="158.0" text-anchor="middle" class="t t-s">enruta, traduce, reglas</text>
+<line x1="522" y1="95" x2="619.5" y2="120" class="ln" style="stroke-width:1.4"/>
+<rect x="483.0" y="69" width="78" height="26" rx="6" class="d-sis"/>
+<text x="522.0" y="86.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<line x1="672" y1="81" x2="672.0" y2="120" class="ln" style="stroke-width:1.4"/>
+<rect x="633.0" y="55" width="78" height="26" rx="6" class="d-sis"/>
+<text x="672.0" y="72.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<line x1="822" y1="95" x2="724.5" y2="120" class="ln" style="stroke-width:1.4"/>
+<rect x="783.0" y="69" width="78" height="26" rx="6" class="d-sis"/>
+<text x="822.0" y="86.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<line x1="522" y1="189" x2="619.5" y2="172" class="ln" style="stroke-width:1.4"/>
+<rect x="483.0" y="189" width="78" height="26" rx="6" class="d-sis"/>
+<text x="522.0" y="206.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<line x1="672" y1="207" x2="672.0" y2="172" class="ln" style="stroke-width:1.4"/>
+<rect x="633.0" y="207" width="78" height="26" rx="6" class="d-sis"/>
+<text x="672.0" y="224.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<line x1="822" y1="189" x2="724.5" y2="172" class="ln" style="stroke-width:1.4"/>
+<rect x="783.0" y="189" width="78" height="26" rx="6" class="d-sis"/>
+<text x="822.0" y="206.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<text x="472" y="248" class="t t-s">6 conexiones, pero la lógica se acumula en el centro</text>
+<text x="472" y="263" class="t t-s t-m">y un solo equipo lo cambia todo.</text>
+<rect x="128" y="390" width="200" height="60" rx="28" class="c-tra"/>
+<text x="228" y="416" text-anchor="middle" class="t t-b">iPaaS en la nube</text>
+<text x="228" y="433" text-anchor="middle" class="t t-s">conectores y flujos visuales</text>
+<line x1="78" y1="373" x2="160.5" y2="390" class="ln" style="stroke-width:1.4"/>
+<rect x="39.0" y="347" width="78" height="26" rx="6" class="d-sis"/>
+<text x="78.0" y="364.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<line x1="228" y1="357" x2="228.0" y2="390" class="ln" style="stroke-width:1.4"/>
+<rect x="189.0" y="331" width="78" height="26" rx="6" class="d-sis"/>
+<text x="228.0" y="348.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<line x1="378" y1="373" x2="295.5" y2="390" class="ln" style="stroke-width:1.4"/>
+<rect x="339.0" y="347" width="78" height="26" rx="6" class="d-sis"/>
+<text x="378.0" y="364.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<line x1="78" y1="459" x2="160.5" y2="450" class="ln" style="stroke-width:1.4"/>
+<rect x="39.0" y="459" width="78" height="26" rx="6" class="d-sis"/>
+<text x="78.0" y="476.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<line x1="228" y1="477" x2="228.0" y2="450" class="ln" style="stroke-width:1.4"/>
+<rect x="189.0" y="477" width="78" height="26" rx="6" class="d-sis"/>
+<text x="228.0" y="494.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<line x1="378" y1="459" x2="295.5" y2="450" class="ln" style="stroke-width:1.4"/>
+<rect x="339.0" y="459" width="78" height="26" rx="6" class="d-sis"/>
+<text x="378.0" y="476.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<text x="28" y="524" class="t t-s">Se configura en lugar de programarse; útil con</text>
+<text x="28" y="539" class="t t-s t-m">sistemas en la nube. Se paga por uso.</text>
+<rect x="482" y="396" width="380" height="30" rx="8" class="c-tra"/>
+<text x="672.0" y="415.5" text-anchor="middle" class="t t-s t-b">bus: temas pedido.creado, pago.recibido…</text>
+<rect x="491.0" y="331" width="78" height="26" rx="6" class="d-sis"/>
+<text x="530.0" y="348.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<line x1="522" y1="357" x2="522" y2="394" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<line x1="538" y1="394" x2="538" y2="359" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<rect x="633.0" y="331" width="78" height="26" rx="6" class="d-sis"/>
+<text x="672.0" y="348.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<line x1="664" y1="357" x2="664" y2="394" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<line x1="680" y1="394" x2="680" y2="359" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<rect x="775.0" y="331" width="78" height="26" rx="6" class="d-sis"/>
+<text x="814.0" y="348.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<line x1="806" y1="357" x2="806" y2="394" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<line x1="822" y1="394" x2="822" y2="359" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<rect x="491.0" y="463" width="78" height="26" rx="6" class="d-sis"/>
+<text x="530.0" y="480.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<line x1="522" y1="428" x2="522" y2="461" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<line x1="538" y1="461" x2="538" y2="430" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<rect x="633.0" y="463" width="78" height="26" rx="6" class="d-sis"/>
+<text x="672.0" y="480.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<line x1="664" y1="428" x2="664" y2="461" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<line x1="680" y1="461" x2="680" y2="430" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<rect x="775.0" y="463" width="78" height="26" rx="6" class="d-sis"/>
+<text x="814.0" y="480.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<line x1="806" y1="428" x2="806" y2="461" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<line x1="822" y1="461" x2="822" y2="430" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#s94-a)"/>
+<text x="472" y="524" class="t t-s">6 conexiones; nadie conoce a nadie y las reglas</text>
+<text x="472" y="539" class="t t-s t-m">se quedan en cada sistema.</text>
+</svg></div><figcaption><b>Cuatro formas de conectar los mismos seis sistemas.</b> Arriba a la izquierda, punto a punto: quince conexiones posibles, cada una con su formato. Arriba a la derecha, el ESB: seis conexiones, pero el centro enruta, traduce y guarda reglas. Abajo a la izquierda, la iPaaS: una plataforma en la nube con conectores y flujos visuales. Abajo a la derecha, el bus de eventos: cada sistema publica y se suscribe con flechas discontinuas, nadie conoce a nadie y las reglas se quedan en cada sistema.</figcaption></figure><div class="prose"><p>Mira cómo crece la diferencia a medida que el mapa suma sistemas.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Crece el mapa</h3></div><p class="hint">Agrega sistemas uno por uno y compara las conexiones punto a punto con las de un bus. La línea cálida es lo que cuesta sumar el último sistema. Baja el porcentaje de pares que de verdad se hablan, para imitar un mapa real, y mira si el bus sigue ganando.</p><style>
+[id="09-lab-2"] .a9c-lienzo{overflow-x:auto}
+[id="09-lab-2"] svg{display:block;width:100%;min-width:560px;height:auto;background:var(--card);border-radius:10px;font-family:var(--f-display)}
+[id="09-lab-2"] svg .a9c-l{stroke:var(--muted);stroke-width:1;opacity:.55}
+[id="09-lab-2"] svg .a9c-nueva{stroke:var(--warm);stroke-width:1.6;opacity:1}
+[id="09-lab-2"] svg .a9c-n{fill:var(--d-sis-s);stroke:var(--d-sis);stroke-width:1.4}
+[id="09-lab-2"] svg .a9c-n.a9c-ult{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2}
+[id="09-lab-2"] svg .a9c-bus{fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4}
+[id="09-lab-2"] svg .a9c-lb{stroke:var(--c-tra);stroke-width:1.4;stroke-dasharray:4 3}
+[id="09-lab-2"] svg .a9c-t{fill:var(--ink);font-size:11px}
+[id="09-lab-2"] svg .a9c-tt{fill:var(--ink);font-size:13px;font-weight:700}
+[id="09-lab-2"] svg .a9c-tm{fill:var(--muted);font-size:12px}
+[id="09-lab-2"] svg .a9c-big{fill:var(--ink);font:700 22px var(--f-display)}
+[id="09-lab-2"] svg .a9c-big.a9c-warm{fill:var(--warm)}
+</style>
+<div class="ctls">
+  <label class="ctl">Sistemas conectados <output id="a9c-nv">6</output><input type="range" id="a9c-n" min="2" max="30" step="1" value="6" aria-label="Número de sistemas conectados"></label>
+  <label class="ctl">Parte de los pares que de verdad se hablan <output id="a9c-pv">100 %</output><input type="range" id="a9c-p" min="10" max="100" step="5" value="100" aria-label="Porcentaje de pares de sistemas que necesitan hablarse"></label>
+</div>
+<div class="btns">
+  <button type="button" id="a9c-mas">Agregar un sistema</button>
+  <button type="button" id="a9c-menos">Quitar uno</button>
+</div>
+<div class="a9c-lienzo"><svg id="a9c-svg" viewBox="0 0 640 350" role="img" aria-label="A la izquierda, los sistemas conectados punto a punto, con una línea por cada par que se habla; a la derecha, los mismos sistemas conectados a un bus, con una línea cada uno."></svg></div>
+<div class="readout texto" id="a9c-out" aria-live="polite"></div>
+<p class="hint">El porcentaje imita la realidad: no todos los sistemas necesitan hablar con todos. Aun así, punto a punto crece mucho más rápido que el bus.</p>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Archivos y procesos por lotes: lo que todavía viaja de noche</h2><div class="prose"><p>Ni API ni evento: una parte importante del dinero de un operador todavía se mueve en <b>archivos</b> que se dejan en una carpeta a una hora fija y que otro sistema procesa de una vez. A eso se le dice <b>proceso por lotes</b> (<i>batch</i>). En el mapa del curso se dibuja con una flecha de puntos.</p><p>Tres lotes son clásicos en un telco:</p><ul><li><b>El banco.</b> Muchos bancos entregan los pagos del día en un archivo, por <b>SFTP</b> (<i>SSH File Transfer Protocol</i>, protocolo de transferencia de archivos seguro), y no por una API. Pagos y cobranza lo lee de noche, lo concilia con las facturas y avisa con un evento <code>pago.recibido</code> por cada pago encontrado.</li><li><b>La mediación.</b> La central de voz deja los <b>CDR</b> (<i>Call Detail Records</i>, registros detallados de llamadas) de la línea <code>(02) 555-0148</code> de Carmen y de todas las demás; la mediación los limpia, les pone precio y los pasa a la facturación en un lote al final del día.</li><li><b>La contabilidad.</b> Al cierre del día, pagos y cobranza pasa al ERP un solo asiento con la conciliación, no un mensaje por cada pago.</li></ul></div><figure class="fig fig-flujo" id="09-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:720px" aria-label="La noche de los procesos por lotes en Fibra Ejemplo, en una línea de tiempo de las 21:00 a las 06:00. A las 22:00 el banco deja el archivo de pagos del día y pagos y cobranza lo concilia. A las 23:30 la mediación pasa el uso del día con precio a la facturación. A las 00:05 la facturación pasa la cartera vencida a cobranza. A la 01:00 pagos pasa la conciliación del día al ERP como asiento contable. A las 02:00 los sistemas copian sus datos del día al lago de datos. A las 05:00 cobranza arma la lista de llamadas preventivas para Contacto Uno. Todas las flechas son de puntos: archivos o procesos que corren a una hora fija, no en el momento.">
+<defs><marker id="s95-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s95-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s95-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<line x1="90" y1="40" x2="600" y2="40" class="ln" style="stroke-width:1.4"/>
+<line x1="90.0" y1="34" x2="90.0" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="90.0" y="26" text-anchor="middle" class="t t-m t-s">21:00</text>
+<line x1="146.7" y1="34" x2="146.7" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="146.7" y="26" text-anchor="middle" class="t t-m t-s">22:00</text>
+<line x1="203.3" y1="34" x2="203.3" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="203.3" y="26" text-anchor="middle" class="t t-m t-s">23:00</text>
+<line x1="260.0" y1="34" x2="260.0" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="260.0" y="26" text-anchor="middle" class="t t-m t-s">00:00</text>
+<line x1="316.7" y1="34" x2="316.7" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="316.7" y="26" text-anchor="middle" class="t t-m t-s">01:00</text>
+<line x1="373.3" y1="34" x2="373.3" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="373.3" y="26" text-anchor="middle" class="t t-m t-s">02:00</text>
+<line x1="430.0" y1="34" x2="430.0" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="430.0" y="26" text-anchor="middle" class="t t-m t-s">03:00</text>
+<line x1="486.7" y1="34" x2="486.7" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="486.7" y="26" text-anchor="middle" class="t t-m t-s">04:00</text>
+<line x1="543.3" y1="34" x2="543.3" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="543.3" y="26" text-anchor="middle" class="t t-m t-s">05:00</text>
+<line x1="600.0" y1="34" x2="600.0" y2="46" class="ln" style="stroke-width:1.4"/>
+<text x="600.0" y="26" text-anchor="middle" class="t t-m t-s">06:00</text>
+<line x1="146.7" y1="46" x2="146.7" y2="76" class="vida"/>
+<text x="138.7" y="96" text-anchor="end" class="t t-b">22:00</text>
+<rect x="146.7" y="78" width="96" height="30" rx="6" class="d-inet"/>
+<text x="194.7" y="97.5" text-anchor="middle" class="t t-s t-b">Banco</text>
+<line x1="244.7" y1="93" x2="312.7" y2="93" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s95-a)"/>
+<rect x="316.7" y="78" width="86" height="30" rx="6" class="d-sis"/>
+<text x="359.7" y="97.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<text x="412.7" y="98" class="t t-m t-s">archivo de pagos del día</text>
+<line x1="231.7" y1="46" x2="231.7" y2="130" class="vida"/>
+<text x="223.7" y="150" text-anchor="end" class="t t-b">23:30</text>
+<rect x="231.7" y="132" width="96" height="30" rx="6" class="d-sis"/>
+<text x="279.7" y="151.5" text-anchor="middle" class="t t-s t-b">Mediación</text>
+<line x1="329.7" y1="147" x2="397.7" y2="147" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s95-a)"/>
+<rect x="401.7" y="132" width="100" height="30" rx="6" class="d-sis"/>
+<text x="451.7" y="151.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<text x="511.7" y="152" class="t t-m t-s">uso del día con precio</text>
+<line x1="264.5" y1="46" x2="264.5" y2="184" class="vida"/>
+<text x="256.5" y="204" text-anchor="end" class="t t-b">00:05</text>
+<rect x="264.5" y="186" width="96" height="30" rx="6" class="d-sis"/>
+<text x="312.5" y="205.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<line x1="362.5" y1="201" x2="430.5" y2="201" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s95-a)"/>
+<rect x="434.5" y="186" width="86" height="30" rx="6" class="d-sis"/>
+<text x="477.5" y="205.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<text x="530.5" y="206" class="t t-m t-s">cartera vencida a cobranza</text>
+<line x1="316.7" y1="46" x2="316.7" y2="238" class="vida"/>
+<text x="308.7" y="258" text-anchor="end" class="t t-b">01:00</text>
+<rect x="316.7" y="240" width="96" height="30" rx="6" class="d-sis"/>
+<text x="364.7" y="259.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<line x1="414.7" y1="255" x2="482.7" y2="255" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s95-a)"/>
+<rect x="486.7" y="240" width="86" height="30" rx="6" class="d-sis"/>
+<text x="529.7" y="259.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<text x="582.7" y="260" class="t t-m t-s">conciliación: asiento contable</text>
+<line x1="373.3" y1="46" x2="373.3" y2="292" class="vida"/>
+<text x="365.3" y="312" text-anchor="end" class="t t-b">02:00</text>
+<rect x="373.3" y="294" width="96" height="30" rx="6" class="caja"/>
+<text x="421.3" y="313.5" text-anchor="middle" class="t t-s t-b">Sistemas</text>
+<line x1="471.3" y1="309" x2="539.3" y2="309" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s95-a)"/>
+<rect x="543.3" y="294" width="86" height="30" rx="6" class="c-enl"/>
+<text x="586.3" y="313.5" text-anchor="middle" class="t t-s t-b">Lago</text>
+<text x="639.3" y="314" class="t t-m t-s">copias del día</text>
+<line x1="543.3" y1="46" x2="543.3" y2="346" class="vida"/>
+<text x="535.3" y="366" text-anchor="end" class="t t-b">05:00</text>
+<rect x="543.3" y="348" width="96" height="30" rx="6" class="d-sis"/>
+<text x="591.3" y="367.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<line x1="641.3" y1="363" x2="709.3" y2="363" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s95-a)"/>
+<rect x="713.3" y="348" width="100" height="30" rx="6" class="d-casa"/>
+<text x="763.3" y="367.5" text-anchor="middle" class="t t-s t-b">Contacto Uno</text>
+<text x="535.3" y="382" text-anchor="end" class="t t-m t-s">lista de llamadas preventivas</text>
+<line x1="90" y1="404" x2="140" y2="404" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4"/>
+<text x="150" y="408" class="t t-m">lote: un archivo o un proceso que corre a una hora fija</text>
+</svg></div><figcaption><b>La noche de los lotes en Fibra Ejemplo.</b> Una línea de tiempo de las 21:00 a las 06:00. A las 22:00, el banco deja el archivo de pagos; a las 23:30, la mediación pasa el uso del día con precio a la facturación; a las 00:05, la facturación pasa la cartera vencida a pagos y cobranza; a la 01:00, la conciliación va al ERP; a las 02:00, los sistemas copian sus datos al lago; a las 05:00, cobranza arma la lista de llamadas preventivas para Contacto Uno. Todas las flechas son de puntos.</figcaption></figure><div class="prose"><p>El lote no es un atraso que haya que eliminar a toda costa. Es barato, fácil de auditar (el archivo queda guardado) y adecuado cuando el negocio funciona por día: la contabilidad cierra por día y la factura sale por ciclo. Lo que hay que saber es su precio: <b>lo que viaja en un lote llega tarde, todo junto, y falla todo junto</b>. Si el archivo del banco llega incompleto, cien clientes que pagaron siguen apareciendo como deudores hasta la noche siguiente. Por eso, cuando un dato del lote dispara algo urgente, como reconectar a Marcos cuando paga, conviene que ese pago llegue por API o por evento, aunque el resto siga en el archivo.</p></div></section>
+<section><h2>Contratos: OpenAPI para las APIs y esquemas para los eventos</h2><div class="prose"><p>Dos sistemas solo pueden hablarse si se ponen de acuerdo en qué se dicen: qué campos, de qué tipo, cuáles son obligatorios, qué errores pueden volver. Ese acuerdo escrito es un <b>contrato</b> (<i>contract</i>), y es tan importante como el código.</p><p>Para las APIs, el estándar de hecho es <b>OpenAPI</b> (antes llamado Swagger): un archivo en <b>YAML</b> o <b>JSON</b> (<i>JavaScript Object Notation</i>, notación de objetos de JavaScript), dos formatos de texto con llaves y sangrías, que describe cada ruta, cada operación, cada parámetro y cada respuesta posible. Con ese archivo, quien va a usar la API sabe exactamente qué mandar sin preguntarle a nadie, y existen herramientas que generan documentación, pruebas y servidores simulados a partir de él; el capítulo 11 usa una.</p><p>Para los eventos, el contrato es el <b>esquema</b> (<i>schema</i>) del mensaje: qué campos trae <code>pedido.creado</code>, en qué versión. Se escribe con <b>JSON Schema</b>, un estándar para describir la forma de un JSON, y a veces se documenta el conjunto de temas con <b>AsyncAPI</b>, que es a los eventos lo que OpenAPI es a las APIs. Algunos operadores envuelven todos sus eventos en un formato común, <b>CloudEvents</b>, que fija los campos de cualquier evento (quién lo emitió, cuándo, de qué tipo) para que el bus y las herramientas de observabilidad los entiendan a todos.</p></div><figure class="fig fig-esquema" id="09-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img" style="min-width:720px" aria-label="Dos contratos lado a lado. A la izquierda, el contrato de una API escrito en OpenAPI: la ruta /cuentas/{cuenta}/saldo con el método GET, el parámetro cuenta obligatorio y tres respuestas posibles: 200 con el saldo, la fecha de vencimiento y la moneda; 404 si la cuenta no existe; 503 si la facturación no está disponible. Lo publica el dueño, la facturación, y los canales lo leen antes de programar. A la derecha, el contrato de un evento, pedido.creado versión 1, escrito como esquema: seis campos con su tipo y si son obligatorios (evento, versión, pedido, cliente, productos y canal, que es opcional). Lo publica el emisor, el pedido, y cada consumidor sabe qué campos puede esperar.">
+<defs><marker id="s96-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s96-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s96-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="420" rx="12" class="caja"/>
+<text x="30" y="42" class="t t-b k-tra">Contrato de una API · OpenAPI</text>
+<text x="32.0" y="74" class="t t-mono t-s">paths:</text>
+<text x="45.2" y="96" class="t t-mono t-s">/cuentas/{cuenta}/saldo:</text>
+<text x="58.4" y="118" class="t t-mono t-s">get:</text>
+<text x="71.6" y="140" class="t t-mono t-s">parameters:</text>
+<text x="84.8" y="162" class="t t-mono t-s">cuenta: obligatorio, texto</text>
+<text x="71.6" y="184" class="t t-mono t-s">responses:</text>
+<text x="84.8" y="206" class="t t-mono t-s">200: Saldo</text>
+<text x="98.0" y="228" class="t t-mono t-s">saldo, vence, moneda</text>
+<text x="84.8" y="250" class="t t-mono t-s">404: la cuenta no existe</text>
+<text x="84.8" y="272" class="t t-mono t-s">503: facturación no disponible</text>
+<rect x="30" y="310" width="396" height="104" rx="8" class="d-sis"/>
+<text x="44" y="334" class="t t-b">Dueño: la facturación (★)</text>
+<text x="44" y="356" class="t t-s">Lo publica en un catálogo de APIs.</text>
+<text x="44" y="376" class="t t-s">La app, la web y Contacto Uno lo leen</text>
+<text x="44" y="396" class="t t-s">antes de programar la pantalla.</text>
+<rect x="458" y="14" width="428" height="420" rx="12" class="caja"/>
+<text x="474" y="42" class="t t-b k-tra">Contrato de un evento · esquema</text>
+<text x="476" y="72" class="t t-mono t-b">pedido.creado · versión 1</text>
+<text x="476" y="100" class="t t-m t-s">campo</text>
+<text x="600" y="100" class="t t-m t-s">tipo</text>
+<text x="700" y="100" class="t t-m t-s">¿obligatorio?</text>
+<text x="476" y="126" class="t t-mono t-s">evento</text>
+<text x="600" y="126" class="t t-s">texto</text>
+<text x="700" y="126" class="t t-s t-b">obligatorio</text>
+<text x="476" y="152" class="t t-mono t-s">version</text>
+<text x="600" y="152" class="t t-s">número</text>
+<text x="700" y="152" class="t t-s t-b">obligatorio</text>
+<text x="476" y="178" class="t t-mono t-s">pedido</text>
+<text x="600" y="178" class="t t-s">texto</text>
+<text x="700" y="178" class="t t-s t-b">obligatorio</text>
+<text x="476" y="204" class="t t-mono t-s">cliente</text>
+<text x="600" y="204" class="t t-s">texto</text>
+<text x="700" y="204" class="t t-s t-b">obligatorio</text>
+<text x="476" y="230" class="t t-mono t-s">productos</text>
+<text x="600" y="230" class="t t-s">lista</text>
+<text x="700" y="230" class="t t-s t-b">obligatorio</text>
+<text x="476" y="256" class="t t-mono t-s">canal</text>
+<text x="600" y="256" class="t t-s">texto</text>
+<text x="700" y="256" class="t t-s t-m">opcional</text>
+<rect x="474" y="310" width="396" height="104" rx="8" class="d-sis"/>
+<text x="488" y="334" class="t t-b">Emisor: el pedido (★ del tema)</text>
+<text x="488" y="356" class="t t-s">Lo registra junto al tema del bus.</text>
+<text x="488" y="376" class="t t-s">Órdenes, facturación y CRM saben qué</text>
+<text x="488" y="396" class="t t-s">campos pueden esperar en cada aviso.</text>
+</svg></div><figcaption><b>Dos contratos lado a lado.</b> A la izquierda, el de una API en OpenAPI: la ruta <code>/cuentas/{cuenta}/saldo</code>, el parámetro obligatorio y las tres respuestas posibles (<code>200</code>, <code>404</code> y <code>503</code>). Lo publica su dueño, la facturación, y los canales lo leen antes de programar. A la derecha, el de un evento: <code>pedido.creado</code> versión 1 con sus seis campos, su tipo y si son obligatorios. Lo publica el emisor, el pedido, y cada consumidor sabe qué puede esperar.</figcaption></figure><div class="prose"><p>La pregunta de arquitectura no es qué formato usar, sino <b>quién es dueño del contrato</b>. La regla de Fibra Ejemplo sigue a la del capítulo 2: el contrato de una API lo escribe el sistema que la ofrece, y el de un evento, el que lo publica. Los demás lo leen y se adaptan; no le piden al dueño un campo «para mí». Cambiar un contrato sin romper a los que lo usan tiene sus reglas, y se ven en el capítulo 11.</p></div></section>
+<section><h2>Qué va por API y qué por evento en Fibra Ejemplo</h2><div class="prose"><p>Con todo lo anterior, Silvana escribió para Fernando la tabla de decisiones de las fronteras más importantes del mapa. La pregunta que ordena cada fila es siempre la misma: <b>¿el que habla necesita la respuesta para seguir, o solo cuenta algo que ya pasó?</b></p><div class="tbl"><table><thead><tr><th>Frontera</th><th>Cómo</th><th>Por qué</th></tr></thead><tbody><tr><td>CRM → factibilidad: «¿hay cobertura en la casa 214?»</td><td>API</td><td>La clienta espera en la línea</td></tr><tr><td>App → pasarela → facturación: «¿cuánto debo?»</td><td>API</td><td>La pantalla necesita el saldo ya</td></tr><tr><td>CRM → pedido: crear <code>PC-48213</code></td><td>API</td><td>El CRM necesita el número de pedido para dárselo a Carmen</td></tr><tr><td>Pedido → gestor de órdenes: <code>pedido.creado</code></td><td>Evento</td><td>El pedido no necesita esperar a la operación; mañana puede escuchar otro</td></tr><tr><td>Orquestador → gestor de OLT, RADIUS y ACS</td><td>API</td><td>Cada paso necesita saber si el anterior funcionó</td></tr><tr><td>Gestor de órdenes → pedido, facturación y CRM: <code>servicio.activado</code></td><td>Evento</td><td>A varios les importa, y ninguno debe frenar la activación</td></tr><tr><td>Pagos → facturación y órdenes: <code>pago.recibido</code></td><td>Evento</td><td>La facturación baja el saldo y órdenes reconecta, cada uno a su ritmo</td></tr><tr><td>Banco → pagos: archivo del día</td><td>Lote</td><td>El banco lo entrega así; se concilia de noche</td></tr><tr><td>Mediación → facturación: uso del día</td><td>Lote</td><td>La factura sale por ciclo; no hace falta antes</td></tr><tr><td>Todos → lago de datos: copias</td><td>Evento o lote</td><td>El análisis tolera horas de retraso</td></tr></tbody></table></div></div><figure class="fig fig-mapa" id="09-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Mapa simplificado de Fibra Ejemplo con el tipo de cada frontera. Bandas: canales con la app, la web y Contacto Uno, más el banco, que es externo; negocio con CRM, pedido, facturación, mediación, pagos y ERP; integración con la pasarela de APIs y el bus de eventos; operación con factibilidad, órdenes, orquestador, gestor de OLT, RADIUS y ACS. Flechas continuas, por API: la app pide el saldo a la facturación a través de la pasarela; el CRM pregunta a factibilidad si hay cobertura; el orquestador le pide al gestor de OLT, a RADIUS y al ACS. Flechas discontinuas, por evento a través del bus: pedido.creado del pedido a órdenes, servicio.activado de órdenes a facturación y pago.recibido de pagos al bus. Flechas de puntos, por lote: el archivo del banco a pagos, la conciliación de pagos al ERP y el uso del día de la mediación a la facturación.">
+<defs><marker id="s97-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s97-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s97-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12" y="10" width="876" height="88" rx="10" class="caja"/>
+<text x="22" y="91" class="t t-b t-s k-casa" style="letter-spacing:.06em">CANALES</text>
+<rect x="12" y="104" width="876" height="88" rx="10" class="caja"/>
+<text x="22" y="185" class="t t-b t-s k-sis" style="letter-spacing:.06em">NEGOCIO</text>
+<rect x="12" y="198" width="876" height="78" rx="10" class="caja"/>
+<text x="22" y="269" class="t t-b t-s k-tra" style="letter-spacing:.06em">INTEGRACIÓN</text>
+<rect x="12" y="282" width="876" height="138" rx="10" class="caja"/>
+<text x="22" y="413" class="t t-b t-s k-red" style="letter-spacing:.06em">OPERACIÓN</text>
+<rect x="25" y="26" width="95" height="40" rx="8" class="d-casa"/>
+<text x="72.5" y="50.5" text-anchor="middle" class="t t-b">App</text>
+<rect x="150" y="26" width="95" height="40" rx="8" class="d-casa"/>
+<text x="197.5" y="50.5" text-anchor="middle" class="t t-b">Web</text>
+<rect x="275" y="26" width="95" height="40" rx="8" class="d-casa"/>
+<text x="322.5" y="43.0" text-anchor="middle" class="t t-b">Contacto</text>
+<text x="322.5" y="58.0" text-anchor="middle" class="t t-b">Uno</text>
+<rect x="775" y="26" width="95" height="40" rx="8" class="caja ln-d"/>
+<text x="822.5" y="50.5" text-anchor="middle" class="t t-b">Banco</text>
+<rect x="150" y="120" width="95" height="40" rx="8" class="d-sis"/>
+<text x="197.5" y="144.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="275" y="120" width="95" height="40" rx="8" class="d-sis"/>
+<text x="322.5" y="144.5" text-anchor="middle" class="t t-b">Pedido</text>
+<rect x="400" y="120" width="95" height="40" rx="8" class="d-sis"/>
+<text x="447.5" y="144.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="525" y="120" width="95" height="40" rx="8" class="d-sis"/>
+<text x="572.5" y="144.5" text-anchor="middle" class="t t-b">Mediación</text>
+<rect x="650" y="120" width="95" height="40" rx="8" class="d-sis"/>
+<text x="697.5" y="144.5" text-anchor="middle" class="t t-b">Pagos</text>
+<rect x="775" y="120" width="95" height="40" rx="8" class="d-sis"/>
+<text x="822.5" y="144.5" text-anchor="middle" class="t t-b">ERP</text>
+<rect x="25" y="212" width="95" height="40" rx="8" class="c-tra"/>
+<text x="72.5" y="236.5" text-anchor="middle" class="t t-b">APIs</text>
+<rect x="275" y="212" width="599" height="40" rx="8" class="c-tra"/>
+<text x="574.5" y="236.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+<rect x="150" y="296" width="95" height="40" rx="8" class="c-red"/>
+<text x="197.5" y="320.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<rect x="275" y="296" width="95" height="40" rx="8" class="c-red"/>
+<text x="322.5" y="320.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<rect x="400" y="296" width="95" height="40" rx="8" class="c-red"/>
+<text x="447.5" y="320.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="525" y="296" width="95" height="40" rx="8" class="c-red"/>
+<text x="572.5" y="313.0" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="572.5" y="328.0" text-anchor="middle" class="t t-b">OLT</text>
+<rect x="650" y="296" width="95" height="40" rx="8" class="c-red"/>
+<text x="697.5" y="320.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="775" y="296" width="95" height="40" rx="8" class="c-red"/>
+<text x="822.5" y="320.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="95" y1="66" x2="95" y2="210" class="ln" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<text x="89" y="112" text-anchor="end" class="t t-s t-m">saldo</text>
+<path d="M55 212 V196 H430 V162" class="ln" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<line x1="197.5" y1="160" x2="197.5" y2="294" class="ln" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<text x="191.5" y="274" text-anchor="end" class="t t-s t-m">¿cobertura?</text>
+<path d="M447.5 336 V366 H822.5 V338" class="ln" style="stroke-width:1.8"/>
+<line x1="572.5" y1="366" x2="572.5" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<line x1="697.5" y1="366" x2="697.5" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<line x1="822.5" y1="366" x2="822.5" y2="338" class="ln" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<text x="535" y="384" class="t t-s t-m">autorizar ONT · cuenta · perfil</text>
+<line x1="305" y1="160" x2="305" y2="210" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<line x1="305" y1="254" x2="305" y2="294" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<text x="299" y="280" text-anchor="end" class="t t-s t-m">pedido.creado</text>
+<line x1="341" y1="294" x2="341" y2="254" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<line x1="466" y1="210" x2="466" y2="162" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<text x="347" y="280" class="t t-s t-m">servicio.activado</text>
+<line x1="697.5" y1="160" x2="697.5" y2="210" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s97-a)"/>
+<text x="703.5" y="186" class="t t-s t-m">pago.recibido</text>
+<line x1="785" y1="66" x2="720" y2="118" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s97-a)"/>
+<text x="702" y="96" text-anchor="end" class="t t-s t-m">archivo del banco</text>
+<line x1="747" y1="140" x2="773" y2="140" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s97-a)"/>
+<line x1="523" y1="140" x2="497" y2="140" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4" marker-end="url(#s97-a)"/>
+<line x1="24" y1="446" x2="64" y2="446" class="ln" style="stroke-width:1.8"/>
+<text x="72" y="450" class="t">API: pide y espera</text>
+<line x1="250" y1="446" x2="290" y2="446" class="ln ln-d" style="stroke-width:1.8"/>
+<text x="298" y="450" class="t">evento: avisa por el bus</text>
+<line x1="500" y1="446" x2="540" y2="446" class="ln" style="stroke-width:2;stroke-dasharray:1.5 4"/>
+<text x="548" y="450" class="t">lote: archivo a una hora fija</text>
+</svg></div><figcaption><b>Las fronteras de Fibra Ejemplo, cada una con su tipo.</b> Un mapa simplificado por capas. Continuas, las APIs: la app pide el saldo por la pasarela, el CRM pregunta la cobertura y el orquestador les pide a los tres sistemas de activación. Discontinuas, los eventos que cruzan el bus: <code>pedido.creado</code>, <code>servicio.activado</code> y <code>pago.recibido</code>. De puntos, los lotes: el archivo del banco, la conciliación al ERP y el uso del día de la mediación.</figcaption></figure><div class="prose"><p>Dos errores comunes se ven en esta tabla. El primero es <b>usar una API donde va un evento</b>: si el gestor de órdenes llamara por API a la facturación para avisarle de cada alta, aquel martes las activaciones se habrían frenado, o peor, se habrían hecho sin que la facturación se enterara nunca. El segundo es el contrario, <b>usar un evento donde hace falta una respuesta</b>: si el CRM publicara «quiero saber si hay cobertura» y esperara un evento de vuelta, Lucía tendría a la clienta esperando sin saber cuánto. Pruébalo sobre el mapa.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 8</h3></div><p class="hint">Elige un flujo (el alta de Carmen, el cambio de plan de Elena o el corte de Marcos) y avánzalo paso a paso. En cada paso, cambia la flecha actual entre API y evento con el botón de tipo. Después apaga un sistema (la facturación, el CRM, el ACS o el bus) y mira qué paso espera, cuál se entera tarde y dónde se corta el flujo. Las cifras de abajo cuentan cuántos pasos van por cada vía.</p><style>
+[id="09-lab-1"] .a9m-mapa{min-width:0}
+[id="09-lab-1"] .a9m-resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
+[id="09-lab-1"] .a9m-cifra{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-width:0}
+[id="09-lab-1"] .a9m-cifra b{display:block;font:700 1.25rem var(--f-display);color:var(--ink)}
+[id="09-lab-1"] .a9m-cifra span{font:500 .8rem var(--f-display);color:var(--muted)}
+[id="09-lab-1"] .a9m-cifra.a9m-mal b{color:var(--warm)}
+</style>
+<p class="hint">Avanza el flujo con «Siguiente». En cada paso, el botón de tipo cambia la flecha actual entre API (continua) y evento (discontinua). Con «Apagar un sistema» ves qué espera y qué se corta.</p>
+<div class="a9m-mapa"></div>
+<div class="a9m-resumen" aria-live="polite">
+  <div class="a9m-cifra"><b id="a9m-api">0</b><span>pasos por API (el que pide espera)</span></div>
+  <div class="a9m-cifra"><b id="a9m-ev">0</b><span>pasos por evento (avisa y sigue)</span></div>
+  <div class="a9m-cifra" id="a9m-c-corte"><b id="a9m-corte">—</b><span>dónde se corta el flujo</span></div>
+  <div class="a9m-cifra"><b id="a9m-cola">0</b><span>avisos que esperan en el bus</span></div>
+</div>
+<div class="readout texto" id="a9m-out" aria-live="polite"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>La mecánica está en Backend y APIs</h2><div class="prose"><p>Este capítulo eligió <i>qué</i> conviene en cada frontera. El <i>cómo</i> (diseñar una API REST, escribir su contrato OpenAPI, versionarla, protegerla, montar colas y temas, y los patrones de integración que los combinan) es materia del curso <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, capítulos 12 a 21. Del lado de los sistemas de red, dos cursos muestran APIs reales de Fibra Ejemplo por dentro: la del gestor de OLT, con órdenes que tardan y avisan al terminar (<a href="https://aaramirez.github.io/gestores-de-olt/12-la-api-del-gestor.html" target="_blank" rel="noopener">Gestores de OLT, capítulo 12</a>), y el servicio de órdenes que recibe los cortes del BSS y manda los CoA (<a href="https://aaramirez.github.io/automatizacion-del-bng/08-el-servicio-de-ordenes.html" target="_blank" rel="noopener">Automatizar el BNG, capítulo 8</a>).</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región conectó su portal de clientes directamente a la base de datos de su plataforma de facturación para mostrar el saldo. Funcionó mientras tuvo pocos miles de clientes. Cuando una campaña llevó a miles de personas a consultar el portal el mismo día del vencimiento, las consultas del portal frenaron la facturación, y la corrida del ciclo, que usaba la misma base, terminó con horas de atraso. La solución tuvo dos partes: el portal pasó a consultar el saldo por una API de la facturación, con un límite de consultas por segundo en la pasarela, y los cambios de saldo empezaron a publicarse como eventos, para que el portal guardara una copia propia y no le preguntara a la facturación cada vez. La lección: una pregunta síncrona es una dependencia, y una dependencia se diseña.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención o en ventas y una pantalla «se queda cargando», casi siempre hay detrás una API esperando a un sistema que no responde: vale la pena reportar qué dato faltaba (el saldo, la cobertura, el estado de la ONT), porque eso dice qué sistema está mal. Si trabajas en finanzas, pregunta qué datos te llegan por lote y a qué hora: un pago hecho a las 23:00 puede no aparecer hasta el día siguiente, y no es un error. Si trabajas en sistemas, antes de conectar dos sistemas haz la pregunta de la tabla: ¿el que habla necesita la respuesta para seguir? Si la respuesta es no, publica un evento.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de este capítulo, del catálogo común del curso. La estrella (★) es el dueño y el rombo (◇), quien participa o consulta.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Avisar que un pedido se creó</td><td>Bus de eventos</td><td>Pedido, órdenes, facturación, CRM</td></tr><tr><td>Avisar que un pago se recibió</td><td>Bus de eventos</td><td>Pagos, facturación, órdenes</td></tr><tr><td>Guardar los avisos mientras un sistema está apagado</td><td>Bus de eventos</td><td>—</td></tr><tr><td>Publicar una API para los canales</td><td>Pasarela de APIs</td><td>Web, app</td></tr><tr><td>Limitar cuántas consultas hace un canal</td><td>Pasarela de APIs</td><td>—</td></tr><tr><td>Recibir el archivo de pagos del banco</td><td>Pagos y cobranza</td><td>ERP</td></tr></tbody></table></div><p>El bus es dueño del <i>aviso</i>, no del dato que lleva adentro: el pedido sigue siendo del sistema de pedidos y el pago, de pagos y cobranza.</p><p>Lo que te llevas de este capítulo es una pregunta para cada flecha del mapa: <b>se pregunta por API cuando hace falta la respuesta ya; se avisa por evento cuando a otros les importa lo que pasó</b>, y lo que puede esperar a la noche viaja en un lote. El capítulo siguiente toma el caso más difícil: un alta que cruza seis sistemas, donde un paso puede fallar cuando los anteriores ya están hechos.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué aquel martes la app se colgó pero las altas siguieron?</summary><p>Porque la app le pregunta el saldo a la facturación por una API síncrona y necesita la respuesta para seguir; el gestor de órdenes, en cambio, le avisa a la facturación con un evento que espera en el bus hasta que ella vuelva.</p></details><details><summary>¿Qué es un grupo de consumidores y para qué sirve la posición que el bus guarda de cada uno?</summary><p>Es el nombre con que un sistema escucha un tema. El bus guarda, por grupo, hasta qué aviso confirmó; así cada sistema lee a su ritmo y, si se apaga, al volver sigue desde donde quedó.</p></details><details><summary>Con 12 sistemas que se hablan todos con todos, ¿cuántas conexiones punto a punto hay y cuántas con un bus?</summary><p>12 × 11 ÷ 2 = 66 punto a punto, frente a 12 con un bus.</p></details><details><summary>¿Qué diferencia hay entre un ESB y un bus de eventos?</summary><p>El ESB enruta, traduce y guarda reglas de negocio en el centro; el bus de eventos solo reparte avisos, y las reglas se quedan en cada sistema.</p></details><details><summary>El CRM necesita saber si hay cobertura antes de ofrecer un plan. ¿API o evento? ¿Por qué?</summary><p>API, porque necesita la respuesta para seguir la conversación con la clienta.</p></details><details><summary>¿Por qué cada aviso del bus lleva un identificador único?</summary><p>Porque la entrega es «al menos una vez»: si un consumidor se cae antes de confirmar, recibe el aviso otra vez, y con el identificador reconoce que ya lo procesó.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la «latencia de cola» (<i>tail latency</i>) o percentil 99, y por qué una cadena de APIs síncronas empeora con cada eslabón?<small>Pista: busca «tail latency at scale».</small></li><li>¿Cómo reparte Kafka un tema en particiones y qué pasa con el orden de los mensajes entre particiones distintas?<small>Pista: busca «Kafka partitions ordering guarantees».</small></li><li>¿Qué es un <i>webhook</i> y en qué se parece y se diferencia de un evento publicado en un bus?</li><li>¿Qué es el patrón «circuito abierto» (<i>circuit breaker</i>) y cómo protege a quien llama a una API que no responde?<small>Pista: busca «circuit breaker pattern».</small></li><li>¿Por qué tantos bancos todavía entregan los pagos en archivos de texto de ancho fijo, y qué es la norma ISO 20022?<small>Pista: busca «ISO 20022 pagos».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs: el curso que explica la mecánica de REST, colas y patrones de integración <small>lectura</small></a><a class="vid" href="https://martinfowler.com/articles/201701-event-driven.html" target="_blank" rel="noopener">Qué significa «dirigido por eventos» (Martin Fowler, inglés) <small>lectura</small></a><a class="vid" href="https://spec.openapis.org/oas/latest.html" target="_blank" rel="noopener">Especificación OpenAPI (inglés) <small>norma</small></a><a class="vid" href="https://www.asyncapi.com/docs" target="_blank" rel="noopener">Documentación de AsyncAPI (inglés) <small>referencia</small></a><a class="vid" href="https://www.enterpriseintegrationpatterns.com/" target="_blank" rel="noopener">Patrones de integración empresarial (Hohpe y Woolf, inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="09-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var NOMBRES=MapaFibra.datos.sistemas.filter(function(s){return s.tipo==='sistema'&&s.capa!=='integracion';}).map(function(s){return s.corto;});
+  var ultimo=-1;
+  function fmt(n){return n.toLocaleString('es');}
+  function corto(t){return t.length>11?t.slice(0,10)+'…':t;}
+  function dibujar(){
+    var n=+q('#a9c-n').value, p=+q('#a9c-p').value/100;
+    q('#a9c-nv').textContent=n; q('#a9c-pv').textContent=Math.round(p*100)+' %';
+    var pares=n*(n-1)/2, reales=Math.round(pares*p), h='';
+    // punto a punto
+    var cx=160,cy=178,r=112,pts=[];
+    for(var i=0;i<n;i++){var a=-Math.PI/2+i*2*Math.PI/n;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
+    var k=0, paso=pares?pares/Math.max(reales,1):1, sig=0;
+    for(i=0;i<n;i++)for(var j=i+1;j<n;j++){
+      if(k>=Math.round(sig)&&reales>0){ var nueva=(j===n-1&&ultimo===n-1);
+        h+='<line x1="'+pts[i][0].toFixed(1)+'" y1="'+pts[i][1].toFixed(1)+'" x2="'+pts[j][0].toFixed(1)+'" y2="'+pts[j][1].toFixed(1)+'" class="a9c-l'+(nueva?' a9c-nueva':'')+'"/>';
+        sig+=paso; }
+      k++;
+    }
+    pts.forEach(function(pt,i){
+      h+='<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="'+(n>16?5:8)+'" class="a9c-n'+(i===ultimo?' a9c-ult':'')+'"><title>'+NOMBRES[i%NOMBRES.length]+'</title></circle>';
+      if(n<=10){var dx=pt[0]-cx,dy=pt[1]-cy,ax=dx>8?'start':dx<-8?'end':'middle';
+        h+='<text x="'+(pt[0]+dx*0.16).toFixed(1)+'" y="'+(pt[1]+dy*0.16+4).toFixed(1)+'" text-anchor="'+ax+'" class="a9c-t">'+corto(NOMBRES[i%NOMBRES.length])+'</text>';}
+    });
+    h+='<text x="160" y="22" text-anchor="middle" class="a9c-tt">Punto a punto</text>';
+    h+='<text x="160" y="46" text-anchor="middle" class="a9c-big'+(reales>3*n?' a9c-warm':'')+'">'+fmt(reales)+' conexiones</text>';
+    // bus
+    var bx0=360,bx1=620,by=190;
+    h+='<rect x="'+bx0+'" y="'+(by-12)+'" width="'+(bx1-bx0)+'" height="24" rx="6" class="a9c-bus"/>';
+    h+='<text x="'+((bx0+bx1)/2)+'" y="'+(by+5)+'" text-anchor="middle" class="a9c-tt">bus</text>';
+    for(i=0;i<n;i++){
+      var arriba=i%2===0, col=Math.floor(i/2), cols=Math.ceil(n/2);
+      var x=bx0+12+(bx1-bx0-24)*(cols>1?col/(cols-1):0.5), y=arriba?by-78:by+78;
+      h+='<line x1="'+x.toFixed(1)+'" y1="'+(arriba?y+8:y-8)+'" x2="'+x.toFixed(1)+'" y2="'+(arriba?by-12:by+12)+'" class="a9c-lb"/>';
+      h+='<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="'+(n>16?5:8)+'" class="a9c-n'+(i===ultimo?' a9c-ult':'')+'"><title>'+NOMBRES[i%NOMBRES.length]+'</title></circle>';
+    }
+    h+='<text x="490" y="22" text-anchor="middle" class="a9c-tt">Con un bus</text>';
+    h+='<text x="490" y="46" text-anchor="middle" class="a9c-big">'+fmt(n)+' conexiones</text>';
+    h+='<text x="490" y="342" text-anchor="middle" class="a9c-tm">cada sistema conoce solo al bus</text>';
+    h+='<text x="160" y="342" text-anchor="middle" class="a9c-tm">cada sistema conoce a sus pares</text>';
+    q('#a9c-svg').innerHTML=h;
+    var costo=Math.round((n-1)*p);
+    q('#a9c-out').innerHTML='<span class="big">'+n+' sistemas: '+fmt(reales)+' conexiones punto a punto frente a '+n+' con el bus</span>'+
+      '<span>Agregar el sistema número '+(n+1)+' cuesta unas '+fmt(Math.round(n*p))+' conexiones nuevas punto a punto (cada una con su formato, sus pruebas y su dueño) y una sola con el bus.</span>'+
+      '<span>'+(reales>n?'Punto a punto ya necesita '+(reales/n).toFixed(1).replace('.',',')+' veces más conexiones que el bus.':'Con tan pocos sistemas, punto a punto todavía es lo más simple: el bus se paga cuando el mapa crece.')+'</span>';
+  }
+  q('#a9c-n').addEventListener('input',function(){ultimo=-1;dibujar();});
+  q('#a9c-p').addEventListener('input',dibujar);
+  q('#a9c-mas').addEventListener('click',function(){var s=q('#a9c-n');if(+s.value<30){s.value=+s.value+1;ultimo=+s.value-1;dibujar();}});
+  q('#a9c-menos').addEventListener('click',function(){var s=q('#a9c-n');if(+s.value>2){s.value=+s.value-1;ultimo=-1;dibujar();}});
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="09-lab-1"]');
+  var q=function(s){return raiz.querySelector(s);};
+  function resumen(m){
+    var est=m.estadoFlujo(); if(!est) return;
+    var api=0,ev=0;
+    est.pasos.forEach(function(p){ if(p.tipo==='api') api++; else if(p.tipo==='evento') ev++; });
+    q('#a9m-api').textContent=api; q('#a9m-ev').textContent=ev;
+    q('#a9m-corte').textContent=est.corte?('paso '+est.corte):'no se corta';
+    q('#a9m-c-corte').classList.toggle('a9m-mal',!!est.corte);
+    q('#a9m-cola').textContent=est.en_cola.length;
+    var off=m.estado().apagados, t;
+    if(!off.length) t='Sin sistemas apagados, el flujo llega al final. Prueba apagar el CRM, la facturación o el ACS y compara: un receptor de API caído corta el flujo; uno de evento solo se entera tarde.';
+    else if(est.corte) t='Con '+off.map(function(i){return MapaFibra.sistema(i).corto;}).join(', ')+' apagado, el flujo se corta en el paso '+est.corte+' porque alguien le pedía algo por API y se quedó esperando. Si ese paso fuera un evento, ¿se cortaría?';
+    else if(est.en_cola.length) t='El flujo no se corta: '+est.en_cola.length+' aviso(s) esperan en el bus hasta que vuelva el sistema apagado. El cliente no lo nota, pero ese sistema se entera tarde.';
+    else t='Este flujo no usa el sistema apagado: no se entera.';
+    q('#a9m-out').textContent=t;
+  }
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a9m-mapa'),{
+    version:8, flujo:'alta', flujos:['alta','cambio-plan','corte'],
+    controles:['flujo','pasos','apagar','tipo'], alternarTipo:true, apagable:true,
+    titulo:'Mapa de Fibra Ejemplo, versión 8, con el bus de eventos: cada flecha del flujo es una API o un evento',
+    alCambiar:function(e,m){resumen(m);}, alPaso:function(p,m){resumen(m);}
+  });
+  resumen(mapa);
+})();
+</script>
+</body>
+</html>

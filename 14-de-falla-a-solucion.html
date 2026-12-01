@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De falla a solución · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="de-falla-a-solucion">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 14 DE 20</span><h1>De falla a solución: el reclamo y la alarma de punta a punta</h1><p class="lede">Una falla entra al operador por dos puertas: el cliente que llama y la red que avisa. Este capítulo sigue las dos por los sistemas de Fibra Ejemplo, del primer síntoma al cierre con su causa, y muestra por qué todo depende de que lleguen al mismo ticket.</p></header>
+<section><div class="prose"><p>Un martes a las seis de la tarde, Carmen Díaz llega a su casa, la 214 de Las Acacias, y ve una luz roja en la ONT. No tiene Internet ni teléfono. Llama a Contacto Uno y la atiende Lucía. Seis días antes, un lunes a las 8:40, una retroexcavadora había cortado un cable de distribución en las manzanas 7 y 8: trece casas se quedaron sin servicio a la vez, y a las 9:00 llamó Héctor Salinas, de la casa 118.</p><p>Son dos fallas muy distintas. La de Carmen es de una sola casa: un <b>latiguillo</b> (<i>patch cord</i>, el cable de fibra corto que va de la roseta a la ONT) pisado bajo el sillón. La de Héctor es de trece casas a la vez, y la red la vio antes que nadie. Pero las dos terminan igual: un <b>ticket</b> cerrado con su causa, un técnico que fue (o no) y una facturación que sabe si tiene que descontar algo.</p><p>En la industria este proceso se llama <b><i>trouble-to-resolve</b></i> (de la falla a la solución), uno de los procesos de punta a punta que el TM Forum describe en su mapa de procesos. Silvana Ocampo, la arquitecta de Fibra Ejemplo, lo resume con una frase que repite en cada revisión: «la alarma y el reclamo tienen que encontrarse en el mismo ticket, con el mismo identificador de servicio». Este capítulo explica por qué.</p></div></section>
+<section><h2>Dos puertas: el reclamo del cliente y la alarma de la red, que tienen que encontrarse en el mismo ticket</h2><div class="prose"><p>Una falla puede entrar por dos puertas:</p><ul><li><b>La puerta del cliente.</b> Alguien llama, escribe por WhatsApp o abre un reclamo en la app. Entra por los <b>canales</b>, pasa por el CRM (<i>Customer Relationship Management</i>, gestión de la relación con el cliente), que reconoce quién es, y llega al <b>sistema de tickets</b> (<i>trouble ticketing</i>), el que ordena el trabajo de atención y de red.</li><li><b>La puerta de la red.</b> Un equipo avisa que algo anda mal: una OLT (<i>Optical Line Terminal</i>, terminal de línea óptica) dice que trece ONT perdieron la señal, un enlace se satura, un equipo deja de responder. El aviso llega al <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red), que lo convierte en una <b>alarma</b>, y de ahí a la <b>gestión de servicio</b> (<i>service management</i>), que traduce la alarma del equipo a clientes y servicios afectados.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un edificio con portería. Un vecino baja a decir «no tengo agua»; al mismo tiempo, el sensor de la bomba manda una alerta al tablero del conserje. Si el conserje anota las dos cosas en cuadernos distintos, llamará al plomero dos veces y le dirá al vecino «no sabemos nada». Si las anota en la misma hoja («bomba del edificio B: sin agua, vecinos afectados: 3B, 4B, 5B»), cada vecino que baje recibe la misma respuesta y el plomero va una sola vez.</p></div><div class="prose"><p>Las dos puertas tienen que llegar al mismo lugar, y eso exige un dato en común: el <b>identificador de servicio</b>. El reclamo de Carmen entra con su teléfono; el CRM lo traduce a su cliente y a su servicio, que el inventario sabe que vive en la ONT <code>0/5/3/5</code> de la <code>OLT-NORTE-1</code>. La alarma de la red entra con un puerto (<code>0/5/1</code>); la gestión de servicio pregunta al inventario qué servicios cuelgan de ese puerto. Si los dos caminos terminan en el mismo número de servicio, el ticket los junta. Si uno guarda la dirección y el otro el puerto, no se encuentran nunca.</p></div><figure class="fig fig-arquitectura" id="14-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" style="min-width:760px" aria-label="Dos puertas, un ticket. A la izquierda, la puerta del cliente: la clienta llama al centro de contacto y el CRM traduce el teléfono a cliente y servicio. A la derecha, la puerta de la red: la OLT-NORTE-1 avisa al NMS, que agrupa los avisos en una alarma, y la gestión de servicio pregunta al inventario qué servicios cuelgan del puerto. Las dos flechas llegan al sistema de tickets, en el centro, con el mismo dato encima: el identificador de servicio. Debajo del ticket, tres salidas: resolver a distancia por el ACS, enviar a campo por el FSM o sumar a un ticket padre de falla masiva.">
+<defs><marker id="m141-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="m141-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="m141-dinet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-inet)"/></marker><marker id="m141-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="m141-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="30" y="30" class="t t-b k-casa">Puerta del cliente</text>
+<text x="930" y="30" text-anchor="end" class="t t-b k-inet">Puerta de la red</text>
+<rect x="30" y="46" width="120" height="42" rx="8" class="caja ln-d"/>
+<text x="90" y="70.5" text-anchor="middle" class="t t-b">Cliente</text>
+<rect x="30" y="128" width="120" height="42" rx="8" class="d-casa"/>
+<text x="90" y="145" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="90" y="160" text-anchor="middle" class="t t-b">contacto</text>
+<rect x="30" y="210" width="120" height="42" rx="8" class="d-sis"/>
+<text x="90" y="234.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="90" y1="90" x2="90" y2="124" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#m141-muted)"/>
+<text x="98" y="112" class="t t-s">«no tengo Internet»</text>
+<line x1="90" y1="172" x2="90" y2="206" class="ln" style="stroke:var(--d-casa);stroke-width:2" marker-end="url(#m141-dcasa)"/>
+<text x="98" y="194" class="t t-s">teléfono (02) 555-0148</text>
+<rect x="810" y="46" width="120" height="42" rx="8" class="d-inet"/>
+<text x="870" y="70.5" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<rect x="810" y="128" width="120" height="42" rx="8" class="c-red"/>
+<text x="870" y="152.5" text-anchor="middle" class="t t-b">NMS</text>
+<rect x="810" y="210" width="120" height="42" rx="8" class="c-red"/>
+<text x="870" y="227" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="870" y="242" text-anchor="middle" class="t t-b">servicio</text>
+<rect x="596" y="210" width="110" height="42" rx="8" class="c-red"/>
+<text x="651" y="234.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="870" y1="90" x2="870" y2="124" class="ln" style="stroke:var(--d-inet);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m141-dinet)"/>
+<text x="862" y="112" text-anchor="end" class="t t-s">13 ONT sin señal</text>
+<line x1="870" y1="172" x2="870" y2="206" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m141-cred)"/>
+<text x="862" y="194" text-anchor="end" class="t t-s">alarma de 0/5/1</text>
+<line x1="808" y1="231" x2="710" y2="231" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m141-cred)"/>
+<text x="759" y="222" text-anchor="middle" class="t t-s">¿qué cuelga?</text>
+<rect x="370" y="200" width="220" height="62" rx="10" class="c-red"/>
+<text x="480" y="226" text-anchor="middle" class="t t-b">Sistema de tickets</text>
+<text x="480" y="246" text-anchor="middle" class="t t-s">un caso por servicio afectado</text>
+<path d="M152 231 C 260 231, 260 231, 366 231" class="ln" style="stroke:var(--d-sis);stroke-width:2.4" marker-end="url(#m141-dsis)"/>
+<path d="M810 254 C 700 300, 640 290, 594 250" class="ln" style="stroke:var(--c-red);stroke-width:2.4" marker-end="url(#m141-cred)"/>
+<rect x="196" y="244" width="156" height="40" rx="6" class="caja"/>
+<text x="274" y="261" text-anchor="middle" class="t t-s t-b">identificador de servicio</text>
+<text x="274" y="276" text-anchor="middle" class="t t-s t-mono">0/5/3/5 de Carmen</text>
+<rect x="606" y="292" width="160" height="40" rx="6" class="caja"/>
+<text x="686" y="309" text-anchor="middle" class="t t-s t-b">identificador de servicio</text>
+<text x="686" y="324" text-anchor="middle" class="t t-s t-mono">13 servicios de 0/5/1</text>
+<line x1="480" y1="264" x2="270" y2="352" class="ln" style="stroke:var(--c-red);stroke-width:1.6" marker-end="url(#m141-cred)"/>
+<rect x="190" y="356" width="160" height="50" rx="8" class="c-red"/>
+<text x="270" y="378" text-anchor="middle" class="t t-b">Resolver a distancia</text>
+<text x="270" y="393" text-anchor="middle" class="t t-s">el ACS cambia o reinicia</text>
+<text x="270" y="424" text-anchor="middle" class="t t-s t-m">por ACS</text>
+<line x1="480" y1="264" x2="470" y2="352" class="ln" style="stroke:var(--c-red);stroke-width:1.6" marker-end="url(#m141-cred)"/>
+<rect x="390" y="356" width="160" height="50" rx="8" class="c-red"/>
+<text x="470" y="371.5" text-anchor="middle" class="t t-b">Enviar a campo</text>
+<text x="470" y="386.5" text-anchor="middle" class="t t-s">orden de trabajo con</text>
+<text x="470" y="399.5" text-anchor="middle" class="t t-s">causa</text>
+<text x="470" y="424" text-anchor="middle" class="t t-s t-m">por FSM</text>
+<line x1="480" y1="264" x2="670" y2="352" class="ln" style="stroke:var(--c-red);stroke-width:1.6" marker-end="url(#m141-cred)"/>
+<rect x="590" y="356" width="160" height="50" rx="8" class="c-red"/>
+<text x="670" y="378" text-anchor="middle" class="t t-b">Sumar al ticket padre</text>
+<text x="670" y="393" text-anchor="middle" class="t t-s">falla masiva conocida</text>
+<text x="670" y="424" text-anchor="middle" class="t t-s t-m">por Tickets</text>
+<line x1="30" y1="456" x2="64" y2="456" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#m141-muted)"/>
+<text x="70" y="460" class="t t-s">pide (API)</text>
+<line x1="150" y1="456" x2="184" y2="456" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#m141-muted)"/>
+<text x="190" y="460" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="456" x2="324" y2="456" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#m141-muted)"/>
+<text x="330" y="460" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>Dos puertas, un ticket.</b> A la izquierda, la puerta del cliente: Carmen, el centro de contacto y el CRM, que traduce el teléfono a cliente y servicio. A la derecha, la puerta de la red: la OLT-NORTE-1, el NMS, que agrupa los avisos en una alarma, y la gestión de servicio, que pregunta al inventario qué servicios cuelgan del puerto. Las dos flechas llegan al sistema de tickets, en el centro, con el mismo dato escrito encima: el identificador de servicio. Debajo del ticket salen las tres salidas posibles: resolver a distancia, enviar a campo por el FSM o sumar el reclamo a un ticket padre de falla masiva.</figcaption></figure></section>
+<section><h2>El diagnóstico por capas, contado por sistemas: gestor de OLT, RADIUS, ACS y NMS consultados en paralelo</h2><div class="prose"><p>El capítulo <a href="https://aaramirez.github.io/telco/42-no-tengo-internet.html" target="_blank" rel="noopener">«No tengo Internet»: el diagnóstico por capas</a> de «Cómo funciona un telco» enseña el orden de las preguntas, de abajo hacia arriba: ¿la ONT está en línea? ¿La potencia está en rango? ¿Hay sesión? ¿Está suspendido? ¿La prueba de velocidad está bien? ¿Es el Wi-Fi o el dispositivo? Cada respuesta descarta ramas enteras del árbol. Aquí la pregunta es otra: <b>¿qué sistema contesta cada pregunta?</b></p><div class="tbl"><table><thead><tr><th>Pregunta del diagnóstico</th><th>Quién la contesta</th><th>Qué dato devuelve</th></tr></thead><tbody><tr><td>¿Hay una falla masiva en su zona?</td><td>Gestión de servicio</td><td>Si su puerto tiene una alarma abierta y un ticket padre</td></tr><tr><td>¿La ONT está en línea? ¿Por qué se cayó?</td><td>Gestor de OLT</td><td>Estado, causa de la última caída (pérdida de señal o último aliento)</td></tr><tr><td>¿La potencia está en rango?</td><td>Gestor de OLT</td><td>Potencia recibida, por ejemplo −21,4 dBm</td></tr><tr><td>¿Hay sesión? ¿Está suspendido?</td><td><b>RADIUS</b> (<i>Remote Authentication Dial-In User Service</i>)</td><td>Si hay sesión, desde cuándo y con qué perfil</td></tr><tr><td>¿El equipo de la casa responde? ¿Cómo está el Wi-Fi?</td><td><b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración)</td><td>Última conexión, prueba de velocidad, canal y dispositivos</td></tr><tr><td>¿El equipo está sano a nivel de red?</td><td>NMS</td><td>Métricas e historial de la OLT y su puerto</td></tr></tbody></table></div><p>Fíjate en el detalle de arquitectura: <b>cuatro de esas preguntas no dependen unas de otras</b>. El gestor de OLT no necesita la respuesta de RADIUS para contestar, ni el ACS la del gestor. Si el sistema de tickets las hace una detrás de otra, el agente espera la suma de los tiempos; si las hace a la vez, espera solo la más lenta. Es la misma idea que el capítulo <a href="10-orquestacion-y-sagas.html">Orquestación y sagas</a> aplica a la activación: lo que no depende entre sí se hace en paralelo.</p><p>Así se ve el reclamo de Carmen de punta a punta, con los trece pasos del flujo «falla por reclamo».</p></div><figure class="fig fig-flujo" id="14-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1310 662" role="img" style="min-width:1021px" aria-label="Diagrama de secuencia del flujo falla por reclamo de Carmen, casa 214. Participantes: cliente, centro de contacto, CRM, tickets, gestión de servicio, gestor de OLT, RADIUS, ACS, FSM, técnico y facturación. Pasos: 1, Carmen llama: no tengo internet, línea (02) 555-0148; 2, el centro de contacto pregunta al CRM: teléfono, Carmen Díaz, casa 214; 3, el CRM abre en tickets el ticket del servicio de 0/5/3/5; 4, tickets pregunta a la gestión de servicio si hay falla masiva en 0/5/3: no; 5, tickets pregunta al gestor de OLT el estado de 0/5/3/5: sin señal; 6, a RADIUS si hay sesión activa: sin sesión; 7, al ACS la última conexión: hace 2 horas; 8, tickets pide al FSM una orden de trabajo de reparación; 9, el FSM asigna la visita al técnico; 10, el técnico informa latiguillo reemplazado, −21,4 dBm; 11, evento del FSM a tickets: visita cerrada; 12, evento de tickets al CRM: ticket cerrado, causa latiguillo dañado en casa; 13, evento de tickets a facturación: crédito por caída si pasa el umbral. A la derecha, las fases: entrada, ¿masiva?, consulta en paralelo, a campo y cierre.">
+<defs><marker id="s142-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s142-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="s142-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s142-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="74" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="74" y1="58" x2="74" y2="622" class="vida"/>
+<rect x="129" y="12" width="90" height="46" rx="8" class="d-casa"/>
+<text x="174" y="32" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="174" y="47" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="174" y1="58" x2="174" y2="622" class="vida"/>
+<rect x="229" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="274" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="274" y1="58" x2="274" y2="622" class="vida"/>
+<rect x="329" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="374" y="39.5" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="374" y1="58" x2="374" y2="622" class="vida"/>
+<rect x="429" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="474" y="32" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="474" y="47" text-anchor="middle" class="t t-b">servicio</text>
+<line x1="474" y1="58" x2="474" y2="622" class="vida"/>
+<rect x="529" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="574" y="32" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="574" y="47" text-anchor="middle" class="t t-b">OLT</text>
+<line x1="574" y1="58" x2="574" y2="622" class="vida"/>
+<rect x="629" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="674" y="39.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="674" y1="58" x2="674" y2="622" class="vida"/>
+<rect x="729" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="774" y="39.5" text-anchor="middle" class="t t-b">ACS</text>
+<line x1="774" y1="58" x2="774" y2="622" class="vida"/>
+<rect x="829" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="874" y="39.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="874" y1="58" x2="874" y2="622" class="vida"/>
+<rect x="929" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="974" y="39.5" text-anchor="middle" class="t t-b">Técnico</text>
+<line x1="974" y1="58" x2="974" y2="622" class="vida"/>
+<rect x="1029" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="1074" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="1074" y1="58" x2="1074" y2="622" class="vida"/>
+<line x1="76" y1="92" x2="171" y2="92" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s142-muted)"/>
+<circle cx="90" cy="81" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="90" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="104" y="85" class="t">«No tengo internet», línea (02) 555-0148</text>
+<line x1="176" y1="132" x2="271" y2="132" class="ln" style="stroke:var(--d-casa);stroke-width:1.8" marker-end="url(#s142-dcasa)"/>
+<circle cx="190" cy="121" r="9" style="fill:var(--card);stroke:var(--d-casa);stroke-width:1.5"/>
+<text x="190" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="204" y="125" class="t">teléfono → Carmen Díaz, casa 214</text>
+<line x1="276" y1="172" x2="371" y2="172" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s142-dsis)"/>
+<circle cx="290" cy="161" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="290" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="304" y="165" class="t">ticket nuevo: servicio de 0/5/3/5</text>
+<line x1="376" y1="212" x2="471" y2="212" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="201" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="404" y="205" class="t">¿falla masiva en 0/5/3? → no</text>
+<line x1="376" y1="252" x2="571" y2="252" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="241" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="404" y="245" class="t">estado de 0/5/3/5 → sin señal</text>
+<line x1="376" y1="292" x2="671" y2="292" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="281" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="404" y="285" class="t">¿sesión activa? → sin sesión</text>
+<line x1="376" y1="332" x2="771" y2="332" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="321" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="404" y="325" class="t">¿última conexión? → hace 2 h</text>
+<line x1="376" y1="372" x2="871" y2="372" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="361" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="404" y="365" class="t">orden de trabajo: reparación, casa 214</text>
+<line x1="876" y1="412" x2="971" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s142-cred)"/>
+<circle cx="890" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="890" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="904" y="405" class="t">visita de reparación</text>
+<line x1="972" y1="452" x2="877" y2="452" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s142-muted)"/>
+<circle cx="871.7" cy="441" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="871.7" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="885.7" y="445" class="t">latiguillo reemplazado, −21,4 dBm</text>
+<line x1="872" y1="492" x2="377" y2="492" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="481" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="404" y="485" class="t">visita cerrada</text>
+<line x1="372" y1="532" x2="277" y2="532" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s142-cred)"/>
+<circle cx="290" cy="521" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="290" y="524.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="304" y="525" class="t">ticket cerrado, causa: latiguillo dañado en casa</text>
+<line x1="376" y1="572" x2="1071" y2="572" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s142-cred)"/>
+<circle cx="390" cy="561" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="390" y="564.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="404" y="565" class="t">crédito por caída (si pasa el umbral)</text>
+<rect x="1142" y="68" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="121" class="t t-b">Entrada</text>
+<text x="1158" y="136" class="t t-s t-m">llamada, cliente y</text>
+<text x="1158" y="149" class="t t-s t-m">ticket</text>
+<rect x="1142" y="188" width="7" height="30" rx="3" class="c-red"/>
+<text x="1158" y="201" class="t t-b">¿Masiva?</text>
+<text x="1158" y="216" class="t t-s t-m">primero la zona</text>
+<rect x="1142" y="228" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="281" class="t t-b">Consulta en paralelo</text>
+<text x="1158" y="296" class="t t-s t-m">tres sistemas a la vez</text>
+<rect x="1142" y="348" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="401" class="t t-b">A campo</text>
+<text x="1158" y="416" class="t t-s t-m">visita y reparación</text>
+<rect x="1142" y="468" width="7" height="110" rx="3" class="c-red"/>
+<text x="1158" y="521" class="t t-b">Cierre</text>
+<text x="1158" y="536" class="t t-s t-m">eventos con la causa</text>
+<line x1="30" y1="644" x2="64" y2="644" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s142-muted)"/>
+<text x="70" y="648" class="t t-s">pide (API)</text>
+<line x1="150" y1="644" x2="184" y2="644" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s142-muted)"/>
+<text x="190" y="648" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="644" x2="324" y2="644" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s142-muted)"/>
+<text x="330" y="648" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>El flujo «falla por reclamo» de Carmen, como diagrama de secuencia.</b> Participantes: la clienta, el centro de contacto, el CRM, el sistema de tickets, la gestión de servicio, el gestor de OLT, RADIUS, el ACS, el FSM, el técnico y la facturación. Carmen llama (1); el CRM la reconoce por su número (2); Lucía abre el ticket del servicio de <code>0/5/3/5</code> (3). El ticket pregunta primero si hay falla masiva (4: no) y después, a la vez, al gestor de OLT (5: sin señal), a RADIUS (6: sin sesión) y al ACS (7: última conexión hace dos horas): la llave a la derecha marca esos tres como la consulta en paralelo. Sin señal óptica no hay arreglo a distancia: el ticket pide una visita al FSM (8), Jorge la recibe (9) y cambia el latiguillo (10). El cierre vuelve con eventos: el FSM avisa al ticket (11), el ticket cierra con su causa en el CRM (12) y avisa a la facturación por si corresponde un crédito (13).</figcaption></figure><figure class="fig fig-comparacion" id="14-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" role="img" style="min-width:780px" aria-label="La misma consulta en serie y en paralelo. Tiempos: gestión de servicio 0,5 segundos, gestor de OLT 1,8, RADIUS 0,3 y ACS 4. En serie, las cuatro barras una detrás de otra suman 6,6 segundos. En paralelo, primero la gestión de servicio y después las otras tres a la vez: 4,5 segundos, lo que tarda la más lenta. En un día con mil reclamos, la diferencia de 2,1 segundos por reclamo son unos 35 minutos de agentes esperando.">
+<defs></defs>
+<text x="20" y="64" class="t t-b">En serie:</text>
+<text x="20" y="80" class="t t-s t-m">una detrás de otra</text>
+<rect x="250" y="44" width="50" height="30" rx="4" class="c-red"/>
+<text x="275" y="90" text-anchor="middle" class="t t-s t-m">0,5 s</text>
+<rect x="300" y="44" width="180" height="30" rx="4" class="c-red"/>
+<text x="390" y="64" text-anchor="middle" class="t t-s t-b">Gestor de OLT</text>
+<text x="390" y="90" text-anchor="middle" class="t t-s t-m">1,8 s</text>
+<rect x="480" y="44" width="30" height="30" rx="4" class="c-red"/>
+<text x="495" y="90" text-anchor="middle" class="t t-s t-m">0,3 s</text>
+<rect x="510" y="44" width="400" height="30" rx="4" class="c-red"/>
+<text x="710" y="64" text-anchor="middle" class="t t-s t-b">ACS</text>
+<text x="710" y="90" text-anchor="middle" class="t t-s t-m">4 s</text>
+<text x="918" y="64" class="t t-b">6,6 s</text>
+<text x="20" y="112" class="t t-s t-m">Barras cortas: gestión de servicio (0,5 s) y RADIUS (0,3 s)</text>
+<text x="20" y="160" class="t t-b">En paralelo:</text>
+<text x="20" y="176" class="t t-s t-m">la zona primero, después</text>
+<text x="20" y="190" class="t t-s t-m">las tres a la vez</text>
+<rect x="250" y="146" width="50" height="30" rx="4" class="c-red"/>
+<text x="275" y="192" text-anchor="middle" class="t t-s t-m">0,5 s</text>
+<text x="275" y="206" text-anchor="middle" class="t t-s t-m">zona</text>
+<rect x="300" y="146" width="180" height="30" rx="4" class="c-red"/>
+<text x="488" y="166" class="t t-s t-b">Gestor de OLT · 1,8 s</text>
+<rect x="300" y="182" width="30" height="30" rx="4" class="c-red"/>
+<text x="338" y="202" class="t t-s t-b">RADIUS · 0,3 s</text>
+<rect x="300" y="218" width="400" height="30" rx="4" class="c-red"/>
+<text x="708" y="238" class="t t-s t-b">ACS · 4 s</text>
+<line x1="700.0" y1="136" x2="700.0" y2="262" class="ln ln-d"/>
+<text x="770" y="166" class="t t-b">4,5 s</text>
+<text x="770" y="184" class="t t-s t-m">manda la más lenta</text>
+<text x="20" y="296" class="t t-s t-m">Gestión de servicio: si hay falla masiva, la consulta termina aquí (0,5 s) y el reclamo se suma al ticket padre.</text>
+<text x="20" y="318" class="t t-s t-b">Con 1.000 reclamos al día: 2,1 s menos por reclamo ≈ 35 minutos de agentes esperando que se ahorran.</text>
+</svg></div><figcaption><b>La misma consulta, en serie y en paralelo.</b> Dos líneas de tiempo con los tiempos de respuesta típicos de cada sistema en Fibra Ejemplo: la gestión de servicio (0,5 s), el gestor de OLT (1,8 s, porque tiene que preguntarle a la OLT), RADIUS (0,3 s, una consulta a su base) y el ACS (4 s, porque toca el timbre del equipo y espera que llame). Arriba, en serie: las cuatro barras una detrás de otra, 6,6 segundos. Abajo, en paralelo: la gestión de servicio primero (si hay falla masiva, no hace falta seguir) y las otras tres a la vez, 4,5 segundos, lo que tarda la más lenta. A la derecha, lo que significa en un día con mil reclamos: 2,1 segundos por reclamo, unos treinta y cinco minutos de agentes esperando que se ahorran.</figcaption></figure><div class="prose"><p>Prueba tú el diagnóstico. Elige un caso, consulta los tres sistemas y decide qué harías.</p></div><div class="lab" id="14-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Consulta en paralelo</h3></div><p class="hint">Elige el caso de un cliente y aprieta «Consultar». Mira qué responden el gestor de OLT, RADIUS y el ACS, cuánto tarda la consulta en serie y en paralelo, y decide: resolver a distancia, enviar al técnico o sumar el reclamo al ticket de una falla masiva. La lectura te dice si acertaste y por qué.</p><style>
+[id="14-lab-2"] .a14b-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin:10px 0}
+[id="14-lab-2"] .a14b-sis{border:1.5px solid var(--c-red);background:var(--c-red-s);border-radius:10px;padding:10px 12px;display:grid;gap:6px;min-height:118px}
+[id="14-lab-2"] .a14b-sis.zona{border-color:var(--c-red)}
+[id="14-lab-2"] .a14b-sis b{font:700 .95rem var(--f-display)}
+[id="14-lab-2"] .a14b-sis small{font:500 .78rem var(--f-mono);color:var(--muted)}
+[id="14-lab-2"] .a14b-barra{height:8px;border-radius:4px;background:var(--paper);overflow:hidden;border:1px solid var(--line)}
+[id="14-lab-2"] .a14b-barra i{display:block;height:100%;width:0;background:var(--c-red);transition:width .25s linear}
+[id="14-lab-2"] .a14b-resp{font:500 .9rem var(--f-display);min-height:2.6em}
+[id="14-lab-2"] .a14b-resp.mal{color:var(--warm);font-weight:700}
+[id="14-lab-2"] .a14b-resp.bien{color:var(--c-enl);font-weight:700}
+[id="14-lab-2"] .a14b-tiempos{display:flex;flex-wrap:wrap;gap:8px 18px;font:600 .9rem var(--f-display);margin:4px 0 8px}
+[id="14-lab-2"] .a14b-tiempos span b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){[id="14-lab-2"] .a14b-barra i{transition:none}}
+</style>
+<div class="opciones">
+  <label>El cliente que llama
+    <select id="a14b-caso">
+      <option value="latiguillo">Carmen, casa 214: luz roja en la ONT</option>
+      <option value="luz">Cliente sin luz eléctrica en su casa</option>
+      <option value="mora">Cliente con la factura vencida</option>
+      <option value="wifi">«Internet anda lento en el cuarto de arriba»</option>
+      <option value="potencia">Internet que se corta varias veces al día</option>
+      <option value="masiva">Héctor, casa 118, a las 9:00 del lunes</option>
+    </select></label>
+  <label>Cómo consulta el ticket
+    <select id="a14b-modo">
+      <option value="par">En paralelo (la zona primero, después las tres a la vez)</option>
+      <option value="ser">En serie (una detrás de otra)</option>
+    </select></label>
+</div>
+<div class="btns"><button type="button" class="primary" id="a14b-ir">Consultar</button></div>
+<div class="a14b-cols" id="a14b-cols"></div>
+<div class="a14b-tiempos" id="a14b-t" aria-live="polite"></div>
+<div class="btns" role="group" aria-label="Qué haces con el ticket">
+  <button type="button" data-d="remoto" disabled>Resolver a distancia</button>
+  <button type="button" data-d="campo" disabled>Enviar al técnico</button>
+  <button type="button" data-d="padre" disabled>Sumar al ticket padre</button>
+</div>
+<div class="readout texto" id="a14b-out" aria-live="polite">Elige un caso y aprieta «Consultar».</div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Consulta en serie y en paralelo con Python</h3></div><p>Un programa corto simula las cuatro consultas del diagnóstico con sus tiempos de respuesta y las hace primero una detrás de otra y después a la vez, con <code>asyncio</code>, la biblioteca de Python para esperar varias cosas al mismo tiempo. Solo necesitas Python 3.8 o más nuevo. El mismo archivo está en la carpeta <code>cap14</code> del <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>.</p><p>Guarda esto como <code>diagnostico.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import asyncio, time</span>
+<span class="ln"></span>
+<span class="ln"># tiempo de respuesta (segundos) y respuesta de cada sistema para la casa 214</span>
+<span class="ln">SISTEMAS = {</span>
+<span class="ln">    "gestion de servicio": (0.5, "sin falla masiva en 0/5/3"),</span>
+<span class="ln">    "gestor de OLT":       (1.8, "ONT 0/5/3/5 sin señal (pérdida de señal)"),</span>
+<span class="ln">    "RADIUS":              (0.3, "sin sesión desde las 15:10"),</span>
+<span class="ln">    "ACS":                 (4.0, "última conexión hace 2 h"),</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">async def consultar(nombre):</span>
+<span class="ln">    espera, respuesta = SISTEMAS[nombre]</span>
+<span class="ln">    await asyncio.sleep(espera)          # aquí iría la llamada a la API del sistema</span>
+<span class="ln">    return nombre, respuesta</span>
+<span class="ln"></span>
+<span class="ln">async def en_serie():</span>
+<span class="ln">    return [await consultar(n) for n in SISTEMAS]</span>
+<span class="ln"></span>
+<span class="ln">async def en_paralelo():</span>
+<span class="ln">    primero = await consultar("gestion de servicio")</span>
+<span class="ln">    if "sin falla masiva" not in primero[1]:</span>
+<span class="ln">        return [primero]                 # hay falla masiva: se suma al ticket padre</span>
+<span class="ln">    resto = await asyncio.gather(*(consultar(n) for n in ["gestor de OLT", "RADIUS", "ACS"]))</span>
+<span class="ln">    return [primero, *resto]</span>
+<span class="ln"></span>
+<span class="ln">for nombre, modo in [("En serie", en_serie), ("En paralelo", en_paralelo)]:</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    respuestas = asyncio.run(modo())</span>
+<span class="ln">    print(f"{nombre}: {time.perf_counter() - t0:.1f} s")</span>
+<span class="ln">    for sistema, r in respuestas:</span>
+<span class="ln">        print(f"   {sistema:20} {r}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 31 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python diagnostico.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 diagnostico.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el programa y anota los dos tiempos.</span></li><li><span>Cambia el tiempo del ACS de <code>4.0</code> a <code>10.0</code> (un equipo que tarda en atender el timbre) y córrelo otra vez.</span></li><li><span>Cambia la respuesta de la gestión de servicio por <code>"falla masiva en 0/5/3"</code> y mira qué pasa con el modo en paralelo.</span></li></ol><p><b>Qué observar:</b> en serie tarda la suma de los cuatro tiempos (unos 6,6 s; Python agrega algunas centésimas); en paralelo, la gestión de servicio más el más lento de los otros tres (4,5 s). Cuando el ACS tarda 10 s, el paralelo pasa a 10,5 s: el sistema más lento manda, y por eso las pantallas de diagnóstico muestran cada respuesta apenas llega, en lugar de esperar a todas. Con falla masiva, el diagnóstico termina en medio segundo: no tiene sentido revisar una casa que está dentro de un corte conocido.</p></div></section>
+<section><h2>La pantalla del agente: un ticket que consulta cinco sistemas sin que el agente cambie de ventana</h2><div class="prose"><p>Cuando Lucía atiende a Carmen no tiene tiempo de abrir cinco programas. Necesita una sola pantalla, y esa pantalla es un problema de arquitectura: tiene que <b>mostrar</b> datos de cinco sistemas sin <b>guardar</b> ninguno. El CRM pone quién es Carmen y su historia; el sistema de tickets, el caso abierto; la gestión de servicio, si hay una falla en su zona; el gestor de OLT, RADIUS y el ACS, el estado de cada capa; la facturación, si está al día.</p><p>La pantalla no es dueña de esos datos: los pide en el momento, por la pasarela de APIs, y los muestra con la hora a la que llegaron. Si guardara una copia, mañana Lucía vería la potencia de ayer. El capítulo <a href="03-canales-y-crm.html">Por dónde entra el cliente</a> explica el patrón que lo hace posible, el <b>BFF</b> (<i>Backend for Frontend</i>, servicio intermedio para una pantalla), y el capítulo <a href="https://aaramirez.github.io/call-center/06-cti-y-ficha-del-cliente.html" target="_blank" rel="noopener">CTI y la ficha del cliente</a> del curso de call center muestra cómo la ficha se abre sola cuando entra la llamada.</p></div><figure class="fig fig-esquema" id="14-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" style="min-width:760px" aria-label="La pantalla del agente y de dónde sale cada panel. Seis paneles: la clienta y su historia, del CRM; el ticket abierto, del sistema de tickets; falla en su zona, de la gestión de servicio; las tres capas del diagnóstico con semáforo: óptica del gestor de OLT, sesión de RADIUS y equipo del ACS; y la cuenta, de la facturación. Cada panel lleva el color de la capa de su sistema y la hora de la respuesta. Una línea punteada separa lo que la pantalla guarda, solo el ticket, de lo que pide en el momento por la pasarela de APIs.">
+<defs><marker id="m144-ctra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker></defs>
+<rect x="16" y="16" width="760" height="470" rx="12" class="caja"/>
+<rect x="16" y="16" width="760" height="34" rx="12" class="caja"/>
+<text x="30" y="38" class="t t-b">Pantalla de Lucía · ticket del servicio 0/5/3/5</text>
+<rect x="30" y="62" width="360" height="120" rx="8" class="d-sis"/>
+<text x="42" y="84" class="t t-b">Carmen Díaz · casa 214</text>
+<text x="42" y="106" class="t t-s">Hogar 500 + Voz · (02) 555-0148</text>
+<text x="42" y="121" class="t t-s">historia: alta, sin reclamos previos</text>
+<text x="380" y="172" text-anchor="end" class="t t-s t-m">de CRM · 18:02:11</text>
+<rect x="404" y="62" width="358" height="120" rx="8" class="c-red"/>
+<text x="416" y="84" class="t t-b">Ticket abierto</text>
+<text x="416" y="106" class="t t-s">«No tengo internet» · 18:02</text>
+<text x="416" y="121" class="t t-s">estado: en diagnóstico</text>
+<text x="752" y="172" text-anchor="end" class="t t-s t-m">dueño del caso: Tickets</text>
+<rect x="30" y="196" width="360" height="70" rx="8" class="c-red"/>
+<text x="42" y="218" class="t t-b">¿Falla en su zona?</text>
+<text x="42" y="240" class="t t-s">no: sin alarma en 0/5/3</text>
+<text x="380" y="256" text-anchor="end" class="t t-s t-m">de Gestión de servicio · 18:02:12</text>
+<rect x="404" y="196" width="358" height="70" rx="8" class="d-sis"/>
+<text x="416" y="218" class="t t-b">Cuenta</text>
+<text x="416" y="240" class="t t-s">al día · próxima factura el día 1</text>
+<text x="752" y="256" text-anchor="end" class="t t-s t-m">de Facturación · 18:02:12</text>
+<rect x="30" y="280" width="238" height="120" rx="8" class="c-red"/>
+<text x="42" y="302" class="t t-b">Óptica</text>
+<text x="42" y="324" class="t t-s">ONT 0/5/3/5: sin señal</text>
+<text x="42" y="339" class="t t-s">última caída: pérdida de señal</text>
+<text x="258" y="390" text-anchor="end" class="t t-s t-m">de Gestor de OLT · 18:02:13</text>
+<rect x="278" y="280" width="238" height="120" rx="8" class="c-red"/>
+<text x="290" y="302" class="t t-b">Sesión</text>
+<text x="290" y="324" class="t t-s">sin sesión desde las 15:10</text>
+<text x="506" y="390" text-anchor="end" class="t t-s t-m">de RADIUS · 18:02:12</text>
+<rect x="524" y="280" width="238" height="120" rx="8" class="c-red"/>
+<text x="536" y="302" class="t t-b">Equipo</text>
+<text x="536" y="324" class="t t-s">última conexión: hace 2 h</text>
+<text x="536" y="339" class="t t-s">no responde al timbre</text>
+<text x="752" y="390" text-anchor="end" class="t t-s t-m">de ACS · 18:02:16</text>
+<circle cx="252" cy="296" r="7" style="fill:var(--warm)"/>
+<circle cx="500" cy="296" r="7" style="fill:var(--warm)"/>
+<circle cx="746" cy="296" r="7" style="fill:var(--warm)"/>
+<text x="30" y="428" class="t t-s t-b">Acciones: Reiniciar ONT (pide al ACS) · Agendar visita (pide al FSM) · Sumar a ticket padre</text>
+<line x1="16" y1="446" x2="776" y2="446" class="ln ln-d"/>
+<text x="30" y="470" class="t t-s t-m">Solo el ticket se guarda aquí; lo demás se pide en el momento, con la hora de la respuesta</text>
+<rect x="800" y="160" width="140" height="60" rx="8" class="c-tra"/>
+<text x="870" y="186" text-anchor="middle" class="t t-b">Pasarela de</text>
+<text x="870" y="202" text-anchor="middle" class="t t-b">APIs y BFF</text>
+<line x1="798" y1="190" x2="766" y2="122" class="ln" style="stroke:var(--c-tra);stroke-width:1.4" marker-end="url(#m144-ctra)"/>
+<line x1="798" y1="190" x2="766" y2="230" class="ln" style="stroke:var(--c-tra);stroke-width:1.4" marker-end="url(#m144-ctra)"/>
+<line x1="798" y1="190" x2="766" y2="340" class="ln" style="stroke:var(--c-tra);stroke-width:1.4" marker-end="url(#m144-ctra)"/>
+<text x="870" y="246" text-anchor="middle" class="t t-s t-m">pide a 6 sistemas</text>
+<text x="870" y="262" text-anchor="middle" class="t t-s t-m">y arma la pantalla</text>
+</svg></div><figcaption><b>La pantalla del agente, y de dónde sale cada panel.</b> Un esquema de la pantalla con seis paneles: la clienta y su historia (del CRM), el ticket abierto (del sistema de tickets), «¿falla en su zona?» (de la gestión de servicio), las tres capas del diagnóstico con su semáforo: óptica (del gestor de OLT), sesión (de RADIUS) y equipo (del ACS), y la cuenta (de la facturación). Cada panel tiene el color de la capa de su sistema y la hora a la que llegó la respuesta. Una línea punteada separa lo que la pantalla muestra de lo que guarda: solo guarda el ticket; todo lo demás lo pide en el momento por la pasarela de APIs.</figcaption></figure><div class="prose"><p>Hay una regla que vale escribir en la pared: <b>el agente actúa sobre el ticket, no sobre los sistemas</b>. Si Lucía decide reiniciar la ONT de Carmen, aprieta un botón en el ticket, y es el ticket el que le pide al ACS que lo haga y deja escrito quién, cuándo y por qué. Así la historia del caso queda completa y nadie tiene que darle a un agente acceso directo al ACS o al gestor de OLT.</p></div></section>
+<section><h2>Falla masiva: correlación por puerto PON, ticket padre, lista de afectados y aviso proactivo</h2><div class="prose"><p>Volvamos al lunes de Héctor. A las 8:40, una retroexcavadora corta el cable de distribución que alimenta las cajas <code>NAP-ACA-07</code> y <code>NAP-ACA-08</code>. Trece ONT del puerto <code>0/5/1</code> pierden la señal en el mismo segundo, y la OLT manda trece avisos. Si cada aviso se volviera un ticket, y cada llamada otro más, a las 9:30 habría treinta tickets por un solo cable.</p><p>Lo que lo impide es la <b>correlación</b> (<i>correlation</i>): agrupar los síntomas que tienen una misma causa. Pasa en dos lugares:</p><ol class="steps"><li><span><b>En el NMS</b>, que ve trece alarmas del mismo puerto en el mismo segundo y las agrupa en una sola: «0/5/1, manzanas 7 y 8». Para eso necesita saber qué ONT cuelgan de qué puerto y de qué caja: lo sabe porque el inventario se lo dice.</span></li><li><span><b>En la gestión de servicio</b>, que traduce esa alarma a servicios: pregunta al inventario qué servicios cuelgan de las dos cajas y obtiene la lista de los trece afectados. Con esa lista abre un <b>ticket padre</b> (<i>parent ticket</i>, el caso de la falla general) que tiene a los trece servicios como hijos.</span></li></ol></div><figure class="fig fig-flujo" id="14-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1310 742" role="img" style="min-width:1021px" aria-label="Diagrama de secuencia del flujo falla por alarma del cable cortado en las manzanas 7 y 8. Participantes: OLT-NORTE-1, NMS, gestión de servicio, inventario, tickets, CRM, centro de contacto, cliente, FSM, técnico y facturación. Pasos: 1, evento de la OLT al NMS: 13 ONT sin señal en 0/5/1 a las 8:40; 2, evento del NMS a la gestión de servicio: alarma correlacionada; 3, la gestión de servicio pregunta al inventario qué servicios cuelgan de NAP-ACA-07 y NAP-ACA-08; 4, abre en tickets el ticket padre con 13 servicios; 5, evento de tickets al CRM: falla masiva, 13 clientes; 6, el CRM pide al centro de contacto aviso proactivo y mensaje en el IVR; 7, Héctor llama a las 9:00; 8, el centro de contacto vincula la llamada al ticket padre; 9, tickets pide al FSM la orden de empalme en la calle; 10, cuadrilla a NAP-ACA-08; 11, cable empalmado; 12, evento de la OLT al NMS: 13 ONT de vuelta; 13, alarma despejada; 14, cerrar hijos con la causa cable de distribución cortado; 15, créditos por caída si pasan el umbral. Fases: la red avisa, el cliente llama, reparar y cerrar.">
+<defs><marker id="s145-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="s145-dcasa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-casa)"/></marker><marker id="s145-dinet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-inet)"/></marker><marker id="s145-dsis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="s145-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="29" y="12" width="90" height="46" rx="8" class="d-inet"/>
+<text x="74" y="39.5" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<line x1="74" y1="58" x2="74" y2="702" class="vida"/>
+<rect x="129" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="174" y="39.5" text-anchor="middle" class="t t-b">NMS</text>
+<line x1="174" y1="58" x2="174" y2="702" class="vida"/>
+<rect x="229" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="274" y="32" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="274" y="47" text-anchor="middle" class="t t-b">servicio</text>
+<line x1="274" y1="58" x2="274" y2="702" class="vida"/>
+<rect x="329" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="374" y="39.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="374" y1="58" x2="374" y2="702" class="vida"/>
+<rect x="429" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="474" y="39.5" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="474" y1="58" x2="474" y2="702" class="vida"/>
+<rect x="529" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="574" y="39.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="574" y1="58" x2="574" y2="702" class="vida"/>
+<rect x="629" y="12" width="90" height="46" rx="8" class="d-casa"/>
+<text x="674" y="32" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="674" y="47" text-anchor="middle" class="t t-b">contacto</text>
+<line x1="674" y1="58" x2="674" y2="702" class="vida"/>
+<rect x="729" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="774" y="39.5" text-anchor="middle" class="t t-b">Cliente</text>
+<line x1="774" y1="58" x2="774" y2="702" class="vida"/>
+<rect x="829" y="12" width="90" height="46" rx="8" class="c-red"/>
+<text x="874" y="39.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="874" y1="58" x2="874" y2="702" class="vida"/>
+<rect x="929" y="12" width="90" height="46" rx="8" class="caja ln-d"/>
+<text x="974" y="39.5" text-anchor="middle" class="t t-b">Técnico</text>
+<line x1="974" y1="58" x2="974" y2="702" class="vida"/>
+<rect x="1029" y="12" width="90" height="46" rx="8" class="d-sis"/>
+<text x="1074" y="39.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="1074" y1="58" x2="1074" y2="702" class="vida"/>
+<line x1="76" y1="92" x2="171" y2="92" class="ln" style="stroke:var(--d-inet);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-dinet)"/>
+<circle cx="90" cy="81" r="9" style="fill:var(--card);stroke:var(--d-inet);stroke-width:1.5"/>
+<text x="90" y="84.8" text-anchor="middle" class="t t-b" style="font-size:11px">1</text>
+<text x="104" y="85" class="t">13 ONT sin señal en 0/5/1 (8:40)</text>
+<line x1="176" y1="132" x2="271" y2="132" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-cred)"/>
+<circle cx="190" cy="121" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="190" y="124.8" text-anchor="middle" class="t t-b" style="font-size:11px">2</text>
+<text x="204" y="125" class="t">alarma correlacionada: 0/5/1, manzanas 7 y 8</text>
+<line x1="276" y1="172" x2="371" y2="172" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s145-cred)"/>
+<circle cx="290" cy="161" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="290" y="164.8" text-anchor="middle" class="t t-b" style="font-size:11px">3</text>
+<text x="304" y="165" class="t">¿qué servicios cuelgan de NAP-ACA-07 y NAP-ACA-08?</text>
+<line x1="276" y1="212" x2="471" y2="212" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s145-cred)"/>
+<circle cx="290" cy="201" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="290" y="204.8" text-anchor="middle" class="t t-b" style="font-size:11px">4</text>
+<text x="304" y="205" class="t">ticket padre: falla masiva, 13 servicios</text>
+<line x1="476" y1="252" x2="571" y2="252" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-cred)"/>
+<circle cx="490" cy="241" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="490" y="244.8" text-anchor="middle" class="t t-b" style="font-size:11px">5</text>
+<text x="504" y="245" class="t">falla.masiva: 13 clientes</text>
+<line x1="576" y1="292" x2="671" y2="292" class="ln" style="stroke:var(--d-sis);stroke-width:1.8" marker-end="url(#s145-dsis)"/>
+<circle cx="590" cy="281" r="9" style="fill:var(--card);stroke:var(--d-sis);stroke-width:1.5"/>
+<text x="590" y="284.8" text-anchor="middle" class="t t-b" style="font-size:11px">6</text>
+<text x="604" y="285" class="t">aviso proactivo y mensaje en el IVR</text>
+<line x1="772" y1="332" x2="677" y2="332" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s145-muted)"/>
+<circle cx="690" cy="321" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="690" y="324.8" text-anchor="middle" class="t t-b" style="font-size:11px">7</text>
+<text x="704" y="325" class="t">Héctor llama a las 9:00</text>
+<line x1="672" y1="372" x2="477" y2="372" class="ln" style="stroke:var(--d-casa);stroke-width:1.8" marker-end="url(#s145-dcasa)"/>
+<circle cx="490" cy="361" r="9" style="fill:var(--card);stroke:var(--d-casa);stroke-width:1.5"/>
+<text x="490" y="364.8" text-anchor="middle" class="t t-b" style="font-size:11px">8</text>
+<text x="504" y="365" class="t">vincular la llamada al ticket padre</text>
+<line x1="476" y1="412" x2="871" y2="412" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s145-cred)"/>
+<circle cx="490" cy="401" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="490" y="404.8" text-anchor="middle" class="t t-b" style="font-size:11px">9</text>
+<text x="504" y="405" class="t">orden de trabajo: empalme en la calle</text>
+<line x1="876" y1="452" x2="971" y2="452" class="ln" style="stroke:var(--c-red);stroke-width:1.8" marker-end="url(#s145-cred)"/>
+<circle cx="890" cy="441" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="890" y="444.8" text-anchor="middle" class="t t-b" style="font-size:10px">10</text>
+<text x="904" y="445" class="t">cuadrilla a NAP-ACA-08</text>
+<line x1="972" y1="492" x2="877" y2="492" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s145-muted)"/>
+<circle cx="890" cy="481" r="9" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="890" y="484.8" text-anchor="middle" class="t t-b" style="font-size:10px">11</text>
+<text x="904" y="485" class="t">cable empalmado</text>
+<line x1="76" y1="532" x2="171" y2="532" class="ln" style="stroke:var(--d-inet);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-dinet)"/>
+<circle cx="90" cy="521" r="9" style="fill:var(--card);stroke:var(--d-inet);stroke-width:1.5"/>
+<text x="90" y="524.8" text-anchor="middle" class="t t-b" style="font-size:10px">12</text>
+<text x="104" y="525" class="t">13 ONT de vuelta</text>
+<line x1="176" y1="572" x2="471" y2="572" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-cred)"/>
+<circle cx="190" cy="561" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="190" y="564.8" text-anchor="middle" class="t t-b" style="font-size:10px">13</text>
+<text x="204" y="565" class="t">alarma despejada</text>
+<line x1="476" y1="612" x2="571" y2="612" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-cred)"/>
+<circle cx="490" cy="601" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="490" y="604.8" text-anchor="middle" class="t t-b" style="font-size:10px">14</text>
+<text x="504" y="605" class="t">cerrar hijos, causa: cable de distribución cortado</text>
+<line x1="476" y1="652" x2="1071" y2="652" class="ln" style="stroke:var(--c-red);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-cred)"/>
+<circle cx="490" cy="641" r="9" style="fill:var(--card);stroke:var(--c-red);stroke-width:1.5"/>
+<text x="490" y="644.8" text-anchor="middle" class="t t-b" style="font-size:10px">15</text>
+<text x="504" y="645" class="t">créditos por caída (si pasan el umbral)</text>
+<rect x="1142" y="68" width="7" height="230" rx="3" class="c-red"/>
+<text x="1158" y="181" class="t t-b">La red avisa</text>
+<text x="1158" y="196" class="t t-s t-m">alarma, afectados,</text>
+<text x="1158" y="209" class="t t-s t-m">ticket padre y aviso</text>
+<rect x="1142" y="308" width="7" height="70" rx="3" class="c-red"/>
+<text x="1158" y="341" class="t t-b">El cliente llama</text>
+<text x="1158" y="356" class="t t-s t-m">se suma al padre</text>
+<rect x="1142" y="388" width="7" height="270" rx="3" class="c-red"/>
+<text x="1158" y="521" class="t t-b">Reparar y cerrar</text>
+<text x="1158" y="536" class="t t-s t-m">cuadrilla, despeje y</text>
+<text x="1158" y="549" class="t t-s t-m">créditos</text>
+<line x1="30" y1="724" x2="64" y2="724" class="ln" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#s145-muted)"/>
+<text x="70" y="728" class="t t-s">pide (API)</text>
+<line x1="150" y1="724" x2="184" y2="724" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 4" marker-end="url(#s145-muted)"/>
+<text x="190" y="728" class="t t-s">avisa (evento)</text>
+<line x1="290" y1="724" x2="324" y2="724" class="ln" style="stroke:var(--muted);stroke-width:1.8;stroke-dasharray:1.5 4;stroke-linecap:round" marker-end="url(#s145-muted)"/>
+<text x="330" y="728" class="t t-s">lote (archivo nocturno)</text>
+</svg></div><figcaption><b>El flujo «falla por alarma» del cable cortado, como diagrama de secuencia.</b> Participantes: la OLT-NORTE-1, el NMS, la gestión de servicio, el inventario, el sistema de tickets, el CRM, el centro de contacto, el cliente, el FSM, el técnico y la facturación. La OLT avisa a las 8:40 que trece ONT perdieron la señal (1); el NMS agrupa las alarmas (2); la gestión de servicio pregunta al inventario qué servicios cuelgan de las dos cajas (3) y abre el ticket padre con trece servicios (4). El CRM marca a los afectados (5) y el centro de contacto pone el aviso en el IVR (6). Héctor llama a las 9:00 (7) y Lucía suma su llamada al ticket padre (8). La cuadrilla va al tramo cortado (9 a 11); las ONT vuelven (12), la alarma se despeja (13), se cierran padre e hijos con la misma causa (14) y la facturación aplica los créditos que correspondan (15). A la derecha, tres fases: la red avisa, el cliente llama y reparar y cerrar.</figcaption></figure><div class="prose"><p>Con el ticket padre abierto pasan tres cosas que el cliente nota. El CRM marca a los trece clientes como afectados (paso 5), y cualquier agente que abra la ficha de uno de ellos ve la falla arriba de todo. El centro de contacto pone un mensaje en el <b>IVR</b> (<i>Interactive Voice Response</i>, respuesta de voz interactiva) para los números de esas manzanas, y los clientes reciben un <b>aviso proactivo</b> (<i>proactive notification</i>) por WhatsApp o en la app: «sabemos que no tienes servicio, estamos reparando» (paso 6). Y cuando Héctor llama igual, a las 9:00, Lucía no abre un caso nuevo: <b>vincula su llamada al ticket padre</b> (paso 8) y le dice lo que ya se sabe. La llamada dura poco más de cinco minutos y no genera una visita.</p></div><figure class="fig fig-esquema" id="14-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" role="img" style="min-width:760px" aria-label="Correlación: de trece avisos a un ticket padre. Trece avisos de la OLT, uno por ONT del puerto 0/5/1 a las 8:40. El NMS los agrupa en una alarma usando la topología del inventario: puerto 0/5/1, cajas NAP-ACA-07 y NAP-ACA-08. La gestión de servicio pregunta qué servicios cuelgan de esas cajas: trece. El sistema de tickets abre un ticket padre con trece hijos. Abajo, lo que pasaría sin correlación: trece tickets de alarma, más uno por llamada, y visitas a casas dentro del mismo corte.">
+<defs><marker id="m146-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<text x="20" y="26" class="t t-b">13 avisos a las 8:40</text>
+<rect x="20" y="40" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="51" class="t t-mono" style="font-size:10px">0/5/1 · ONT 1</text>
+<line x1="142" y1="47" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="58" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="69" class="t t-mono" style="font-size:10px">0/5/1 · ONT 2</text>
+<line x1="142" y1="65" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="76" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="87" class="t t-mono" style="font-size:10px">0/5/1 · ONT 3</text>
+<line x1="142" y1="83" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="94" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="105" class="t t-mono" style="font-size:10px">0/5/1 · ONT 4</text>
+<line x1="142" y1="101" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="112" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="123" class="t t-mono" style="font-size:10px">0/5/1 · ONT 5</text>
+<line x1="142" y1="119" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="130" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="141" class="t t-mono" style="font-size:10px">0/5/1 · ONT 6</text>
+<line x1="142" y1="137" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="148" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="159" class="t t-mono" style="font-size:10px">0/5/1 · ONT 7</text>
+<line x1="142" y1="155" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="166" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="177" class="t t-mono" style="font-size:10px">0/5/1 · ONT 8</text>
+<line x1="142" y1="173" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="184" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="195" class="t t-mono" style="font-size:10px">0/5/1 · ONT 9</text>
+<line x1="142" y1="191" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="202" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="213" class="t t-mono" style="font-size:10px">0/5/1 · ONT 10</text>
+<line x1="142" y1="209" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="220" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="231" class="t t-mono" style="font-size:10px">0/5/1 · ONT 11</text>
+<line x1="142" y1="227" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="238" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="249" class="t t-mono" style="font-size:10px">0/5/1 · ONT 12</text>
+<line x1="142" y1="245" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="20" y="256" width="124" height="14" rx="3" class="d-inet"/>
+<text x="26" y="267" class="t t-mono" style="font-size:10px">0/5/1 · ONT 13</text>
+<line x1="142" y1="263" x2="196" y2="150" class="ln" style="stroke:var(--d-inet);stroke-width:1"/>
+<rect x="200" y="116" width="150" height="70" rx="8" class="c-red"/>
+<text x="275" y="148" text-anchor="middle" class="t t-b">NMS</text>
+<text x="275" y="163" text-anchor="middle" class="t t-s">1 alarma: 0/5/1</text>
+<rect x="200" y="214" width="150" height="52" rx="8" class="c-red"/>
+<text x="275" y="230.5" text-anchor="middle" class="t t-b">Inventario</text>
+<text x="275" y="245.5" text-anchor="middle" class="t t-s">topología: puerto →</text>
+<text x="275" y="258.5" text-anchor="middle" class="t t-s">cajas</text>
+<line x1="275" y1="212" x2="275" y2="190" class="ln" style="stroke:var(--c-red);stroke-width:1.6" marker-end="url(#m146-cred)"/>
+<line x1="354" y1="151" x2="404" y2="151" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m146-cred)"/>
+<rect x="408" y="116" width="170" height="70" rx="8" class="c-red"/>
+<text x="493" y="141.5" text-anchor="middle" class="t t-b">Gestión de servicio</text>
+<text x="493" y="156.5" text-anchor="middle" class="t t-s">NAP-ACA-07 y 08 → 13</text>
+<text x="493" y="169.5" text-anchor="middle" class="t t-s">servicios</text>
+<line x1="582" y1="151" x2="632" y2="151" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#m146-cred)"/>
+<rect x="636" y="60" width="330" height="190" rx="10" class="c-red"/>
+<text x="650" y="84" class="t t-b">Ticket padre: falla masiva 0/5/1</text>
+<text x="650" y="102" class="t t-s">inicio 8:40 (de la alarma) · 13 hijos</text>
+<rect x="650" y="114" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="125" class="t" style="font-size:10px">hijo: casa 118 + llamada 9:00</text>
+<rect x="650" y="132" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="143" class="t" style="font-size:10px">hijo: servicio 2 de 13</text>
+<rect x="650" y="150" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="161" class="t" style="font-size:10px">hijo: servicio 3 de 13</text>
+<rect x="650" y="168" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="179" class="t" style="font-size:10px">hijo: servicio 4 de 13</text>
+<rect x="650" y="186" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="197" class="t" style="font-size:10px">hijo: servicio 5 de 13</text>
+<rect x="650" y="204" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="215" class="t" style="font-size:10px">hijo: servicio 6 de 13</text>
+<rect x="650" y="222" width="148" height="15" rx="3" class="caja"/>
+<text x="656" y="233" class="t" style="font-size:10px">hijo: servicio 7 de 13</text>
+<rect x="806" y="114" width="148" height="15" rx="3" class="caja"/>
+<text x="812" y="125" class="t" style="font-size:10px">hijo: servicio 8 de 13</text>
+<rect x="806" y="132" width="148" height="15" rx="3" class="caja"/>
+<text x="812" y="143" class="t" style="font-size:10px">hijo: servicio 9 de 13</text>
+<rect x="806" y="150" width="148" height="15" rx="3" class="caja"/>
+<text x="812" y="161" class="t" style="font-size:10px">hijo: servicio 10 de 13</text>
+<rect x="806" y="168" width="148" height="15" rx="3" class="caja"/>
+<text x="812" y="179" class="t" style="font-size:10px">hijo: servicio 11 de 13</text>
+<rect x="806" y="186" width="148" height="15" rx="3" class="caja"/>
+<text x="812" y="197" class="t" style="font-size:10px">hijo: servicio 12 de 13</text>
+<rect x="806" y="204" width="148" height="15" rx="3" class="caja"/>
+<text x="812" y="215" class="t" style="font-size:10px">hijo: servicio 13 de 13</text>
+<g class="apagado">
+<text x="20" y="312" class="t t-b">Sin correlación</text>
+<rect x="140" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="161" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="190" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="211" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="240" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="261" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="290" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="311" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="340" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="361" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="390" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="411" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="440" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="461" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="490" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="511" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="540" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="561" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="590" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="611" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="640" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="661" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="690" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="711" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="740" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="761" y="312" text-anchor="middle" class="t t-s">T</text>
+<rect x="790" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="811" y="312" text-anchor="middle" class="t t-s">T+☎</text>
+<rect x="840" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="861" y="312" text-anchor="middle" class="t t-s">T+☎</text>
+<rect x="890" y="296" width="42" height="24" rx="4" class="caja"/>
+<text x="911" y="312" text-anchor="middle" class="t t-s">T+☎</text>
+</g>
+<text x="140" y="344" class="t t-s t-m">13 tickets de alarma + 1 por cada llamada + visitas a casas que estaban dentro del mismo corte</text>
+<text x="140" y="364" class="t t-s t-b k-enl">Con correlación: 1 ticket padre, 13 hijos, 1 cuadrilla y un aviso para todos</text>
+</svg></div><figcaption><b>Correlación: de trece avisos a un ticket padre.</b> De izquierda a derecha. Trece avisos de la OLT, uno por ONT, todos del puerto 0/5/1 a las 8:40. El NMS los agrupa en una alarma usando la topología del inventario: puerto 0/5/1, cajas NAP-ACA-07 y NAP-ACA-08. La gestión de servicio pregunta qué servicios cuelgan de esas cajas y obtiene trece servicios. El sistema de tickets abre un ticket padre con trece hijos. Abajo, en gris, lo que pasaría sin correlación: trece tickets de alarma, más uno por cada llamada, y varias visitas a casas que estaban dentro del mismo corte.</figcaption></figure><div class="prose"><p>Mira las dos fallas en el mapa. Elige la puerta: llama como Carmen o corta el cable de las manzanas 7 y 8.</p></div><div class="lab" id="14-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, flujo «falla»</h3></div><p class="hint">Elige una puerta: «Llama como cliente» recorre el reclamo de Carmen y «Corta un tramo de fibra» recorre la alarma del cable de las manzanas 7 y 8. Avanza paso a paso y mira qué sistema se enciende y qué dato cruza cada flecha. Después apaga la gestión de servicio o el inventario y mira qué pasa con el ticket padre.</p><style>
+[id="14-lab-1"] .a14a-mapa{min-width:0}
+</style>
+<div class="btns" role="group" aria-label="Por qué puerta entra la falla">
+  <button type="button" class="primary" id="a14a-recl" aria-pressed="true">☎ Llama como cliente</button>
+  <button type="button" id="a14a-alar" aria-pressed="false">✂ Corta un tramo de fibra</button>
+</div>
+<p class="hint" id="a14a-quien" aria-live="polite"></p>
+<div class="a14a-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Resolver a distancia o enviar a campo: del ticket a la orden de trabajo del FSM</h2><div class="prose"><p>Con el diagnóstico en pantalla, el ticket tiene tres salidas, y elegir bien es lo que más dinero ahorra en todo el proceso. Una <b>visita técnica</b> (<i>truck roll</i>) cuesta un técnico, un vehículo y una cita que el cliente tiene que esperar; una solución remota cuesta minutos.</p><ul><li><b>Resolver a distancia.</b> El equipo responde, la sesión está y la luz llega: el problema está arriba. Un canal de Wi-Fi saturado, una clave cambiada, un equipo que necesita reiniciarse. El ticket le pide al ACS el cambio y verifica el resultado. Si el cliente está suspendido, no hay falla: se pasa a cobranza.</li><li><b>Enviar a campo.</b> No hay señal óptica, o la potencia está fuera de rango (por debajo de −27 dBm, el límite de una ONT GPON clase B+). Nada de lo que está arriba puede funcionar: hace falta alguien que toque la fibra. El ticket pide una <b>orden de trabajo</b> (<i>work order</i>) al FSM (<i>Field Service Management</i>, gestión del servicio en campo) con la causa probable ya escrita: «sin señal en la ONT, revisar latiguillo y roseta». Así Jorge llega sabiendo qué buscar.</li><li><b>Sumar al ticket padre.</b> Si la casa está dentro de una falla masiva, ni remoto ni visita individual: la llamada se vincula y el cliente recibe el aviso de la reparación.</li></ul><p>La orden de trabajo es de otro sistema, con otro dueño. El ticket es dueño del caso; el FSM es dueño de la visita: la cita, el técnico, la ruta, los materiales y lo que el técnico carga desde la app. Por eso la flecha entre los dos lleva una referencia: la orden guarda el número del ticket, y el ticket, el de la orden. Cuando Jorge cierra la visita en la app (paso 10), el FSM avisa con un evento (paso 11) y el ticket sigue su camino. El curso de <a href="https://aaramirez.github.io/gestion-de-servicio-en-campo/temario.html" target="_blank" rel="noopener">gestión de servicio en campo</a> trata la visita por dentro.</p></div></section>
+<section><h2>Cerrar bien: el código de causa que vuelve al NMS, al CRM y a los indicadores</h2><div class="prose"><p>Un ticket que se cierra con «resuelto» no le enseña nada a nadie. Uno que se cierra con un <b>código de causa</b> (<i>root cause code</i>) sí: «latiguillo dañado en casa», «cable de distribución cortado por obra de terceros», «Wi-Fi saturado», «sin electricidad en casa». Ese código es un dato con dueño (el sistema de tickets) que tres sistemas consultan:</p><ul><li><b>El CRM</b> lo guarda en la historia del cliente (paso 12 del reclamo, paso 14 de la alarma). La próxima vez que Carmen llame, el agente verá que ya hubo un latiguillo pisado y podrá preguntar primero por ahí.</li><li><b>El NMS</b> relaciona la causa con la alarma que la originó. Con el tiempo, eso permite saber qué alarmas suelen terminar en qué causas, y ordenarlas mejor.</li><li><b>El lago de datos y el BI</b> cuentan las causas por zona, por mes y por tipo. Si las «fibras dañadas en casa» suben en un barrio, quizás el problema es cómo se instalan los latiguillos; si los cortes por obra se repiten en la misma calle, quizás hay que cambiar la ruta.</li></ul></div><figure class="fig fig-esquema" id="14-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" role="img" style="min-width:740px" aria-label="El cierre que enseña. En el centro, el ticket cerrado con su código de causa: latiguillo dañado en casa, con visita y reparado al primer intento. Cuatro flechas discontinuas salen de él: al CRM, que lo guarda en la historia de Carmen; al NMS, que lo asocia a la alarma; al lago de datos, que lo suma a los indicadores; y a la facturación, que decide si corresponde un crédito. Abajo, el mismo ticket cerrado como resuelto sin causa: ninguna flecha sale de él.">
+<defs><marker id="m147-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<rect x="330" y="120" width="280" height="110" rx="10" class="c-red"/>
+<text x="470" y="146" text-anchor="middle" class="t t-b">Ticket cerrado</text>
+<text x="470" y="168" text-anchor="middle" class="t t-s t-b">causa: latiguillo dañado en casa</text>
+<text x="470" y="186" text-anchor="middle" class="t t-s">con visita · reparado al primer intento</text>
+<text x="470" y="204" text-anchor="middle" class="t t-s k-red t-b">★ dueño del código de causa: Tickets</text>
+<rect x="40" y="40" width="200" height="46" rx="8" class="d-sis"/>
+<text x="140" y="66.5" text-anchor="middle" class="t t-b">CRM</text>
+<text x="140" y="104" text-anchor="middle" class="t t-s t-b">historia de Carmen</text>
+<text x="140" y="120" text-anchor="middle" class="t t-s t-m">la próxima llamada empieza por ahí</text>
+<line x1="330" y1="140" x2="240" y2="63" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m147-cred)"/>
+<rect x="700" y="40" width="200" height="46" rx="8" class="c-red"/>
+<text x="800" y="66.5" text-anchor="middle" class="t t-b">NMS</text>
+<text x="800" y="104" text-anchor="middle" class="t t-s t-b">causa de la alarma</text>
+<text x="800" y="120" text-anchor="middle" class="t t-s t-m">qué alarmas terminan en qué causas</text>
+<line x1="610" y1="140" x2="700" y2="63" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m147-cred)"/>
+<rect x="40" y="250" width="200" height="46" rx="8" class="c-enl"/>
+<text x="140" y="276.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+<text x="140" y="314" text-anchor="middle" class="t t-s t-b">indicadores</text>
+<text x="140" y="330" text-anchor="middle" class="t t-s t-m">fallas por causa y por zona</text>
+<line x1="330" y1="210" x2="240" y2="273" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m147-cred)"/>
+<rect x="700" y="250" width="200" height="46" rx="8" class="d-sis"/>
+<text x="800" y="276.5" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="800" y="314" text-anchor="middle" class="t t-s t-b">¿crédito?</text>
+<text x="800" y="330" text-anchor="middle" class="t t-s t-m">si la caída pasa el umbral</text>
+<line x1="610" y1="210" x2="700" y2="273" class="ln" style="stroke:var(--c-red);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m147-cred)"/>
+<g class="apagado">
+<rect x="330" y="330" width="280" height="50" rx="10" class="caja"/>
+<text x="470" y="352" text-anchor="middle" class="t t-b">Ticket cerrado: «resuelto»</text>
+<text x="470" y="370" text-anchor="middle" class="t t-s">sin causa: nadie aprende nada</text>
+</g>
+</svg></div><figcaption><b>El cierre que enseña.</b> En el centro, el ticket cerrado con su código de causa, «latiguillo dañado en casa», el tiempo hasta la solución y si hubo visita. Cuatro flechas discontinuas (eventos) salen de él: al CRM, que lo guarda en la historia de Carmen; al NMS, que lo asocia a la alarma; al lago de datos, que lo suma a los indicadores (fallas por causa, por zona, reparaciones al primer intento), y a la facturación, que decide si corresponde un crédito. Abajo, en gris, el mismo ticket cerrado como «resuelto», sin causa: ninguna flecha sale de él.</figcaption></figure></section>
+<section><h2>¿Se descuenta? Créditos por caída y el aviso a la facturación</h2><div class="prose"><p>El último paso de los dos flujos (13 en el reclamo, 15 en la alarma) es un evento del ticket a la facturación: <b>crédito por caída (si pasa el umbral)</b>. El condicional importa. El ticket no decide si se descuenta: avisa cuánto duró la caída y a qué servicio afectó. La facturación, dueña de los cargos y los descuentos, aplica la regla del contrato.</p><p>Las reglas cambian según el cliente. Un plan residencial suele tener una regla simple, a veces exigida por el regulador: si la caída pasa de cierto número de horas seguidas, se descuenta la parte proporcional del abono. Un cliente empresa tiene un <b>SLA</b> (<i>Service Level Agreement</i>, acuerdo de nivel de servicio) escrito. La Farmacia Las Acacias, por ejemplo, tiene una disponibilidad prometida del 99,5 % y una reparación en 8 horas; si una caída rompe ese compromiso, el contrato fija un crédito escalonado en la factura siguiente. El curso de OSS explica cómo se calcula en <a href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">Gestión de servicio</a>.</p><p>Aquí importa la frontera: <b>desde cuándo cuenta la caída</b>. Si el ticket la cuenta desde la llamada del cliente, la caída de Héctor empieza a las 9:00; si la cuenta desde la alarma, a las 8:40. Para los trece afectados, la fuente correcta es la alarma: es la hora real. Por eso conviene que los hijos de un ticket padre hereden la hora de inicio del padre, y no la de cada llamada.</p></div></section>
+<section><h2>Dónde se rompe: tickets duplicados, visitas a casas que estaban dentro de una falla masiva y cierres sin causa</h2><div class="prose"><p><b>Tickets duplicados.</b> La alarma abre un ticket en el sistema de red y cada llamada abre otro en el de atención, porque los dos sistemas no comparten el identificador de servicio. Pasa cuando el NOC y atención tienen herramientas distintas que nadie conectó, o cuando una guarda la dirección y la otra el puerto. El síntoma es un tablero con treinta casos abiertos para un solo cable. Lo evita que la gestión de servicio publique la lista de afectados con identificadores de servicio y que el ticket de atención busque un padre antes de crear un caso.</p><p><b>La visita a una casa que estaba dentro de una falla masiva.</b> El agente no ve la falla (el CRM no marcó al cliente, el paso 5 se cortó) y agenda una visita individual. El técnico llega, encuentra la ONT sin señal, revisa el latiguillo y no encuentra nada: el problema está en la calle. Es una visita perdida y un cliente que esperó en vano. Lo evita consultar siempre primero a la gestión de servicio (el paso 4 del reclamo), antes de diagnosticar la casa.</p><p><b>El cierre sin causa.</b> El técnico arregló, el ticket se cerró con «resuelto» y nadie sabe qué pasó. Al mes siguiente nadie puede decir si las fallas fueron de casa, de calle o de equipo. Lo evita que el ticket no se pueda cerrar sin un código de causa de una lista corta, y que el FSM traiga la causa que encontró el técnico en el evento de cierre de la visita.</p></div><figure class="fig fig-esquema" id="14-diagrama-8"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" role="img" style="min-width:760px" aria-label="Tres cortes en la falla, antes y después. Primero, tickets duplicados: el ticket padre de la gestión de servicio llega sin identificador de servicio y el tablero muestra treinta casos; la regla es buscar el padre por identificador antes de crear un caso. Segundo, la visita a una casa dentro de una falla masiva: el evento de tickets al CRM que marca a los afectados no llega y el agente agenda una visita inútil; la regla es preguntar primero a la gestión de servicio. Tercero, el cierre sin causa: el evento de cierre sale sin código y nadie aprende; la regla es el código de causa obligatorio.">
+<defs><marker id="m148-cred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="m148-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="16" y="26" class="t t-b">Antes: el paso que no ocurre o llega mal</text>
+<text x="520" y="26" class="t t-b">Después: la regla en la misma frontera</text>
+<rect x="10" y="46" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="68" class="t t-b">Tickets duplicados</text>
+<rect x="24" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="95" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="76" y="110" text-anchor="middle" class="t t-b">servicio</text>
+<rect x="330" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="382" y="102.5" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="132" y1="99" x2="326" y2="99" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#m148-muted)"/>
+<text x="229" y="84" text-anchor="middle" class="t t-s">4 · ticket padre sin identificador</text>
+<path d="M220 91l18 16M238 91l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="138" class="t t-s t-m">El tablero muestra treinta casos para un solo cable: la alarma y cada</text>
+<text x="24" y="151" class="t t-s t-m">llamada abren el suyo</text>
+<rect x="530" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="95" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="582" y="110" text-anchor="middle" class="t t-b">servicio</text>
+<rect x="850" y="80" width="104" height="38" rx="8" class="c-red"/>
+<text x="902" y="102.5" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="638" y1="99" x2="846" y2="99" class="ln" style="stroke:var(--c-red);stroke-width:2.4" marker-end="url(#m148-cred)"/>
+<path d="M733 100l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="138" class="t t-s k-enl t-b">El ticket busca un padre por identificador de servicio antes de crear</text>
+<text x="530" y="151" class="t t-s k-enl t-b">un caso</text>
+<rect x="10" y="164" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="186" class="t t-b">La visita a una casa dentro de una falla masiva</text>
+<rect x="24" y="198" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="220.5" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="330" y="198" width="104" height="38" rx="8" class="d-sis"/>
+<text x="382" y="220.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="132" y1="217" x2="326" y2="217" class="ln" style="stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m148-muted)"/>
+<text x="229" y="202" text-anchor="middle" class="t t-s">5 · falla.masiva: 13 clientes</text>
+<path d="M220 209l18 16M238 209l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="256" class="t t-s t-m">El agente no ve la falla, agenda una visita y el técnico no encuentra</text>
+<text x="24" y="269" class="t t-s t-m">nada en la casa</text>
+<rect x="530" y="198" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="220.5" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="850" y="198" width="104" height="38" rx="8" class="d-sis"/>
+<text x="902" y="220.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="638" y1="217" x2="846" y2="217" class="ln" style="stroke:var(--c-red);stroke-width:2.4;stroke-dasharray:6 4" marker-end="url(#m148-cred)"/>
+<path d="M733 218l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="256" class="t t-s k-enl t-b">La pantalla pregunta primero a la gestión de servicio si hay falla en</text>
+<text x="530" y="269" class="t t-s k-enl t-b">la zona</text>
+<rect x="10" y="282" width="960" height="108" rx="10" class="caja"/>
+<text x="24" y="304" class="t t-b">El cierre sin causa</text>
+<rect x="24" y="316" width="104" height="38" rx="8" class="c-red"/>
+<text x="76" y="338.5" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="330" y="316" width="104" height="38" rx="8" class="d-sis"/>
+<text x="382" y="338.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="132" y1="335" x2="326" y2="335" class="ln" style="stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#m148-muted)"/>
+<text x="229" y="320" text-anchor="middle" class="t t-s">12 · ticket cerrado (sin causa)</text>
+<path d="M220 327l18 16M238 327l-18 16" style="stroke:var(--warm);stroke-width:3.5;fill:none"/>
+<text x="24" y="374" class="t t-s t-m">Nadie puede decir si las fallas del mes fueron de casa, de calle o de</text>
+<text x="24" y="387" class="t t-s t-m">equipo</text>
+<rect x="530" y="316" width="104" height="38" rx="8" class="c-red"/>
+<text x="582" y="338.5" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="850" y="316" width="104" height="38" rx="8" class="d-sis"/>
+<text x="902" y="338.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="638" y1="335" x2="846" y2="335" class="ln" style="stroke:var(--c-red);stroke-width:2.4;stroke-dasharray:6 4" marker-end="url(#m148-cred)"/>
+<path d="M733 336l7 7 14-15" style="stroke:var(--c-enl);stroke-width:3;fill:none"/>
+<text x="530" y="374" class="t t-s k-enl t-b">El ticket no se puede cerrar sin un código de causa de una lista</text>
+<text x="530" y="387" class="t t-s k-enl t-b">corta</text>
+<line x1="490" y1="40" x2="490" y2="396" class="ln ln-d"/>
+</svg></div><figcaption><b>Tres cortes en la falla, antes y después.</b> Tres filas. Primera: tickets duplicados; la flecha de la gestión de servicio al sistema de tickets no lleva identificador de servicio y el tablero muestra treinta casos; la regla es buscar el ticket padre por identificador antes de crear un caso. Segunda: la visita a una casa dentro de una falla masiva; el evento del ticket al CRM que marca a los afectados no llega y el agente agenda una visita inútil; la regla es preguntar primero a la gestión de servicio. Tercera: el cierre sin causa; el evento de cierre del ticket al CRM sale sin código y nadie aprende; la regla es que el código de causa sea obligatorio para cerrar.</figcaption></figure><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región notó que muchas visitas de reparación terminaban con el técnico escribiendo «sin falla en domicilio». Al cruzar esas visitas con las alarmas del mismo día, encontró que una parte importante eran casas que estaban dentro de un corte de calle ya conocido por el centro de operaciones, pero que el sistema de atención no mostraba. Conectó la alarma correlacionada con la ficha del cliente y obligó a la pantalla del agente a consultar primero si había una falla en la zona. Las visitas inútiles bajaron, las llamadas durante los cortes se acortaron y, por primera vez, el operador pudo medir cuántos clientes afectaba cada falla.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención, lo primero que miras en la pantalla es si el cliente está dentro de una falla conocida, no la luz de su ONT. Si trabajas en el NOC, una alarma sin lista de afectados es una alarma a medias: o no afecta a nadie o el inventario de servicios está incompleto. Si trabajas en campo, la causa que cargas en la app al cerrar la visita es el dato que dice si mañana hay que volver. Y si trabajas en finanzas, la hora de inicio de una caída es una decisión de arquitectura: la alarma o la llamada cambian el crédito.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de este capítulo, del catálogo común del curso. La estrella (★) es el dueño y el rombo (◇), quien consulta.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Abrir un ticket por un reclamo</td><td>Tickets</td><td>CRM, centro de contacto</td></tr><tr><td>Saber qué clientes afecta una falla</td><td>Gestión de servicio</td><td>Tickets, CRM, centro de contacto</td></tr><tr><td>Abrir un ticket masivo y agrupar los reclamos</td><td>Tickets</td><td>Gestión de servicio, centro de contacto</td></tr><tr><td>Vincular una llamada a una falla masiva</td><td>Tickets</td><td>Centro de contacto, gestión de servicio</td></tr><tr><td>Avisar a los clientes de una falla en su zona</td><td>CRM</td><td>Gestión de servicio, centro de contacto</td></tr><tr><td>Cerrar un ticket con su código de causa</td><td>Tickets</td><td>CRM, NMS, BI e IA</td></tr><tr><td>Dar un crédito por caída del servicio</td><td>Facturación</td><td>Tickets</td></tr></tbody></table></div></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dato tienen que compartir la alarma y el reclamo para encontrarse en el mismo ticket?</summary><p>El identificador de servicio. El reclamo llega con el teléfono, que el CRM traduce a cliente y servicio; la alarma llega con el puerto, que la gestión de servicio traduce a servicios con el inventario.</p></details><details><summary>¿Por qué el ticket consulta al gestor de OLT, a RADIUS y al ACS en paralelo y no uno detrás de otro?</summary><p>Porque las tres preguntas no dependen entre sí. En paralelo, el agente espera solo la respuesta más lenta en lugar de la suma de todas.</p></details><details><summary>¿Por qué la consulta a la gestión de servicio va antes que las demás?</summary><p>Porque si la casa está dentro de una falla masiva, no tiene sentido diagnosticarla: la llamada se suma al ticket padre.</p></details><details><summary>La ONT de un cliente recibe −28,9 dBm. ¿Se resuelve a distancia?</summary><p>No. Está por debajo del límite de una ONT clase B+ (−27 dBm): hace falta una visita para revisar conectores, curvas o empalmes.</p></details><details><summary>¿Quién decide si se descuenta una caída: el ticket o la facturación?</summary><p>La facturación, dueña de los cargos y descuentos. El ticket solo avisa cuánto duró la caída y a qué servicio afectó.</p></details><details><summary>¿Desde qué hora conviene contar la caída de Héctor, y por qué?</summary><p>Desde la alarma de las 8:40 y no desde su llamada de las 9:00, porque es la hora real del corte. Los hijos del ticket padre heredan la hora del padre.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el eTOM del TM Forum y dónde aparece <i>trouble-to-resolve</i> en su mapa de procesos?<small>Pista: busca «eTOM Business Process Framework end-to-end processes».</small></li><li>¿Qué técnicas usan los NMS para correlacionar alarmas además de la topología (por tiempo, por reglas, por aprendizaje automático)?<small>Pista: busca «event correlation root cause analysis network».</small></li><li>¿Qué dice la API abierta TMF621 sobre la relación entre un ticket y otros tickets?<small>Pista: busca «TMF621 Trouble Ticket relatedEntity».</small></li><li>¿Cómo funciona por dentro <code>asyncio</code> en Python y qué diferencia hay entre concurrencia y paralelismo?<small>Pista: busca «asyncio event loop concurrency vs parallelism».</small></li><li>¿Qué obliga la regulación de tu país sobre la compensación a los usuarios por interrupciones del servicio de Internet?<small>Pista: busca en el sitio del regulador de telecomunicaciones «compensación por interrupción».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/42-no-tengo-internet.html" target="_blank" rel="noopener">«No tengo Internet»: el diagnóstico por capas, capítulo 42 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">Gestión de servicio: ver la red con los ojos del cliente, del curso de OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/call-center/02-la-llamada-de-punta-a-punta.html" target="_blank" rel="noopener">La llamada de punta a punta, del curso de call center <small>lectura</small></a><a class="vid" href="https://docs.python.org/es/3/library/asyncio.html" target="_blank" rel="noopener">Documentación de asyncio en Python <small>referencia</small></a></div><div class="prose"><p>Lo que te llevas de este capítulo cabe en una frase: <b>una falla se resuelve más rápido cuando la alarma y el reclamo llegan al mismo ticket con el mismo identificador de servicio.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="14-lab-2"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var SIS=[
+    {id:'servicio',n:'Gestión de servicio',p:'¿Falla masiva en su zona?',t:0.5},
+    {id:'olt',n:'Gestor de OLT',p:'¿ONT en línea? ¿Potencia?',t:1.8},
+    {id:'radius',n:'RADIUS',p:'¿Hay sesión? ¿Con qué perfil?',t:0.3},
+    {id:'acs',n:'ACS',p:'¿El equipo responde? ¿Wi-Fi?',t:4.0}
+  ];
+  var CASOS={
+    latiguillo:{r:{servicio:['no: sin alarma en 0/5/3','b'],olt:['0/5/3/5 sin señal (pérdida de señal)','m'],radius:['sin sesión desde las 15:10','m'],acs:['última conexión: hace 2 h','m']},
+      d:'campo',por:'No llega luz a la ONT y no es por un corte de la calle: nada de lo que está arriba se puede arreglar a distancia. Se manda a Jorge con la causa probable escrita: «sin señal, revisar latiguillo y roseta». Encontró el latiguillo pisado bajo el sillón.'},
+    luz:{r:{servicio:['no: sin alarma en su puerto','b'],olt:['ONT fuera de línea · causa: último aliento (dying gasp)','m'],radius:['sin sesión desde las 19:02','m'],acs:['no responde','m']},
+      d:'remoto',por:'El último aliento es el aviso de que la ONT se quedó sin electricidad. La fibra está bien: se guía al cliente para revisar el enchufe, el adaptador o los fusibles. Mandar un técnico de fibra sería una visita perdida.'},
+    mora:{r:{servicio:['no: sin alarma en 0/5/0','b'],olt:['0/5/0/27 en línea · −22,0 dBm','b'],radius:['sesión activa con perfil de suspensión (1 Mbps y portal)','m'],acs:['responde · equipo sano','b']},
+      d:'remoto',por:'No hay falla: la red está perfecta y la sesión tiene el perfil de suspensión. Se pasa a cobranza o se le explica cómo pagar; al pagar, la reconexión llega en segundos (capítulo 15).'},
+    wifi:{r:{servicio:['no: sin alarma en su puerto','b'],olt:['en línea · −20,9 dBm','b'],radius:['sesión activa · PLAN-500','b'],acs:['responde · canal 6 de 2,4 GHz saturado, 23 dispositivos','m']},
+      d:'remoto',por:'Luz, potencia y sesión están bien: el problema está arriba, en el Wi-Fi. El ticket le pide al ACS que cambie el canal o active la banda de 5 GHz, y se verifica con el cliente en línea.'},
+    potencia:{r:{servicio:['no: sin alarma en su puerto','b'],olt:['en línea · −28,9 dBm, con errores','m'],radius:['sesión que se cae y vuelve (6 veces hoy)','m'],acs:['responde a veces','m']},
+      d:'campo',por:'−28,9 dBm está por debajo del límite de una ONT clase B+ (−27 dBm): la luz llega débil y la conexión se corta. Hace falta una visita para limpiar conectores o buscar una curva o un empalme dañado.'},
+    masiva:{r:{servicio:['sí: falla masiva en 0/5/1 desde las 8:40 · ticket padre abierto','m']},
+      d:'padre',por:'Héctor está dentro de la falla masiva de las manzanas 7 y 8. No hace falta diagnosticar su casa ni mandar a nadie: Lucía suma la llamada al ticket padre y le dice lo que ya se sabe. La cuadrilla empalma el cable en la calle.'}
+  };
+  var cols=$('#a14b-cols'), out=$('#a14b-out'), tt=$('#a14b-t'), timers=[], caso=null;
+  var reducido=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  SIS.forEach(function(s){
+    var d=document.createElement('div');d.className='a14b-sis';d.id='a14b-'+s.id;
+    d.innerHTML='<b>'+s.n+'</b><small>'+s.p+' · '+String(s.t).replace('.',',')+' s</small><div class="a14b-barra"><i></i></div><div class="a14b-resp">—</div>';
+    cols.appendChild(d);
+  });
+  function decisiones(on){[].forEach.call(raiz.querySelectorAll('[data-d]'),function(b){b.disabled=!on;b.setAttribute('aria-pressed','false');});}
+  function limpiar(){timers.forEach(clearTimeout);timers=[];SIS.forEach(function(s){var c=$('#a14b-'+s.id);c.querySelector('i').style.width='0';var r=c.querySelector('.a14b-resp');r.textContent='—';r.className='a14b-resp';});decisiones(false);}
+  function consultar(){
+    limpiar();
+    caso=$('#a14b-caso').value; var par=$('#a14b-modo').value==='par', C=CASOS[caso];
+    var esc=reducido?0:500, inicio={}, t=0;
+    var masiva=!!(C.r.servicio&&C.r.servicio[0].indexOf('sí')===0);
+    SIS.forEach(function(s){
+      if(par){inicio[s.id]=s.id==='servicio'?0:0.5;} else {inicio[s.id]=t;t+=s.t;}
+    });
+    var usados=SIS.filter(function(s){return !(masiva&&s.id!=='servicio'&&par);});
+    var fin=0;
+    usados.forEach(function(s){
+      var c=$('#a14b-'+s.id), bar=c.querySelector('i'), r=c.querySelector('.a14b-resp');
+      var t0=inicio[s.id]*esc, t1=(inicio[s.id]+s.t)*esc; fin=Math.max(fin,inicio[s.id]+s.t);
+      timers.push(setTimeout(function(){bar.style.transition=reducido?'none':'width '+(s.t*esc/1000)+'s linear';bar.style.width='100%';r.textContent='consultando…';},t0));
+      timers.push(setTimeout(function(){var x=C.r[s.id]||['sin señal, como las otras 12 casas: consulta de más','m'];r.textContent=x[0];r.className='a14b-resp '+(x[1]==='m'?'mal':'bien');},t1));
+    });
+    if(masiva&&par){SIS.forEach(function(s){if(s.id!=='servicio'){$('#a14b-'+s.id).querySelector('.a14b-resp').textContent='no hace falta: hay falla masiva';}});}
+    var serie=SIS.reduce(function(a,s){return a+s.t;},0), paralelo=masiva?0.5:0.5+Math.max(1.8,0.3,4.0);
+    timers.push(setTimeout(function(){
+      tt.innerHTML='<span>En serie: <b>'+serie.toFixed(1).replace('.',',')+' s</b></span><span>En paralelo: <b>'+paralelo.toFixed(1).replace('.',',')+' s</b></span><span>Esta consulta tardó <b>'+fin.toFixed(1).replace('.',',')+' s</b></span>';
+      out.textContent='Con estas respuestas, ¿qué haces con el ticket?';
+      decisiones(true);
+    },fin*esc+50));
+    out.textContent=par?'Consultando: primero la zona y, si no hay falla masiva, los otros tres a la vez…':'Consultando uno por uno…';
+  }
+  $('#a14b-ir').addEventListener('click',consultar);
+  [].forEach.call(raiz.querySelectorAll('[data-d]'),function(b){
+    b.addEventListener('click',function(){
+      [].forEach.call(raiz.querySelectorAll('[data-d]'),function(x){x.setAttribute('aria-pressed',String(x===b));});
+      var C=CASOS[caso], ok=b.dataset.d===C.d;
+      var nom={remoto:'resolver a distancia',campo:'enviar al técnico',padre:'sumar al ticket padre'};
+      out.innerHTML=(ok?'<b>Bien: '+nom[C.d]+'.</b> ':'<b>Mejor: '+nom[C.d]+'.</b> ')+C.por;
+    });
+  });
+  $('#a14b-caso').addEventListener('change',function(){limpiar();tt.textContent='';out.textContent='Aprieta «Consultar».';});
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="14-lab-1"]');
+  var quien=raiz.querySelector('#a14a-quien');
+  var txt={
+    'falla-reclamo':'Puerta del cliente: Carmen (casa 214) llama porque ve la luz roja en su ONT. El ticket pregunta primero si hay falla masiva y después consulta tres sistemas a la vez.',
+    'falla-alarma':'Puerta de la red: a las 8:40 se corta el cable de distribución de las manzanas 7 y 8 (puerto 0/5/1). La red avisa antes que los clientes; Héctor (casa 118) llama a las 9:00.'
+  };
+  var m=MapaFibra.dibujar(raiz.querySelector('.a14a-mapa'),{
+    flujo:'falla-reclamo',
+    controles:['pasos','apagar'],
+    apagable:true,
+    conexiones:false,
+    titulo:'Mapa de Fibra Ejemplo con el flujo de una falla paso a paso, por reclamo del cliente o por alarma de la red'
+  });
+  var b1=raiz.querySelector('#a14a-recl'), b2=raiz.querySelector('#a14a-alar');
+  function elegir(id){
+    m.flujo(id,0);
+    b1.setAttribute('aria-pressed',String(id==='falla-reclamo'));b2.setAttribute('aria-pressed',String(id==='falla-alarma'));
+    b1.classList.toggle('primary',id==='falla-reclamo');b2.classList.toggle('primary',id==='falla-alarma');
+    quien.textContent=txt[id];
+  }
+  b1.addEventListener('click',function(){elegir('falla-reclamo');});
+  b2.addEventListener('click',function(){elegir('falla-alarma');});
+  quien.textContent=txt['falla-reclamo'];
+})();
+</script>
+</body>
+</html>

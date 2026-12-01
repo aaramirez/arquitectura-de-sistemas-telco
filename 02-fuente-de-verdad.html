@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De quién es cada dato · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="fuente-de-verdad">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 20</span><h1>De quién es cada dato: fuente de verdad, datos maestros e identificadores</h1><p class="lede">El mismo cliente aparece en diez sistemas, y cada uno guarda un pedazo. Este capítulo dice qué sistema es el dueño de cada dato, qué identificadores los unen y qué pasa cuando dos sistemas se creen dueños de lo mismo.</p></header>
+<section><div class="prose"><p>Un martes por la mañana, <b>Fernando</b> recibe dos reportes que no cuadran. El de facturación dice que Fibra Ejemplo cobra 12.480 servicios en la central Norte. El del gestor de OLT dice que hay 12.530 ONT encendidas en esa misma central. Cincuenta casas de diferencia. «¿Cuál está bien?», le pregunta a <b>Silvana Ocampo</b>.</p><p>«Los dos», contesta ella, «y ninguno. Cada sistema cuenta lo suyo. La pregunta correcta es otra: ¿de quién es cada dato, y con qué identificador los unimos?». Esa respuesta es el tema de este capítulo. Al final del capítulo 1 viste que ningún sistema tiene a Carmen completa: el CRM sabe su nombre; el pedido, su plan; el inventario, su puerto; RADIUS, su sesión. Aquí verás quién manda en cada pedazo, cómo se unen y cómo se encuentran las cincuenta casas que no cuadran.</p></div><figure class="fig fig-esquema" id="02-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" style="min-width:680px" aria-label="Un dueño y muchos lectores. A la izquierda, el registro civil, la única oficina que emite el documento de identidad, marcada con una estrella, y cuatro oficinas que solo lo piden y anotan el número, marcadas con un rombo: banco, hospital, escuela y notaría. A la derecha, lo mismo en Fibra Ejemplo: el CRM emite el número de cliente 48214 de Carmen, marcado con una estrella, y la facturación, el pedido, el centro de contacto y los tickets guardan ese número, marcados con un rombo. Debajo, la regla: quien emite, corrige; los demás guardan la referencia.">
+<defs><marker id="a2a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="220" y="26" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">EN LA CIUDAD</text>
+<text x="680" y="26" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">EN FIBRA EJEMPLO</text>
+<rect x="130" y="150" width="180" height="64" rx="12" class="caja" style="stroke-width:2.2"/>
+<text x="220" y="178" text-anchor="middle" class="t t-b" style="font-size:15px">Registro civil</text>
+<text x="220" y="199" text-anchor="middle" class="t t-m t-s">emite el documento</text>
+<text x="298" y="168" text-anchor="middle" class="t t-b k-warm" style="font-size:15px">★</text>
+<rect x="70" y="52" width="100" height="44" rx="8" class="caja"/>
+<text x="120" y="79" text-anchor="middle" class="t t-b">Banco</text>
+<text x="162" y="66" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="185" y1="150" x2="120" y2="98" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<rect x="270" y="52" width="100" height="44" rx="8" class="caja"/>
+<text x="320" y="79" text-anchor="middle" class="t t-b">Hospital</text>
+<text x="362" y="66" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="255" y1="150" x2="320" y2="98" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<rect x="70" y="270" width="100" height="44" rx="8" class="caja"/>
+<text x="120" y="297" text-anchor="middle" class="t t-b">Escuela</text>
+<text x="162" y="284" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="185" y1="214" x2="120" y2="268" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<rect x="270" y="270" width="100" height="44" rx="8" class="caja"/>
+<text x="320" y="297" text-anchor="middle" class="t t-b">Notaría</text>
+<text x="362" y="284" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="255" y1="214" x2="320" y2="268" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<text x="220" y="356" text-anchor="middle" class="t t-mono t-s">documento N.° 12.345.678</text>
+<rect x="590" y="150" width="180" height="64" rx="12" class="d-sis" style="stroke-width:2.2"/>
+<text x="680" y="178" text-anchor="middle" class="t t-b" style="font-size:15px">CRM</text>
+<text x="680" y="199" text-anchor="middle" class="t t-m t-s">emite el número de cliente</text>
+<text x="758" y="168" text-anchor="middle" class="t t-b k-warm" style="font-size:15px">★</text>
+<rect x="530" y="52" width="100" height="44" rx="8" class="d-sis"/>
+<text x="580" y="79" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="622" y="66" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="645" y1="150" x2="580" y2="98" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<rect x="730" y="52" width="100" height="44" rx="8" class="d-sis"/>
+<text x="780" y="79" text-anchor="middle" class="t t-b">Pedido</text>
+<text x="822" y="66" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="715" y1="150" x2="780" y2="98" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<rect x="530" y="270" width="100" height="44" rx="8" class="d-casa"/>
+<text x="580" y="297" text-anchor="middle" class="t t-b">Contacto</text>
+<text x="622" y="284" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="645" y1="214" x2="580" y2="268" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<rect x="730" y="270" width="100" height="44" rx="8" class="c-red"/>
+<text x="780" y="297" text-anchor="middle" class="t t-b">Tickets</text>
+<text x="822" y="284" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="715" y1="214" x2="780" y2="268" class="ln" style="stroke-width:1.8" marker-end="url(#a2a-a)"/>
+<text x="680" y="356" text-anchor="middle" class="t t-mono t-s">cliente 48214 · Carmen Díaz</text>
+<line x1="450" y1="40" x2="450" y2="380" class="vida"/>
+<text x="450" y="392" text-anchor="middle" class="t t-b">Quien emite, corrige. Los demás guardan el número, no su propia versión.</text>
+</svg></div><figcaption><b>Un dueño y muchos lectores.</b> A la izquierda, la analogía: el registro civil, la única oficina que emite el documento de identidad (marcado con ★), y cuatro oficinas que solo lo piden y anotan el número (banco, hospital, escuela y notaría, marcadas con ◇). A la derecha, lo mismo en Fibra Ejemplo: el CRM emite el número de cliente <code>48214</code> de Carmen (★) y la facturación, el pedido, el centro de contacto y los tickets guardan ese número, no su propia versión de Carmen (◇). Debajo de cada lado, la regla: quien emite, corrige; los demás guardan la referencia.</figcaption></figure></section>
+<section><h2>La analogía del registro civil</h2><div class="analogia"><b>Imagínalo así</b><p>Tu documento de identidad lo emite una sola oficina: el registro civil. El banco, el hospital, la escuela de tus hijos y la notaría te lo piden, anotan el número y te atienden. Ninguno emite su propio documento. Si te cambias el apellido, vas al registro civil, y el banco se entera la próxima vez que le muestres el documento. Imagina el caos si cada oficina emitiera el suyo: tendrías cinco documentos con cinco números, el hospital no encontraría tu historia y el banco no sabría si eres la misma persona que abrió la cuenta.</p></div><div class="prose"><p>En un operador pasa exactamente eso cuando cada sistema guarda su propia versión de un dato. El CRM tiene a «Carmen Díaz»; la facturación, a «C. Díaz»; el gestor de OLT, a «casa 214». Si nadie decidió cuál manda, cada área corrige en su pantalla y las versiones se separan cada día un poco más. La solución es la del registro civil: <b>cada dato tiene un solo dueño que lo emite y lo corrige, y los demás guardan su número</b>.</p></div></section>
+<section><h2>Fuente de verdad, copia y caché</h2><div class="prose"><p>Tres palabras que conviene distinguir, porque se confunden en todas las reuniones:</p><ul><li>La <b>fuente de verdad</b> (<i>source of truth</i>) es el sistema dueño de un dato. Es el único que lo <b>crea</b> y el único que lo puede <b>corregir</b>. Si dos sistemas dicen cosas distintas, vale lo que dice el dueño, sin discusión.</li><li>Una <b>copia</b> (<i>copy</i>) es el mismo dato guardado en otro sistema para usarlo sin preguntar cada vez: la facturación guarda el nombre de Carmen para imprimirlo en la factura. Una copia es legítima si se actualiza desde el dueño y <b>nunca se corrige en el lugar</b>. Si el nombre está mal en la factura, se corrige en el CRM y la copia se refresca.</li><li>Una <b>caché</b> (<i>cache</i>) es una copia de vida corta, pensada para responder rápido: la pasarela de APIs puede recordar el saldo de Carmen durante un minuto para no preguntarle a la facturación cada vez que la app se abre. Se tira y se vuelve a pedir; nadie la corrige.</li></ul><p>La regla práctica tiene tres verbos. Para cada dato pregunta <b>quién lo crea, quién lo lee y quién lo puede corregir</b>. Lo sano es que crear y corregir estén en el mismo sistema, y que leer esté en todos los que lo necesiten. Cuando el que corrige es distinto del que crea, aparece un segundo dueño escondido, y con él las diferencias.</p></div><figure class="fig fig-comparacion" id="02-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" style="min-width:680px" aria-label="Fuente de verdad, copia y caché, con el nombre y el saldo de Carmen. Primera columna, la fuente de verdad: el CRM con el nombre de Carmen, que lo crea, lo lee y lo corrige, y avisa cuando cambia. Segunda columna, una copia: la facturación guarda el nombre para imprimirlo en la factura, se refresca con el aviso cliente.modificado del CRM y nunca se corrige en el lugar. Tercera columna, una caché: la pasarela de APIs recuerda el saldo de la facturación por 60 segundos y después lo vuelve a pedir. Debajo, los tres verbos: solo la fuente de verdad crea, lee y corrige; la copia y la caché solo leen.">
+<defs><marker id="a2b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="140" y="28" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">FUENTE DE VERDAD</text>
+<rect x="20" y="44" width="240" height="96" rx="12" class="d-sis"/>
+<text x="140" y="76" text-anchor="middle" class="t t-b" style="font-size:16px">CRM</text>
+<text x="140" y="100" text-anchor="middle" class="t t-mono t-s">nombre: Carmen Díaz</text>
+<text x="140" y="124" text-anchor="middle" class="t k-warm t-b t-s">★ crea y corrige</text>
+<text x="440" y="28" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">COPIA</text>
+<rect x="320" y="44" width="240" height="96" rx="12" class="d-sis"/>
+<text x="440" y="76" text-anchor="middle" class="t t-b" style="font-size:16px">Facturación</text>
+<text x="440" y="100" text-anchor="middle" class="t t-mono t-s">nombre en la factura</text>
+<text x="440" y="124" text-anchor="middle" class="t k-warm t-b t-s">◇ se refresca del CRM</text>
+<text x="760" y="28" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">CACHÉ</text>
+<rect x="640" y="44" width="240" height="96" rx="12" class="c-tra"/>
+<text x="760" y="76" text-anchor="middle" class="t t-b" style="font-size:16px">APIs</text>
+<text x="760" y="100" text-anchor="middle" class="t t-mono t-s">saldo, por 60 s</text>
+<text x="760" y="124" text-anchor="middle" class="t k-warm t-b t-s">◇ se tira y se vuelve a pedir</text>
+<line x1="262" y1="80" x2="318" y2="80" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a2b-a)"/>
+<text x="290" y="160" text-anchor="middle" class="t t-s">cliente.modificado</text>
+<line x1="290" y1="150" x2="290" y2="84" class="ln ln-d"/>
+<line x1="638" y1="112" x2="562" y2="112" class="ln" style="stroke-width:1.8" marker-end="url(#a2b-a)"/>
+<text x="600" y="160" text-anchor="middle" class="t t-s">pide el saldo</text>
+<line x1="600" y1="150" x2="600" y2="116" class="ln"/>
+<text x="450" y="196" text-anchor="middle" class="t t-m">✎ corregir aquí</text>
+<line x1="392" y1="191" x2="508" y2="191" class="ln s-warm" style="stroke-width:2"/>
+<text x="450" y="214" text-anchor="middle" class="t t-s t-m">si está mal, se corrige en el CRM</text>
+<text x="20" y="267" class="t t-b">Crea</text>
+<line x1="20" y1="282" x2="880" y2="282" class="vida"/>
+<text x="140" y="268" text-anchor="middle" class="t t-b k-enl" style="font-size:16px">✓</text>
+<text x="440" y="268" text-anchor="middle" class="t t-b t-m" style="font-size:16px">—</text>
+<text x="760" y="268" text-anchor="middle" class="t t-b t-m" style="font-size:16px">—</text>
+<text x="20" y="307" class="t t-b">Lee</text>
+<line x1="20" y1="322" x2="880" y2="322" class="vida"/>
+<text x="140" y="308" text-anchor="middle" class="t t-b k-enl" style="font-size:16px">✓</text>
+<text x="440" y="308" text-anchor="middle" class="t t-b k-enl" style="font-size:16px">✓</text>
+<text x="760" y="308" text-anchor="middle" class="t t-b k-enl" style="font-size:16px">✓</text>
+<text x="20" y="347" class="t t-b">Corrige</text>
+<line x1="20" y1="362" x2="880" y2="362" class="vida"/>
+<text x="140" y="348" text-anchor="middle" class="t t-b k-enl" style="font-size:16px">✓</text>
+<text x="440" y="348" text-anchor="middle" class="t t-b t-m" style="font-size:16px">—</text>
+<text x="760" y="348" text-anchor="middle" class="t t-b t-m" style="font-size:16px">—</text>
+<text x="450" y="392" text-anchor="middle" class="t t-b">Crear y corregir en el mismo sistema; leer, en todos los que lo necesiten.</text>
+</svg></div><figcaption><b>Fuente de verdad, copia y caché, del nombre y el saldo de Carmen.</b> Tres columnas. En la primera, la fuente de verdad: el CRM con el nombre de Carmen (★), que lo crea, lo corrige y avisa cuando cambia. En la segunda, una copia: la facturación guarda el nombre para imprimirlo; se refresca con el aviso del CRM (flecha discontinua «cliente.modificado») y nunca se corrige en el lugar (el lápiz tachado: si está mal, se corrige en el CRM). En la tercera, una caché: la pasarela de APIs recuerda el saldo de la facturación por 60 segundos y después lo vuelve a pedir (flecha continua «saldo»). Debajo, una fila por columna con los tres verbos: crea, lee, corrige; solo la fuente de verdad tiene los tres.</figcaption></figure></section>
+<section><h2>Los diez datos del operador y su dueño</h2><div class="prose"><p>Fibra Ejemplo tiene miles de datos, pero casi todos cuelgan de diez. Para cada uno, el mapa tiene un dueño. Los nombres son los del catálogo de sistemas del curso, y no se contradicen entre capítulos.</p><div class="tbl"><table><thead><tr><th>Dato</th><th>Ejemplo de Carmen</th><th>★ Dueño</th><th>◇ Lo consultan</th></tr></thead><tbody><tr><td>Cliente</td><td>Carmen Díaz, cliente <code>48214</code></td><td>CRM</td><td>Facturación, pedido, centro de contacto</td></tr><tr><td>Dirección</td><td>Casa 214, manzana 14, Las Acacias</td><td>GIS</td><td>CRM, factibilidad, FSM</td></tr><tr><td>Producto</td><td>«Hogar 500 + Voz»</td><td>Catálogo (la oferta) y pedido (lo contratado, <code>PC-48213</code>)</td><td>Facturación, CRM</td></tr><tr><td>Servicio</td><td>Acceso de 500/250 Mbps y voz</td><td>Inventario (servicios instalados)</td><td>Gestión de servicio, tickets, órdenes</td></tr><tr><td>Recurso</td><td>Puerto <code>0/5/3</code> de la <code>OLT-NORTE-1</code></td><td>Inventario</td><td>Gestor de OLT, factibilidad, tickets</td></tr><tr><td>Equipo</td><td>ONT <code>EJMP0002D214</code></td><td>Inventario (qué ONT está en qué casa)</td><td>Gestor de OLT, ACS, ERP</td></tr><tr><td>Orden</td><td><code>OS-77120</code></td><td>Gestor de órdenes</td><td>Pedido, FSM, orquestador</td></tr><tr><td>Factura</td><td>La factura del mes</td><td>Facturación</td><td>CRM, pagos, ERP</td></tr><tr><td>Pago</td><td>El pago de la primera factura</td><td>Pagos y cobranza</td><td>Facturación, ERP, CRM</td></tr><tr><td>Sesión</td><td><code>100.64.12.142</code> en <code>BNG-NORTE-1</code></td><td>RADIUS</td><td>Tickets, IPAM, mediación</td></tr></tbody></table></div><p>Tres filas merecen una aclaración. El <b>producto</b> tiene dos dueños de dos datos distintos, no del mismo: el catálogo es dueño de qué se vende («Hogar 500 + Voz» y su precio) y el pedido, de qué contrató cada cliente. El <b>equipo</b> también se reparte: el inventario de red sabe qué ONT está en qué casa; el ERP, cuántas quedan en la bodega; y el ACS, cómo está configurada. Son tres datos sobre el mismo aparato, cada uno con su dueño. Y la <b>sesión</b> es de RADIUS, que la autoriza y registra su uso; el IPAM es dueño de los <b>pools</b> (<i>pools</i>, rangos de direcciones) de donde sale la dirección, no de la sesión.</p></div><figure class="fig fig-comparacion" id="02-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" role="img" style="min-width:760px" aria-label="La matriz de dueños de Fibra Ejemplo. Diez filas, una por dato, y veinte columnas con los sistemas que los tocan, coloreados por capa. Cliente: dueño el CRM; consultan facturación, pedido y centro de contacto. Dirección: dueño el GIS; consultan CRM, factibilidad y FSM. Producto: dueño el catálogo, y el pedido guarda lo contratado; consultan facturación y CRM. Servicio: dueño el inventario; consultan gestión de servicio, tickets y órdenes. Recurso: dueño el inventario; consultan gestor de OLT, factibilidad y tickets. Equipo: dueño el inventario; consultan gestor de OLT, ACS y ERP. Orden: dueño el gestor de órdenes; consultan pedido, FSM y orquestador. Factura: dueña la facturación; consultan CRM, pagos y ERP. Pago: dueño pagos y cobranza; consultan facturación, ERP y CRM. Sesión: dueño RADIUS; consultan tickets, IPAM y mediación. Cada fila tiene una sola estrella.">
+<defs><marker id="a2c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="112" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="137" y="102" class="t t-b" transform="rotate(-90 137 102)">CRM</text>
+<rect x="158" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="183" y="102" class="t t-b" transform="rotate(-90 183 102)">Catálogo</text>
+<rect x="204" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="229" y="102" class="t t-b" transform="rotate(-90 229 102)">Pedido</text>
+<rect x="250" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="275" y="102" class="t t-b" transform="rotate(-90 275 102)">Factur.</text>
+<rect x="296" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="321" y="102" class="t t-b" transform="rotate(-90 321 102)">Pagos</text>
+<rect x="342" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="367" y="102" class="t t-b" transform="rotate(-90 367 102)">ERP</text>
+<rect x="388" y="14" width="42" height="96" rx="6" class="d-casa"/>
+<text x="413" y="102" class="t t-b" transform="rotate(-90 413 102)">Contacto</text>
+<rect x="434" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="459" y="102" class="t t-b" transform="rotate(-90 459 102)">GIS</text>
+<rect x="480" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="505" y="102" class="t t-b" transform="rotate(-90 505 102)">Invent.</text>
+<rect x="526" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="551" y="102" class="t t-b" transform="rotate(-90 551 102)">Factib.</text>
+<rect x="572" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="597" y="102" class="t t-b" transform="rotate(-90 597 102)">Órdenes</text>
+<rect x="618" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="643" y="102" class="t t-b" transform="rotate(-90 643 102)">Orquest.</text>
+<rect x="664" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="689" y="102" class="t t-b" transform="rotate(-90 689 102)">FSM</text>
+<rect x="710" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="735" y="102" class="t t-b" transform="rotate(-90 735 102)">Tickets</text>
+<rect x="756" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="781" y="102" class="t t-b" transform="rotate(-90 781 102)">Gest. serv.</text>
+<rect x="802" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="827" y="102" class="t t-b" transform="rotate(-90 827 102)">Gestor OLT</text>
+<rect x="848" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="873" y="102" class="t t-b" transform="rotate(-90 873 102)">ACS</text>
+<rect x="894" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="919" y="102" class="t t-b" transform="rotate(-90 919 102)">RADIUS</text>
+<rect x="940" y="14" width="42" height="96" rx="6" class="c-red"/>
+<text x="965" y="102" class="t t-b" transform="rotate(-90 965 102)">IPAM</text>
+<rect x="986" y="14" width="42" height="96" rx="6" class="d-sis"/>
+<text x="1011" y="102" class="t t-b" transform="rotate(-90 1011 102)">Mediación</text>
+<text x="100" y="143" text-anchor="end" class="t t-b" style="font-size:14px">Cliente</text>
+<line x1="10" y1="153" x2="1030" y2="153" class="vida"/>
+<text x="133" y="145" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="225" y="144" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="271" y="144" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="409" y="144" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="175" text-anchor="end" class="t t-b" style="font-size:14px">Dirección</text>
+<line x1="10" y1="185" x2="1030" y2="185" class="vida"/>
+<text x="133" y="176" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="455" y="177" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="547" y="176" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="685" y="176" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="207" text-anchor="end" class="t t-b" style="font-size:14px">Producto</text>
+<line x1="10" y1="217" x2="1030" y2="217" class="vida"/>
+<text x="133" y="208" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="179" y="209" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="271" y="208" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="239" text-anchor="end" class="t t-b" style="font-size:14px">Servicio</text>
+<line x1="10" y1="249" x2="1030" y2="249" class="vida"/>
+<text x="501" y="241" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="593" y="240" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="731" y="240" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="777" y="240" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="271" text-anchor="end" class="t t-b" style="font-size:14px">Recurso</text>
+<line x1="10" y1="281" x2="1030" y2="281" class="vida"/>
+<text x="501" y="273" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="547" y="272" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="731" y="272" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="823" y="272" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="303" text-anchor="end" class="t t-b" style="font-size:14px">Equipo</text>
+<line x1="10" y1="313" x2="1030" y2="313" class="vida"/>
+<text x="363" y="304" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="501" y="305" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="823" y="304" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="869" y="304" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="335" text-anchor="end" class="t t-b" style="font-size:14px">Orden</text>
+<line x1="10" y1="345" x2="1030" y2="345" class="vida"/>
+<text x="225" y="336" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="593" y="337" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="639" y="336" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="685" y="336" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="367" text-anchor="end" class="t t-b" style="font-size:14px">Factura</text>
+<line x1="10" y1="377" x2="1030" y2="377" class="vida"/>
+<text x="133" y="368" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="271" y="369" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="317" y="368" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="363" y="368" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="399" text-anchor="end" class="t t-b" style="font-size:14px">Pago</text>
+<line x1="10" y1="409" x2="1030" y2="409" class="vida"/>
+<text x="133" y="400" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="271" y="400" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="317" y="401" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="363" y="400" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="100" y="431" text-anchor="end" class="t t-b" style="font-size:14px">Sesión</text>
+<line x1="10" y1="441" x2="1030" y2="441" class="vida"/>
+<text x="731" y="432" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="915" y="433" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="961" y="432" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="1007" y="432" text-anchor="middle" class="t t-b k-warm" style="font-size:19px">◇</text>
+<text x="225" y="209" text-anchor="middle" class="t t-b k-warm" style="font-size:21px">★</text>
+<text x="20" y="462" class="t">★ dueño: crea y corrige   ◇ consulta   · En Producto, el catálogo es dueño de la oferta y el pedido, de lo contratado.</text>
+</svg></div><figcaption><b>La matriz de dueños de Fibra Ejemplo.</b> Diez filas, una por dato: cliente, dirección, producto, servicio, recurso, equipo, orden, factura, pago y sesión. Columnas con los sistemas que los tocan, agrupados por capa con su color: CRM, catálogo, pedido, facturación y pagos (negocio); GIS, inventario, órdenes, gestor de OLT, ACS, RADIUS e IPAM (operación); y ERP. En cada cruce, una estrella (★) para el dueño o un rombo (◇) para el que solo consulta. Cada fila tiene exactamente un dueño, salvo producto, que separa la oferta (catálogo) de lo contratado (pedido). La columna del inventario concentra tres estrellas: servicio, recurso y equipo.</figcaption></figure><div class="prose"><p>Pruébalo tú: marca, para cada dato, qué sistema lo crea, cuál lo lee y cuál lo corrige, y mira qué flechas dibuja el mapa.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Matriz de dueños</h3></div><p class="hint">Elige un dato y marca qué sistema lo crea, cuál lo lee y cuál lo corrige. El mapa dibuja las flechas que resultan: una del que crea al que lee y, si el que corrige es otro, una flecha roja de un segundo escritor. Pulsa «Ver la respuesta del curso» para comparar con la matriz de dueños.</p><style>
+[id="02-lab-1"] .a2m-mapa{min-width:0}
+[id="02-lab-1"] .a2m-fila{display:flex;flex-wrap:wrap;gap:6px}
+[id="02-lab-1"] .a2m-fila button{font:600 .84rem var(--f-display);padding:5px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="02-lab-1"] .a2m-fila button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+[id="02-lab-1"] .a2m-fila button.a2m-hecho::after{content:" ✓";color:var(--good)}
+[id="02-lab-1"] .a2m-fila button.a2m-doble::after{content:" ⚠";color:var(--warm)}
+</style>
+<p class="hint">Dato:</p>
+<div class="a2m-fila" id="a2m-datos" role="group" aria-label="Elige un dato"></div>
+<div class="opciones">
+  <label>Lo crea<select id="a2m-crea"></select></label>
+  <label>Lo lee (el principal)<select id="a2m-lee"></select></label>
+  <label>Lo corrige<select id="a2m-corrige"></select></label>
+</div>
+<div class="btns"><button type="button" id="a2m-resp">Ver la respuesta del curso</button></div>
+<div class="readout texto" id="a2m-out" aria-live="polite"></div>
+<div class="a2m-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Datos maestros: quién los gobierna</h2><div class="prose"><p>Algunos datos se usan en todas partes y cambian poco: el cliente, la dirección, el catálogo y el equipo. Se llaman <b>datos maestros</b> (<i>master data</i>), para distinguirlos de los <b>datos transaccionales</b> (<i>transactional data</i>), que nacen y mueren con cada operación: una orden, un pago, una sesión.</p><p>Los datos maestros piden más cuidado por una razón sencilla: un error se multiplica. Un pago mal cargado afecta una factura; una dirección mal escrita afecta la factibilidad, la visita del técnico, la factura impresa y el reporte al regulador. Por eso cada dato maestro tiene, además de un sistema dueño, <b>un área que lo gobierna</b>: decide cómo se escribe, quién puede cambiarlo y cómo se revisa.</p><ul><li><b>Cliente</b>: lo gobierna atención al cliente, en el CRM. Define qué documento de identidad se pide, cómo se detecta un cliente duplicado y quién puede fusionar dos fichas.</li><li><b>Dirección normalizada</b>: la gobierna ingeniería de planta, en el GIS. Define el formato de cada dirección y la identifica con un código único.</li><li><b>Catálogo</b>: lo gobierna producto y marketing. Nadie crea un plan en la facturación o en la app: se crea en el catálogo y los demás lo reciben.</li><li><b>Equipo</b>: lo gobiernan logística (en el ERP, mientras está en la bodega) y operaciones (en el inventario, desde que se instala). El número de serie es el mismo en los dos.</li></ul><p>El trabajo de mantener los datos maestros limpios y en un solo lugar tiene nombre: <b>gestión de datos maestros</b>, o <b>MDM</b> (<i>Master Data Management</i>). En un operador grande puede ser un producto aparte; en Fibra Ejemplo es una regla del mapa y un área responsable por cada dato.</p></div></section>
+<section><h2>Los identificadores que cruzan sistemas</h2><div class="prose"><p>Si cada sistema guarda solo su pedazo, alguien tiene que poder unirlos. Eso lo hacen los <b>identificadores</b> (<i>identifiers</i>): números o códigos que un sistema emite y los demás guardan como referencia. Un buen identificador tiene tres propiedades: es <b>único</b> (no hay dos iguales), <b>estable</b> (no cambia aunque cambie todo lo demás) y <b>no significa nada</b> que pueda cambiar (el nombre o la dirección no sirven, porque cambian).</p><p>Estos son los de Carmen, de punta a punta:</p><ol class="steps"><li><span><b>Número de cliente</b> <code>48214</code>: lo emite el CRM. Lo guardan la facturación, el pedido y los tickets.</span></li><li><span><b>Cuenta de facturación</b> <code>CF-48214</code>: la emite la facturación. Un cliente puede tener varias cuentas (su casa y su negocio).</span></li><li><span><b>Pedido comercial</b> <code>PC-48213</code>: lo emite el pedido y une al cliente con lo que contrató.</span></li><li><span><b>Orden de servicio</b> <code>OS-77120</code>: la emite el gestor de órdenes y une el pedido con el trabajo técnico.</span></li><li><span><b>Identificador de servicio</b> <code>SRV-48214-01</code>: lo emite el inventario cuando el servicio se instala. Es el más importante para cruzar negocio y operación, porque lo guardan la facturación (qué se cobra) y el gestor de OLT (qué está encendido).</span></li><li><span><b>Número de serie de la ONT</b> <code>EJMP0002D214</code>: viene de fábrica. Lo guardan el ERP, el inventario, el gestor de OLT y el ACS.</span></li><li><span><b>Puerto PON</b> <code>0/5/3/5</code>: marco 0, ranura 5, puerto 3, ONT 5 de la <code>OLT-NORTE-1</code>. Lo asigna el inventario.</span></li><li><span><b>Usuario de la sesión</b>: en Fibra Ejemplo, la casa se autentica por su línea, <code>OLT-NORTE-1 xpon 0/5/3:5</code>, el identificador de circuito que el BNG le pasa a RADIUS.</span></li><li><span><b>Dirección IP</b> <code>100.64.12.142</code>: sale del pool de Las Acacias del IPAM y la entrega RADIUS en cada sesión.</span></li></ol><p>Fíjate en cómo se encadenan: cada identificador une dos o tres sistemas, y la cadena completa une la ficha de Carmen en el CRM con la sesión abierta en <code>BNG-NORTE-1</code>. Si un eslabón se rompe (un sistema que guardó la dirección en lugar del identificador de servicio, por ejemplo), la cadena se corta y nadie puede responder «¿esta ONT encendida es de quién?».</p></div><figure class="fig fig-flujo" id="02-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" style="min-width:780px" aria-label="El hilo de Carmen, de su número de cliente a su sesión. De izquierda a derecha, nueve sistemas con el color de su capa: CRM, facturación, pedido, gestor de órdenes, inventario, gestor de OLT, RADIUS, IPAM y BNG. Entre cada par, una flecha con el identificador que los une: 48214, CF-48214, PC-48213, OS-77120, SRV-48214-01, EJMP0002D214 y 0/5/3/5, la línea 0/5/3:5 y la dirección 100.64.12.142. Debajo de cada sistema, el identificador que emite. Una tijera sobre la flecha entre el inventario y el gestor de OLT muestra dónde se corta el hilo si el gestor guarda la dirección en lugar del identificador de servicio.">
+<defs><marker id="a2d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="10" y="120" width="86" height="50" rx="8" class="d-sis"/>
+<text x="53" y="149.5" text-anchor="middle" class="t t-b t-s">CRM</text>
+<text x="53" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="53" y="212" text-anchor="middle" class="t t-mono t-s t-b">48214</text>
+<rect x="114" y="120" width="86" height="50" rx="8" class="d-sis"/>
+<text x="157" y="149.5" text-anchor="middle" class="t t-b t-s">Facturación</text>
+<text x="157" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="157" y="212" text-anchor="middle" class="t t-mono t-s t-b">CF-48214</text>
+<rect x="218" y="120" width="86" height="50" rx="8" class="d-sis"/>
+<text x="261" y="149.5" text-anchor="middle" class="t t-b t-s">Pedido</text>
+<text x="261" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="261" y="212" text-anchor="middle" class="t t-mono t-s t-b">PC-48213</text>
+<rect x="322" y="120" width="86" height="50" rx="8" class="c-red"/>
+<text x="365" y="149.5" text-anchor="middle" class="t t-b t-s">Órdenes</text>
+<text x="365" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="365" y="212" text-anchor="middle" class="t t-mono t-s t-b">OS-77120</text>
+<rect x="426" y="120" width="86" height="50" rx="8" class="c-red"/>
+<text x="469" y="149.5" text-anchor="middle" class="t t-b t-s">Inventario</text>
+<text x="469" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="469" y="212" text-anchor="middle" class="t t-mono t-s t-b">SRV-48214-01</text>
+<rect x="530" y="120" width="86" height="50" rx="8" class="c-red"/>
+<text x="573" y="149.5" text-anchor="middle" class="t t-b t-s">Gestor OLT</text>
+<text x="573" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="573" y="212" text-anchor="middle" class="t t-mono t-s t-b">0/5/3/5</text>
+<rect x="634" y="120" width="86" height="50" rx="8" class="c-red"/>
+<text x="677" y="149.5" text-anchor="middle" class="t t-b t-s">RADIUS</text>
+<text x="677" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="677" y="212" text-anchor="middle" class="t t-mono t-s t-b">0/5/3:5</text>
+<rect x="738" y="120" width="86" height="50" rx="8" class="c-red"/>
+<text x="781" y="149.5" text-anchor="middle" class="t t-b t-s">IPAM</text>
+<text x="781" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="781" y="212" text-anchor="middle" class="t t-mono t-s t-b">pool Acacias</text>
+<rect x="842" y="120" width="86" height="50" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="885" y="149.5" text-anchor="middle" class="t t-b t-s">BNG</text>
+<text x="885" y="194" text-anchor="middle" class="t t-m t-s">emite</text>
+<text x="885" y="212" text-anchor="middle" class="t t-mono t-s t-b">N1-000079</text>
+<text x="885" y="228" text-anchor="middle" class="t t-m t-s">(la sesión)</text>
+<line x1="96" y1="145" x2="113" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="105" y1="102" x2="105" y2="132" class="vida"/>
+<text x="105" y="96" text-anchor="middle" class="t t-mono t-s">48214</text>
+<line x1="200" y1="145" x2="217" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="209" y1="70" x2="209" y2="132" class="vida"/>
+<text x="209" y="64" text-anchor="middle" class="t t-mono t-s">48214</text>
+<line x1="304" y1="145" x2="321" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="313" y1="102" x2="313" y2="132" class="vida"/>
+<text x="313" y="96" text-anchor="middle" class="t t-mono t-s">PC-48213</text>
+<line x1="408" y1="145" x2="425" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="417" y1="70" x2="417" y2="132" class="vida"/>
+<text x="417" y="64" text-anchor="middle" class="t t-mono t-s">OS-77120</text>
+<line x1="512" y1="145" x2="529" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="521" y1="102" x2="521" y2="132" class="vida"/>
+<text x="521" y="96" text-anchor="middle" class="t t-mono t-s">SRV-48214-01</text>
+<line x1="616" y1="145" x2="633" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="625" y1="70" x2="625" y2="132" class="vida"/>
+<text x="625" y="64" text-anchor="middle" class="t t-mono t-s">servicio → línea</text>
+<line x1="720" y1="145" x2="737" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="729" y1="102" x2="729" y2="132" class="vida"/>
+<text x="729" y="96" text-anchor="middle" class="t t-mono t-s">100.64.12.142</text>
+<line x1="824" y1="145" x2="841" y2="145" class="ln" style="stroke-width:1.8" marker-end="url(#a2d-a)"/>
+<line x1="833" y1="70" x2="833" y2="132" class="vida"/>
+<text x="833" y="64" text-anchor="middle" class="t t-mono t-s">100.64.12.142</text>
+<text x="521" y="270" text-anchor="middle" class="t k-warm" style="font-size:22px">✂</text>
+<text x="521" y="292" text-anchor="middle" class="t k-warm t-s">si el gestor guarda «acacias 214» en vez de SRV-48214-01,</text>
+<text x="521" y="308" text-anchor="middle" class="t k-warm t-s">la sesión ya no se puede unir con la factura</text>
+<line x1="521" y1="250" x2="521" y2="160" class="ln s-warm ln-d"/>
+<text x="10" y="30" class="t t-b">Cada sistema guarda el identificador del anterior: del CRM a la sesión en BNG-NORTE-1.</text>
+</svg></div><figcaption><b>El hilo de Carmen, de su número de cliente a su sesión.</b> De izquierda a derecha, nueve sistemas con el color de su capa: CRM, facturación, pedido, gestor de órdenes, inventario, gestor de OLT, RADIUS, IPAM y el BNG. Entre cada par, una flecha con el identificador que los une escrito encima: <code>48214</code>, <code>CF-48214</code>, <code>PC-48213</code>, <code>OS-77120</code>, <code>SRV-48214-01</code>, <code>EJMP0002D214</code> y <code>0/5/3/5</code>, la línea <code>0/5/3:5</code> y la dirección <code>100.64.12.142</code>. Debajo de cada sistema, quién emite el identificador (★). Una tijera sobre la flecha entre el inventario y el gestor de OLT muestra qué pasa si el gestor guarda la dirección en lugar del identificador de servicio: de ahí en adelante, la sesión ya no se puede unir con la factura.</figcaption></figure><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El hilo de una clienta</h3></div><p class="hint">Sigue a Carmen Díaz, de la casa 214 de Las Acacias, por sus identificadores, sistema por sistema: avanza con «Siguiente» y mira en el mapa qué sistema guarda cada número y de quién lo recibió. Después activa «El gestor de OLT guardó la dirección» y mira dónde se corta el hilo.</p><style>
+[id="02-lab-2"] .a2h-mapa{min-width:0}
+[id="02-lab-2"] .a2h-cadena{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:600 .8rem var(--f-mono)}
+[id="02-lab-2"] .a2h-cadena span{padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--muted)}
+[id="02-lab-2"] .a2h-cadena span.a2h-vista{color:var(--ink);border-color:var(--accent)}
+[id="02-lab-2"] .a2h-cadena span.a2h-actual{background:var(--accent-soft)}
+[id="02-lab-2"] .a2h-cadena span.a2h-roto{border-color:var(--warm);color:var(--warm);text-decoration:line-through}
+[id="02-lab-2"] .a2h-cadena i{color:var(--muted);font-style:normal}
+[id="02-lab-2"] .a2h-chk{display:flex;gap:8px;align-items:center;font:600 .86rem var(--f-display)}
+</style>
+<div class="btns">
+  <button type="button" id="a2h-ini">Inicio</button>
+  <button type="button" id="a2h-ant">Anterior</button>
+  <button type="button" id="a2h-sig">Siguiente</button>
+</div>
+<label class="a2h-chk"><input type="checkbox" id="a2h-roto"> El gestor de OLT guardó la dirección, no el identificador de servicio</label>
+<div class="a2h-cadena" id="a2h-cadena" aria-hidden="true"></div>
+<div class="readout texto" id="a2h-out" aria-live="polite"></div>
+<div class="a2h-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>La dirección como dato maestro</h2><div class="prose"><p>De los diez datos, la dirección es la más traicionera, porque parece fácil. Mira cómo puede aparecer la casa de Carmen en cinco sistemas de un operador que no la gobierna:</p><ul><li>En el CRM: «Casa 214, manzana 14, Las Acacias».</li><li>En la orden del técnico: «Acacias Mz 14 Cs 214».</li><li>En la facturación: «Urb. Las Acacias, casa N° 214».</li><li>En el gestor de OLT, escrita a mano en la descripción de la ONT: «acacias 214».</li><li>En la planilla de la cuadrilla: «Las Acacias, frente al parque, casa esquinera».</li></ul><p>Para una persona son la misma casa. Para un programa son cinco textos distintos, y una consulta que intente unirlos no encuentra ninguno. Por eso la dirección tiene un dueño: el <b>GIS</b>, que guarda las <b>direcciones normalizadas</b> (<i>normalized addresses</i>), escritas siempre con el mismo formato y, sobre todo, identificadas con un <b>código de dirección</b> único y estable. Ese código está colgado del mismo mapa donde están las cajas NAP y los postes, así que el GIS sabe, además, que la casa 214 cuelga de la caja <code>NAP-ACA-14</code>.</p><p>Los demás sistemas guardan el código, no el texto. Cuando ventas registra a un prospecto, el CRM no deja escribir la dirección a mano: la busca en el GIS y guarda su código. Si la calle cambia de nombre, se corrige una vez en el GIS y todos los sistemas la muestran bien al día siguiente.</p></div><figure class="fig fig-comparacion" id="02-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:700px" aria-label="La misma casa escrita de cinco formas. A la izquierda, antes: cinco tarjetas con la casa de Carmen escrita como la guarda cada sistema: el CRM, casa 214, manzana 14, Las Acacias; las órdenes, Acacias Mz 14 Cs 214; la facturación, Urb. Las Acacias, casa N° 214; el gestor de OLT, acacias 214; y una planilla, frente al parque, casa esquinera; unidas por líneas con signos de pregunta. A la derecha, después: el GIS en el centro con la dirección normalizada, su código DIR-ACA-14-214 y la caja NAP-ACA-14, marcado con una estrella, y los cinco sistemas alrededor guardando solo el código, marcados con un rombo.">
+<defs><marker id="a2e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="210" y="26" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">ANTES: CINCO TEXTOS</text>
+<text x="670" y="26" text-anchor="middle" class="t t-b t-m" style="letter-spacing:.08em">DESPUÉS: UN DUEÑO Y UN CÓDIGO</text>
+<rect x="20" y="44" width="300" height="56" rx="8" class="d-sis"/>
+<text x="32" y="66" class="t t-b">CRM</text>
+<text x="32" y="86" class="t t-mono t-s">«Casa 214, manzana 14, Las Acacias»</text>
+<line x1="340" y1="72" x2="340" y2="144" class="ln s-warm ln-d"/>
+<text x="352" y="112" class="t t-b k-warm" style="font-size:16px">?</text>
+<rect x="20" y="116" width="300" height="56" rx="8" class="c-red"/>
+<text x="32" y="138" class="t t-b">Órdenes</text>
+<text x="32" y="158" class="t t-mono t-s">«Acacias Mz 14 Cs 214»</text>
+<line x1="340" y1="144" x2="340" y2="216" class="ln s-warm ln-d"/>
+<text x="352" y="184" class="t t-b k-warm" style="font-size:16px">?</text>
+<rect x="20" y="188" width="300" height="56" rx="8" class="d-sis"/>
+<text x="32" y="210" class="t t-b">Facturación</text>
+<text x="32" y="230" class="t t-mono t-s">«Urb. Las Acacias, casa N° 214»</text>
+<line x1="340" y1="216" x2="340" y2="288" class="ln s-warm ln-d"/>
+<text x="352" y="256" class="t t-b k-warm" style="font-size:16px">?</text>
+<rect x="20" y="260" width="300" height="56" rx="8" class="c-red"/>
+<text x="32" y="282" class="t t-b">Gestor de OLT</text>
+<text x="32" y="302" class="t t-mono t-s">«acacias 214»</text>
+<line x1="340" y1="288" x2="340" y2="360" class="ln s-warm ln-d"/>
+<text x="352" y="328" class="t t-b k-warm" style="font-size:16px">?</text>
+<rect x="20" y="332" width="300" height="56" rx="8" class="caja"/>
+<text x="32" y="354" class="t t-b">Planilla</text>
+<text x="32" y="374" class="t t-mono t-s">«frente al parque, casa esquinera»</text>
+<text x="170" y="410" text-anchor="middle" class="t k-warm t-b">Para una consulta, ninguno es igual a otro.</text>
+<line x1="400" y1="40" x2="400" y2="400" class="vida"/>
+<rect x="550" y="160" width="240" height="100" rx="12" class="c-red" style="stroke-width:2.4"/>
+<text x="670" y="188" text-anchor="middle" class="t t-b" style="font-size:17px">GIS</text>
+<text x="774" y="180" text-anchor="middle" class="t t-b k-warm" style="font-size:15px">★</text>
+<text x="670" y="210" text-anchor="middle" class="t t-mono t-b">DIR-ACA-14-214</text>
+<text x="670" y="230" text-anchor="middle" class="t t-s">casa 214, manzana 14</text>
+<text x="670" y="248" text-anchor="middle" class="t t-s t-mono">cuelga de NAP-ACA-14</text>
+<rect x="430" y="60" width="120" height="46" rx="8" class="d-sis"/>
+<text x="490" y="80" text-anchor="middle" class="t t-b">CRM</text>
+<text x="490" y="97" text-anchor="middle" class="t t-mono t-xs">DIR-ACA-14-214</text>
+<text x="542" y="73" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="525.05" y1="107.73" x2="595.865" y2="157.694" class="ln" style="stroke-width:1.8" marker-end="url(#a2e-a)"/>
+<rect x="780" y="60" width="120" height="46" rx="8" class="c-red"/>
+<text x="840" y="80" text-anchor="middle" class="t t-b">Órdenes</text>
+<text x="840" y="97" text-anchor="middle" class="t t-mono t-xs">DIR-ACA-14-214</text>
+<text x="892" y="73" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="806.809" y1="107.795" x2="740.134" y2="157.606" class="ln" style="stroke-width:1.8" marker-end="url(#a2e-a)"/>
+<rect x="430" y="330" width="120" height="46" rx="8" class="d-sis"/>
+<text x="490" y="350" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="490" y="367" text-anchor="middle" class="t t-mono t-xs">DIR-ACA-14-214</text>
+<text x="542" y="343" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="521.3" y1="328.134" x2="603.931" y2="262.488" class="ln" style="stroke-width:1.8" marker-end="url(#a2e-a)"/>
+<rect x="780" y="330" width="120" height="46" rx="8" class="c-red"/>
+<text x="840" y="350" text-anchor="middle" class="t t-b">Gestor OLT</text>
+<text x="840" y="367" text-anchor="middle" class="t t-mono t-xs">DIR-ACA-14-214</text>
+<text x="892" y="343" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="810.362" y1="328.069" x2="732.502" y2="262.575" class="ln" style="stroke-width:1.8" marker-end="url(#a2e-a)"/>
+<rect x="605" y="350" width="120" height="46" rx="8" class="c-red"/>
+<text x="665" y="370" text-anchor="middle" class="t t-b">FSM</text>
+<text x="665" y="387" text-anchor="middle" class="t t-mono t-xs">DIR-ACA-14-214</text>
+<text x="717" y="363" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="665.798" y1="347.001" x2="668.344" y2="263.998" class="ln" style="stroke-width:1.8" marker-end="url(#a2e-a)"/>
+</svg></div><figcaption><b>La misma casa escrita de cinco formas.</b> A la izquierda, «antes»: cinco tarjetas con la casa de Carmen escrita como la guarda cada sistema (CRM, órdenes, facturación, gestor de OLT y una planilla), unidas por líneas rojas con un signo de pregunta: una consulta no puede saber que son la misma casa. A la derecha, «después»: el GIS en el centro con la dirección normalizada, su código y la caja <code>NAP-ACA-14</code> (★), y los cinco sistemas alrededor guardando solo el código (◇), con flechas continuas que lo consultan.</figcaption></figure></section>
+<section><h2>Cuando dos sistemas se creen dueños</h2><div class="prose"><p>El problema más caro de un operador no es un dato sin dueño, sino un dato con dos. El ejemplo clásico es el <b>perfil de velocidad</b>: cuántos megas le corresponden a una casa. En muchos operadores aparece en tres lugares a la vez:</p><ul><li>En el <b>BSS</b>, como el plan contratado: «Hogar 500».</li><li>En <b>RADIUS</b>, como la política que se le entrega al BNG en cada sesión: <code>PLAN-500</code>.</li><li>En la <b>OLT</b>, como el perfil de tráfico de la ONT: <code>acceso-500-250</code>.</li></ul><p>Si los tres se escriben por separado, tarde o temprano dejan de coincidir. Alguien sube el plan en el BSS y se olvida de RADIUS: el cliente paga 500 y navega a 200, y llama enojado. O alguien sube RADIUS a mano para resolver un reclamo y nunca cambia el plan: el cliente navega a 500 y paga 200, y nadie llama. El segundo caso es peor, porque es silencioso: es una <b>fuga de ingreso</b> (<i>revenue leakage</i>), dinero que el operador debería cobrar y no cobra.</p><p>La solución no es borrar el dato de dos lugares: RADIUS y la OLT <b>necesitan</b> tener el perfil, porque son los que lo aplican. La solución es que haya <b>un solo dueño y dos copias derivadas</b>. El dueño es el pedido, que sabe qué contrató Elena; el catálogo dice qué significa técnicamente cada producto («Hogar 500» lleva <code>PLAN-500</code> en el BNG y <code>acceso-500-250</code> en la OLT); y el orquestador es el único que escribe en RADIUS y en la OLT, siempre a partir de una orden. Nadie cambia RADIUS a mano. Cuando Elena sube de 200 a 500 megas con la orden <code>OS-80455</code>, el cambio entra por el pedido y baja solo; el capítulo 15 sigue ese flujo paso a paso.</p></div><figure class="fig fig-comparacion" id="02-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:700px" aria-label="El perfil de velocidad de Elena: tres dueños o uno. Arriba, antes: el BSS con Hogar 200, RADIUS con PLAN-500 y la OLT con acceso-200-100, cada uno cambiado a mano por una persona distinta (ventas, atención y red); los valores no coinciden y una etiqueta dice paga 200, navega 500. Abajo, después: el pedido, dueño, con Hogar 500; una flecha a la orden OS-80455; el orquestador consulta en el catálogo la traducción técnica y escribe PLAN-500 en RADIUS y acceso-500-250 en la OLT, que son copias derivadas que ninguna persona toca.">
+<defs><marker id="a2f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">ANTES: TRES DUEÑOS</text>
+<rect x="60" y="70" width="200" height="62" rx="10" class="d-sis"/>
+<text x="160" y="94" text-anchor="middle" class="t t-b">BSS</text>
+<text x="160" y="116" text-anchor="middle" class="t t-mono t-b">Hogar 200</text>
+<text x="246" y="86" text-anchor="middle" class="t k-warm">★</text>
+<rect x="110" y="160" width="100" height="30" rx="15" class="caja" style="stroke-dasharray:5 3"/>
+<text x="160" y="180" text-anchor="middle" class="t">ventas</text>
+<line x1="160" y1="160" x2="160" y2="134" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<text x="220" y="180" class="t t-m t-s">a mano</text>
+<rect x="330" y="70" width="200" height="62" rx="10" class="c-red"/>
+<text x="430" y="94" text-anchor="middle" class="t t-b">RADIUS</text>
+<text x="430" y="116" text-anchor="middle" class="t t-mono t-b">PLAN-500</text>
+<text x="516" y="86" text-anchor="middle" class="t k-warm">★</text>
+<rect x="380" y="160" width="100" height="30" rx="15" class="caja" style="stroke-dasharray:5 3"/>
+<text x="430" y="180" text-anchor="middle" class="t">atención</text>
+<line x1="430" y1="160" x2="430" y2="134" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<text x="490" y="180" class="t t-m t-s">a mano</text>
+<rect x="600" y="70" width="200" height="62" rx="10" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="700" y="94" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<text x="700" y="116" text-anchor="middle" class="t t-mono t-b">acceso-200-100</text>
+<text x="786" y="86" text-anchor="middle" class="t k-warm">★</text>
+<rect x="650" y="160" width="100" height="30" rx="15" class="caja" style="stroke-dasharray:5 3"/>
+<text x="700" y="180" text-anchor="middle" class="t">red</text>
+<line x1="700" y1="160" x2="700" y2="134" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<text x="760" y="180" class="t t-m t-s">a mano</text>
+<rect x="660" y="26" width="220" height="30" rx="15" class="caja" style="stroke:var(--warm);stroke-width:1.8"/>
+<text x="770" y="46" text-anchor="middle" class="t t-b k-warm">paga 200, navega 500</text>
+<line x1="20" y1="214" x2="880" y2="214" class="vida"/>
+<text x="20" y="240" class="t t-b t-m" style="letter-spacing:.08em">DESPUÉS: UN DUEÑO Y DOS COPIAS DERIVADAS</text>
+<rect x="20" y="270" width="150" height="60" rx="10" class="d-sis"/>
+<text x="95" y="294" text-anchor="middle" class="t t-b">Pedido</text>
+<text x="95" y="315" text-anchor="middle" class="t t-mono t-b">Hogar 500</text>
+<text x="158" y="285" text-anchor="middle" class="t k-warm">★</text>
+<rect x="230" y="270" width="150" height="60" rx="10" class="c-red"/>
+<text x="305" y="294" text-anchor="middle" class="t t-b">Órdenes</text>
+<text x="305" y="315" text-anchor="middle" class="t t-mono">OS-80455</text>
+<rect x="440" y="270" width="150" height="60" rx="10" class="c-red"/>
+<text x="515" y="304" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="440" y="380" width="150" height="54" rx="10" class="d-sis"/>
+<text x="515" y="402" text-anchor="middle" class="t t-b">Catálogo</text>
+<text x="515" y="422" text-anchor="middle" class="t t-s t-mono">Hogar 500 → PLAN-500</text>
+<line x1="172" y1="300" x2="228" y2="300" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<text x="200" y="292" text-anchor="middle" class="t t-s">pedido</text>
+<line x1="382" y1="300" x2="438" y2="300" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<line x1="515" y1="332" x2="515" y2="378" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<text x="523" y="360" class="t t-s">traducción técnica</text>
+<rect x="690" y="250" width="190" height="56" rx="10" class="c-red"/>
+<text x="785" y="273" text-anchor="middle" class="t t-b">RADIUS</text>
+<text x="785" y="294" text-anchor="middle" class="t t-mono t-b">PLAN-500</text>
+<text x="868" y="264" text-anchor="middle" class="t k-warm">◇</text>
+<rect x="690" y="330" width="190" height="56" rx="10" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="785" y="353" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<text x="785" y="374" text-anchor="middle" class="t t-mono t-b">acceso-500-250</text>
+<text x="868" y="344" text-anchor="middle" class="t k-warm">◇</text>
+<line x1="592" y1="292" x2="688" y2="278" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<line x1="592" y1="310" x2="688" y2="352" class="ln" style="stroke-width:1.8" marker-end="url(#a2f-a)"/>
+<text x="785" y="420" text-anchor="middle" class="t t-b k-enl">nadie las cambia a mano</text>
+</svg></div><figcaption><b>El perfil de velocidad: tres dueños o uno.</b> Dos paneles. Arriba, «antes»: el BSS, RADIUS y la OLT, cada uno con su propio valor de la velocidad de Elena y una persona distinta que lo cambia a mano (ventas, atención y red). Los valores no coinciden: «Hogar 200» en el BSS, <code>PLAN-500</code> en RADIUS y <code>acceso-200-100</code> en la OLT, y una etiqueta roja dice «paga 200, navega 500». Abajo, «después»: el pedido (★) con «Hogar 500»; una flecha a la orden <code>OS-80455</code>; el orquestador, que consulta en el catálogo la traducción técnica y escribe <code>PLAN-500</code> en RADIUS y <code>acceso-500-250</code> en la OLT. RADIUS y la OLT tienen copias derivadas (◇) y ninguna persona las toca.</figcaption></figure></section>
+<section><h2>Reconciliar: comparar y corregir sin borrar la historia</h2><div class="prose"><p>Aun con dueños claros, los sistemas se separan: un alta a mano un sábado de madrugada, un proceso que falló a la mitad, una baja que no llegó a la facturación. Por eso todo operador necesita <b>reconciliar</b> (<i>reconcile</i>): comparar periódicamente lo que dicen dos o más sistemas sobre lo mismo y tratar cada diferencia.</p><p>La reconciliación se hace siempre igual: se sacan los listados de cada sistema, se cruzan <b>por identificador</b> (nunca por nombre ni por dirección) y cada diferencia cae en una de tres clases:</p><ul><li><b>Fuga de ingreso</b>: el servicio funciona y no se cobra, o se cobra menos de lo que se entrega. Una ONT encendida con su cuenta en RADIUS y sin factura; un cliente con <code>PLAN-500</code> en RADIUS y «Hogar 200» en la facturación.</li><li><b>Recurso olvidado</b>: un recurso ocupado que ya no tiene servicio. Una cuenta de RADIUS de un cliente que se fue hace meses; una ONT que sigue autorizada y ocupa un lugar en el puerto.</li><li><b>Error de carga</b>: un dato mal cargado en uno de los sistemas. Una ONT encendida que no coincide con ninguna orden porque la orden se cargó con otra serie; una baja que llegó a la red y no a la facturación.</li></ul><p>Y una regla de oro: <b>se corrige en el dueño y sin borrar la historia</b>. Si la facturación le cobró a un cliente que ya no tenía servicio, no se borra la factura: se emite una <b>nota de crédito</b> (<i>credit note</i>) que la compensa y queda registrado por qué. Si una ONT estaba autorizada sin cliente, no se borra en silencio: se abre un ticket, se corrige el inventario y el ticket guarda la causa. Así, cuando un auditor pregunte dentro de un año por qué cambió un número, la respuesta existe.</p></div><figure class="fig fig-flujo" id="02-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img" style="min-width:760px" aria-label="Cómo se reconcilia, paso a paso. Participantes arriba: facturación, gestor de OLT, RADIUS, el proceso de reconciliación, el sistema de tickets y el dueño de cada dato. El tiempo corre hacia abajo. Del uno al tres, cada noche los tres sistemas entregan su listado en un lote. Cuatro, la reconciliación los cruza por id_servicio. Cinco, por cada diferencia abre un ticket con su clase: fuga de ingreso, recurso olvidado o error de carga. Seis, el ticket llega al dueño del dato, que corrige en su sistema. Siete, la corrección queda registrada, con una nota de crédito o una baja con su causa, y la noche siguiente la diferencia ya no aparece. A la derecha, las fases: extraer, cruzar y corregir.">
+<defs><marker id="a2g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="14" width="120" height="40" rx="8" class="d-sis"/>
+<text x="80" y="38.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="80" y1="54" x2="80" y2="456" class="vida"/>
+<rect x="155" y="14" width="120" height="40" rx="8" class="c-red"/>
+<text x="215" y="38.5" text-anchor="middle" class="t t-b">Gestor OLT</text>
+<line x1="215" y1="54" x2="215" y2="456" class="vida"/>
+<rect x="290" y="14" width="120" height="40" rx="8" class="c-red"/>
+<text x="350" y="38.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="350" y1="54" x2="350" y2="456" class="vida"/>
+<rect x="425" y="14" width="120" height="40" rx="8" class="c-enl"/>
+<text x="485" y="38.5" text-anchor="middle" class="t t-b">Reconciliación</text>
+<line x1="485" y1="54" x2="485" y2="456" class="vida"/>
+<rect x="560" y="14" width="120" height="40" rx="8" class="c-red"/>
+<text x="620" y="38.5" text-anchor="middle" class="t t-b">Tickets</text>
+<line x1="620" y1="54" x2="620" y2="456" class="vida"/>
+<rect x="695" y="14" width="120" height="40" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="755" y="38.5" text-anchor="middle" class="t t-b">Dueño del dato</text>
+<line x1="755" y1="54" x2="755" y2="456" class="vida"/>
+<line x1="83" y1="95" x2="482" y2="95" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a2g-a)"/>
+<text x="282.5" y="88" text-anchor="middle" class="t">① cuentas: id_servicio, plan, estado</text>
+<line x1="218" y1="140" x2="482" y2="140" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a2g-a)"/>
+<text x="223" y="133" text-anchor="start" class="t">② ONT: serie, puerto, id_servicio</text>
+<line x1="353" y1="185" x2="482" y2="185" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a2g-a)"/>
+<text x="358" y="178" text-anchor="start" class="t">③ cuentas RADIUS: línea, plan</text>
+<path d="M485 223 h40 v24 h-38" class="ln" style="stroke-width:1.8" marker-end="url(#a2g-a)"/>
+<text x="533" y="239" class="t">④ cruce por id_servicio</text>
+<line x1="488" y1="290" x2="617" y2="290" class="ln" style="stroke-width:1.8" marker-end="url(#a2g-a)"/>
+<text x="493" y="283" text-anchor="start" class="t">⑤ un ticket por diferencia, con su clase</text>
+<line x1="623" y1="340" x2="752" y2="340" class="ln" style="stroke-width:1.8" marker-end="url(#a2g-a)"/>
+<text x="628" y="333" text-anchor="start" class="t">⑥ corregir en el dueño</text>
+<line x1="752" y1="395" x2="623" y2="395" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a2g-a)"/>
+<text x="628" y="388" text-anchor="start" class="t">⑦ corregido, con su causa</text>
+<rect x="840" y="80" width="8" height="120" rx="4" class="c-enl"/>
+<text x="858" y="138" class="t t-b">Extraer</text>
+<text x="858" y="155" class="t t-m t-s">cada noche</text>
+<rect x="840" y="215" width="8" height="40" rx="4" class="c-enl"/>
+<text x="858" y="233" class="t t-b">Cruzar</text>
+<text x="858" y="250" class="t t-m t-s">por identificador</text>
+<rect x="840" y="270" width="8" height="150" rx="4" class="c-enl"/>
+<text x="858" y="343" class="t t-b">Corregir</text>
+<text x="858" y="360" class="t t-m t-s">en el dueño</text>
+</svg></div><figcaption><b>Cómo se reconcilia, paso a paso.</b> Participantes arriba: la facturación, el gestor de OLT, RADIUS, el proceso de reconciliación, el sistema de tickets y el dueño de cada dato. El tiempo corre hacia abajo. ① a ③: cada noche, los tres sistemas entregan su listado en un lote (flechas de puntos) con <code>id_servicio</code>, serie, línea, plan y estado. ④: la reconciliación los cruza por <code>id_servicio</code>. ⑤: por cada diferencia abre un ticket con su clase (fuga, recurso olvidado o error de carga). ⑥: el ticket llega al dueño del dato, que corrige en su sistema. ⑦: la corrección deja registro (una nota de crédito, una baja con su causa) y la próxima noche la diferencia ya no aparece.</figcaption></figure><div class="prose"><p>Ahora te toca a ti. El siguiente laboratorio cruza tres listados de Las Acacias como lo haría el proceso de reconciliación de Fibra Ejemplo.</p></div><div class="lab" id="02-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Reconciliación</h3></div><p class="hint">Mira los tres listados simulados (facturación, gestor de OLT y RADIUS) cruzados por identificador de servicio. Para cada fila con diferencias, elige si es una fuga de ingreso, un recurso olvidado o un error de carga, y pulsa «Revisar» para ver si acertaste y qué haría el dueño del dato para corregirla.</p><style>
+[id="02-lab-3"] .a2r-tabla{overflow-x:auto}
+[id="02-lab-3"] table{border-collapse:collapse;width:100%;min-width:620px;font:500 .8rem var(--f-display)}
+[id="02-lab-3"] th,[id="02-lab-3"] td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+[id="02-lab-3"] th{font-weight:700;color:var(--muted);font-size:.74rem;letter-spacing:.04em;text-transform:uppercase}
+[id="02-lab-3"] th.a2r-f{color:var(--d-sis)} [id="02-lab-3"] th.a2r-g,[id="02-lab-3"] th.a2r-r{color:var(--c-red)}
+[id="02-lab-3"] td.a2r-m{font-family:var(--f-mono);font-size:.76rem}
+[id="02-lab-3"] td.a2r-no{color:var(--warm);font-weight:700}
+[id="02-lab-3"] tr.a2r-ok td{color:var(--muted)}
+[id="02-lab-3"] select{font:500 .8rem var(--f-display);max-width:100%}
+[id="02-lab-3"] tr.a2r-bien td:last-child{background:var(--good-soft)}
+[id="02-lab-3"] tr.a2r-mal td:last-child{background:var(--warm-soft)}
+[id="02-lab-3"] .a2r-lista{margin:.3em 0 0;padding-left:1.2em}
+</style>
+<p class="hint">Tres listados de una noche en Las Acacias, cruzados por identificador de servicio. «—» quiere decir que ese sistema no tiene la fila. Las filas grises cuadran en los tres sistemas.</p>
+<div class="a2r-tabla"><table>
+  <thead><tr><th>Servicio</th><th class="a2r-f">Facturación</th><th class="a2r-g">Gestor de OLT</th><th class="a2r-r">RADIUS</th><th>¿Qué es?</th></tr></thead>
+  <tbody id="a2r-filas"></tbody>
+</table></div>
+<div class="btns"><button type="button" id="a2r-revisar">Revisar</button><button type="button" id="a2r-limpiar">Empezar de nuevo</button></div>
+<div class="readout texto" id="a2r-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cruza tres sistemas en SQLite</h3></div><p>Vas a armar tres tablas que imitan el CRM, la facturación y el gestor de OLT de Fibra Ejemplo, con identificadores cruzados, y a correr las consultas que encuentran servicios activos sin factura y facturas sin servicio. Solo necesitas <b>Python</b> 3.8 o más nuevo: la base de datos <b>SQLite</b>, un motor de base de datos que vive en un solo archivo, ya viene incluida. Descarga el código de las prácticas del curso, <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">arquitectura-ejemplo.zip</a>, descomprímelo y abre una terminal en la carpeta <code>cap02</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python crear_base.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cruces.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 crear_base.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cruces.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>crear_base.py</code> y mira las tres listas: <code>CRM</code>, <code>FACTURACION</code> y <code>GESTOR_OLT</code>. Fíjate en qué columna de cada tabla apunta a otra.</span></li><li><span>Corre los dos programas y lee las cuatro secciones de la salida.</span></li><li><span>Abre <code>cruces.py</code> y mira la consulta 1: une el gestor de OLT con la facturación con <code>LEFT JOIN … ON f.id_servicio = g.id_servicio</code> y se queda con las filas que no encontraron pareja.</span></li><li><span>En <code>crear_base.py</code>, cambia el <code>id_servicio</code> de la ONT de Ana (la fila <code>EJMP0001A052</code>) de <code>None</code> a <code>"SRV-48052-01"</code>, vuelve a crear la base y corre los cruces otra vez.</span></li></ol><p><b>Qué observar:</b> el cruce funciona porque la facturación y el gestor de OLT guardan el mismo identificador de servicio: así aparecen la casa 221, que navega sin factura (fuga de ingreso), y Nora Vidal, de la casa 203, a quien se le cobra un servicio que la red ya dio de baja. Ana Torres también aparece como «factura sin servicio», aunque navega todos los días: su ONT se dio de alta a mano y el gestor guardó la dirección («Acacias mz 4 cs 52») en lugar del identificador, y la consulta 4 muestra que unir por dirección no funciona, porque el CRM la escribió de otra forma. Cuando corriges su fila, desaparece el falso positivo. La ONT de la casa 231 sigue sin pareja: es el error de carga de la orden con la serie equivocada.</p></div></section>
+<section><h2>Gobierno de datos con DAMA-DMBOK</h2><div class="prose"><p>Todo lo anterior (dueños, datos maestros, identificadores, reconciliación) tiene un marco de referencia: el <b>DAMA-DMBOK</b> (<i>Data Management Body of Knowledge</i>, cuerpo de conocimiento de la gestión de datos), que publica DAMA International, la asociación de profesionales de datos. Ordena la gestión de datos en áreas de conocimiento, y en el centro pone el <b>gobierno de datos</b> (<i>data governance</i>): las decisiones sobre quién manda en cada dato y cómo se cuida. Para este curso alcanzan cuatro ideas:</p><ul><li><b>Dueño del dato</b> (<i>data owner</i>): el área de negocio que decide sobre un dato y responde por él. El dueño de la dirección es ingeniería de planta, no el equipo que administra el servidor del GIS.</li><li><b>Custodio</b> (<i>data steward</i>): quien cuida el dato en el día a día: revisa la calidad, atiende los pedidos de corrección y aplica las reglas. En Fibra Ejemplo, el analista de planta que corrige las direcciones mal cargadas.</li><li><b>Calidad</b> (<i>data quality</i>): reglas medibles sobre el dato: completo (toda ONT activa tiene <code>id_servicio</code>), único (no hay dos clientes con el mismo documento), válido (la dirección existe en el GIS) y consistente (el plan de la facturación coincide con el de RADIUS). La reconciliación es la forma de medir la consistencia.</li><li><b>Linaje</b> (<i>data lineage</i>): de dónde viene un dato y por qué sistemas pasó. El linaje de la velocidad de Elena va del catálogo al pedido, del pedido a la orden y de la orden a RADIUS y la OLT.</li></ul><p>El sistema dueño de un dato y el área dueña del dato no son lo mismo, y conviene no confundirlos: el GIS es la fuente de verdad de la dirección, pero quien decide cómo se escribe una dirección es ingeniería de planta. El gobierno de datos a fondo, con la calidad, el linaje y sus herramientas, está en el <a href="https://aaramirez.github.io/ingenieria-de-datos/12-calidad-linaje-y-gobierno.html" target="_blank" rel="noopener">capítulo 12 de Ingeniería de datos</a>.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones del catálogo del curso que tocan los datos de este capítulo, con su dueño y quién solo consulta:</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Cambiar el teléfono o el correo del cliente</td><td>CRM</td><td>Facturación, centro de contacto</td></tr><tr><td>Saber qué número de cliente tiene una persona</td><td>CRM</td><td>Facturación, centro de contacto, pedido</td></tr><tr><td>Corregir la dirección de una casa</td><td>GIS</td><td>CRM, factibilidad, FSM</td></tr><tr><td>Saber el número de serie de la ONT de un cliente</td><td>Inventario</td><td>Gestor de OLT, ACS, tickets</td></tr><tr><td>Saber en qué puerto PON está un cliente</td><td>Inventario</td><td>Gestor de OLT, tickets, gestión de servicio</td></tr><tr><td>Ver qué IP tiene ahora la sesión de un cliente</td><td>RADIUS</td><td>Tickets, IPAM</td></tr><tr><td>Encontrar servicios activos que no se facturan</td><td>BI</td><td>Facturación, inventario, RADIUS</td></tr><tr><td>Encontrar ONT encendidas sin cliente</td><td>BI</td><td>Gestor de OLT, inventario, CRM</td></tr></tbody></table></div><p>Las dos últimas son reconciliaciones: el dueño de la función es BI, que cruza copias de los tres sistemas en el lago de datos, pero la corrección se hace siempre en el dueño de cada dato. Puedes buscar estas y otras funciones con el buscador del capítulo 1.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región corrió su primera reconciliación entre la facturación, el gestor de OLT y RADIUS después de varios años de crecer rápido. Encontró tres grupos de diferencias: servicios encendidos sin factura (casi todos altas hechas a mano durante una migración), cuentas de RADIUS de clientes que se habían ido y facturas de clientes dados de baja en la red. Lo más difícil no fue corregir, sino cruzar: una parte de las ONT se había cargado con la dirección en lugar del identificador de servicio, y hubo que revisarlas una por una. Desde entonces, el gestor de OLT no deja autorizar una ONT sin una orden, y la reconciliación corre todas las noches.</p></div><div class="prose"><p>Lo que te llevas de este capítulo es una regla corta: <b>cada dato tiene un solo dueño y un identificador estable; los demás sistemas guardan la referencia, no su propia versión.</b> Las cincuenta casas de diferencia de Fernando no se discuten: se cruzan por identificador de servicio, se clasifican y se corrigen en el dueño de cada dato. Con esa regla, los capítulos que siguen presentan cada familia de sistemas con su ficha, empezando por donde entra el cliente.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre la fuente de verdad, una copia y una caché?</summary><p>La fuente de verdad es el sistema dueño: crea y corrige el dato. Una copia es el mismo dato guardado en otro sistema, que se refresca desde el dueño y nunca se corrige en el lugar. Una caché es una copia de vida corta para responder rápido, que se tira y se vuelve a pedir.</p></details><details><summary>¿Qué sistema es el dueño de la dirección de una casa en Fibra Ejemplo y por qué los demás guardan un código y no el texto?</summary><p>El GIS. Porque la misma casa se puede escribir de muchas formas y una consulta no sabe que son la misma; el código es único y estable, y si la dirección cambia se corrige una sola vez en el GIS.</p></details><details><summary>¿Por qué el identificador de servicio es el más importante para cruzar el negocio y la operación?</summary><p>Porque lo guardan a la vez la facturación (qué se cobra) y el gestor de OLT o el inventario (qué está encendido), así que con él se encuentran los servicios activos sin factura y las facturas sin servicio.</p></details><details><summary>El perfil de velocidad está en el BSS, en RADIUS y en la OLT. ¿Cómo se evita que deje de coincidir?</summary><p>Con un solo dueño (el pedido, con el catálogo como traductor) y copias derivadas en RADIUS y la OLT que solo escribe el orquestador a partir de una orden; nadie las cambia a mano.</p></details><details><summary>Una cuenta de RADIUS de un cliente que se fue hace seis meses, ¿qué clase de diferencia es?</summary><p>Un recurso olvidado: un recurso ocupado sin servicio detrás.</p></details><details><summary>Si se le cobró a un cliente que ya no tenía servicio, ¿se borra la factura?</summary><p>No. Se corrige en el dueño (la facturación) con una nota de crédito que la compensa y deja registrada la causa: se corrige sin borrar la historia.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un identificador universal único (UUID) y por qué muchos sistemas lo prefieren a un número que crece de uno en uno?<small>Pista: busca «UUID versión 4 y versión 7».</small></li><li>¿Qué es una clave foránea (<i>foreign key</i>) en una base de datos relacional y qué protege?<small>Pista: busca «SQL FOREIGN KEY integridad referencial».</small></li><li>¿Qué diferencia hay entre <code>INNER JOIN</code> y <code>LEFT JOIN</code>, y por qué la reconciliación usa el segundo?</li><li>¿Cómo funciona la deduplicación de clientes con coincidencia aproximada (<i>fuzzy matching</i>)?<small>Pista: busca «distancia de Levenshtein deduplicación».</small></li><li>¿Qué es la captura de cambios de datos (CDC) y cómo ayuda a mantener una copia al día?<small>Pista: busca «Change Data Capture».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.dama.org/cpages/body-of-knowledge" target="_blank" rel="noopener">DAMA-DMBOK: el cuerpo de conocimiento de la gestión de datos (DAMA International, inglés) <small>referencia</small></a><a class="vid" href="https://aaramirez.github.io/ingenieria-de-datos/12-calidad-linaje-y-gobierno.html" target="_blank" rel="noopener">Calidad, linaje y gobierno, capítulo 12 de Ingeniería de datos <small>lectura</small></a><a class="vid" href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">El módulo sqlite3 de Python (inglés) <small>referencia</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Master_data_management" target="_blank" rel="noopener">Gestión de datos maestros (Wikipedia, inglés) <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="02-lab-1"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var DATOS=[
+    {id:'cliente',n:'Cliente',ej:'Carmen Díaz, cliente 48214',d:'crm',l:['facturacion','pedido','contacto']},
+    {id:'direccion',n:'Dirección',ej:'casa 214, manzana 14',d:'gis',l:['crm','factibilidad','fsm']},
+    {id:'producto',n:'Producto',ej:'Hogar 500 + Voz',d:'catalogo',l:['pedido','facturacion','crm']},
+    {id:'servicio',n:'Servicio',ej:'acceso 500/250 y voz',d:'inventario',l:['servicio','tickets','ordenes']},
+    {id:'recurso',n:'Recurso',ej:'puerto 0/5/3',d:'inventario',l:['gestor_olt','factibilidad','tickets']},
+    {id:'equipo',n:'Equipo',ej:'ONT EJMP0002D214',d:'inventario',l:['gestor_olt','acs','erp']},
+    {id:'orden',n:'Orden',ej:'OS-77120',d:'ordenes',l:['pedido','fsm','orquestador']},
+    {id:'factura',n:'Factura',ej:'la factura del mes',d:'facturacion',l:['crm','pagos','erp']},
+    {id:'pago',n:'Pago',ej:'el pago de la primera factura',d:'pagos',l:['facturacion','erp','crm']},
+    {id:'sesion',n:'Sesión',ej:'100.64.12.142 en BNG-NORTE-1',d:'radius',l:['tickets','ipam','mediacion']}
+  ];
+  var OPC=['crm','catalogo','pedido','facturacion','pagos','erp','contacto','app','gis','inventario','factibilidad','ipam','ordenes','orquestador','fsm','tickets','servicio','gestor_olt','acs','radius','mediacion','lago'];
+  var NOTA={producto:'El catálogo es dueño de la oferta; lo que contrató cada cliente es del pedido.',
+    equipo:'El inventario sabe qué ONT está en qué casa; el ERP, cuántas hay en la bodega; el ACS, cómo está configurada.',
+    sesion:'El IPAM es dueño de los pools; la sesión y la IP que tiene ahora son de RADIUS.',
+    direccion:'El GIS guarda la dirección normalizada con su código; los demás guardan el código.'};
+  var elec={}, actual=DATOS[0];
+  DATOS.forEach(function(x){elec[x.id]={crea:'',lee:'',corrige:''};});
+  function nombre(id){var s=MapaFibra.sistema(id);return s?s.corto:id;}
+  ['crea','lee','corrige'].forEach(function(k){
+    var s=q('#a2m-'+k);
+    s.innerHTML='<option value="">— elige —</option>'+OPC.map(function(id){return '<option value="'+id+'">'+nombre(id)+'</option>';}).join('');
+    s.addEventListener('change',function(){elec[actual.id][k]=s.value;dibujar(false);});
+  });
+  var bot=q('#a2m-datos');
+  DATOS.forEach(function(x){
+    var b=document.createElement('button');b.type='button';b.textContent=x.n;b.dataset.id=x.id;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){actual=x;['crea','lee','corrige'].forEach(function(k){q('#a2m-'+k).value=elec[x.id][k];});dibujar(false);});
+    bot.appendChild(b);
+  });
+  var mapa=MapaFibra.dibujar(q('.a2m-mapa'),{version:'final',conexiones:false,ficha:'breve',atenuar:true,
+    titulo:'Mapa de Fibra Ejemplo con las flechas del dato elegido: del sistema que lo crea al que lo lee'});
+  function dibujar(resp){
+    Array.prototype.forEach.call(bot.children,function(b){
+      var e=elec[b.dataset.id];b.setAttribute('aria-pressed',b.dataset.id===actual.id?'true':'false');
+      b.classList.toggle('a2m-hecho',!!(e.crea&&e.lee&&e.corrige&&e.crea===e.corrige));
+      b.classList.toggle('a2m-doble',!!(e.crea&&e.corrige&&e.crea!==e.corrige));
+    });
+    var e=elec[actual.id], fl=[], ins={}, res=[], h='';
+    if(resp){
+      ins[actual.d]='★';res.push(actual.d);
+      actual.l.forEach(function(o){ins[o]='◇';res.push(o);fl.push({de:actual.d,a:o,dato:actual.n.toLowerCase(),tipo:'api',estado:'act'});});
+      var ok=e.crea===actual.d&&e.corrige===actual.d&&actual.l.indexOf(e.lee)>=0;
+      h='<p style="margin:0"><b>'+actual.n+'</b> ('+actual.ej+'): ★ lo crea y lo corrige <b>'+nombre(actual.d)+'</b>; ◇ lo leen '+actual.l.map(nombre).join(', ')+'. '+(NOTA[actual.id]||'')+'</p>'+
+        '<p style="margin:0">'+(e.crea||e.lee||e.corrige?(ok?'<span class="ok">Coincide con tu respuesta.</span>':'Tu respuesta: crea '+(e.crea?nombre(e.crea):'—')+', lee '+(e.lee?nombre(e.lee):'—')+', corrige '+(e.corrige?nombre(e.corrige):'—')+'.'):'Todavía no marcaste nada para este dato.')+'</p>';
+    }else{
+      if(e.crea){ins[e.crea]='★';res.push(e.crea);}
+      if(e.lee&&e.lee!==e.crea){ins[e.lee]='◇';res.push(e.lee);}
+      if(e.crea&&e.lee&&e.lee!==e.crea)fl.push({de:e.crea,a:e.lee,dato:actual.n.toLowerCase(),tipo:'api',estado:'act'});
+      if(e.corrige&&e.corrige!==e.crea){res.push(e.corrige);if(e.lee)fl.push({de:e.corrige,a:e.lee,dato:'otra versión',tipo:'api',estado:'mal'});if(e.crea)fl.push({de:e.corrige,a:e.crea,dato:'corrige por su cuenta',tipo:'api',estado:'mal'});}
+      if(!e.crea&&!e.lee&&!e.corrige)h='<p style="margin:0">Dato: <b>'+actual.n+'</b> ('+actual.ej+'). Marca quién lo crea, quién lo lee y quién lo corrige.</p>';
+      else if(e.corrige&&e.crea&&e.corrige!==e.crea)h='<p style="margin:0"><span class="warn">Dos escritores:</span> '+nombre(e.crea)+' crea «'+actual.n.toLowerCase()+'» y '+nombre(e.corrige)+' lo corrige por su cuenta. Las versiones se van a separar: ¿cuál vale cuando no coinciden? Las flechas rojas son el segundo escritor.</p>';
+      else if(e.crea&&e.lee&&e.crea===e.lee)h='<p style="margin:0">El que crea y el que lee son el mismo sistema: ¿quién más necesita «'+actual.n.toLowerCase()+'»?</p>';
+      else h='<p style="margin:0">'+(e.crea?nombre(e.crea)+' crea «'+actual.n.toLowerCase()+'»':'Falta quién lo crea')+(e.lee?' y '+nombre(e.lee)+' lo lee':'')+(e.corrige===e.crea&&e.crea?'; el mismo sistema lo corrige: un solo dueño.':'.')+'</p>';
+    }
+    mapa.insignias(ins).flechas(fl).resaltar(res);
+    q('#a2m-out').innerHTML=h;
+  }
+  q('#a2m-resp').addEventListener('click',function(){dibujar(true);});
+  dibujar(false);
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="02-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var P=[
+    {id:'48214',que:'número de cliente',emite:'crm',de:null,guardan:['facturacion','pedido','contacto','tickets'],txt:'El CRM le da a Carmen su número de cliente. Es la llave de todo lo comercial: la facturación, el pedido y los tickets guardan este número, no su nombre.'},
+    {id:'CF-48214',que:'cuenta de facturación',emite:'facturacion',de:'crm',guardan:['pagos'],txt:'La facturación abre una cuenta y la cuelga del número de cliente. Pagos y cobranza registra cada pago contra esta cuenta.'},
+    {id:'PC-48213',que:'pedido comercial',emite:'pedido',de:'crm',guardan:['crm','ordenes'],txt:'Con el contrato firmado, el pedido comercial guarda qué pidió Carmen: «Hogar 500 + Voz». Une al cliente con su producto.'},
+    {id:'OS-77120',que:'orden de servicio',emite:'ordenes',de:'pedido',guardan:['orquestador','fsm'],txt:'El gestor de órdenes convierte el pedido en una orden de servicio. El orquestador y el FSM trabajan con este número.'},
+    {id:'SRV-48214-01',que:'identificador de servicio',emite:'inventario',de:'ordenes',guardan:['facturacion','gestor_olt','servicio'],txt:'Al instalarse, el inventario registra el servicio y le da su identificador. Es el que une el negocio con la red: lo guardan la facturación (qué se cobra) y el gestor de OLT (qué está encendido).',rompible:true},
+    {id:'EJMP0002D214',que:'serie de la ONT',emite:'inventario',de:'fsm',guardan:['gestor_olt','acs','erp'],txt:'Jorge carga la serie de la ONT en la app del FSM y el inventario la asocia al servicio. La misma serie está en el ERP (la bodega), el gestor de OLT y el ACS.'},
+    {id:'0/5/3/5',que:'puerto PON',emite:'inventario',de:'gestor_olt',guardan:['gestor_olt','servicio','tickets'],txt:'Marco 0, ranura 5, puerto 3, ONT 5 de la OLT-NORTE-1. Lo asigna el inventario y lo aplica el gestor de OLT; la gestión de servicio lo usa para saber a quién afecta una alarma.'},
+    {id:'OLT-NORTE-1 xpon 0/5/3:5',que:'usuario de la sesión',emite:'radius',de:'orquestador',guardan:['bng','mediacion'],txt:'En Fibra Ejemplo la casa se autentica por su línea: el BNG le pasa a RADIUS el identificador de circuito y RADIUS busca la cuenta.'},
+    {id:'100.64.12.142',que:'dirección IP',emite:'radius',de:'ipam',guardan:['bng','tickets'],txt:'La dirección sale del pool de Las Acacias que lleva el IPAM, y RADIUS se la entrega al BNG en cada sesión junto con PLAN-500.'}
+  ];
+  var i=0;
+  function nombre(id){var s=MapaFibra.sistema(id);return s?s.corto:id;}
+  var mapa=MapaFibra.dibujar(q('.a2h-mapa'),{version:'final',conexiones:false,ficha:'breve',
+    titulo:'Mapa de Fibra Ejemplo con el hilo de identificadores de Carmen Díaz: el sistema que emite cada número y los que lo guardan'});
+  function pintar(){
+    var roto=q('#a2h-roto').checked, corte=4;
+    var p=P[i], cortado=roto&&i>=corte;
+    var fl=[], ins={}, res=[];
+    P.slice(0,i+1).forEach(function(x,k){
+      if(x.de&&x.de!==x.emite)fl.push({de:x.de,a:x.emite,dato:k===i?x.id:'',tipo:'api',estado:(roto&&k>=corte&&k===corte+1)?'mal':(k===i?'act':'')});
+    });
+    p.guardan.forEach(function(o){if(o!==p.emite){ins[o]='◇';res.push(o);fl.push({de:p.emite,a:o,dato:'',tipo:'api',estado:cortado&&o==='gestor_olt'?'mal':'act'});}});
+    ins[p.emite]='★';res.push(p.emite);
+    mapa.insignias(ins).flechas(fl).resaltar(res);
+    q('#a2h-cadena').innerHTML=P.map(function(x,k){
+      var c=k<=i?'a2h-vista':''; if(k===i)c+=' a2h-actual'; if(roto&&k>corte&&k<=i&&k!==7&&k!==8)c+=' a2h-roto';
+      return (k?'<i>→</i>':'')+'<span class="'+c+'">'+x.id+'</span>';}).join('');
+    var h='<p style="margin:0">Paso '+(i+1)+' de '+P.length+' · <b>'+p.que+'</b> <code>'+p.id+'</code>: lo emite <b>'+nombre(p.emite)+'</b> (★) y lo guardan '+p.guardan.map(nombre).join(', ')+' (◇).</p><p style="margin:0">'+p.txt+'</p>';
+    if(roto&&i===corte)h+='<p style="margin:0"><span class="warn">Aquí se corta el hilo:</span> el gestor de OLT no guardó <code>SRV-48214-01</code>, sino «acacias 214». La facturación tiene el identificador y el gestor tiene un texto: ya no se pueden cruzar.</p>';
+    if(roto&&i>corte&&i<7)h+='<p style="margin:0"><span class="warn">Hilo cortado:</span> la ONT y el puerto existen en el gestor de OLT, pero nada los une con la cuenta <code>CF-48214</code>. En la reconciliación, Carmen aparece como «factura sin servicio» y su ONT como «ONT sin cliente».</p>';
+    if(roto&&i>=7)h+='<p style="margin:0"><span class="warn">Hilo cortado:</span> RADIUS y el BNG siguen funcionando, Carmen navega; pero si alguien pregunta de quién es la sesión <code>'+P[7].id+'</code>, la respuesta se pierde en el gestor de OLT.</p>';
+    if(i===P.length-1&&!roto)h+='<p style="margin:0"><span class="ok">Hilo completo:</span> del número 48214 en el CRM a la sesión en BNG-NORTE-1, cada sistema guardó el identificador del anterior.</p>';
+    q('#a2h-out').innerHTML=h;
+    q('#a2h-ant').disabled=i===0;q('#a2h-sig').disabled=i===P.length-1;
+  }
+  q('#a2h-ini').addEventListener('click',function(){i=0;pintar();});
+  q('#a2h-ant').addEventListener('click',function(){if(i>0)i--;pintar();});
+  q('#a2h-sig').addEventListener('click',function(){if(i<P.length-1)i++;pintar();});
+  q('#a2h-roto').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="02-lab-3"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var CL={fuga:'Fuga de ingreso',olvido:'Recurso olvidado',error:'Error de carga'};
+  var F=[
+    {s:'SRV-48214-01',f:'Hogar 500 + Voz · activa',g:'EJMP0002D214 · 0/5/3/5',r:'0/5/3:5 · PLAN-500'},
+    {s:'SRV-48211-01',f:'Hogar 500 · activa',g:'EJMP0001A2B3 · 0/5/3/1',r:'0/5/3:1 · PLAN-500'},
+    {s:'SRV-48221-01',f:null,g:'EJMP0002D221 · 0/5/3/30',r:'0/5/3:30 · PLAN-500',c:'fuga',por:'La casa 221 navega con su ONT y su cuenta en RADIUS, pero el servicio nunca abrió la facturación.',arr:'La facturación (dueña de los cargos) abre la cuenta desde la fecha de activación que dice el inventario.'},
+    {s:'SRV-48355-01',f:'Hogar 200 · activa',g:'EJMP0001B143 · 0/5/2/7',r:'0/5/2:7 · PLAN-500',c:'fuga',por:'RADIUS le da 500 megas y la facturación cobra 200: alguien subió el plan a mano en RADIUS sin pasar por el pedido.',arr:'El dueño del plan es el pedido: se decide si vale 500 o 200 y el orquestador vuelve a escribir RADIUS desde una orden.'},
+    {s:'SRV-48203-01',f:'Hogar 200 · activa',g:null,r:null,c:'error',por:'Se cobra un servicio que la red ya no tiene: la baja de Nora (casa 203) llegó a la red y no a la facturación.',arr:'La facturación cierra la cuenta desde la fecha de baja y emite una nota de crédito por lo cobrado de más, sin borrar las facturas.'},
+    {s:'SRV-47990-01',f:null,g:null,r:'0/5/6:30 · PLAN-200',c:'olvido',por:'Una cuenta de RADIUS de un cliente que se fue hace meses: nadie la borró al dar la baja.',arr:'El orquestador da de baja la cuenta con una orden, que deja registrado por qué.'},
+    {s:'(sin id) EJMP0002E531',f:null,g:'EJMP0002E531 · 0/5/3/6',r:'0/5/3:6 · PLAN-200',c:'error',por:'La ONT de la casa 231 está encendida, pero la orden se cargó con otra serie (EJMP0002E351) y el gestor no la puede unir con ningún servicio.',arr:'El inventario (dueño del equipo) corrige la serie en la orden con un ticket que guarda la causa; desde entonces la ONT cruza.'},
+    {s:'SRV-48119-01',f:null,g:'EJMP0001C119 · 0/5/1/26',r:null,c:'olvido',por:'Una ONT sigue autorizada en el puerto, sin cuenta en RADIUS ni factura: el cliente se fue y el equipo quedó configurado.',arr:'El inventario libera el lugar del puerto y el gestor de OLT borra la ONT con una orden; el FSM agenda el retiro del equipo.'},
+    {s:'SRV-48402-01',f:'Hogar 500 · activa',g:'EJMP0001D282 · 0/5/4/3',r:'0/5/4:3 · PLAN-200',c:'error',por:'Se cobra 500 y RADIUS entrega 200: el cambio de plan se cargó en la facturación, pero la orden nunca llegó a la red.',arr:'El pedido manda: se relanza la orden de cambio y el orquestador escribe PLAN-500; se compensa en la factura lo cobrado de más.'},
+    {s:'SRV-48037-01',f:'Hogar 200 · suspendida',g:'EJMP0001C37A · 0/5/0/27',r:'0/5/0:27 · suspensión',ok:true}
+  ];
+  function td(v,m){return v==null?'<td class="a2r-no">—</td>':'<td class="a2r-m">'+v+'</td>';}
+  var tb=q('#a2r-filas');
+  tb.innerHTML=F.map(function(x,k){
+    var sel=x.ok||(!x.c)?'<td>cuadra</td>':'<td><select data-k="'+k+'" aria-label="Clase de la diferencia de '+x.s+'"><option value="">— elige —</option><option value="fuga">Fuga de ingreso</option><option value="olvido">Recurso olvidado</option><option value="error">Error de carga</option></select></td>';
+    return '<tr class="'+(x.c?'':'a2r-ok')+'"><td class="a2r-m">'+x.s+'</td>'+td(x.f)+td(x.g)+td(x.r)+sel+'</tr>';
+  }).join('');
+  var n=F.filter(function(x){return x.c;}).length;
+  q('#a2r-out').innerHTML='<p style="margin:0">'+n+' diferencias por clasificar en '+F.length+' servicios.</p>';
+  q('#a2r-revisar').addEventListener('click',function(){
+    var bien=0,falta=0,h=[];
+    Array.prototype.forEach.call(tb.querySelectorAll('select'),function(s){
+      var x=F[+s.dataset.k], tr=s.closest('tr');tr.classList.remove('a2r-bien','a2r-mal');
+      if(!s.value){falta++;return;}
+      if(s.value===x.c){bien++;tr.classList.add('a2r-bien');}else tr.classList.add('a2r-mal');
+      h.push('<li><b>'+x.s+'</b>: '+(s.value===x.c?'<span class="ok">'+CL[x.c]+'.</span> ':'<span class="warn">Es '+CL[x.c].toLowerCase()+', no '+CL[s.value].toLowerCase()+'.</span> ')+x.por+' <i>Corrección:</i> '+x.arr+'</li>');
+    });
+    q('#a2r-out').innerHTML='<p style="margin:0"><b>'+bien+' de '+(n-falta)+'</b> bien clasificadas'+(falta?' ('+falta+' sin clasificar)':'')+'. Se corrige siempre en el dueño del dato y sin borrar la historia.</p>'+(h.length?'<ul class="a2r-lista">'+h.join('')+'</ul>':'');
+  });
+  q('#a2r-limpiar').addEventListener('click',function(){
+    Array.prototype.forEach.call(tb.querySelectorAll('select'),function(s){s.value='';s.closest('tr').classList.remove('a2r-bien','a2r-mal');});
+    q('#a2r-out').innerHTML='<p style="margin:0">'+n+' diferencias por clasificar en '+F.length+' servicios.</p>';
+  });
+})();
+</script>
+</body>
+</html>

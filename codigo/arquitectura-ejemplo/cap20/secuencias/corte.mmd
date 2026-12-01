@@ -1,0 +1,24 @@
+sequenceDiagram
+    %% Corte por mora de Marcos (flujo «corte» del mapa de Fibra Ejemplo)
+    %% Flecha continua (->>) = API: pide y espera. Discontinua con punta abierta (--)) = evento por el bus. Discontinua (-->>) = lote.
+    autonumber
+    participant facturacion as Facturación
+    participant pagos as Pagos y cobranza
+    participant contacto as Centro de contacto
+    participant ordenes as Órdenes
+    participant orquestador as Orquestador
+    participant radius as RADIUS
+    participant bng as BNG-NORTE-1/2
+    participant crm as CRM
+    actor cliente as Cliente
+    participant web as Web
+    facturacion-->>pagos: facturas vencidas del ciclo
+    pagos-->>contacto: lista de cobranza preventiva
+    pagos->>ordenes: orden de suspensión de la línea 0/5/0:27
+    ordenes->>orquestador: OS-80470: suspender
+    orquestador->>radius: cliente 48037 → perfil de suspensión
+    radius->>bng: CoA: 1 Mbps y portal cautivo (00:05)
+    orquestador--)ordenes: OS-80470 completa
+    ordenes--)crm: cliente suspendido por mora
+    ordenes--)facturacion: servicio suspendido desde el día 3
+    cliente->>web: Marcos abre una página y cae en el portal de pago

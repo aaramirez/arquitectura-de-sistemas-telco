@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vigilar, atender y reparar · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="vigilar-atender-y-reparar">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 20</span><h1>Vigilar, atender y reparar: NMS, tickets, gestión de servicio y técnicos en campo</h1><p class="lede">Cuando algo se rompe, cuatro sistemas se reparten el trabajo: uno vigila la red, otro ordena la atención, otro traduce la falla de un equipo en clientes afectados y otro manda al técnico. Este capítulo presenta a los cuatro, muestra cómo los sistemas de activación se vuelven sensores y separa tres cosas que todos confunden: el ticket, la orden de trabajo y la orden de servicio.</p></header>
+<section><div class="prose"><p>Lunes, 8:40 de la mañana. Una obra en la calle corta el cable de distribución que lleva la fibra a las manzanas 7 y 8 de Las Acacias. En ese instante, trece ONT dejan de recibir luz y la <code>OLT-NORTE-1</code> lo nota en su puerto <code>0/5/1</code>. A las 9:00, Héctor Salinas, de la casa 118, llama a Contacto Uno: no tiene Internet. Lucía lo atiende y, antes de que él termine de explicar, ve en su pantalla que hay una falla masiva en su zona, que ya hay una cuadrilla asignada y que no hace falta mandarle un técnico a su casa.</p><p>Que Lucía lo sepa en veinte minutos no es suerte. Es el trabajo de cuatro sistemas que el mapa de Fibra Ejemplo enciende en este capítulo: el <b>NMS</b> vigila la red, la <b>gestión de servicio</b> traduce la falla de un puerto en clientes afectados, el <b>sistema de tickets</b> ordena la atención y el <b>FSM</b> manda a la cuadrilla. Cada uno tiene su dueño y su dato, y el capítulo cierra con lo que los une.</p></div><figure class="fig fig-mapa" id="07-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" style="min-width:720px" aria-label="Mapa de los sistemas de Fibra Ejemplo, versión 6. Encendidos los cuatro sistemas de este capítulo en la capa de operación: el sistema de tickets, la gestión de servicio, el NMS y el FSM, más el técnico entre las personas y la OLT-NORTE-1 en la red. Marcados con un rombo, los sistemas que hacen de sensores: gestor de OLT, ACS y RADIUS. Las flechas siguen una falla: la OLT avisa al NMS, el NMS a la gestión de servicio, la gestión de servicio abre el ticket y el ticket manda la orden de trabajo al FSM, que despacha al técnico.">
+<defs><marker id="f07a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07a-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07a-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07a-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07a-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07a-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07a-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07a-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="10.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="25.0" class="t t-b t-s k-casa">CANALES</text>
+<rect x="12.0" y="86.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="101.0" class="t t-b t-s k-sis">NEGOCIO</text>
+<rect x="12.0" y="162.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="177.0" class="t t-b t-s k-tra">INTEGRACIÓN</text>
+<rect x="12.0" y="238.0" width="748.0" height="116.0" rx="10" class="caja"/>
+<text x="22.0" y="253.0" class="t t-b t-s k-red">OPERACIÓN</text>
+<rect x="12.0" y="426.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="441.0" class="t t-b t-s k-enl">DATOS</text>
+<rect x="772.0" y="10.0" width="116.0" height="486.0" rx="10" class="caja"/>
+<text x="782.0" y="25.0" class="t t-b t-s k-apl">Transversales</text>
+<rect x="12.0" y="360.0" width="748.0" height="60.0" rx="10" class="caja ln-d"/>
+<text x="22.0" y="375.0" class="t t-b t-s k-inet">LA RED</text>
+<g class="apagado">
+<rect x="22.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="71.0" y="56.5" text-anchor="middle" class="t t-b">Web</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="176.0" y="56.5" text-anchor="middle" class="t t-b">App</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="281.0" y="49.5" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="281.0" y="63.5" text-anchor="middle" class="t t-b">contacto</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="386.0" y="56.5" text-anchor="middle" class="t t-b">Tiendas</text>
+</g>
+<g>
+<rect x="547.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="56.5" text-anchor="middle" class="t t-b">Técnico</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="701.0" y="56.5" text-anchor="middle" class="t t-b">Cliente</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="71.0" y="132.5" text-anchor="middle" class="t t-b">CRM</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="176.0" y="132.5" text-anchor="middle" class="t t-b">Catálogo</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="281.0" y="132.5" text-anchor="middle" class="t t-b">Pedido</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="386.0" y="132.5" text-anchor="middle" class="t t-b">Mediación</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="491.0" y="132.5" text-anchor="middle" class="t t-b">Facturación</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="596.0" y="125.5" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="596.0" y="139.5" text-anchor="middle" class="t t-b">cobranza</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="701.0" y="132.5" text-anchor="middle" class="t t-b">ERP</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="184.0" width="98.0" height="40.0" rx="8" class="c-tra"/>
+<text x="71.0" y="208.5" text-anchor="middle" class="t t-b">APIs</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="184.0" width="623.0" height="40.0" rx="8" class="c-tra"/>
+<text x="438.5" y="208.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="71.0" y="284.5" text-anchor="middle" class="t t-b">GIS</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="176.0" y="284.5" text-anchor="middle" class="t t-b">Inventario</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="281.0" y="284.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="284.5" text-anchor="middle" class="t t-b">IPAM</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="491.0" y="284.5" text-anchor="middle" class="t t-b">Órdenes</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="596.0" y="284.5" text-anchor="middle" class="t t-b">Orquestador</text>
+</g>
+<g>
+<rect x="652.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="701.0" y="284.5" text-anchor="middle" class="t t-b">FSM</text>
+</g>
+<g>
+<rect x="22.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="71.0" y="330.5" text-anchor="middle" class="t t-b">Tickets</text>
+</g>
+<g>
+<rect x="127.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="176.0" y="323.5" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="176.0" y="337.5" text-anchor="middle" class="t t-b">servicio</text>
+</g>
+<g>
+<rect x="232.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="281.0" y="330.5" text-anchor="middle" class="t t-b">NMS</text>
+</g>
+<g>
+<rect x="337.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="386.0" y="323.5" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="386.0" y="337.5" text-anchor="middle" class="t t-b">OLT</text>
+<text x="431.0" y="319.0" text-anchor="end" class="t t-b k-warm">◇</text>
+</g>
+<g>
+<rect x="442.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="491.0" y="330.5" text-anchor="middle" class="t t-b">ACS</text>
+<text x="536.0" y="319.0" text-anchor="end" class="t t-b k-warm">◇</text>
+</g>
+<g>
+<rect x="547.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="596.0" y="330.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<text x="641.0" y="319.0" text-anchor="end" class="t t-b k-warm">◇</text>
+</g>
+<g>
+<rect x="337.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="386.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">OLT-NORTE-1</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="491.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">ONT</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">BNG-NORTE-1/2</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="448.0" width="203.0" height="40.0" rx="8" class="c-enl"/>
+<text x="123.5" y="472.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="448.0" width="98.0" height="40.0" rx="8" class="c-enl"/>
+<text x="281.0" y="472.5" text-anchor="middle" class="t t-b">BI e IA</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="50.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="78.5" text-anchor="middle" class="t t-b">Identidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="210.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="238.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="370.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="398.5" text-anchor="middle" class="t t-b">CMDB</text>
+</g>
+<line x1="372.0" y1="382.0" x2="304.0" y2="348.0" class="ln ln-d s-red" marker-end="url(#f07a-red)" style="stroke-width:2"/>
+<text x="352.0" y="372.0" class="t t-b k-red">①</text>
+<path d="M262 346 Q 230 372 196 348" class="ln ln-d s-red" marker-end="url(#f07a-red)" style="stroke-width:2"/>
+<text x="226.0" y="377.0" class="t t-b k-red">②</text>
+<path d="M156 346 Q 122 372 90 348" class="ln s-red" marker-end="url(#f07a-red)" style="stroke-width:2"/>
+<text x="120.0" y="377.0" class="t t-b k-red">③</text>
+<path d="M40 346 L40 356 L760 356 L760 290 L752 290" class="ln s-red" marker-end="url(#f07a-red)" style="stroke-width:2"/>
+<text x="766.0" y="330.0" class="t t-b k-red">④</text>
+<line x1="701.0" y1="258.0" x2="596.0" y2="76.0" class="ln s-red" marker-end="url(#f07a-red)" style="stroke-width:2"/>
+<text x="668.0" y="170.0" class="t t-b k-red">⑤</text>
+<rect x="12.0" y="512.0" width="748.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="530.0" text-anchor="middle" class="t t-b">① alarma · ② correlación · ③ ticket masivo · ④ orden de trabajo · ⑤ despacho</text>
+<text x="386.0" y="546.0" text-anchor="middle" class="t t-s">◇ sensores que alimentan el ticket: gestor de OLT, ACS y RADIUS</text>
+</svg></div><figcaption><b>El mapa de Fibra Ejemplo, versión 6.</b> Encendidos, en la fila de abajo de la operación, el sistema de tickets, la gestión de servicio y el NMS; en la de arriba, el FSM; entre las personas, el técnico; y en la red, la <code>OLT-NORTE-1</code>. Las flechas numeradas siguen la falla de Héctor: ① la OLT avisa al NMS (evento), ② el NMS pasa una alarma correlacionada a la gestión de servicio, ③ la gestión de servicio abre un ticket masivo, ④ el ticket pide una orden de trabajo al FSM y ⑤ el FSM despacha a la cuadrilla. Con rombo, los sistemas del capítulo 6 que ahora hacen de sensores: gestor de OLT, ACS y RADIUS.</figcaption></figure></section>
+<section><h2>La analogía del edificio</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un edificio de oficinas. En cada piso hay detectores de humo y sensores en los ascensores, y todos avisan a un tablero en la conserjería. Cuando alguien llama porque el aire acondicionado no enfría, el conserje anota el reclamo en su libro, con la hora y el piso; si ya sabe que la máquina del techo está parada, no anota diez reclamos distintos: anota uno y le suma las llamadas. El conserje no repara nada: le pasa el trabajo a la cuadrilla de mantenimiento, que tiene su propia agenda, sus herramientas y su lista de visitas. Y para saber a quién avisar cuando se corta el agua en la columna B, el conserje tiene un plano que dice qué oficinas cuelgan de cada cañería.</p></div><div class="prose"><p>Los detectores y su tablero son el <b>NMS</b>. El libro del conserje es el <b>sistema de tickets</b>. El plano de las cañerías con sus oficinas es la <b>gestión de servicio</b>. La cuadrilla con su agenda es el <b>FSM</b>. Y la regla que cuenta la analogía es la del capítulo: vigilar, atender y reparar son tres trabajos distintos, con tres dueños distintos.</p></div><figure class="fig fig-comparacion" id="07-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 516" role="img" style="min-width:760px" aria-label="Fichas de los cuatro sistemas del capítulo, con la forma fija de siete partes: NMS, sistema de tickets, gestión de servicio y FSM, todos de la capa de operación. El NMS es dueño de las alarmas y las métricas; el sistema de tickets, de los tickets, su SLA y el código de causa; la gestión de servicio, del impacto de cada falla y la salud de cada servicio; el FSM, de las órdenes de trabajo, las citas y las evidencias de la visita.">
+<defs><marker id="f07b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07b-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07b-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07b-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07b-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07b-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07b-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07b-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07b-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="162.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="262.0" y="38.5" text-anchor="middle" class="t t-b">NMS</text>
+<rect x="370.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="470.0" y="38.5" text-anchor="middle" class="t t-b">Sistema de tickets</text>
+<rect x="578.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="678.0" y="38.5" text-anchor="middle" class="t t-b">Gestión de servicio</text>
+<rect x="786.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="886.0" y="38.5" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="12.0" y="70.0" width="142.0" height="74.0" rx="6" class="caja"/>
+<text x="22.0" y="89.0" class="t t-b">Qué hace</text>
+<rect x="162.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="170.0" y="89.0" class="t" style="font-size:12px">Descubre equipos, recoge</text>
+<text x="170.0" y="104.0" class="t" style="font-size:12px">métricas, dispara alarmas y</text>
+<text x="170.0" y="119.0" class="t" style="font-size:12px">mide la disponibilidad de unos</text>
+<text x="170.0" y="134.0" class="t" style="font-size:12px">250 equipos</text>
+<rect x="370.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="378.0" y="89.0" class="t" style="font-size:12px">Abre y sigue tickets de clientes</text>
+<text x="378.0" y="104.0" class="t" style="font-size:12px">y de red, agrupa reclamos bajo</text>
+<text x="378.0" y="119.0" class="t" style="font-size:12px">un ticket masivo y mide el SLA</text>
+<rect x="578.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="586.0" y="89.0" class="t" style="font-size:12px">Correlaciona alarmas con</text>
+<text x="586.0" y="104.0" class="t" style="font-size:12px">servicios, calcula el impacto de</text>
+<text x="586.0" y="119.0" class="t" style="font-size:12px">una falla y lleva la salud de</text>
+<text x="586.0" y="134.0" class="t" style="font-size:12px">cada servicio</text>
+<rect x="786.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="794.0" y="89.0" class="t" style="font-size:12px">Crea órdenes de trabajo y citas,</text>
+<text x="794.0" y="104.0" class="t" style="font-size:12px">despacha técnicos y recibe las</text>
+<text x="794.0" y="119.0" class="t" style="font-size:12px">evidencias de la visita</text>
+<rect x="12.0" y="150.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="169.0" class="t t-b">Qué no hace</text>
+<rect x="162.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="169.0" class="t" style="font-size:12px">No sabe qué cliente está detrás</text>
+<text x="170.0" y="184.0" class="t" style="font-size:12px">de cada puerto; no configura</text>
+<text x="170.0" y="199.0" class="t" style="font-size:12px">servicios</text>
+<rect x="370.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="169.0" class="t" style="font-size:12px">No vigila la red: recibe las</text>
+<text x="378.0" y="184.0" class="t" style="font-size:12px">alarmas; no manda técnicos:</text>
+<text x="378.0" y="199.0" class="t" style="font-size:12px">crea la orden en el FSM</text>
+<rect x="578.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="169.0" class="t" style="font-size:12px">No recoge las alarmas (las</text>
+<text x="586.0" y="184.0" class="t" style="font-size:12px">recibe del NMS); no atiende al</text>
+<text x="586.0" y="199.0" class="t" style="font-size:12px">cliente</text>
+<rect x="786.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="169.0" class="t" style="font-size:12px">No configura la ONT; no abre</text>
+<text x="794.0" y="184.0" class="t" style="font-size:12px">tickets: los recibe</text>
+<rect x="12.0" y="215.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="234.0" class="t t-b k-warm">★ Dueño de</text>
+<rect x="162.0" y="215.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="234.0" class="t" style="font-size:12px">Alarmas y eventos de red ·</text>
+<text x="170.0" y="249.0" class="t" style="font-size:12px">métricas de rendimiento</text>
+<rect x="370.0" y="215.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="234.0" class="t" style="font-size:12px">Tickets y su SLA · código de</text>
+<text x="378.0" y="249.0" class="t" style="font-size:12px">causa del cierre</text>
+<rect x="578.0" y="215.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="234.0" class="t" style="font-size:12px">Impacto de cada falla · estado</text>
+<text x="586.0" y="249.0" class="t" style="font-size:12px">de salud de cada servicio</text>
+<rect x="786.0" y="215.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="234.0" class="t" style="font-size:12px">Órdenes de trabajo y citas ·</text>
+<text x="794.0" y="249.0" class="t" style="font-size:12px">evidencias de la visita</text>
+<rect x="12.0" y="265.0" width="142.0" height="74.0" rx="6" class="caja"/>
+<text x="22.0" y="284.0" class="t t-b">Con quién habla</text>
+<rect x="162.0" y="265.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="170.0" y="284.0" class="t" style="font-size:12px">OLT, BNG, gestor de OLT,</text>
+<text x="170.0" y="299.0" class="t" style="font-size:12px">gestión de servicio, tickets, lago</text>
+<rect x="370.0" y="265.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="378.0" y="284.0" class="t" style="font-size:12px">CRM, Contacto Uno, gestión de</text>
+<text x="378.0" y="299.0" class="t" style="font-size:12px">servicio, NMS, gestor de OLT,</text>
+<text x="378.0" y="314.0" class="t" style="font-size:12px">ACS, RADIUS, FSM,</text>
+<text x="378.0" y="329.0" class="t" style="font-size:12px">facturación, CMDB</text>
+<rect x="578.0" y="265.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="586.0" y="284.0" class="t" style="font-size:12px">NMS, inventario, tickets, CRM</text>
+<rect x="786.0" y="265.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="794.0" y="284.0" class="t" style="font-size:12px">Órdenes, tickets, ERP, GIS,</text>
+<text x="794.0" y="299.0" class="t" style="font-size:12px">inventario, técnico, bus</text>
+<rect x="12.0" y="345.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="364.0" class="t t-b">Quién lo usa</text>
+<rect x="162.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="364.0" class="t" style="font-size:12px">NOC (Daniela, Beatriz),</text>
+<text x="170.0" y="379.0" class="t" style="font-size:12px">ingeniería (Rodrigo)</text>
+<rect x="370.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="364.0" class="t" style="font-size:12px">Atención, NOC, soporte</text>
+<rect x="578.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="364.0" class="t" style="font-size:12px">NOC, atención</text>
+<rect x="786.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="364.0" class="t" style="font-size:12px">Despacho, técnicos,</text>
+<text x="794.0" y="379.0" class="t" style="font-size:12px">contratistas</text>
+<rect x="12.0" y="395.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="414.0" class="t t-b">Ejemplos del</text>
+<text x="22.0" y="429.0" class="t t-b">mercado</text>
+<rect x="162.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="414.0" class="t" style="font-size:12px">Zabbix, LibreNMS, Prometheus</text>
+<rect x="370.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="414.0" class="t" style="font-size:12px">Jira Service Management,</text>
+<text x="378.0" y="429.0" class="t" style="font-size:12px">GLPI, ServiceNow, osTicket</text>
+<rect x="578.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="414.0" class="t" style="font-size:12px">Módulos de aseguramiento de</text>
+<text x="586.0" y="429.0" class="t" style="font-size:12px">suites OSS; servicios y SLA de</text>
+<text x="586.0" y="444.0" class="t" style="font-size:12px">Zabbix</text>
+<rect x="786.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="414.0" class="t" style="font-size:12px">Salesforce Field Service, Odoo</text>
+<text x="794.0" y="429.0" class="t" style="font-size:12px">Field Service, Dynamics 365</text>
+<text x="794.0" y="444.0" class="t" style="font-size:12px">Field Service</text>
+<rect x="12.0" y="460.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="479.0" class="t t-b">A fondo en</text>
+<rect x="162.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="479.0" class="t" style="font-size:12px">NMS</text>
+<rect x="370.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="479.0" class="t" style="font-size:12px">OSS, cap. 10 · Cómo funciona</text>
+<text x="378.0" y="494.0" class="t" style="font-size:12px">un call center</text>
+<rect x="578.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="479.0" class="t" style="font-size:12px">OSS, cap. 10</text>
+<rect x="786.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="479.0" class="t" style="font-size:12px">Gestión de servicio en campo</text>
+</svg></div><figcaption><b>Las cuatro fichas, lado a lado.</b> Una columna por sistema y una fila por cada parte de la ficha. En «Qué no hace» se ve la cadena: el NMS no sabe qué cliente está detrás de cada puerto, la gestión de servicio no recoge alarmas, el sistema de tickets no vigila ni manda técnicos, y el FSM no abre tickets. Cada uno recibe el trabajo del anterior. En «★ Dueño de», cuatro datos distintos: alarmas, impacto, tickets y órdenes de trabajo.</figcaption></figure></section>
+<section><h2>Ficha del NMS</h2><div class="prose"><p>El <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red) es el tablero de los detectores. Vigila unos 250 equipos de Fibra Ejemplo: las OLT, los BNG, los routers de agregación y del core, y los servidores de la red. Las ONT de las casas no las vigila una por una: las ve a través de su OLT, que avisa cuando una ONT pierde la señal.</p><p>Hace cuatro cosas. <b>Descubre</b> los equipos de la red y los dibuja. <b>Recoge métricas</b> cada pocos minutos, como el tráfico de un enlace, la temperatura de una tarjeta o la cantidad de ONT en línea en cada puerto, casi siempre por <b>SNMP</b> (<i>Simple Network Management Protocol</i>, protocolo simple de gestión de red) o por telemetría. <b>Recibe alarmas</b>, los avisos que los equipos mandan por su cuenta cuando algo cambia, como las trece ONT sin señal del puerto <code>0/5/1</code>. Y <b>mide</b> la disponibilidad de la red para los informes del mes.</p><p>Su trabajo más valioso es el menos visible: <b>correlacionar</b>. Trece avisos de «ONT sin señal» en el mismo puerto y en el mismo segundo no son trece problemas, son uno: algo pasó aguas arriba de esas trece casas. El NMS los agrupa en una sola alarma, «puerto <code>0/5/1</code>, manzanas 7 y 8», y eso es lo que pasa al resto del mapa. Sin esa correlación, el NOC (<i>Network Operations Center</i>, centro de operaciones de red) de Daniela y Beatriz vería un muro de avisos.</p><ul><li><b>Qué hace:</b> descubre equipos, recoge métricas y alarmas, muestra el estado de la red y mide la disponibilidad y el tráfico.</li><li><b>Qué no hace:</b> no sabe qué cliente está detrás de cada puerto (eso se lo pregunta la gestión de servicio al inventario) y no configura servicios.</li><li><b>★ Dueño de:</b> las alarmas y los eventos de red, y las métricas de rendimiento.</li><li><b>Con quién habla:</b> las OLT y los BNG, el gestor de OLT, la gestión de servicio, el sistema de tickets y el lago de datos, que guarda la historia de las métricas.</li><li><b>Quién lo usa:</b> el NOC (Daniela en el turno de noche, Beatriz como jefa de turno) e ingeniería (Rodrigo, el ingeniero de guardia).</li><li><b>Ejemplos del mercado:</b> Zabbix, LibreNMS y Prometheus.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS</a> y, para el día a día del NOC, <a href="https://aaramirez.github.io/telco/31-el-noc.html" target="_blank" rel="noopener">El NOC, capítulo 31 de Cómo funciona un telco</a>.</li></ul><p>Una frontera que conviene fijar: el NMS vigila <b>la red</b>. Las aplicaciones (el CRM, la facturación, el propio orquestador) las vigila otro sistema, la observabilidad, que entra en el capítulo 8.</p></div></section>
+<section><h2>Ficha del sistema de tickets</h2><div class="prose"><p>El <b>sistema de tickets</b> (<i>trouble ticketing</i>, gestión de incidencias) es el libro del conserje. Un <b>ticket</b> es el registro de un problema: quién lo reportó o quién lo detectó, qué servicio afecta, qué se hizo, quién lo tiene ahora y cuándo se resolvió. Fibra Ejemplo tiene dos clases de tickets en el mismo sistema: los <b>de cliente</b>, que nacen de una llamada o un mensaje, como el de Carmen cuando su ONT se apaga, y los <b>de red</b>, que nacen de una alarma, como el de las manzanas 7 y 8.</p><p>Tres ideas organizan el trabajo con tickets:</p><ul><li><b>Niveles.</b> El primer nivel es atención (Lucía en Contacto Uno), que resuelve lo que se puede por teléfono. Si no alcanza, el ticket pasa al segundo nivel, soporte técnico, y de ahí al NOC o a ingeniería.</li><li><b>El ticket masivo.</b> Cuando una falla afecta a muchos clientes, se abre un ticket <b>padre</b> con la lista de servicios afectados, y cada reclamo que llega se vincula como <b>hijo</b>. Al cerrar el padre, se cierran los hijos con la misma causa. La llamada de Héctor no abrió otra visita: se sumó al padre.</li><li><b>El SLA.</b> Un <b>SLA</b> (<i>Service Level Agreement</i>, acuerdo de nivel de servicio) es el compromiso de tiempo con un cliente. La Farmacia Las Acacias tiene una disponibilidad del 99,5 % y una reparación en 8 horas, y el Colegio Los Álamos, 99,9 % y 4 horas. El sistema de tickets mide el reloj de cada ticket contra ese compromiso.</li></ul><p>Todo ticket se cierra con un <b>código de causa</b> (<i>root cause code</i>): «latiguillo dañado en la casa», «cable de distribución cortado», «ONT defectuosa». Parece un detalle administrativo, pero es el dato que después dice dónde se gastan las visitas y qué conviene arreglar primero. Como la orden de servicio del capítulo 6, el ticket también tiene un contrato público del TM Forum, y vale la pena mirarlo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee el contrato de un ticket</h3></div><p>Vas a usar el mismo programa <code>contrato.py</code> del capítulo 6 (está en la carpeta <code>cap06</code> del <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>; si no lo tienes, cópialo de ese capítulo) con la especificación pública de la Open API TMF621 <i>Trouble Ticket</i>, versión 4.0.0, del repositorio del TM Forum en GitHub.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python contrato.py https://raw.githubusercontent.com/tmforum-apis/TMF621_TroubleTicket/main/TMF621-TroubleTicket-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 contrato.py https://raw.githubusercontent.com/tmforum-apis/TMF621_TroubleTicket/main/TMF621-TroubleTicket-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Busca la lista <code>TroubleTicketStatusType</code> y compárala con los estados de la orden de servicio que viste en el capítulo 6.</span></li><li><span>Busca entre las rutas los avisos que empiezan con <code>/listener/</code>.</span></li><li><span>Abre el archivo en el navegador y busca el campo <code>troubleTicketRelationship</code>.</span></li></ol><p><b>Qué observar:</b> el ticket tiene ocho estados, y dos de ellos no existen en la orden de servicio: <code>resolved</code> (resuelto) y <code>closed</code> (cerrado). La diferencia es la del capítulo: un ticket se <b>resuelve</b> cuando el servicio vuelve y se <b>cierra</b> cuando se confirma y queda registrada la causa. Entre los avisos aparece <code>troubleTicketResolvedEvent</code>, el que escucha el CRM para escribir en la historia del cliente. Y <code>troubleTicketRelationship</code> es el campo que permite unir un ticket hijo con su padre, como la llamada de Héctor con la falla de las manzanas 7 y 8. El contrato no dice cómo se diagnostica ni quién repara: eso queda para los otros sistemas.</p></div><div class="prose"><ul><li><b>Qué hace:</b> abre y sigue tickets, agrupa reclamos bajo un ticket masivo, mide el SLA y guarda la causa del cierre.</li><li><b>Qué no hace:</b> no vigila la red (recibe las alarmas del NMS) y no manda técnicos (crea la orden de trabajo en el FSM).</li><li><b>★ Dueño de:</b> los tickets con su SLA y el código de causa del cierre.</li><li><b>Con quién habla:</b> el CRM y Contacto Uno, la gestión de servicio, el NMS, los tres sensores del capítulo 6 (gestor de OLT, ACS y RADIUS), el FSM, la facturación (para los créditos por caída) y la CMDB.</li><li><b>Quién lo usa:</b> atención, el NOC y soporte.</li><li><b>Ejemplos del mercado:</b> Jira Service Management, GLPI, ServiceNow y osTicket.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">OSS, cap. 10 «Gestión de servicio»</a> para el ticket de red, y el curso <a href="https://aaramirez.github.io/call-center/temario.html" target="_blank" rel="noopener">Cómo funciona un call center</a> para el primer nivel y la llamada de Héctor.</li></ul></div></section>
+<section><h2>Ficha de la gestión de servicio</h2><div class="prose"><p>El NMS sabe que el puerto <code>0/5/1</code> tiene un problema. El sistema de tickets sabe atender reclamos. Falta el plano de las cañerías: alguien que diga <b>qué clientes</b> hay detrás de ese puerto. Esa es la <b>gestión de servicio</b> (<i>service assurance</i>, aseguramiento del servicio): el sistema que ve la red con los ojos del cliente.</p><p>Para hacerlo usa el <b>modelo de servicio</b> (<i>service model</i>), un mapa de dependencias: el servicio de Héctor necesita su ONT, la ONT necesita la caja <code>NAP-ACA-08</code>, la caja necesita el cable de distribución, el cable sale de un splitter del armario y el splitter cuelga del puerto <code>0/5/1</code>. Ese modelo no lo inventa la gestión de servicio: se lo pregunta al <b>inventario</b> del capítulo 5, que es el dueño de qué servicio usa qué recurso. Con la alarma en una mano y el inventario en la otra, calcula el <b>impacto</b>: trece servicios afectados en las manzanas 7 y 8, uno de ellos el de Héctor.</p><p>Con ese impacto, la gestión de servicio abre el ticket padre con la lista completa, y el ticket avisa al CRM, que marca a los trece clientes y le da a Contacto Uno lo necesario para un aviso proactivo y un mensaje en el <b>IVR</b> (<i>Interactive Voice Response</i>, respuesta de voz interactiva), el menú telefónico que contesta antes que un agente.</p></div><figure class="fig fig-flujo" id="07-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 668" role="img" style="min-width:940px" aria-label="Diagrama de secuencia de la falla por alarma del cable cortado de las manzanas 7 y 8. Participantes: la OLT, el NMS, la gestión de servicio, el inventario, el sistema de tickets, el CRM, Contacto Uno, Héctor, el FSM, la cuadrilla y la facturación; el tiempo corre hacia abajo. A las 8:40 la OLT avisa que 13 ONT perdieron la señal en el puerto 0/5/1; el NMS las agrupa en una alarma; la gestión de servicio le pregunta al inventario qué cuelga de las cajas NAP-ACA-07 y NAP-ACA-08 y abre un ticket padre con 13 servicios; el ticket avisa al CRM, que activa un aviso proactivo en Contacto Uno. A las 9:00 llama Héctor y Lucía vincula la llamada al ticket padre. El ticket manda una orden de trabajo al FSM, la cuadrilla empalma el cable, las ONT vuelven, el NMS despeja la alarma y el ticket cierra padre e hijos con su causa y avisa a la facturación de los créditos.">
+<defs><marker id="f07c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07c-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07c-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07c-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07c-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07c-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07c-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07c-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07c-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="24.0" y="14.0" width="92.0" height="40.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="70.0" y="37.5" text-anchor="middle" class="t t-b">OLT</text>
+<rect x="124.0" y="14.0" width="92.0" height="40.0" rx="8" class="c-red"/>
+<text x="170.0" y="37.5" text-anchor="middle" class="t t-b">NMS</text>
+<rect x="224.0" y="14.0" width="92.0" height="40.0" rx="8" class="c-red"/>
+<text x="270.0" y="30.0" text-anchor="middle" class="t t-b">Gestión</text>
+<text x="270.0" y="45.0" text-anchor="middle" class="t t-b">serv.</text>
+<rect x="324.0" y="14.0" width="92.0" height="40.0" rx="8" class="c-red"/>
+<text x="370.0" y="37.5" text-anchor="middle" class="t t-b">Inventario</text>
+<rect x="424.0" y="14.0" width="92.0" height="40.0" rx="8" class="c-red"/>
+<text x="470.0" y="37.5" text-anchor="middle" class="t t-b">Tickets</text>
+<rect x="524.0" y="14.0" width="92.0" height="40.0" rx="8" class="d-sis"/>
+<text x="570.0" y="37.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="624.0" y="14.0" width="92.0" height="40.0" rx="8" class="d-casa"/>
+<text x="670.0" y="30.0" text-anchor="middle" class="t t-b">Contacto</text>
+<text x="670.0" y="45.0" text-anchor="middle" class="t t-b">Uno</text>
+<rect x="724.0" y="14.0" width="92.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="770.0" y="37.5" text-anchor="middle" class="t t-b">Héctor</text>
+<rect x="824.0" y="14.0" width="92.0" height="40.0" rx="8" class="c-red"/>
+<text x="870.0" y="37.5" text-anchor="middle" class="t t-b">FSM</text>
+<rect x="924.0" y="14.0" width="92.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="970.0" y="37.5" text-anchor="middle" class="t t-b">Cuadrilla</text>
+<rect x="1024.0" y="14.0" width="92.0" height="40.0" rx="8" class="d-sis"/>
+<text x="1070.0" y="37.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="70.0" y1="54.0" x2="70.0" y2="654.0" class="vida"/>
+<line x1="170.0" y1="54.0" x2="170.0" y2="654.0" class="vida"/>
+<line x1="270.0" y1="54.0" x2="270.0" y2="654.0" class="vida"/>
+<line x1="370.0" y1="54.0" x2="370.0" y2="654.0" class="vida"/>
+<line x1="470.0" y1="54.0" x2="470.0" y2="654.0" class="vida"/>
+<line x1="570.0" y1="54.0" x2="570.0" y2="654.0" class="vida"/>
+<line x1="670.0" y1="54.0" x2="670.0" y2="654.0" class="vida"/>
+<line x1="770.0" y1="54.0" x2="770.0" y2="654.0" class="vida"/>
+<line x1="870.0" y1="54.0" x2="870.0" y2="654.0" class="vida"/>
+<line x1="970.0" y1="54.0" x2="970.0" y2="654.0" class="vida"/>
+<line x1="1070.0" y1="54.0" x2="1070.0" y2="654.0" class="vida"/>
+<line x1="73.0" y1="88.0" x2="167.0" y2="88.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="23.9" y="68.0" width="192.1" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="120.0" y="80.0" text-anchor="middle" class="t t-s">① 13 ONT sin señal en 0/5/1 (8:40)</text>
+<line x1="173.0" y1="126.0" x2="267.0" y2="126.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="117.4" y="106.0" width="205.1" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="220.0" y="118.0" text-anchor="middle" class="t t-s">② una alarma: 0/5/1, manzanas 7 y 8</text>
+<line x1="273.0" y1="164.0" x2="367.0" y2="164.0" class="ln s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="220.2" y="144.0" width="199.6" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="320.0" y="156.0" text-anchor="middle" class="t t-s">③ ¿qué cuelga de NAP-ACA-07 y 08?</text>
+<line x1="273.0" y1="202.0" x2="467.0" y2="202.0" class="ln s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="293.2" y="182.0" width="153.6" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="370.0" y="194.0" text-anchor="middle" class="t t-s">④ ticket padre: 13 servicios</text>
+<line x1="473.0" y1="240.0" x2="567.0" y2="240.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="446.0" y="220.0" width="148.0" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="520.0" y="232.0" text-anchor="middle" class="t t-s">⑤ falla.masiva: 13 clientes</text>
+<line x1="573.0" y1="278.0" x2="667.0" y2="278.0" class="ln" marker-end="url(#f07c-a)" style="stroke-width:1.8"/>
+<rect x="521.2" y="258.0" width="197.5" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="620.0" y="270.0" text-anchor="middle" class="t t-s">⑥ aviso proactivo y mensaje del IVR</text>
+<line x1="767.0" y1="316.0" x2="673.0" y2="316.0" class="ln" marker-end="url(#f07c-a)" style="stroke-width:1.8"/>
+<rect x="660.7" y="296.0" width="118.5" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="720.0" y="308.0" text-anchor="middle" class="t t-s">⑦ Héctor llama (9:00)</text>
+<line x1="667.0" y1="354.0" x2="473.0" y2="354.0" class="ln" marker-end="url(#f07c-a)" style="stroke-width:1.8"/>
+<rect x="487.8" y="334.0" width="164.3" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="570.0" y="346.0" text-anchor="middle" class="t t-s">⑧ vincular la llamada al padre</text>
+<line x1="473.0" y1="392.0" x2="867.0" y2="392.0" class="ln s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="591.1" y="372.0" width="157.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="670.0" y="384.0" text-anchor="middle" class="t t-s">⑨ orden de trabajo: empalme</text>
+<line x1="873.0" y1="430.0" x2="967.0" y2="430.0" class="ln s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="847.5" y="410.0" width="145.1" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="920.0" y="422.0" text-anchor="middle" class="t t-s">⑩ cuadrilla a NAP-ACA-08</text>
+<line x1="967.0" y1="468.0" x2="873.0" y2="468.0" class="ln" marker-end="url(#f07c-a)" style="stroke-width:1.8"/>
+<rect x="866.4" y="448.0" width="107.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="920.0" y="460.0" text-anchor="middle" class="t t-s">⑪ cable empalmado</text>
+<line x1="73.0" y1="506.0" x2="167.0" y2="506.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="67.4" y="486.0" width="105.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="120.0" y="498.0" text-anchor="middle" class="t t-s">⑫ 13 ONT de vuelta</text>
+<line x1="173.0" y1="544.0" x2="467.0" y2="544.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="264.9" y="524.0" width="110.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="320.0" y="536.0" text-anchor="middle" class="t t-s">⑬ alarma despejada</text>
+<line x1="473.0" y1="582.0" x2="567.0" y2="582.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="421.8" y="562.0" width="196.3" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="520.0" y="574.0" text-anchor="middle" class="t t-s">⑭ cerrar padre e hijos con su causa</text>
+<line x1="473.0" y1="620.0" x2="1067.0" y2="620.0" class="ln ln-d s-red" marker-end="url(#f07c-red)" style="stroke-width:1.8"/>
+<rect x="689.9" y="600.0" width="160.1" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="770.0" y="612.0" text-anchor="middle" class="t t-s">⑮ créditos si pasan el umbral</text>
+<rect x="1134.0" y="74.0" width="8.0" height="138.0" rx="4" class="c-red"/>
+<text x="1150.0" y="141.0" class="t t-b">Detectar</text>
+<text x="1150.0" y="158.0" class="t t-m t-s">4 mensajes</text>
+<rect x="1134.0" y="226.0" width="8.0" height="138.0" rx="4" class="c-red"/>
+<text x="1150.0" y="293.0" class="t t-b">Avisar y atender</text>
+<text x="1150.0" y="310.0" class="t t-m t-s">4 mensajes</text>
+<rect x="1134.0" y="378.0" width="8.0" height="100.0" rx="4" class="c-red"/>
+<text x="1150.0" y="426.0" class="t t-b">Reparar</text>
+<text x="1150.0" y="443.0" class="t t-m t-s">3 mensajes</text>
+<rect x="1134.0" y="492.0" width="8.0" height="138.0" rx="4" class="c-red"/>
+<text x="1150.0" y="559.0" class="t t-b">Cerrar</text>
+<text x="1150.0" y="576.0" class="t t-m t-s">4 mensajes</text>
+</svg></div><figcaption><b>La falla del cable de las manzanas 7 y 8, mensaje por mensaje.</b> Once participantes y el tiempo hacia abajo. «Detectar» (① a ④): la OLT avisa al NMS, el NMS correlaciona, la gestión de servicio pregunta al inventario qué cuelga de las dos cajas y abre el ticket padre. «Avisar y atender» (⑤ a ⑧): el ticket avisa al CRM, el CRM activa el aviso en Contacto Uno, Héctor llama igual a las 9:00 y Lucía vincula su llamada al padre. «Reparar» (⑨ a ⑪): el ticket pide la orden de trabajo y la cuadrilla empalma el cable. «Cerrar» (⑫ a ⑮): las ONT vuelven, el NMS despeja la alarma, el ticket cierra padre e hijos con su causa y avisa a la facturación por si corresponden créditos. Las flechas discontinuas son eventos: casi todo el aviso viaja así.</figcaption></figure><div class="prose"><p>El trabajo de la gestión de servicio se entiende mejor como un embudo que se angosta y se ensancha: muchos avisos que se vuelven una alarma, una alarma que se vuelve muchos clientes, y muchos clientes que se vuelven un solo trabajo para la cuadrilla.</p></div><figure class="fig fig-esquema" id="07-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" style="min-width:780px" aria-label="De muchas alarmas a un solo trabajo. Cinco etapas de izquierda a derecha, cada una más angosta. En la OLT, 13 avisos de ONT sin señal en el puerto 0/5/1. En el NMS, una sola alarma correlacionada. En la gestión de servicio, el modelo de servicio: del puerto 0/5/1 a las cajas NAP-ACA-07 y NAP-ACA-08 y a 13 servicios afectados, uno de ellos el de Héctor en la casa 118. En el sistema de tickets, un ticket padre con hijos, entre ellos la llamada de Héctor. En el FSM, una sola orden de trabajo para la cuadrilla. Abajo, cuántas cosas hay en cada etapa: 13, 1, 13, 1 más hijos, 1.">
+<defs><marker id="f07d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07d-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07d-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07d-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07d-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07d-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07d-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07d-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07d-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="60.0" width="175.0" height="300.0" rx="12" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="107.0" y="82.0" text-anchor="middle" class="t t-b">OLT-NORTE-1</text>
+<text x="107.0" y="392.0" text-anchor="middle" class="t t-b k-red">13 avisos</text>
+<rect x="215.0" y="150.0" width="175.0" height="120.0" rx="12" class="c-red" style="stroke-width:2"/>
+<text x="302.0" y="172.0" text-anchor="middle" class="t t-b">NMS</text>
+<text x="302.0" y="392.0" text-anchor="middle" class="t t-b k-red">1 alarma</text>
+<rect x="410.0" y="60.0" width="175.0" height="300.0" rx="12" class="c-red" style="stroke-width:2"/>
+<text x="497.0" y="82.0" text-anchor="middle" class="t t-b">Gestión de servicio</text>
+<text x="497.0" y="392.0" text-anchor="middle" class="t t-b k-red">13 servicios</text>
+<rect x="605.0" y="110.0" width="175.0" height="200.0" rx="12" class="c-red" style="stroke-width:2"/>
+<text x="692.0" y="132.0" text-anchor="middle" class="t t-b">Tickets</text>
+<text x="692.0" y="392.0" text-anchor="middle" class="t t-b k-red">1 padre + hijos</text>
+<rect x="800.0" y="165.0" width="175.0" height="90.0" rx="12" class="c-red" style="stroke-width:2"/>
+<text x="887.0" y="187.0" text-anchor="middle" class="t t-b">FSM</text>
+<text x="887.0" y="392.0" text-anchor="middle" class="t t-b k-red">1 orden de trabajo</text>
+<rect x="36.0" y="100.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="51.0" y="120.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="73.0" y="100.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="88.0" y="120.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="110.0" y="100.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="125.0" y="120.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="147.0" y="100.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="162.0" y="120.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="36.0" y="144.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="51.0" y="164.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="73.0" y="144.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="88.0" y="164.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="110.0" y="144.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="125.0" y="164.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="147.0" y="144.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="162.0" y="164.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="36.0" y="188.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="51.0" y="208.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="73.0" y="188.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="88.0" y="208.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="110.0" y="188.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="125.0" y="208.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="147.0" y="188.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="162.0" y="208.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<rect x="36.0" y="232.0" width="30.0" height="30.0" rx="5" class="caja"/>
+<text x="51.0" y="252.0" text-anchor="middle" class="t t-s k-warm">✕</text>
+<text x="107.0" y="290.0" text-anchor="middle" class="t t-s t-m">ONT sin señal</text>
+<text x="302.0" y="196.0" text-anchor="middle" class="t t-mono t-s">0/5/1 caído</text>
+<text x="302.0" y="214.0" text-anchor="middle" class="t t-s t-m">manzanas 7 y 8</text>
+<rect x="430.0" y="98.0" width="135.0" height="30.0" rx="8" class="caja"/>
+<text x="497.5" y="116.5" text-anchor="middle" class="t t-b t-s t-mono">puerto 0/5/1</text>
+<rect x="422.0" y="150.0" width="70.0" height="30.0" rx="8" class="caja"/>
+<text x="457.0" y="168.5" text-anchor="middle" class="t t-b t-s">NAP-07</text>
+<rect x="503.0" y="150.0" width="70.0" height="30.0" rx="8" class="caja"/>
+<text x="538.0" y="168.5" text-anchor="middle" class="t t-b t-s">NAP-08</text>
+<line x1="470.0" y1="128.0" x2="457.0" y2="148.0" class="ln"/>
+<line x1="525.0" y1="128.0" x2="538.0" y2="148.0" class="ln"/>
+<rect x="430.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="450.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="470.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="490.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="510.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="530.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="550.0" y="208.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="430.0" y="234.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="450.0" y="234.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="470.0" y="234.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="490.0" y="234.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="510.0" y="234.0" width="16.0" height="16.0" rx="3" class="caja"/>
+<rect x="530.0" y="234.0" width="16.0" height="16.0" rx="3" class="c-apl"/>
+<text x="497.0" y="286.0" text-anchor="middle" class="t t-s k-apl">■ casa 118: Héctor</text>
+<rect x="625.0" y="146.0" width="135.0" height="36.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="692.5" y="167.5" text-anchor="middle" class="t t-b t-s">Ticket padre</text>
+<rect x="620.0" y="196.0" width="150.0" height="30.0" rx="8" class="caja"/>
+<text x="695.0" y="214.5" text-anchor="middle" class="t t-s">llamada de Héctor</text>
+<line x1="632.0" y1="182.0" x2="632.0" y2="196.0" class="ln"/>
+<rect x="620.0" y="236.0" width="150.0" height="30.0" rx="8" class="caja"/>
+<text x="695.0" y="254.5" text-anchor="middle" class="t t-s">otro reclamo</text>
+<line x1="632.0" y1="182.0" x2="632.0" y2="236.0" class="ln"/>
+<text x="887.0" y="216.0" text-anchor="middle" class="t t-s">empalme en</text>
+<text x="887.0" y="234.0" text-anchor="middle" class="t t-b t-s t-mono">NAP-ACA-08</text>
+<line x1="196.0" y1="200.0" x2="213.0" y2="200.0" class="ln s-red" marker-end="url(#f07d-red)" style="stroke-width:2"/>
+<line x1="391.0" y1="200.0" x2="408.0" y2="200.0" class="ln s-red" marker-end="url(#f07d-red)" style="stroke-width:2"/>
+<line x1="586.0" y1="200.0" x2="603.0" y2="200.0" class="ln s-red" marker-end="url(#f07d-red)" style="stroke-width:2"/>
+<line x1="781.0" y1="200.0" x2="798.0" y2="200.0" class="ln s-red" marker-end="url(#f07d-red)" style="stroke-width:2"/>
+</svg></div><figcaption><b>De muchas alarmas a un solo trabajo.</b> Cinco etapas, cada caja del alto de lo que contiene. En la OLT, trece avisos. En el NMS, una sola alarma. En la gestión de servicio, el modelo de servicio vuelve a abrir el abanico: del puerto <code>0/5/1</code> a las cajas <code>NAP-ACA-07</code> y <code>NAP-ACA-08</code> y a trece servicios, uno de ellos el de Héctor, marcado. En el sistema de tickets, un padre con sus hijos. En el FSM, una sola orden de trabajo: un empalme frente a la <code>NAP-ACA-08</code>. Abajo, la cuenta de cada etapa.</figcaption></figure><div class="prose"><p>Ahora córtalo tú en el mapa, y compáralo con una falla que no avisa la red.</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 6</h3></div><p class="hint">Aprieta «Cortar la fibra» y mira cómo la alarma del NMS llega al ticket masivo, a la lista de afectados, al CRM y al FSM, paso a paso. La lectura cuenta cuántos mensajes recibió cada trabajo: vigilar, atender y reparar. Después compara con la luz roja de Carmen, una falla que solo afecta a una casa y que nadie detecta antes de que ella llame.</p><style>
+[id="07-lab-1"] .a7a-mapa{min-width:0}
+</style>
+<div class="btns" role="group" aria-label="Qué falla">
+  <button type="button" id="a7a-corte" aria-pressed="true">Cortar la fibra del puerto 0/5/1 (8:40)</button>
+  <button type="button" id="a7a-reclamo" aria-pressed="false">Comparar: Carmen llama sin servicio</button>
+</div>
+<div class="a7a-mapa"></div>
+<div class="readout texto" id="a7a-out" aria-live="polite"></div>
+<script src="mapa/mapa.js"></script></div><div class="prose"><ul><li><b>Qué hace:</b> correlaciona alarmas con servicios, calcula el impacto de una falla y lleva la salud de cada servicio.</li><li><b>Qué no hace:</b> no recoge las alarmas (las recibe del NMS) y no atiende al cliente.</li><li><b>★ Dueño de:</b> el impacto de cada falla en servicios y clientes, y el estado de salud de cada servicio.</li><li><b>Con quién habla:</b> el NMS, el inventario, el sistema de tickets y el CRM.</li><li><b>Quién lo usa:</b> el NOC y atención, que ve en la pantalla del cliente si su servicio está en una falla conocida.</li><li><b>Ejemplos del mercado:</b> los módulos de aseguramiento de las suites OSS y, en operadores pequeños, los servicios y SLA de Zabbix.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">OSS, cap. 10 «Gestión de servicio: ver la red con los ojos del cliente»</a>, con la caída de la tarjeta 5 de la <code>OLT-NORTE-1</code> como caso.</li></ul></div></section>
+<section><h2>Ficha del FSM</h2><div class="prose"><p>El <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo) es la agenda de la cuadrilla. Recibe <b>órdenes de trabajo</b> (<i>work orders</i>), cada una una visita a un lugar para hacer algo: instalar la ONT de Carmen el jueves a las 9:00, cambiar un latiguillo, empalmar un cable. Las agenda según la disponibilidad del cliente y de los técnicos, las <b>despacha</b> al técnico adecuado (Jorge para instalaciones y reparaciones en casas, Raúl para reparaciones y retiros, una cuadrilla con equipo de empalme para la calle) y recibe lo que el técnico registra desde su app.</p><p>Esa app es la otra mitad del FSM, y la que más le importa al resto del mapa. Cuando Jorge termina una instalación, carga la serie de la ONT (<code>EJMP0002D214</code>), la potencia que midió en la roseta (−21,4 dBm), fotos de la caja y de la instalación, y la firma de Carmen. Esas <b>evidencias</b> son las que el capítulo 5 usaba para reconciliar el inventario y las que el capítulo 6 esperaba para autorizar la ONT. Un FSM que permite cerrar una visita sin escanear la serie es una fábrica de errores de inventario.</p><ul><li><b>Qué hace:</b> crea órdenes de trabajo y citas, despacha técnicos y recibe las evidencias de la visita.</li><li><b>Qué no hace:</b> no configura la ONT (eso es de la activación) y no abre tickets: los recibe.</li><li><b>★ Dueño de:</b> las órdenes de trabajo y las citas, y las evidencias de la visita.</li><li><b>Con quién habla:</b> el gestor de órdenes y el sistema de tickets (que le piden visitas), el ERP (que lleva los equipos que el técnico tiene en su camioneta), el GIS (el plano del tramo), el inventario, la app del técnico y el bus de eventos.</li><li><b>Quién lo usa:</b> despacho, los técnicos y los contratistas.</li><li><b>Ejemplos del mercado:</b> Salesforce Field Service, Odoo Field Service y Microsoft Dynamics 365 Field Service.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/gestion-de-servicio-en-campo/temario.html" target="_blank" rel="noopener">Gestión de servicio en campo</a> y <a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS, cap. 9 «Fuerza de campo»</a>.</li></ul></div></section>
+<section><h2>El gestor de OLT y el ACS como sensores</h2><div class="prose"><p>No todas las fallas avisan. Cuando Carmen pisa sin querer el latiguillo de fibra que va de la roseta a su ONT, la red no ve un puerto caído: ve una sola ONT del puerto <code>0/5/3</code> que se apagó, algo que también pasa cuando alguien desenchufa el equipo para limpiar. Nadie abre un ticket hasta que Carmen llama. Y ahí el ticket necesita diagnosticar rápido: ¿es la casa, la zona o la red?</p><p>Para eso, los tres sistemas de activación del capítulo 6 cambian de papel. Ya no configuran: <b>informan</b>. El sistema de tickets les pregunta a todos a la vez, cada uno sobre su capa, y la respuesta combinada dice dónde está el problema:</p><ul><li><b>La zona</b>, a la gestión de servicio: ¿hay una falla masiva en el puerto <code>0/5/3</code>? No: el problema es solo de esa casa.</li><li><b>La fibra</b>, al gestor de OLT: ¿cómo está la ONT <code>0/5/3/5</code>? Sin señal óptica. Con potencia, el problema estaría más arriba.</li><li><b>La sesión</b>, a RADIUS: ¿tiene sesión activa? No, desde la tarde.</li><li><b>El equipo</b>, al ACS: ¿cuándo fue la última conexión? Hace dos horas: el ACS no puede arreglarla a distancia, porque no la oye.</li></ul></div><figure class="fig fig-esquema" id="07-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:760px" aria-label="Los sistemas de activación como sensores. En el centro, el ticket de Carmen: «no tengo internet», línea (02) 555-0148, servicio 0/5/3/5. Alrededor, cinco lecturas, cada una de una capa, de abajo hacia arriba. La zona, de la gestión de servicio: no hay falla masiva en el puerto 0/5/3. La red, del NMS: el puerto 0/5/3 está normal. La fibra, del gestor de OLT: la ONT 0/5/3/5 está sin señal óptica. La sesión, de RADIUS: sin sesión desde la tarde. El equipo, del ACS: la última conexión fue hace 2 horas. Abajo, la conclusión: el problema está en la casa o en la acometida y no se arregla a distancia; el ticket pide una visita.">
+<defs><marker id="f07f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07f-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07f-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07f-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07f-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07f-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07f-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07f-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07f-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="370.0" y="170.0" width="240.0" height="110.0" rx="8" class="c-red" style="stroke-width:2.6"/>
+<text x="490.0" y="215.5" text-anchor="middle" class="t t-b">Ticket de Carmen</text>
+<text x="490.0" y="229.5" text-anchor="middle" class="t t-m t-s">«no tengo internet»</text>
+<text x="490.0" y="242.5" text-anchor="middle" class="t t-m t-s">(02) 555-0148 · 0/5/3/5</text>
+<rect x="20.0" y="20.0" width="280.0" height="96.0" rx="10" class="caja"/>
+<rect x="20.0" y="20.0" width="280.0" height="30.0" rx="10" class="c-red"/>
+<text x="32.0" y="40.0" class="t t-b">Gestión de servicio</text>
+<text x="32.0" y="74.0" class="t">Zona: ¿falla masiva en 0/5/3?</text>
+<text x="32.0" y="98.0" class="t t-b k-enl">→ no: solo esta casa</text>
+<line x1="302.0" y1="68.0" x2="368.0" y2="225.0" class="ln s-red" marker-end="url(#f07f-red)" style="stroke-width:1.6"/>
+<rect x="20.0" y="180.0" width="280.0" height="96.0" rx="10" class="caja"/>
+<rect x="20.0" y="180.0" width="280.0" height="30.0" rx="10" class="c-red"/>
+<text x="32.0" y="200.0" class="t t-b">NMS</text>
+<text x="32.0" y="234.0" class="t">Red: estado del puerto 0/5/3</text>
+<text x="32.0" y="258.0" class="t t-b k-enl">→ normal, sin alarmas</text>
+<line x1="302.0" y1="228.0" x2="368.0" y2="225.0" class="ln s-red" marker-end="url(#f07f-red)" style="stroke-width:1.6"/>
+<rect x="20.0" y="340.0" width="280.0" height="96.0" rx="10" class="caja"/>
+<rect x="20.0" y="340.0" width="280.0" height="30.0" rx="10" class="c-red"/>
+<text x="32.0" y="360.0" class="t t-b">Gestor de OLT</text>
+<text x="32.0" y="394.0" class="t">Fibra: estado de 0/5/3/5</text>
+<text x="32.0" y="418.0" class="t t-b k-warm">→ sin señal óptica</text>
+<line x1="302.0" y1="388.0" x2="368.0" y2="225.0" class="ln s-red" marker-end="url(#f07f-red)" style="stroke-width:1.6"/>
+<rect x="680.0" y="20.0" width="280.0" height="96.0" rx="10" class="caja"/>
+<rect x="680.0" y="20.0" width="280.0" height="30.0" rx="10" class="c-red"/>
+<text x="692.0" y="40.0" class="t t-b">RADIUS</text>
+<text x="692.0" y="74.0" class="t">Sesión: ¿sesión activa?</text>
+<text x="692.0" y="98.0" class="t t-b k-warm">→ sin sesión desde la tarde</text>
+<line x1="678.0" y1="68.0" x2="612.0" y2="225.0" class="ln s-red" marker-end="url(#f07f-red)" style="stroke-width:1.6"/>
+<rect x="680.0" y="180.0" width="280.0" height="96.0" rx="10" class="caja"/>
+<rect x="680.0" y="180.0" width="280.0" height="30.0" rx="10" class="c-red"/>
+<text x="692.0" y="200.0" class="t t-b">ACS</text>
+<text x="692.0" y="234.0" class="t">Equipo: ¿última conexión?</text>
+<text x="692.0" y="258.0" class="t t-b k-warm">→ hace 2 horas</text>
+<line x1="678.0" y1="228.0" x2="612.0" y2="225.0" class="ln s-red" marker-end="url(#f07f-red)" style="stroke-width:1.6"/>
+<rect x="680.0" y="340.0" width="280.0" height="96.0" rx="8" class="c-apl" style="stroke-width:2"/>
+<text x="820.0" y="378.5" text-anchor="middle" class="t t-b">Conclusión</text>
+<text x="820.0" y="392.5" text-anchor="middle" class="t t-m t-s">En la casa o la acometida: no se arregla a</text>
+<text x="820.0" y="405.5" text-anchor="middle" class="t t-m t-s">distancia. El ticket pide una visita.</text>
+<line x1="612.0" y1="260.0" x2="678.0" y2="360.0" class="ln s-apl" marker-end="url(#f07f-apl)" style="stroke-width:2"/>
+</svg></div><figcaption><b>Los sistemas de activación como sensores.</b> En el centro, el ticket de Carmen. Alrededor, cinco lecturas, una por capa: la zona (gestión de servicio), la red (NMS), la fibra (gestor de OLT), la sesión (RADIUS) y el equipo (ACS). Las verdes dicen «aquí está todo bien»; las rojas, «aquí falta algo». La combinación cuenta la historia: la zona y el puerto están bien, pero esa ONT no tiene luz, por eso no tiene sesión y por eso el ACS no la oye. Abajo a la derecha, la conclusión: el problema está en la casa o en la acometida, y el ticket pide una visita.</figcaption></figure><div class="prose"><p>Si el gestor de OLT hubiera dicho «con señal, −21,4 dBm» y RADIUS «sesión activa», el problema estaría dentro de la casa (el Wi-Fi, un equipo del cliente), y el ACS podría revisarlo y reiniciar la ONT a distancia sin mandar a nadie. Esa es la diferencia que pagan los sensores: cada visita evitada es una tarde de un técnico. El curso <a href="https://aaramirez.github.io/gestion-remota-de-equipos/09-diagnosticos-remotos.html" target="_blank" rel="noopener">Gestión remota de equipos, cap. 9 «Diagnósticos remotos»</a> recorre lo que el ACS puede medir, y <a href="https://aaramirez.github.io/telco/42-no-tengo-internet.html" target="_blank" rel="noopener">No tengo internet, capítulo 42 de Cómo funciona un telco</a> cuenta el diagnóstico por capas desde la llamada.</p></div></section>
+<section><h2>Ticket, orden de trabajo y orden de servicio</h2><div class="prose"><p>Tres palabras se usan como sinónimos en casi todos los operadores, y no lo son. Confundirlas lleva a errores concretos: medir el tiempo de reparación con la fecha de la visita, contar las instalaciones como si fueran reclamos o buscar en el FSM el estado de un cambio de plan que nunca necesitó técnico.</p><ul><li>Un <b>ticket</b> es <b>un problema</b>: algo que no funciona, reportado por un cliente o detectado por la red. Vive en el sistema de tickets y se cierra cuando el servicio vuelve y se registra la causa.</li><li>Una <b>orden de trabajo</b> es <b>una visita</b>: un técnico, un lugar y una hora. Vive en el FSM y se cierra con las evidencias.</li><li>Una <b>orden de servicio</b> es <b>un cambio en los servicios</b> de un cliente: un alta, un cambio de plan, un corte, una baja. Vive en el gestor de órdenes y se cierra cuando el servicio quedó como se pidió.</li></ul><p>Las tres se encadenan, pero no se reemplazan. El ticket de Carmen generó una orden de trabajo para Jorge; la orden de servicio de su alta también generó una. El cambio de plan de Elena (<code>OS-80455</code>) no generó ninguna, porque se hizo a distancia: un perfil nuevo en la OLT y un CoA. Y la falla de las manzanas 7 y 8 fue un ticket con hijos y una sola orden de trabajo.</p></div><figure class="fig fig-comparacion" id="07-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 396" role="img" style="min-width:720px" aria-label="Tres cosas distintas que se confunden. Tres columnas: ticket (sistema de tickets), orden de trabajo (FSM) y orden de servicio (gestor de órdenes). Filas: qué es, quién la abre, el sistema dueño, un ejemplo, cuándo se cierra, qué contiene y su Open API del TM Forum. El ticket es un problema y se cierra con su causa; la orden de trabajo es una visita y se cierra con las evidencias; la orden de servicio es un cambio en los servicios y se cierra cuando el servicio quedó activo, cambiado o dado de baja. Tanto el ticket como la orden de servicio pueden contener órdenes de trabajo.">
+<defs><marker id="f07e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07e-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07e-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07e-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07e-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07e-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07e-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07e-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07e-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="162.0" y="12.0" width="226.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="275.0" y="38.5" text-anchor="middle" class="t t-b">Ticket</text>
+<rect x="396.0" y="12.0" width="226.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="509.0" y="38.5" text-anchor="middle" class="t t-b">Orden de trabajo</text>
+<rect x="630.0" y="12.0" width="226.0" height="46.0" rx="8" class="c-red" style="stroke-width:2.2"/>
+<text x="743.0" y="38.5" text-anchor="middle" class="t t-b">Orden de servicio</text>
+<rect x="12.0" y="70.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="89.0" class="t t-b">Qué es</text>
+<rect x="162.0" y="70.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="89.0" class="t" style="font-size:12px">Un problema que alguien reportó o</text>
+<text x="170.0" y="104.0" class="t" style="font-size:12px">detectó</text>
+<rect x="396.0" y="70.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="404.0" y="89.0" class="t" style="font-size:12px">Una visita de un técnico a un lugar</text>
+<rect x="630.0" y="70.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="638.0" y="89.0" class="t" style="font-size:12px">Un cambio en los servicios de un</text>
+<text x="638.0" y="104.0" class="t" style="font-size:12px">cliente</text>
+<rect x="12.0" y="120.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="139.0" class="t t-b">Quién la abre</text>
+<rect x="162.0" y="120.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="139.0" class="t" style="font-size:12px">Atención, el NOC o la gestión de</text>
+<text x="170.0" y="154.0" class="t" style="font-size:12px">servicio</text>
+<rect x="396.0" y="120.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="404.0" y="139.0" class="t" style="font-size:12px">El ticket o el gestor de órdenes</text>
+<rect x="630.0" y="120.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="638.0" y="139.0" class="t" style="font-size:12px">El gestor de órdenes, desde un</text>
+<text x="638.0" y="154.0" class="t" style="font-size:12px">pedido</text>
+<rect x="12.0" y="170.0" width="142.0" height="29.0" rx="6" class="caja"/>
+<text x="22.0" y="189.0" class="t t-b k-warm">★ Sistema dueño</text>
+<rect x="162.0" y="170.0" width="226.0" height="29.0" rx="6" class="caja"/>
+<text x="170.0" y="189.0" class="t" style="font-size:12px">Sistema de tickets</text>
+<rect x="396.0" y="170.0" width="226.0" height="29.0" rx="6" class="caja"/>
+<text x="404.0" y="189.0" class="t" style="font-size:12px">FSM</text>
+<rect x="630.0" y="170.0" width="226.0" height="29.0" rx="6" class="caja"/>
+<text x="638.0" y="189.0" class="t" style="font-size:12px">Gestor de órdenes</text>
+<rect x="12.0" y="205.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="224.0" class="t t-b">Ejemplo</text>
+<rect x="162.0" y="205.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="224.0" class="t" style="font-size:12px">La luz roja de Carmen; la falla de</text>
+<text x="170.0" y="239.0" class="t" style="font-size:12px">las manzanas 7 y 8</text>
+<rect x="396.0" y="205.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="404.0" y="224.0" class="t" style="font-size:12px">Jorge cambia el latiguillo de la casa</text>
+<text x="404.0" y="239.0" class="t" style="font-size:12px">214</text>
+<rect x="630.0" y="205.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="638.0" y="224.0" class="t" style="font-size:12px">OS-77120 (alta de Carmen),</text>
+<text x="638.0" y="239.0" class="t" style="font-size:12px">OS-80455 (Elena sube a 500)</text>
+<rect x="12.0" y="255.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="274.0" class="t t-b">Se cierra cuando</text>
+<rect x="162.0" y="255.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="274.0" class="t" style="font-size:12px">El servicio vuelve y se registra la</text>
+<text x="170.0" y="289.0" class="t" style="font-size:12px">causa</text>
+<rect x="396.0" y="255.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="404.0" y="274.0" class="t" style="font-size:12px">El técnico carga fotos, potencia y</text>
+<text x="404.0" y="289.0" class="t" style="font-size:12px">firma</text>
+<rect x="630.0" y="255.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="638.0" y="274.0" class="t" style="font-size:12px">El servicio queda activo, cambiado o</text>
+<text x="638.0" y="289.0" class="t" style="font-size:12px">dado de baja</text>
+<rect x="12.0" y="305.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="324.0" class="t t-b">Contiene</text>
+<rect x="162.0" y="305.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="324.0" class="t" style="font-size:12px">Diagnósticos y, si hace falta,</text>
+<text x="170.0" y="339.0" class="t" style="font-size:12px">órdenes de trabajo</text>
+<rect x="396.0" y="305.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="404.0" y="324.0" class="t" style="font-size:12px">Tareas en un lugar y una hora</text>
+<rect x="630.0" y="305.0" width="226.0" height="44.0" rx="6" class="caja"/>
+<text x="638.0" y="324.0" class="t" style="font-size:12px">Tareas técnicas y, si hace falta,</text>
+<text x="638.0" y="339.0" class="t" style="font-size:12px">órdenes de trabajo</text>
+<rect x="12.0" y="355.0" width="142.0" height="29.0" rx="6" class="caja"/>
+<text x="22.0" y="374.0" class="t t-b">Open API</text>
+<rect x="162.0" y="355.0" width="226.0" height="29.0" rx="6" class="caja"/>
+<text x="170.0" y="374.0" class="t" style="font-size:12px">TMF621 Trouble Ticket</text>
+<rect x="396.0" y="355.0" width="226.0" height="29.0" rx="6" class="caja"/>
+<text x="404.0" y="374.0" class="t" style="font-size:12px">TMF697 Work Order</text>
+<rect x="630.0" y="355.0" width="226.0" height="29.0" rx="6" class="caja"/>
+<text x="638.0" y="374.0" class="t" style="font-size:12px">TMF641 Service Order</text>
+</svg></div><figcaption><b>Tres cosas distintas que se confunden.</b> Una columna por cada una y una fila por pregunta: qué es, quién la abre, cuál es su sistema dueño (con estrella), un ejemplo de Fibra Ejemplo, cuándo se cierra, qué contiene y qué Open API del TM Forum la describe (TMF621, TMF697 y TMF641). Fíjate en la fila «Contiene»: el ticket y la orden de servicio pueden contener órdenes de trabajo, pero nunca al revés.</figcaption></figure><figure class="fig fig-esquema" id="07-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" role="img" style="min-width:760px" aria-label="La vida de un ticket, con los estados de la Open API TMF621. Cinco cajas en fila: recibido (acknowledged), en curso (inProgress), resuelto (resolved) y cerrado (closed), con una rama hacia pendiente (pending), cuando se espera al cliente, y retenido (held), cuando se espera a otro. Debajo de «en curso», una orden de trabajo del FSM con sus propios pasos: agendada, despachada, en el lugar y terminada; su cierre devuelve al ticket a resuelto. Entre resuelto y cerrado, la confirmación del cliente y el código de causa, que es lo que después alimenta los tableros.">
+<defs><marker id="f07g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f07g-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f07g-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f07g-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f07g-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f07g-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f07g-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f07g-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f07g-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="20.0" y="40.0" width="170.0" height="56.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="105.0" y="65.0" text-anchor="middle" class="t t-b">Recibido</text>
+<text x="105.0" y="79.0" text-anchor="middle" class="t t-m t-s t-mono">acknowledged</text>
+<line x1="192.0" y1="68.0" x2="267.0" y2="68.0" class="ln s-red" marker-end="url(#f07g-red)" style="stroke-width:1.8"/>
+<rect x="270.0" y="40.0" width="170.0" height="56.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="355.0" y="65.0" text-anchor="middle" class="t t-b">En curso</text>
+<text x="355.0" y="79.0" text-anchor="middle" class="t t-m t-s t-mono">inProgress</text>
+<line x1="442.0" y1="68.0" x2="517.0" y2="68.0" class="ln s-red" marker-end="url(#f07g-red)" style="stroke-width:1.8"/>
+<rect x="520.0" y="40.0" width="170.0" height="56.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="605.0" y="65.0" text-anchor="middle" class="t t-b">Resuelto</text>
+<text x="605.0" y="79.0" text-anchor="middle" class="t t-m t-s t-mono">resolved</text>
+<line x1="692.0" y1="68.0" x2="767.0" y2="68.0" class="ln s-red" marker-end="url(#f07g-red)" style="stroke-width:1.8"/>
+<rect x="770.0" y="40.0" width="170.0" height="56.0" rx="8" class="c-red" style="stroke-width:2"/>
+<text x="855.0" y="65.0" text-anchor="middle" class="t t-b">Cerrado</text>
+<text x="855.0" y="79.0" text-anchor="middle" class="t t-m t-s t-mono">closed</text>
+<text x="730.0" y="58.0" text-anchor="middle" class="t t-s">causa y</text>
+<text x="730.0" y="88.0" text-anchor="middle" class="t t-s">confirmación</text>
+<rect x="20.0" y="140.0" width="120.0" height="40.0" rx="8" class="caja"/>
+<text x="80.0" y="157.0" text-anchor="middle" class="t t-b t-s">Pendiente</text>
+<text x="80.0" y="171.0" text-anchor="middle" class="t t-m t-s t-mono">pending</text>
+<rect x="440.0" y="140.0" width="120.0" height="40.0" rx="8" class="caja"/>
+<text x="500.0" y="157.0" text-anchor="middle" class="t t-b t-s">Retenido</text>
+<text x="500.0" y="171.0" text-anchor="middle" class="t t-m t-s t-mono">held</text>
+<path d="M290 98 C 250 130, 160 120, 110 138" class="ln ln-d" marker-end="url(#f07g-a)"/>
+<path d="M420 98 C 440 115, 480 120, 495 138" class="ln ln-d" marker-end="url(#f07g-a)"/>
+<rect x="150.0" y="210.0" width="560.0" height="110.0" rx="12" class="caja" style="stroke-dasharray:5 3"/>
+<text x="162.0" y="232.0" class="t t-b">Orden de trabajo en el FSM</text>
+<rect x="162.0" y="250.0" width="116.0" height="48.0" rx="8" class="c-red"/>
+<text x="220.0" y="277.5" text-anchor="middle" class="t t-b t-s">Agendada</text>
+<line x1="280.0" y1="274.0" x2="295.0" y2="274.0" class="ln s-red" marker-end="url(#f07g-red)"/>
+<rect x="298.0" y="250.0" width="116.0" height="48.0" rx="8" class="c-red"/>
+<text x="356.0" y="277.5" text-anchor="middle" class="t t-b t-s">Despachada</text>
+<line x1="416.0" y1="274.0" x2="431.0" y2="274.0" class="ln s-red" marker-end="url(#f07g-red)"/>
+<rect x="434.0" y="250.0" width="116.0" height="48.0" rx="8" class="c-red"/>
+<text x="492.0" y="277.5" text-anchor="middle" class="t t-b t-s">En el lugar</text>
+<line x1="552.0" y1="274.0" x2="567.0" y2="274.0" class="ln s-red" marker-end="url(#f07g-red)"/>
+<rect x="570.0" y="250.0" width="116.0" height="48.0" rx="8" class="c-red"/>
+<text x="628.0" y="277.5" text-anchor="middle" class="t t-b t-s">Terminada</text>
+<path d="M355 98 L355 208" class="ln s-red" marker-end="url(#f07g-red)" style="stroke-width:1.6"/>
+<path d="M630 250 C 640 160, 600 120, 560 98" class="ln s-red" marker-end="url(#f07g-red)" style="stroke-width:1.6"/>
+<text x="812.0" y="262.0" text-anchor="middle" class="t t-s">el cierre de la orden</text>
+<text x="812.0" y="278.0" text-anchor="middle" class="t t-s">de trabajo resuelve</text>
+<text x="812.0" y="294.0" text-anchor="middle" class="t t-s">el ticket</text>
+</svg></div><figcaption><b>La vida de un ticket, con su orden de trabajo adentro.</b> Arriba, los estados del ticket según la TMF621: recibido, en curso, resuelto y cerrado, con dos desvíos posibles desde «en curso»: pendiente, cuando se espera al cliente, y retenido, cuando se espera a otro. Debajo, la orden de trabajo del FSM con sus propios pasos: agendada, despachada, en el lugar y terminada. La flecha que sube de «terminada» a «resuelto» es el aviso del FSM; entre resuelto y cerrado quedan la confirmación y el código de causa.</figcaption></figure><div class="prose"><p>Pruébalo con doce situaciones de Fibra Ejemplo. Algunas son fáciles; otras, como la llamada de Héctor o la instalación del jueves, son justo las que se confunden.</p></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Ticket, orden de trabajo u orden de servicio?</h3></div><p class="hint">Clasifica cada una de las doce situaciones y mira qué sistema la abre y por qué. Si fallas, la explicación dice qué era. Al final, la cuenta de aciertos te dice si la diferencia quedó clara.</p><style>
+[id="07-lab-2"] .a7b-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+[id="07-lab-2"] .a7b-it{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);display:grid;gap:6px}
+[id="07-lab-2"] .a7b-it p{margin:0;font-family:var(--f-body)}
+[id="07-lab-2"] .a7b-bt{display:flex;flex-wrap:wrap;gap:6px}
+[id="07-lab-2"] .a7b-bt button{font-size:.8rem;padding:5px 9px}
+[id="07-lab-2"] .a7b-bt button[aria-pressed="true"].ok{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
+[id="07-lab-2"] .a7b-bt button[aria-pressed="true"].mal{background:var(--warm-soft);border-color:var(--warm);color:var(--ink)}
+[id="07-lab-2"] .a7b-fb{font-size:.86rem;color:var(--muted);font-family:var(--f-body)}
+[id="07-lab-2"] .a7b-fb b{color:var(--ink);font-family:var(--f-display)}
+</style>
+<ol class="a7b-lista" id="a7b-lista"></ol>
+<div class="btns"><button type="button" id="a7b-rev">Revelar todas</button><button type="button" id="a7b-otra">Empezar de nuevo</button></div>
+<div class="readout texto" id="a7b-out" aria-live="polite"></div></div><div class="prose"><p>Lo que une a los tres sistemas, y a la gestión de servicio y el NMS con ellos, es un dato: <b>el identificador del servicio</b>. El ticket de Carmen apunta al servicio de <code>0/5/3/5</code>; la gestión de servicio sabe que ese servicio cuelga de la <code>NAP-ACA-14</code>; la orden de trabajo lleva la misma referencia; y el CRM puede mostrar, en la pantalla de Lucía, la historia completa de ese servicio. Si cada sistema identificara al cliente a su manera, por nombre en uno, por teléfono en otro y por dirección en el tercero, nadie podría unir la alarma con el reclamo ni el reclamo con la visita.</p><h3>¿Qué sistema lo hace?</h3><p>Las funciones de este capítulo, con su dueño (★) y los que solo consultan (◇), del catálogo común del curso.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Recibir la alarma de un puerto PON caído</td><td>NMS</td><td>Gestión de servicio, tickets</td></tr><tr><td>Medir la disponibilidad de la red</td><td>NMS</td><td>BI e IA</td></tr><tr><td>Ver el tráfico de un enlace</td><td>NMS</td><td>BI e IA</td></tr><tr><td>Saber qué clientes afecta una falla</td><td>Gestión de servicio</td><td>Tickets, CRM, Contacto Uno</td></tr><tr><td>Saber el estado de salud de un servicio</td><td>Gestión de servicio</td><td>Tickets, Contacto Uno</td></tr><tr><td>Abrir un ticket por un reclamo</td><td>Tickets</td><td>CRM, Contacto Uno</td></tr><tr><td>Abrir un ticket masivo y agrupar los reclamos</td><td>Tickets</td><td>Gestión de servicio, Contacto Uno</td></tr><tr><td>Medir el SLA de un cliente pyme</td><td>Tickets</td><td>Gestión de servicio, CRM</td></tr><tr><td>Diagnosticar la conexión de un cliente</td><td>Tickets</td><td>Gestor de OLT, RADIUS, ACS, NMS</td></tr><tr><td>Cerrar un ticket con su código de causa</td><td>Tickets</td><td>CRM, NMS, BI e IA</td></tr><tr><td>Agendar la visita de un técnico</td><td>FSM</td><td>Tickets, gestor de órdenes, CRM</td></tr><tr><td>Despachar al técnico más cercano</td><td>FSM</td><td>—</td></tr><tr><td>Registrar fotos, potencias y firma de la visita</td><td>FSM</td><td>Tickets, inventario</td></tr><tr><td>Llevar el control de los equipos que lleva el técnico</td><td>FSM</td><td>ERP</td></tr><tr><td>Avisar a los clientes de una falla en su zona</td><td>CRM</td><td>Gestión de servicio, Contacto Uno</td></tr></tbody></table></div></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región medía el desempeño de su soporte por la cantidad de tickets cerrados por día, y los números eran buenos. Pero cada falla masiva generaba decenas de tickets sueltos, uno por llamada, y en más de una ocasión despachó varias visitas a casas de la misma calle por un solo cable cortado. El cambio tuvo dos partes: la correlación de alarmas con el inventario, para que la red abriera un ticket padre antes de que llamaran los clientes, y una regla en el primer nivel, que obligaba a revisar si el servicio estaba en una falla conocida antes de abrir un ticket nuevo. Las visitas por fallas masivas bajaron a una por falla, y el indicador cambió: dejó de contar tickets cerrados y empezó a contar tiempo de restablecimiento por servicio afectado. La lección: vigilar, atender y reparar mejoran juntos solo cuando comparten el identificador del servicio.</p></div><div class="ml"><b>En la práctica</b><p>Si atiendes clientes, lo primero que conviene mirar no es el equipo del cliente sino si su servicio está en una falla conocida: si lo está, vincula la llamada al ticket padre y da el tiempo estimado; si no, deja que los sensores te digan la capa antes de mandar una visita. Si eres técnico, cada visita que cierras sin causa, sin serie o sin potencia es un dato que le falta al siguiente que llegue a esa casa. Y si te piden un indicador de soporte, pregunta primero si cuenta problemas (tickets), visitas (órdenes de trabajo) o cambios (órdenes de servicio): cada uno sale de un sistema distinto.</p></div><div class="prose"><p>Lo que te llevas: <b>vigilar, atender y reparar son tres sistemas con tres dueños; el identificador del servicio es lo que los une.</b> El NMS ve los equipos, la gestión de servicio traduce equipos en clientes con la ayuda del inventario, el sistema de tickets ordena la atención y el FSM manda a la persona correcta al lugar correcto. Con el capítulo 8 se completan las capas: los datos que aprenden de todo esto y los sistemas que cruzan el mapa entero.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el NMS no puede decir qué clientes afecta una falla?</summary><p>Porque el NMS sabe de equipos y puertos, no de servicios. Quién usa cada puerto lo sabe el inventario, y la gestión de servicio es la que junta la alarma del NMS con el inventario para calcular el impacto.</p></details><details><summary>Héctor llama a las 9:00 durante la falla de las manzanas 7 y 8. ¿Qué pasa con su reclamo?</summary><p>Lucía lo vincula como hijo al ticket padre que la gestión de servicio abrió a partir de la alarma. No se abre otra visita: la cuadrilla ya va a empalmar el cable.</p></details><details><summary>La ONT de Carmen está sin señal óptica, sin sesión en RADIUS y el ACS no la oye desde hace dos horas, pero no hay falla masiva en su puerto. ¿Dónde está el problema y qué hace el ticket?</summary><p>En la casa o en la acometida (en este caso, el latiguillo pisado). No se puede arreglar a distancia, así que el ticket pide una orden de trabajo al FSM.</p></details><details><summary>¿Qué diferencia hay entre un ticket resuelto y uno cerrado?</summary><p>Resuelto, cuando el servicio volvió; cerrado, cuando se confirmó con el cliente y quedó registrado el código de causa.</p></details><details><summary>El cambio de plan de Elena, ¿es un ticket, una orden de trabajo o una orden de servicio?</summary><p>Una orden de servicio (<code>OS-80455</code>), del gestor de órdenes. No hay nada roto ni hace falta visita: se resuelve a distancia, con el perfil de la OLT y un CoA.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una <i>trap</i> de SNMP y en qué se diferencia de una consulta periódica?<small>Pista: busca «SNMP trap frente a polling».</small></li><li>¿Qué indicadores miden el tiempo de reparación y el tiempo entre fallas, y cómo se calculan?<small>Pista: busca «MTTR y MTBF».</small></li><li>¿Qué es el «último aviso» (<i>dying gasp</i>) de una ONT y cómo ayuda a distinguir un corte de luz de una fibra cortada?<small>Pista: busca «dying gasp GPON».</small></li><li>¿Qué diferencia hay entre un incidente y un problema en ITIL?<small>Pista: busca «ITIL 4 gestión de incidentes y gestión de problemas».</small></li><li>¿Cómo calcula un FSM qué técnico conviene despachar?<small>Pista: busca «optimización de rutas de técnicos» o «vehicle routing problem».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">Gestión de servicio: ver la red con los ojos del cliente, capítulo 10 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/45-cuando-se-corta-la-fibra.html" target="_blank" rel="noopener">Cuando se corta la fibra, capítulo 45 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/42-no-tengo-internet.html" target="_blank" rel="noopener">No tengo internet, capítulo 42 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF621_TroubleTicket" target="_blank" rel="noopener">Especificación TMF621 Trouble Ticket en GitHub (inglés) <small>norma</small></a><a class="vid" href="https://www.zabbix.com/documentation/current/en/manual" target="_blank" rel="noopener">Documentación de Zabbix (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="07-lab-1"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var flujo='falla-alarma';
+  var mapa=MapaFibra.dibujar($('.a7a-mapa'),{version:6,flujo:flujo,paso:0,controles:['pasos'],
+    titulo:'Mapa de Fibra Ejemplo, versión 6, con una falla paso a paso',
+    alPaso:function(){setTimeout(lectura,0);}});
+  var QUIEN={nms:'vigilar',servicio:'vigilar',tickets:'atender',crm:'atender',contacto:'atender',fsm:'reparar',tecnico:'reparar'};
+  function lectura(){
+    var i=mapa.estado().paso, ef=mapa.estadoFlujo(); if(i===null||!ef)return;
+    var c={vigilar:0,atender:0,reparar:0};
+    for(var k=0;k<=i;k++){var g=QUIEN[ef.pasos[k].a];if(g)c[g]++;}
+    var p=ef.pasos[i];
+    var extra=flujo==='falla-alarma'?
+      'La red avisó antes que los clientes: cuando llama Héctor (paso 7), el ticket padre ya existe y su llamada solo se suma.':
+      'Aquí nadie vigila la casa de Carmen por ella: el problema llega por el teléfono y el ticket pregunta a tres sensores a la vez (pasos 4 a 6).';
+    $('#a7a-out').innerHTML='<p><b>Paso '+p.n+':</b> '+p.mensaje+'<br>Mensajes recibidos hasta aquí · vigilar (NMS y gestión de servicio): <b>'+c.vigilar+'</b> · atender (tickets, CRM y Contacto Uno): <b>'+c.atender+'</b> · reparar (FSM y cuadrilla): <b>'+c.reparar+'</b>.<br>'+extra+'</p>';
+  }
+  function elegir(f){
+    flujo=f;
+    $('#a7a-corte').setAttribute('aria-pressed',f==='falla-alarma');
+    $('#a7a-reclamo').setAttribute('aria-pressed',f==='falla-reclamo');
+    mapa.flujo(f,0);
+    if(f==='falla-alarma')mapa.reproducir(1600);
+    lectura();
+  }
+  $('#a7a-corte').addEventListener('click',function(){elegir('falla-alarma');});
+  $('#a7a-reclamo').addEventListener('click',function(){elegir('falla-reclamo');});
+  lectura();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="07-lab-2"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var TIPOS={t:'Ticket',ot:'Orden de trabajo',os:'Orden de servicio'};
+  var SIS={t:'el sistema de tickets',ot:'el FSM',os:'el gestor de órdenes'};
+  var CASOS=[
+    ['Carmen llama a Contacto Uno: «no tengo internet».','t','Es un problema reportado por la clienta. Lucía abre el ticket desde la pantalla del CRM.'],
+    ['Jorge tiene que ir a la casa 214 a cambiar el latiguillo pisado bajo el sillón.','ot','Es una visita a un lugar y una hora. La pide el ticket de Carmen, pero la visita vive en el FSM.'],
+    ['Elena sube de Hogar 200 a Hogar 500.','os','Es un cambio en sus servicios: la OS-80455. No hay nada roto ni hace falta visita.'],
+    ['El NMS ve 13 ONT sin señal en el puerto 0/5/1 a las 8:40.','t','Un problema detectado por la red: la gestión de servicio abre un ticket masivo (el padre) con los 13 servicios afectados.'],
+    ['La cuadrilla tiene que empalmar el cable de distribución frente a la NAP-ACA-08.','ot','Una visita: la pide el ticket padre y la despacha el FSM.'],
+    ['El alta de Carmen: Hogar 500 + Voz en la casa 214.','os','La OS-77120. Adentro lleva tareas técnicas y una orden de trabajo para instalar.'],
+    ['Héctor llama a las 9:00 durante la falla de las manzanas 7 y 8.','t','Su llamada es un ticket hijo vinculado al padre: no abre otra visita.'],
+    ['Instalar la ONT de Carmen el jueves a las 9:00.','ot','Es la parte de campo del alta: una orden de trabajo dentro de la OS-77120.'],
+    ['Marcos no pagó su factura y hay que dejarlo con 1 Mbps y el portal de pago.','os','Un cambio en su servicio por mora: la orden de suspensión OS-80470, que termina en un CoA.'],
+    ['Retirar la ONT de Carmen después de su baja.','ot','Una visita de retiro, que en Fibra Ejemplo hace Raúl. La pide la orden de baja.'],
+    ['La Farmacia Las Acacias reclama que no le cumplieron el tiempo de reparación de 8 horas.','t','Un reclamo sobre el SLA: un ticket, que el sistema de tickets mide contra su contrato.'],
+    ['Carmen se muda a Los Pinos y quiere llevarse el servicio.','os','Un traslado: la OS-88210, con factibilidad en la casa nueva y recursos liberados en la vieja.']
+  ];
+  var resp=[];
+  function pintar(){
+    var h='';
+    CASOS.forEach(function(c,i){
+      h+='<li class="a7b-it"><p><b>'+(i+1)+'.</b> '+c[0]+'</p><div class="a7b-bt" role="group" aria-label="Clasificar la situación '+(i+1)+'">';
+      ['t','ot','os'].forEach(function(k){
+        var pr=resp[i]===k, cls=pr?(k===c[1]?'ok':'mal'):'';
+        h+='<button type="button" data-i="'+i+'" data-k="'+k+'" aria-pressed="'+pr+'" class="'+cls+'">'+TIPOS[k]+'</button>';
+      });
+      h+='</div>';
+      if(resp[i])h+='<div class="a7b-fb">'+(resp[i]===c[1]?'✔ ':'✕ Es <b>'+TIPOS[c[1]].toLowerCase()+'</b>. ')+'Lo abre '+SIS[c[1]]+'. '+c[2]+'</div>';
+      h+='</li>';
+    });
+    $('#a7b-lista').innerHTML=h;
+    var hechas=resp.filter(Boolean).length, bien=resp.filter(function(r,i){return r===CASOS[i][1];}).length;
+    $('#a7b-out').textContent=hechas?('Clasificaste '+hechas+' de 12 y acertaste '+bien+'. '+(hechas===12?(bien===12?'Las tres cosas quedaron claras.':'Mira las que fallaste: ¿confundiste el problema (ticket) con la visita (orden de trabajo)?'):'')):'Elige para cada situación si es un ticket, una orden de trabajo o una orden de servicio.';
+  }
+  $('#a7b-lista').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-i]'); if(!b)return;
+    resp[+b.dataset.i]=b.dataset.k; pintar();
+    var nb=raiz.querySelector('button[data-i="'+b.dataset.i+'"][data-k="'+b.dataset.k+'"]'); if(nb)nb.focus();
+  });
+  $('#a7b-rev').addEventListener('click',function(){CASOS.forEach(function(c,i){if(!resp[i])resp[i]=c[1];});pintar();});
+  $('#a7b-otra').addEventListener('click',function(){resp=[];pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

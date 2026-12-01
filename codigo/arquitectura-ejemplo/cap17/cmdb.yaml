@@ -1,0 +1,104 @@
+# CMDB mínima de Fibra Ejemplo (capítulo 17).
+# Cinco sistemas del mapa (CRM, pedido, órdenes, orquestador y RADIUS), el bus de eventos,
+# los servidores donde corren y sus dependencias. Los ids de los sistemas y de los flujos son
+# los mismos del mapa del curso (mapa/sistemas.json y mapa/flujos.json).
+#
+# Cada sistema dice:
+#   servidores: dónde corre la aplicación
+#   minimo:     cuántos de esos servidores tienen que estar encendidos para que funcione
+#   necesita:   otros servidores que tienen que estar encendidos (todos), como su base de datos
+#   depende_de: otros sistemas sin los cuales no funciona
+#   si_cae:     qué nota el cliente o el empleado cuando el sistema no está
+# Cada flujo nombra solo los sistemas sin los cuales no puede terminar: si el CRM solo recibe
+# una nota al final (como en el corte), no está en la lista.
+
+servidores:
+  srv-crm-1:     {sala: A, descripcion: "Aplicación del CRM"}
+  db-ventas-1:   {sala: A, descripcion: "Base de datos del CRM y del pedido comercial"}
+  srv-pedido-1:  {sala: A, descripcion: "Servicio de pedidos, copia 1"}
+  srv-pedido-2:  {sala: B, descripcion: "Servicio de pedidos, copia 2"}
+  srv-ordenes-1: {sala: A, descripcion: "Gestor de órdenes, copia 1"}
+  srv-ordenes-2: {sala: B, descripcion: "Gestor de órdenes, copia 2"}
+  srv-orq-1:     {sala: A, descripcion: "Orquestador"}
+  radius-1:      {sala: A, descripcion: "Servidor RADIUS principal"}
+  radius-2:      {sala: B, descripcion: "Servidor RADIUS de respaldo"}
+  bus-1:         {sala: A, descripcion: "Nodo 1 del bus de eventos"}
+  bus-2:         {sala: B, descripcion: "Nodo 2 del bus de eventos"}
+  bus-3:         {sala: B, descripcion: "Nodo 3 del bus de eventos"}
+
+sistemas:
+  crm:
+    nombre: CRM
+    servidores: [srv-crm-1]
+    minimo: 1
+    necesita: [db-ventas-1]
+    depende_de: []
+    si_cae: "Atención y ventas no ven al cliente ni registran casos."
+
+  pedido:
+    nombre: Pedido comercial
+    servidores: [srv-pedido-1, srv-pedido-2]
+    minimo: 1
+    necesita: [db-ventas-1]
+    depende_de: [crm]
+    # ¿Falta algo? El pedido avisa «pedido creado» por el bus (capítulo 9).
+    si_cae: "No se pueden vender altas, cambios de plan ni bajas."
+
+  ordenes:
+    nombre: Gestor de órdenes
+    servidores: [srv-ordenes-1, srv-ordenes-2]
+    minimo: 1
+    necesita: []
+    depende_de: []
+    # ¿Falta algo? El gestor recibe los pedidos como eventos del bus (capítulo 9).
+    si_cae: "Los pedidos nuevos no se convierten en órdenes; las órdenes en curso se detienen."
+
+  orquestador:
+    nombre: Orquestador
+    servidores: [srv-orq-1]
+    minimo: 1
+    necesita: []
+    depende_de: []
+    si_cae: "Ninguna orden se activa en la red: altas, cambios de plan, cortes y reconexiones esperan."
+
+  radius:
+    nombre: RADIUS
+    servidores: [radius-1, radius-2]
+    minimo: 1
+    necesita: []
+    depende_de: []
+    si_cae: "Las casas que se reconectan o reinician no obtienen sesión ni plan: se quedan sin Internet."
+
+  bus:
+    nombre: Bus de eventos
+    servidores: [bus-1, bus-2, bus-3]
+    minimo: 2
+    necesita: []
+    depende_de: []
+    si_cae: "Los avisos entre sistemas no se reparten hasta que vuelve."
+
+flujos:
+  alta:
+    nombre: "Alta de Carmen (PC-48213, OS-77120)"
+    sistemas: [crm, pedido, ordenes, orquestador, radius, bus]
+    clientes: "Los clientes nuevos que esperan su instalación."
+  cambio-plan:
+    nombre: "Cambio de plan de Elena (OS-80455)"
+    sistemas: [pedido, ordenes, orquestador, radius, bus]
+    clientes: "Los que piden subir o bajar de plan."
+  corte:
+    nombre: "Corte por mora de Marcos"
+    sistemas: [ordenes, orquestador, radius]
+    clientes: "Ninguno lo nota enseguida, pero los morosos siguen navegando."
+  reconexion:
+    nombre: "Reconexión de Marcos al pagar"
+    sistemas: [ordenes, orquestador, radius]
+    clientes: "Los que pagaron y siguen cortados: el caso más urgente."
+  baja:
+    nombre: "Baja de Carmen (OS-91802)"
+    sistemas: [crm, pedido, ordenes, orquestador, radius]
+    clientes: "Los que piden la baja: se les sigue facturando."
+  falla-reclamo:
+    nombre: "Falla por reclamo: la luz roja de Carmen"
+    sistemas: [crm, radius]
+    clientes: "Los que llaman con una falla: el agente diagnostica a ciegas."

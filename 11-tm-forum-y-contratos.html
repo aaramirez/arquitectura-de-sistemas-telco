@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TM Forum y contratos · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="tm-forum-y-contratos">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 20</span><h1>El idioma común: TM Forum, eTOM, SID, ODA, las Open APIs y los demás estándares del sector</h1><p class="lede">Cada proveedor llama distinto al cliente, al pedido y al servicio, y cada integración termina con un traductor hecho a mano. Este capítulo presenta el idioma común que la industria construyó para eso: un mapa de procesos, un diccionario de datos, una arquitectura por componentes y unas APIs con número, puestos sobre el mapa de Fibra Ejemplo, y las reglas para cambiar un contrato sin romper a nadie.</p></header>
+<section><div class="prose"><p><b>Fibra Ejemplo</b> quiere cambiar su sistema de facturación. Tres proveedores presentan sus ofertas, y <b>Fernando</b>, el gerente de tecnología, le pide a <b>Silvana Ocampo</b> que las compare. A la media hora, Silvana está frustrada. Uno llama «abonado» a lo que el CRM llama «cliente»; otro distingue «suscriptor» de «titular»; el tercero tiene una «cuenta» que es a veces el cliente y a veces la cuenta de facturación. Las tres prometen «integración completa con el CRM y el gestor de órdenes», pero ninguna dice cómo.</p><p>Silvana vuelve a la reunión con una propuesta: «Pidamos que cada uno nos responda en el mismo idioma. Que nos digan qué procesos del eTOM cubren, qué entidades del SID manejan, qué componente de ODA son y qué Open APIs del TM Forum implementan, con su versión. Así comparamos manzanas con manzanas, y la integración la escribimos una vez».</p><p>El capítulo 9 dijo que cada frontera del mapa necesita un contrato. Este capítulo presenta los contratos que ya escribió la industria.</p></div></section>
+<section><h2>Por qué un idioma común</h2><div class="prose"><p>El <b>TM Forum</b> (<i>TeleManagement Forum</i>) es una asociación sin fines de lucro de operadores de telecomunicaciones y de sus proveedores de sistemas, fundada en 1988. Su trabajo principal es escribir, entre todos, los modelos de referencia de cómo funciona un operador por dentro: qué procesos tiene, qué datos maneja, en qué componentes se divide y cómo se hablan esos componentes. Sus documentos más conocidos tienen nombres propios que vale la pena reconocer: <b>eTOM</b>, <b>SID</b>, <b>ODA</b> y las <b>Open APIs</b>.</p><p>Un idioma común resuelve tres problemas concretos:</p><ul><li><b>Comparar proveedores.</b> Si todos describen su producto con el mismo mapa, se ve qué cubre cada uno y qué queda afuera.</li><li><b>Integrar sin traductor.</b> Si dos sistemas hablan la misma API, se conectan con menos código a medida. Sin modelo común, cada par de sistemas necesita su traductor; con cuatro sistemas son seis traductores, con diez son cuarenta y cinco, la misma cuenta del capítulo 9.</li><li><b>No reinventar el modelo.</b> El TM Forum ya pensó cómo se relacionan un cliente, una cuenta, un producto, un servicio y un recurso, con la experiencia de cientos de operadores. Empezar desde ahí ahorra años de errores.</li></ul></div><figure class="fig fig-comparacion" id="11-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:720px" aria-label="Antes y después de un idioma común. A la izquierda, sin idioma común: cuatro sistemas llaman distinto a la misma persona (cliente, abonado, suscriptor, titular) y entre cada par hace falta un traductor programado a mano; con cuatro sistemas ya son seis traductores, y cada sistema nuevo suma otros. A la derecha, con un modelo común: los mismos cuatro sistemas hablan con el mismo vocabulario del SID y las mismas Open APIs (TMF629 para el cliente, TMF622 para el pedido), así que cada uno traduce una sola vez, a su propio modelo interno.">
+<defs><marker id="s111-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s111-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s111-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="392" rx="12" class="caja"/>
+<text x="30" y="40" class="t t-b">Sin idioma común: un traductor por pareja</text>
+<rect x="458" y="14" width="428" height="392" rx="12" class="caja"/>
+<text x="474" y="40" class="t t-b">Con un modelo común: SID y Open APIs</text>
+<line x1="110" y1="110" x2="346" y2="110" class="ln" style="stroke-width:1.2"/>
+<rect x="198.0" y="100.0" width="60" height="20" rx="10" class="caja" style="stroke:var(--warm)"/>
+<text x="228.0" y="114.0" text-anchor="middle" class="t t-s k-warm">traductor</text>
+<line x1="110" y1="110" x2="110" y2="320" class="ln" style="stroke-width:1.2"/>
+<rect x="80.0" y="205.0" width="60" height="20" rx="10" class="caja" style="stroke:var(--warm)"/>
+<text x="110.0" y="219.0" text-anchor="middle" class="t t-s k-warm">traductor</text>
+<line x1="110" y1="110" x2="346" y2="320" class="ln" style="stroke-width:1.2"/>
+<rect x="198.0" y="179.0" width="60" height="20" rx="10" class="caja" style="stroke:var(--warm)"/>
+<text x="228.0" y="193.0" text-anchor="middle" class="t t-s k-warm">traductor</text>
+<line x1="346" y1="110" x2="110" y2="320" class="ln" style="stroke-width:1.2"/>
+<rect x="198.0" y="231.0" width="60" height="20" rx="10" class="caja" style="stroke:var(--warm)"/>
+<text x="228.0" y="245.0" text-anchor="middle" class="t t-s k-warm">traductor</text>
+<line x1="346" y1="110" x2="346" y2="320" class="ln" style="stroke-width:1.2"/>
+<rect x="316.0" y="205.0" width="60" height="20" rx="10" class="caja" style="stroke:var(--warm)"/>
+<text x="346.0" y="219.0" text-anchor="middle" class="t t-s k-warm">traductor</text>
+<line x1="110" y1="320" x2="346" y2="320" class="ln" style="stroke-width:1.2"/>
+<rect x="198.0" y="310.0" width="60" height="20" rx="10" class="caja" style="stroke:var(--warm)"/>
+<text x="228.0" y="324.0" text-anchor="middle" class="t t-s k-warm">traductor</text>
+<rect x="46" y="90" width="128" height="42" rx="8" class="d-sis"/>
+<text x="110.0" y="108.0" text-anchor="middle" class="t t-b">CRM</text>
+<text x="110.0" y="123.0" text-anchor="middle" class="t t-s k-warm">«cliente»</text>
+<rect x="282" y="90" width="128" height="42" rx="8" class="d-sis"/>
+<text x="346.0" y="108.0" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="346.0" y="123.0" text-anchor="middle" class="t t-s k-warm">«abonado»</text>
+<rect x="46" y="300" width="128" height="42" rx="8" class="c-red"/>
+<text x="110.0" y="318.0" text-anchor="middle" class="t t-b">Órdenes</text>
+<text x="110.0" y="333.0" text-anchor="middle" class="t t-s k-warm">«suscriptor»</text>
+<rect x="282" y="300" width="128" height="42" rx="8" class="caja ln-d"/>
+<text x="346.0" y="318.0" text-anchor="middle" class="t t-b">Socio mayorista</text>
+<text x="346.0" y="333.0" text-anchor="middle" class="t t-s k-warm">«titular»</text>
+<text x="228" y="388" text-anchor="middle" class="t t-s">4 sistemas: 6 traductores; con 10, serían 45</text>
+<rect x="578" y="168" width="188" height="76" rx="10" class="c-tra"/>
+<text x="672" y="194" text-anchor="middle" class="t t-b">Modelo común</text>
+<text x="672" y="213" text-anchor="middle" class="t t-s t-mono">Customer · ProductOrder</text>
+<text x="672" y="230" text-anchor="middle" class="t t-s t-mono">Service · Resource</text>
+<rect x="488" y="90" width="128" height="42" rx="8" class="d-sis"/>
+<text x="552.0" y="115.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="552" y1="132" x2="618.0" y2="168" class="ln" style="stroke-width:1.6"/>
+<text x="580" y="166" text-anchor="end" class="t t-s t-mono t-b">TMF629</text>
+<rect x="728" y="90" width="128" height="42" rx="8" class="d-sis"/>
+<text x="792.0" y="115.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="792" y1="132" x2="726.0" y2="168" class="ln" style="stroke-width:1.6"/>
+<text x="764" y="166" class="t t-s t-mono t-b">TMF678</text>
+<rect x="488" y="300" width="128" height="42" rx="8" class="c-red"/>
+<text x="552.0" y="325.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="552" y1="300" x2="618.0" y2="244" class="ln" style="stroke-width:1.6"/>
+<text x="580" y="270" text-anchor="end" class="t t-s t-mono t-b">TMF641</text>
+<rect x="728" y="300" width="128" height="42" rx="8" class="caja ln-d"/>
+<text x="792.0" y="325.5" text-anchor="middle" class="t t-b">Socio mayorista</text>
+<line x1="792" y1="300" x2="726.0" y2="244" class="ln" style="stroke-width:1.6"/>
+<text x="764" y="270" class="t t-s t-mono t-b">TMF622</text>
+<text x="672" y="388" text-anchor="middle" class="t t-s">cada sistema traduce una vez, a su modelo interno</text>
+</svg></div><figcaption><b>Antes y después de un idioma común.</b> A la izquierda, cuatro sistemas llaman distinto a la misma persona (cliente, abonado, suscriptor, titular) y entre cada par hace falta un traductor: con cuatro ya son seis. A la derecha, los cuatro hablan con el vocabulario del SID y las Open APIs (TMF629 para el cliente, TMF622 para el pedido, TMF641 para la orden de servicio, TMF678 para la factura), y cada uno traduce una sola vez, a su modelo interno.</figcaption></figure></section>
+<section><h2>eTOM: los procesos en niveles</h2><div class="prose"><p>El <b>eTOM</b> (<i>enhanced Telecom Operations Map</i>, mapa mejorado de operaciones de telecomunicaciones), hoy llamado también <i>Business Process Framework</i>, es el mapa de <b>procesos</b> de un operador: todo lo que hace la empresa, de la estrategia a la reparación, ordenado en niveles que se abren como carpetas. En el nivel más alto hay tres grandes áreas: <b>estrategia, infraestructura y producto</b> (planear y diseñar), <b>operaciones</b> (atender a los clientes de hoy) y <b>gestión de la empresa</b> (finanzas, personas, riesgo).</p><p>Las operaciones se cruzan de dos maneras, y ese cruce es lo más útil del eTOM:</p><ul><li><b>En columnas, por el tipo de trabajo:</b> <b>cumplimiento</b> (<i>fulfillment</i>: vender y activar), <b>aseguramiento</b> (<i>assurance</i>: vigilar y reparar) y <b>facturación</b> (<i>billing</i>: cobrar). Se las conoce juntas por sus iniciales en inglés, <b>FAB</b>.</li><li><b>En filas, por de qué se ocupa:</b> el cliente, el servicio, el recurso y los socios o proveedores.</li></ul><p>Cada casilla es un grupo de procesos, y cada sistema del mapa de Fibra Ejemplo cae en una o en varias.</p></div><figure class="fig fig-mapa" id="11-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" style="min-width:740px" aria-label="El mapa de procesos eTOM con los sistemas de Fibra Ejemplo encima. A la izquierda, la columna de estrategia, infraestructura y producto, con el catálogo, el GIS para planear la red y BI. En el centro, las operaciones, con tres columnas verticales, cumplimiento, aseguramiento y facturación, y cuatro filas horizontales: cliente, servicio, recurso y socios. Cumplimiento: CRM y pedido en cliente; órdenes y orquestador en servicio; inventario, IPAM, gestor de OLT, ACS y RADIUS en recurso; FSM con los contratistas en socios. Aseguramiento: tickets y centro de contacto en cliente; gestión de servicio en servicio; NMS en recurso; Contacto Uno en socios. Facturación: facturación y pagos en cliente; mediación en servicio; el uso que cuenta RADIUS en recurso; los pagos a contratistas en el ERP, en socios. Abajo, una franja de gestión de la empresa con el ERP, identidad y la CMDB. Cada chip lleva el color de su capa en el mapa del curso.">
+<defs><marker id="s112-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s112-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s112-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="186" height="430" rx="10" class="caja"/>
+<text x="107" y="38" text-anchor="middle" class="t t-b">Estrategia,</text>
+<text x="107" y="54" text-anchor="middle" class="t t-b">infraestructura</text>
+<text x="107" y="70" text-anchor="middle" class="t t-b">y producto</text>
+<text x="107" y="92" text-anchor="middle" class="t t-s t-m">planear y diseñar</text>
+<rect x="40" y="130" width="134" height="24" rx="6" class="d-sis"/>
+<text x="107.0" y="146.5" text-anchor="middle" class="t t-s t-b">Catálogo</text>
+<rect x="40" y="166" width="134" height="24" rx="6" class="c-red"/>
+<text x="107.0" y="182.5" text-anchor="middle" class="t t-s t-b">GIS (diseño)</text>
+<rect x="40" y="202" width="134" height="24" rx="6" class="c-enl"/>
+<text x="107.0" y="218.5" text-anchor="middle" class="t t-s t-b">BI e IA</text>
+<rect x="212" y="14" width="674" height="430" rx="10" class="caja"/>
+<text x="549" y="38" text-anchor="middle" class="t t-b">Operaciones: atender a los clientes de hoy</text>
+<rect x="303" y="62" width="224" height="40" rx="8" class="caja" style="stroke-width:2"/>
+<text x="415.0" y="80" text-anchor="middle" class="t t-b">Cumplimiento</text>
+<text x="415.0" y="95" text-anchor="middle" class="t t-s">vender y activar</text>
+<rect x="533" y="62" width="169" height="40" rx="8" class="caja" style="stroke-width:2"/>
+<text x="617.5" y="80" text-anchor="middle" class="t t-b">Aseguramiento</text>
+<text x="617.5" y="95" text-anchor="middle" class="t t-s">vigilar y reparar</text>
+<rect x="708" y="62" width="169" height="40" rx="8" class="caja" style="stroke-width:2"/>
+<text x="792.5" y="80" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="792.5" y="95" text-anchor="middle" class="t t-s">cobrar</text>
+<text x="222" y="140" class="t t-b">Cliente</text>
+<rect x="303" y="110" width="224" height="72" rx="8" class="caja"/>
+<rect x="310" y="118" width="54" height="24" rx="6" class="d-sis"/>
+<text x="337.0" y="134.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<rect x="370" y="118" width="54" height="24" rx="6" class="d-sis"/>
+<text x="397.0" y="134.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<rect x="533" y="110" width="169" height="72" rx="8" class="caja"/>
+<rect x="540" y="118" width="61" height="24" rx="6" class="c-red"/>
+<text x="570.5" y="134.5" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="607" y="118" width="67" height="24" rx="6" class="d-casa"/>
+<text x="640.5" y="134.5" text-anchor="middle" class="t t-s t-b">Contacto</text>
+<rect x="708" y="110" width="169" height="72" rx="8" class="caja"/>
+<rect x="715" y="118" width="86" height="24" rx="6" class="d-sis"/>
+<text x="758.0" y="134.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<rect x="807" y="118" width="54" height="24" rx="6" class="d-sis"/>
+<text x="834.0" y="134.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<text x="222" y="220" class="t t-b">Servicio</text>
+<rect x="303" y="190" width="224" height="72" rx="8" class="caja"/>
+<rect x="310" y="198" width="61" height="24" rx="6" class="c-red"/>
+<text x="340.5" y="214.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<rect x="377" y="198" width="86" height="24" rx="6" class="c-red"/>
+<text x="420.0" y="214.5" text-anchor="middle" class="t t-s t-b">Orquestador</text>
+<rect x="533" y="190" width="169" height="72" rx="8" class="caja"/>
+<rect x="540" y="198" width="138" height="24" rx="6" class="c-red"/>
+<text x="609.0" y="214.5" text-anchor="middle" class="t t-s t-b">Gestión de servicio</text>
+<rect x="708" y="190" width="169" height="72" rx="8" class="caja"/>
+<rect x="715" y="198" width="74" height="24" rx="6" class="d-sis"/>
+<text x="752.0" y="214.5" text-anchor="middle" class="t t-s t-b">Mediación</text>
+<text x="222" y="300" class="t t-b">Recurso</text>
+<rect x="303" y="270" width="224" height="72" rx="8" class="caja"/>
+<rect x="310" y="278" width="80" height="24" rx="6" class="c-red"/>
+<text x="350.0" y="294.5" text-anchor="middle" class="t t-s t-b">Inventario</text>
+<rect x="396" y="278" width="54" height="24" rx="6" class="c-red"/>
+<text x="423.0" y="294.5" text-anchor="middle" class="t t-s t-b">IPAM</text>
+<rect x="456" y="278" width="54" height="24" rx="6" class="c-red"/>
+<text x="483.0" y="294.5" text-anchor="middle" class="t t-s t-b">ACS</text>
+<rect x="310" y="308" width="80" height="24" rx="6" class="c-red"/>
+<text x="350.0" y="324.5" text-anchor="middle" class="t t-s t-b">Gestor OLT</text>
+<rect x="396" y="308" width="54" height="24" rx="6" class="c-red"/>
+<text x="423.0" y="324.5" text-anchor="middle" class="t t-s t-b">RADIUS</text>
+<rect x="533" y="270" width="169" height="72" rx="8" class="caja"/>
+<rect x="540" y="278" width="54" height="24" rx="6" class="c-red"/>
+<text x="567.0" y="294.5" text-anchor="middle" class="t t-s t-b">NMS</text>
+<rect x="708" y="270" width="169" height="72" rx="8" class="caja"/>
+<rect x="715" y="278" width="93" height="24" rx="6" class="c-red"/>
+<text x="761.5" y="294.5" text-anchor="middle" class="t t-s t-b">RADIUS (uso)</text>
+<text x="222" y="380" class="t t-b">Socios</text>
+<rect x="303" y="350" width="224" height="72" rx="8" class="caja"/>
+<rect x="310" y="358" width="125" height="24" rx="6" class="c-red"/>
+<text x="372.5" y="374.5" text-anchor="middle" class="t t-s t-b">FSM: contratistas</text>
+<rect x="533" y="350" width="169" height="72" rx="8" class="caja"/>
+<rect x="540" y="358" width="93" height="24" rx="6" class="d-casa"/>
+<text x="586.5" y="374.5" text-anchor="middle" class="t t-s t-b">Contacto Uno</text>
+<rect x="708" y="350" width="169" height="72" rx="8" class="caja"/>
+<rect x="715" y="358" width="150" height="24" rx="6" class="d-sis"/>
+<text x="790.0" y="374.5" text-anchor="middle" class="t t-s t-b">ERP: pagos a terceros</text>
+<rect x="14" y="454" width="872" height="52" rx="10" class="caja"/>
+<text x="30" y="485" class="t t-b">Gestión de la empresa</text>
+<rect x="230" y="468" width="110" height="24" rx="6" class="d-sis"/>
+<text x="285.0" y="484.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<rect x="350" y="468" width="110" height="24" rx="6" class="c-apl"/>
+<text x="405.0" y="484.5" text-anchor="middle" class="t t-s t-b">Identidad</text>
+<rect x="470" y="468" width="110" height="24" rx="6" class="c-apl"/>
+<text x="525.0" y="484.5" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<text x="610" y="485" class="t t-s t-m">finanzas, personas, TI y riesgo</text>
+</svg></div><figcaption><b>El eTOM con los sistemas de Fibra Ejemplo encima.</b> A la izquierda, estrategia, infraestructura y producto, con el catálogo, el GIS para diseñar la red y BI. En el centro, las operaciones con sus tres columnas (cumplimiento, aseguramiento y facturación) y sus cuatro filas (cliente, servicio, recurso y socios). En cumplimiento: CRM y pedido; órdenes y orquestador; inventario, IPAM, ACS, gestor de OLT y RADIUS; FSM con los contratistas. En aseguramiento: tickets y el centro de contacto; gestión de servicio; NMS; Contacto Uno. En facturación: facturación y pagos; mediación; el uso que cuenta RADIUS; los pagos a terceros en el ERP. Abajo, la gestión de la empresa, con el ERP, identidad y la CMDB. Cada chip lleva el color de su capa en el mapa del curso.</figcaption></figure><div class="prose"><p>Lo que muestra la figura es que <b>las capas del mapa del curso y las columnas del eTOM son dos cortes distintos del mismo operador</b>. El mapa ordena por <i>qué tipo de sistema</i> es; el eTOM, por <i>qué proceso</i> sirve. El alta de Carmen recorre toda la columna de cumplimiento de arriba abajo; su falla, la de aseguramiento; su factura, la de facturación. Los flujos de punta a punta de la Parte 4 del curso son, en el idioma del eTOM, recorridos verticales por esas columnas.</p></div></section>
+<section><h2>SID: el diccionario de datos</h2><div class="prose"><p>El <b>SID</b> (<i>Shared Information/Data Model</i>, modelo compartido de información y datos), también llamado <i>Information Framework</i>, es el diccionario de <b>datos</b>: define las entidades del operador, sus atributos y cómo se relacionan, organizadas en dominios. Sus entidades principales son exactamente las que el capítulo 2 usó para preguntar de quién es cada dato:</p><ul><li>La <b>parte</b> (<i>Party</i>): una persona o una organización, con independencia de qué papel juega. Carmen Díaz es una parte.</li><li>El <b>cliente</b> (<i>Customer</i>): el papel que juega una parte cuando contrata; tiene cuentas de facturación.</li><li>El <b>producto</b> (<i>Product</i>): lo que se vende, que sale de una <b>oferta</b> del catálogo (<i>ProductOffering</i>). Hogar 500 + Voz.</li><li>El <b>servicio</b> (<i>Service</i>): lo que la red promete. El SID distingue el que ve el cliente (<i>CustomerFacingService</i>, CFS) del que necesita la red por dentro (<i>ResourceFacingService</i>, RFS).</li><li>El <b>recurso</b> (<i>Resource</i>): lo que se gasta para cumplirlo: un puerto, una ONT, una dirección IP.</li><li>El <b>lugar</b> (<i>Place</i>): la dirección donde se instala.</li></ul></div><figure class="fig fig-esquema" id="11-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Las entidades del SID con los datos de Carmen. Arriba, la parte: Carmen Díaz, una persona, que juega el papel de cliente. Debajo, de izquierda a derecha y unidos por flechas: el cliente 48214 con su cuenta de facturación, que contrata; el producto Hogar 500 + Voz, que sale de una oferta del catálogo y se realiza con; los servicios acceso-500-250 y hogar-500-voz, que usan; los recursos: el puerto 0/5/3, la ONT EJMP0002D214 y la IP 100.64.12.142. Abajo, el lugar, Las Acacias casa 214, al que apuntan el producto y los recursos. Cada caja lleva el nombre de la entidad en inglés, como la escribe el SID, y el dominio al que pertenece.">
+<defs><marker id="s113-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s113-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s113-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="320" y="14" width="260" height="70" rx="10" class="caja ln-d"/>
+<text x="450" y="36" text-anchor="middle" class="t t-b">Parte (Party)</text>
+<text x="450" y="56" text-anchor="middle" class="t t-s">Carmen Díaz · Individual</text>
+<text x="450" y="72" text-anchor="middle" class="t t-s t-m">dominio común: Engaged Party</text>
+<rect x="14" y="140" width="180" height="170" rx="10" class="d-sis"/>
+<text x="104" y="166" text-anchor="middle" class="t t-b">Cliente</text>
+<text x="104" y="184" text-anchor="middle" class="t t-s t-mono">Customer</text>
+<rect x="26" y="200" width="156" height="26" rx="6" class="caja"/>
+<text x="104" y="218" text-anchor="middle" class="t t-s t-mono">cliente 48214</text>
+<rect x="26" y="234" width="156" height="26" rx="6" class="caja"/>
+<text x="104" y="252" text-anchor="middle" class="t t-s">cuenta de facturación</text>
+<rect x="238" y="140" width="180" height="170" rx="10" class="d-sis"/>
+<text x="328" y="166" text-anchor="middle" class="t t-b">Producto</text>
+<text x="328" y="184" text-anchor="middle" class="t t-s t-mono">Product · ProductOffering</text>
+<rect x="250" y="200" width="156" height="26" rx="6" class="caja"/>
+<text x="328" y="218" text-anchor="middle" class="t t-s t-mono">Hogar 500 + Voz</text>
+<rect x="250" y="234" width="156" height="26" rx="6" class="caja"/>
+<text x="328" y="252" text-anchor="middle" class="t t-s">oferta del catálogo</text>
+<rect x="462" y="140" width="180" height="170" rx="10" class="c-red"/>
+<text x="552" y="166" text-anchor="middle" class="t t-b">Servicio</text>
+<text x="552" y="184" text-anchor="middle" class="t t-s t-mono">Service · CFS y RFS</text>
+<rect x="474" y="200" width="156" height="26" rx="6" class="caja"/>
+<text x="552" y="218" text-anchor="middle" class="t t-s t-mono">acceso-500-250</text>
+<rect x="474" y="234" width="156" height="26" rx="6" class="caja"/>
+<text x="552" y="252" text-anchor="middle" class="t t-s t-mono">hogar-500-voz</text>
+<rect x="686" y="140" width="180" height="170" rx="10" class="c-red"/>
+<text x="776" y="166" text-anchor="middle" class="t t-b">Recurso</text>
+<text x="776" y="184" text-anchor="middle" class="t t-s t-mono">Resource</text>
+<rect x="698" y="200" width="156" height="26" rx="6" class="caja"/>
+<text x="776" y="218" text-anchor="middle" class="t t-s t-mono">puerto 0/5/3</text>
+<rect x="698" y="234" width="156" height="26" rx="6" class="caja"/>
+<text x="776" y="252" text-anchor="middle" class="t t-s t-mono">ONT EJMP0002D214</text>
+<rect x="698" y="268" width="156" height="26" rx="6" class="caja"/>
+<text x="776" y="286" text-anchor="middle" class="t t-s t-mono">IP 100.64.12.142</text>
+<line x1="400" y1="84" x2="110" y2="136" class="ln" style="stroke-width:1.8" marker-end="url(#s113-a)"/>
+<text x="200" y="100" text-anchor="middle" class="t t-s t-m">juega el papel de</text>
+<line x1="196" y1="156" x2="236" y2="156" class="ln" style="stroke-width:1.8" marker-end="url(#s113-a)"/>
+<text x="216.0" y="134" text-anchor="middle" class="t t-s t-m">contrata</text>
+<line x1="420" y1="156" x2="460" y2="156" class="ln" style="stroke-width:1.8" marker-end="url(#s113-a)"/>
+<text x="440.0" y="134" text-anchor="middle" class="t t-s t-m">se realiza con</text>
+<line x1="644" y1="156" x2="684" y2="156" class="ln" style="stroke-width:1.8" marker-end="url(#s113-a)"/>
+<text x="664.0" y="134" text-anchor="middle" class="t t-s t-m">usa</text>
+<rect x="238" y="380" width="648" height="66" rx="10" class="c-enl"/>
+<text x="260" y="406" class="t t-b">Lugar (Place · GeographicAddress)</text>
+<text x="260" y="428" class="t t-s">Las Acacias, casa 214 · caja NAP-ACA-14</text>
+<line x1="328" y1="310" x2="328" y2="376" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s113-a)"/>
+<text x="336" y="350" class="t t-s t-m">se instala en</text>
+<line x1="776" y1="310" x2="776" y2="376" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s113-a)"/>
+<text x="784" y="350" class="t t-s t-m">está en</text>
+</svg></div><figcaption><b>Las entidades del SID con los datos de Carmen.</b> Arriba, la parte: Carmen Díaz, una persona, que juega el papel de cliente. De izquierda a derecha: el cliente 48214 con su cuenta de facturación, que contrata; el producto Hogar 500 + Voz, que sale de una oferta del catálogo y se realiza con; los servicios <code>acceso-500-250</code> y <code>hogar-500-voz</code>, que usan; los recursos: el puerto <code>0/5/3</code>, la ONT <code>EJMP0002D214</code> y la IP <code>100.64.12.142</code>. Abajo, el lugar, Las Acacias casa 214, al que apuntan el producto y los recursos.</figcaption></figure><div class="prose"><p>La separación entre parte y cliente parece un detalle y evita un error clásico. Si Carmen además es la dueña de la Farmacia Las Acacias, cliente pyme de Fibra Ejemplo, es <b>una sola parte con dos papeles</b>, y su teléfono o su correo se cambian en un solo lugar. Sin esa separación, el CRM termina con dos Carmen Díaz que nadie sabe si son la misma persona. Nadie implementa el SID completo, que tiene miles de entidades; se usa como referencia para no olvidar relaciones y para nombrar las cosas igual que los demás.</p></div></section>
+<section><h2>ODA: el operador armado por componentes</h2><div class="prose"><p><b>ODA</b> (<i>Open Digital Architecture</i>, arquitectura digital abierta) es la propuesta más reciente del TM Forum y reemplaza a un mapa anterior de aplicaciones llamado TAM. Describe al operador como un conjunto de <b>componentes</b>: piezas de software con una frontera clara, que declaran qué Open APIs ofrecen, cuáles usan y qué eventos publican. Si un componente se cambia por el de otro proveedor que declara las mismas APIs, el resto no debería notarlo.</p><p>Los componentes se agrupan en bloques funcionales: la <b>interacción</b> con el cliente (los canales), la <b>gestión de partes</b> (quién es quién), el <b>comercio</b> (catálogo, pedido, facturación, pagos), la <b>producción</b> (todo lo que entrega y repara el servicio), la <b>inteligencia</b> (datos y análisis) y una franja de <b>desacople e integración</b> por donde se hablan todos. Debajo, una plataforma común, el <b>Canvas</b> de ODA, ofrece lo que comparten todos los componentes: identidad, observabilidad, despliegue.</p></div><figure class="fig fig-mapa" id="11-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" style="min-width:740px" aria-label="Los sistemas de Fibra Ejemplo acomodados en los bloques funcionales de ODA, la arquitectura por componentes del TM Forum. Arriba, la gestión de la interacción con los canales: web, app, centro de contacto y tiendas. Debajo, en tres columnas: gestión de partes con el CRM; comercio con el catálogo, el pedido, la mediación, la facturación y los pagos; y producción con órdenes, orquestador, inventario, factibilidad, GIS, IPAM, FSM, tickets, gestión de servicio, NMS, gestor de OLT, ACS y RADIUS. A la derecha, inteligencia con el lago y BI. Atravesando todo, la franja de desacople e integración con la pasarela de APIs y el bus de eventos, por donde cada componente publica sus Open APIs y sus eventos. Abajo, la plataforma común (Canvas) con identidad y observabilidad; afuera de ODA quedan el ERP y la CMDB.">
+<defs><marker id="s114-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s114-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s114-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="872" height="70" rx="10" class="caja"/>
+<text x="30" y="38" class="t t-b">Interacción (Engagement Management)</text>
+<rect x="30" y="48" width="54" height="24" rx="6" class="d-casa"/>
+<text x="57.0" y="64.5" text-anchor="middle" class="t t-s t-b">Web</text>
+<rect x="92" y="48" width="54" height="24" rx="6" class="d-casa"/>
+<text x="119.0" y="64.5" text-anchor="middle" class="t t-s t-b">App</text>
+<rect x="154" y="48" width="131" height="24" rx="6" class="d-casa"/>
+<text x="219.5" y="64.5" text-anchor="middle" class="t t-s t-b">Centro de contacto</text>
+<rect x="293" y="48" width="61" height="24" rx="6" class="d-casa"/>
+<text x="323.5" y="64.5" text-anchor="middle" class="t t-s t-b">Tiendas</text>
+<rect x="14" y="96" width="872" height="44" rx="10" class="c-tra"/>
+<text x="30" y="123" class="t t-b">Desacople e integración</text>
+<rect x="250" y="106" width="118" height="24" rx="6" class="c-tra"/>
+<text x="309.0" y="122.5" text-anchor="middle" class="t t-s t-b">Pasarela de APIs</text>
+<rect x="376" y="106" width="163" height="24" rx="6" class="c-tra"/>
+<text x="457.5" y="122.5" text-anchor="middle" class="t t-s t-b">Bus de eventos (TMF688)</text>
+<text x="870" y="123" text-anchor="end" class="t t-s">Open APIs y eventos de cada componente</text>
+<rect x="14" y="150" width="150" height="230" rx="10" class="caja"/>
+<text x="26" y="174" class="t t-b">Gestión de partes</text>
+<text x="26" y="190" class="t t-s t-m">Party Management</text>
+<rect x="26" y="204" width="54" height="24" rx="6" class="d-sis"/>
+<text x="53.0" y="220.5" text-anchor="middle" class="t t-s t-b">CRM</text>
+<rect x="176" y="150" width="260" height="230" rx="10" class="caja"/>
+<text x="188" y="174" class="t t-b">Comercio</text>
+<text x="188" y="190" class="t t-s t-m">Core Commerce Management</text>
+<rect x="188" y="204" width="67" height="24" rx="6" class="d-sis"/>
+<text x="221.5" y="220.5" text-anchor="middle" class="t t-s t-b">Catálogo</text>
+<rect x="261" y="204" width="54" height="24" rx="6" class="d-sis"/>
+<text x="288.0" y="220.5" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<rect x="321" y="204" width="74" height="24" rx="6" class="d-sis"/>
+<text x="358.0" y="220.5" text-anchor="middle" class="t t-s t-b">Mediación</text>
+<rect x="188" y="234" width="86" height="24" rx="6" class="d-sis"/>
+<text x="231.0" y="250.5" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<rect x="280" y="234" width="54" height="24" rx="6" class="d-sis"/>
+<text x="307.0" y="250.5" text-anchor="middle" class="t t-s t-b">Pagos</text>
+<rect x="448" y="150" width="300" height="230" rx="10" class="caja"/>
+<text x="460" y="174" class="t t-b">Producción</text>
+<text x="460" y="190" class="t t-s t-m">Production</text>
+<rect x="460" y="204" width="61" height="24" rx="6" class="c-red"/>
+<text x="490.5" y="220.5" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<rect x="527" y="204" width="86" height="24" rx="6" class="c-red"/>
+<text x="570.0" y="220.5" text-anchor="middle" class="t t-s t-b">Orquestador</text>
+<rect x="619" y="204" width="80" height="24" rx="6" class="c-red"/>
+<text x="659.0" y="220.5" text-anchor="middle" class="t t-s t-b">Inventario</text>
+<rect x="460" y="234" width="93" height="24" rx="6" class="c-red"/>
+<text x="506.5" y="250.5" text-anchor="middle" class="t t-s t-b">Factibilidad</text>
+<rect x="559" y="234" width="54" height="24" rx="6" class="c-red"/>
+<text x="586.0" y="250.5" text-anchor="middle" class="t t-s t-b">GIS</text>
+<rect x="619" y="234" width="54" height="24" rx="6" class="c-red"/>
+<text x="646.0" y="250.5" text-anchor="middle" class="t t-s t-b">IPAM</text>
+<rect x="679" y="234" width="54" height="24" rx="6" class="c-red"/>
+<text x="706.0" y="250.5" text-anchor="middle" class="t t-s t-b">FSM</text>
+<rect x="460" y="264" width="61" height="24" rx="6" class="c-red"/>
+<text x="490.5" y="280.5" text-anchor="middle" class="t t-s t-b">Tickets</text>
+<rect x="527" y="264" width="138" height="24" rx="6" class="c-red"/>
+<text x="596.0" y="280.5" text-anchor="middle" class="t t-s t-b">Gestión de servicio</text>
+<rect x="671" y="264" width="54" height="24" rx="6" class="c-red"/>
+<text x="698.0" y="280.5" text-anchor="middle" class="t t-s t-b">NMS</text>
+<rect x="460" y="294" width="99" height="24" rx="6" class="c-red"/>
+<text x="509.5" y="310.5" text-anchor="middle" class="t t-s t-b">Gestor de OLT</text>
+<rect x="565" y="294" width="54" height="24" rx="6" class="c-red"/>
+<text x="592.0" y="310.5" text-anchor="middle" class="t t-s t-b">ACS</text>
+<rect x="625" y="294" width="54" height="24" rx="6" class="c-red"/>
+<text x="652.0" y="310.5" text-anchor="middle" class="t t-s t-b">RADIUS</text>
+<rect x="760" y="150" width="126" height="230" rx="10" class="caja"/>
+<text x="772" y="174" class="t t-b">Inteligencia</text>
+<text x="772" y="190" class="t t-s t-m">Intelligence</text>
+<rect x="772" y="204" width="54" height="24" rx="6" class="c-enl"/>
+<text x="799.0" y="220.5" text-anchor="middle" class="t t-s t-b">Lago</text>
+<rect x="772" y="234" width="61" height="24" rx="6" class="c-enl"/>
+<text x="802.5" y="250.5" text-anchor="middle" class="t t-s t-b">BI e IA</text>
+<line x1="89.0" y1="148" x2="89.0" y2="142" class="ln" style="stroke-width:1.4"/>
+<line x1="306.0" y1="148" x2="306.0" y2="142" class="ln" style="stroke-width:1.4"/>
+<line x1="598.0" y1="148" x2="598.0" y2="142" class="ln" style="stroke-width:1.4"/>
+<line x1="823.0" y1="148" x2="823.0" y2="142" class="ln" style="stroke-width:1.4"/>
+<rect x="14" y="392" width="600" height="50" rx="10" class="c-apl"/>
+<text x="30" y="422" class="t t-b">Plataforma común (Canvas)</text>
+<rect x="240" y="405" width="74" height="24" rx="6" class="c-apl"/>
+<text x="277.0" y="421.5" text-anchor="middle" class="t t-s t-b">Identidad</text>
+<rect x="322" y="405" width="106" height="24" rx="6" class="c-apl"/>
+<text x="375.0" y="421.5" text-anchor="middle" class="t t-s t-b">Observabilidad</text>
+<rect x="626" y="392" width="260" height="50" rx="10" class="caja ln-d"/>
+<text x="640" y="422" class="t t-b">Fuera de ODA:</text>
+<rect x="750" y="405" width="54" height="24" rx="6" class="d-sis"/>
+<text x="777.0" y="421.5" text-anchor="middle" class="t t-s t-b">ERP</text>
+<rect x="812" y="405" width="54" height="24" rx="6" class="c-apl"/>
+<text x="839.0" y="421.5" text-anchor="middle" class="t t-s t-b">CMDB</text>
+<text x="450" y="474" text-anchor="middle" class="t t-s t-m">La ubicación de cada sistema es la de este curso; el detalle de cada componente está en el catálogo de ODA.</text>
+</svg></div><figcaption><b>Los sistemas de Fibra Ejemplo en los bloques de ODA.</b> Arriba, la interacción con los cuatro canales. Debajo, la franja de desacople e integración con la pasarela de APIs y el bus de eventos (TMF688). En el medio, cuatro bloques: gestión de partes con el CRM; comercio con el catálogo, el pedido, la mediación, la facturación y los pagos; producción con trece sistemas, de órdenes a RADIUS; inteligencia con el lago y BI. Abajo, la plataforma común con identidad y observabilidad; fuera de ODA quedan el ERP y la CMDB.</figcaption></figure><div class="prose"><p>La figura y el mapa del curso cuentan lo mismo con otras palabras, y eso es lo valioso: Silvana puede llevar el mapa de Fibra Ejemplo a una reunión con un proveedor internacional y decir «este es nuestro componente de <i>Product Order Management</i>, implementa TMF622 v4 y publica sus eventos en TMF688», y el proveedor entiende sin una sola pregunta. Pruébalo sobre el mapa: cada sistema tiene anotado su componente de ODA y cada flecha del alta, la Open API que la implementa.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo en idioma TM Forum</h3></div><p class="hint">Avanza el alta de Carmen paso a paso: sobre cada flecha aparece la Open API que la implementa (TMF645, TMF622, TMF641…), y abajo, su nombre y si es una API o un evento. Toca o enfoca un sistema para ver qué componente de ODA es. Cambia al dato que cruza para comparar, y prueba también el cambio de plan, el corte y la falla.</p><style>
+[id="11-lab-1"] .a11m-mapa{min-width:0}
+[id="11-lab-1"] .a11m-oda{margin-top:10px}
+[id="11-lab-1"] .a11m-oda b{font-family:var(--f-display)}
+[id="11-lab-1"] .a11m-api{font-family:var(--f-mono);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Sobre cada flecha
+    <select id="a11m-et">
+      <option value="tmf">La Open API que la implementa</option>
+      <option value="dato">El dato que cruza</option>
+    </select></label>
+</div>
+<p class="hint">Avanza el flujo paso a paso y mira la Open API de cada flecha. Toca o enfoca un sistema para ver qué componente de ODA es.</p>
+<div class="a11m-mapa"></div>
+<div class="readout texto a11m-oda" id="a11m-out" aria-live="polite"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>Las Open APIs más usadas</h2><div class="prose"><p>Las <b>Open APIs</b> del TM Forum son más de cincuenta especificaciones de APIs REST, publicadas como archivos OpenAPI, cada una identificada con un número <code>TMF</code> y una versión. Son la parte del TM Forum que más se usa en la práctica, porque se programa contra ellas. Estas son las que aparecen en el mapa de Fibra Ejemplo:</p><div class="tbl"><table><thead><tr><th>API</th><th>Para qué</th><th>Dónde en Fibra Ejemplo</th></tr></thead><tbody><tr><td><b>TMF620</b> Product Catalog</td><td>consultar ofertas, precios y reglas</td><td>CRM, app y web le preguntan al catálogo</td></tr><tr><td><b>TMF622</b> Product Ordering</td><td>crear y seguir un pedido de productos</td><td>el CRM crea <code>PC-48213</code></td></tr><tr><td><b>TMF641</b> Service Ordering</td><td>crear y seguir una orden de servicio</td><td>el gestor de órdenes crea <code>OS-77120</code></td></tr><tr><td><b>TMF638</b> Service Inventory</td><td>consultar los servicios instalados</td><td>gestión de servicio, tickets</td></tr><tr><td><b>TMF639</b> Resource Inventory</td><td>consultar y reservar recursos</td><td>factibilidad y orquestador con el inventario</td></tr><tr><td><b>TMF621</b> Trouble Ticket</td><td>abrir y seguir un ticket</td><td>CRM y centro de contacto con tickets</td></tr><tr><td><b>TMF645</b> Service Qualification</td><td>preguntar si un servicio es posible en un lugar</td><td>el CRM pregunta la factibilidad</td></tr><tr><td><b>TMF673</b> Geographic Address</td><td>validar y buscar direcciones</td><td>el GIS normaliza la casa 214</td></tr></tbody></table></div><p>Junto a ellas, tres más cruzan todo el mapa: <b>TMF688</b> define cómo se publican y reciben los eventos, <b>TMF702</b> cómo se pide la activación de un recurso (la OLT, RADIUS y el ACS) y <b>TMF697</b> cómo se pide una orden de trabajo al FSM.</p></div><figure class="fig fig-flujo" id="11-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" style="min-width:760px" aria-label="El alta de Carmen con la Open API de cada flecha. Participantes: CRM, factibilidad, inventario, catálogo, pedido, gestor de órdenes, orquestador, FSM y activación (gestor de OLT, RADIUS y ACS). En orden: ① el CRM pregunta a factibilidad con TMF645; ② factibilidad reserva el puerto en el inventario con TMF639; ③ el CRM pide las ofertas al catálogo con TMF620; ④ el CRM crea el pedido PC-48213 con TMF622; ⑤ el pedido avisa pedido.creado con un evento TMF688; ⑥ el gestor de órdenes crea la orden de servicio OS-77120 con TMF641; ⑦ pide la visita al FSM con TMF697; ⑧ el orquestador confirma el puerto en el inventario con TMF639; ⑨ el orquestador pide la activación con TMF702; ⑩ órdenes avisa servicio.activado con TMF688. A la derecha, cada número de API con su nombre.">
+<defs><marker id="s115-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s115-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s115-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="8.0" y="14" width="88" height="40" rx="8" class="d-sis"/>
+<text x="52.0" y="38.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="52" y1="54" x2="52" y2="484" class="vida"/>
+<rect x="102.0" y="14" width="88" height="40" rx="8" class="c-red"/>
+<text x="146.0" y="38.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+<line x1="146" y1="54" x2="146" y2="484" class="vida"/>
+<rect x="196.0" y="14" width="88" height="40" rx="8" class="c-red"/>
+<text x="240.0" y="38.5" text-anchor="middle" class="t t-b">Inventario</text>
+<line x1="240" y1="54" x2="240" y2="484" class="vida"/>
+<rect x="290.0" y="14" width="88" height="40" rx="8" class="d-sis"/>
+<text x="334.0" y="38.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="334" y1="54" x2="334" y2="484" class="vida"/>
+<rect x="384.0" y="14" width="88" height="40" rx="8" class="d-sis"/>
+<text x="428.0" y="38.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="428" y1="54" x2="428" y2="484" class="vida"/>
+<rect x="478.0" y="14" width="88" height="40" rx="8" class="c-red"/>
+<text x="522.0" y="38.5" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="522" y1="54" x2="522" y2="484" class="vida"/>
+<rect x="572.0" y="14" width="88" height="40" rx="8" class="c-red"/>
+<text x="616.0" y="38.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="616" y1="54" x2="616" y2="484" class="vida"/>
+<rect x="666.0" y="14" width="88" height="40" rx="8" class="c-red"/>
+<text x="710.0" y="38.5" text-anchor="middle" class="t t-b">FSM</text>
+<line x1="710" y1="54" x2="710" y2="484" class="vida"/>
+<rect x="760.0" y="14" width="88" height="40" rx="8" class="c-red"/>
+<text x="804.0" y="38.5" text-anchor="middle" class="t t-b">Activación</text>
+<line x1="804" y1="54" x2="804" y2="484" class="vida"/>
+<line x1="56" y1="92" x2="142" y2="92" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="99.0" y="85" text-anchor="middle" class="t t-s">① <tspan class="t-b t-mono">TMF645</tspan><tspan class="t-m"> ¿hay cobertura?</tspan></text>
+<line x1="150" y1="132" x2="236" y2="132" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="193.0" y="125" text-anchor="middle" class="t t-s">② <tspan class="t-b t-mono">TMF639</tspan><tspan class="t-m"> reservar puerto</tspan></text>
+<line x1="56" y1="172" x2="330" y2="172" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="193.0" y="165" text-anchor="middle" class="t t-s">③ <tspan class="t-b t-mono">TMF620</tspan><tspan class="t-m"> ofertas</tspan></text>
+<line x1="56" y1="212" x2="424" y2="212" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="240.0" y="205" text-anchor="middle" class="t t-s">④ <tspan class="t-b t-mono">TMF622</tspan><tspan class="t-m"> PC-48213</tspan></text>
+<line x1="432" y1="252" x2="518" y2="252" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="475.0" y="245" text-anchor="middle" class="t t-s">⑤ <tspan class="t-b t-mono">TMF688</tspan><tspan class="t-m"> pedido.creado</tspan></text>
+<line x1="526" y1="292" x2="612" y2="292" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="569.0" y="285" text-anchor="middle" class="t t-s">⑥ <tspan class="t-b t-mono">TMF641</tspan><tspan class="t-m"> OS-77120</tspan></text>
+<line x1="526" y1="332" x2="706" y2="332" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="616.0" y="325" text-anchor="middle" class="t t-s">⑦ <tspan class="t-b t-mono">TMF697</tspan><tspan class="t-m"> visita</tspan></text>
+<line x1="612" y1="372" x2="244" y2="372" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="428.0" y="365" text-anchor="middle" class="t t-s">⑧ <tspan class="t-b t-mono">TMF639</tspan><tspan class="t-m"> confirmar puerto</tspan></text>
+<line x1="620" y1="412" x2="800" y2="412" class="ln" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="710.0" y="405" text-anchor="middle" class="t t-s">⑨ <tspan class="t-b t-mono">TMF702</tspan><tspan class="t-m"> OLT, RADIUS, ACS</tspan></text>
+<line x1="518" y1="452" x2="432" y2="452" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#s115-a)"/>
+<text x="475.0" y="445" text-anchor="middle" class="t t-s">⑩ <tspan class="t-b t-mono">TMF688</tspan><tspan class="t-m"> servicio.activado</tspan></text>
+<rect x="14" y="496" width="872" height="50" rx="8" class="caja"/>
+<text x="26" y="516" class="t t-s"><tspan class="t-b t-mono">TMF620</tspan> catálogo de productos</text>
+<text x="242" y="516" class="t t-s"><tspan class="t-b t-mono">TMF622</tspan> pedido de productos</text>
+<text x="458" y="516" class="t t-s"><tspan class="t-b t-mono">TMF639</tspan> inventario de recursos</text>
+<text x="674" y="516" class="t t-s"><tspan class="t-b t-mono">TMF641</tspan> pedido de servicios</text>
+<text x="26" y="536" class="t t-s"><tspan class="t-b t-mono">TMF645</tspan> factibilidad</text>
+<text x="242" y="536" class="t t-s"><tspan class="t-b t-mono">TMF688</tspan> eventos</text>
+<text x="458" y="536" class="t t-s"><tspan class="t-b t-mono">TMF697</tspan> órdenes de trabajo</text>
+<text x="674" y="536" class="t t-s"><tspan class="t-b t-mono">TMF702</tspan> activación de recursos</text>
+</svg></div><figcaption><b>El alta de Carmen con la Open API de cada flecha.</b> Nueve participantes, del CRM a la activación. En orden: TMF645 para la factibilidad, TMF639 para reservar el puerto, TMF620 para las ofertas, TMF622 para crear el pedido <code>PC-48213</code>, un evento TMF688 <code>pedido.creado</code>, TMF641 para la orden <code>OS-77120</code>, TMF697 para la visita, TMF639 para confirmar el puerto, TMF702 para activar la OLT, RADIUS y el ACS, y otro evento TMF688 <code>servicio.activado</code>. Abajo, cada número con su nombre.</figcaption></figure><div class="prose"><p>Una Open API es un contrato de <i>forma</i>, no de <i>contenido</i>. TMF622 dice que un pedido tiene líneas (<code>productOrderItem</code>), que cada línea tiene una acción (<code>add</code>, <code>modify</code>, <code>delete</code> o <code>noChange</code>) y que la oferta se nombra por referencia, pero no dice qué ofertas existen ni qué características tiene Hogar 500: eso lo define cada operador en su catálogo. Dos sistemas que implementan TMF622 se entienden en la forma; en el contenido, todavía tienen que ponerse de acuerdo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Envía un pedido de Fibra Ejemplo a un servidor TMF622 simulado</h3></div><p>Vas a descargar la especificación OpenAPI pública de TMF622 desde el repositorio del TM Forum en GitHub, levantar con <b>Prism</b>, un simulador de código abierto, un servidor falso que la conoce, y enviarle el pedido de Carmen y cuatro pedidos rotos. Necesitas <b>Node.js</b> (18 o más nuevo, que trae el comando <code>npx</code>), Python 3.8 o más nuevo y el <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>; no hace falta instalar nada más. Usa dos terminales en la carpeta <code>arquitectura-ejemplo/cap11</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd arquitectura-ejemplo/cap11</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -L -o TMF622-ProductOrder-v4.0.0.swagger.json https://raw.githubusercontent.com/tmforum-apis/TMF622_ProductOrder/main/TMF622-ProductOrder-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npx -y @stoplight/prism-cli@5.14.2 mock TMF622-ProductOrder-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python enviar_pedido.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -i -X POST http://127.0.0.1:4010/productOrder -H "Content-Type: application/json" -d "@pedido-carmen.json"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd arquitectura-ejemplo/cap11</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -L -o TMF622-ProductOrder-v4.0.0.swagger.json https://raw.githubusercontent.com/tmforum-apis/TMF622_ProductOrder/main/TMF622-ProductOrder-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npx -y @stoplight/prism-cli@5.14.2 mock TMF622-ProductOrder-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 enviar_pedido.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -i -X POST http://127.0.0.1:4010/productOrder -H "Content-Type: application/json" -d @pedido-carmen.json</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la primera terminal, descarga la especificación y levanta Prism (las dos primeras líneas después de <code>cd</code>). La primera vez, <code>npx</code> descarga Prism y puede tardar uno o dos minutos. Espera a que diga <code>Prism is listening on http://127.0.0.1:4010</code> y déjalo corriendo.</span></li><li><span>Abre <code>pedido-carmen.json</code> en un editor y busca el cliente (<code>relatedParty</code>), las dos líneas (<code>productOrderItem</code>), la oferta de cada una (<code>productOffering</code>) y el lugar de instalación (<code>place</code>).</span></li><li><span>En la segunda terminal, corre <code>enviar_pedido.py</code>: manda el pedido bueno y cuatro rotos (sin líneas, con una acción que no existe, una línea sin <code>id</code> y una oferta sin <code>id</code>).</span></li><li><span>Manda el pedido a mano con <code>curl</code> y mira la respuesta completa. Al terminar, detén Prism con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> el pedido completo recibe <code>201 Created</code> y una respuesta inventada con la forma del contrato (Prism no guarda nada). Lo obligatorio en TMF622 v4 es poco: al menos una línea, y en cada una un <code>id</code> y una <code>action</code>; la oferta va por referencia, con su <code>id</code>, sin copiar el catálogo, y el lugar de instalación es una referencia a una dirección (que es de otra API, TMF673). Cada pedido roto recibe <code>400</code>, y Prism dice en la cabecera <code>sl-violations</code> qué campo no cumple el contrato y por qué. Prism a veces avisa también problemas de su propia respuesta inventada: esos dicen <code>response</code> y no son tuyos.</p></div></section>
+<section><h2>Versionar contratos: cambios compatibles, versiones mayores, convivencia y retiro</h2><div class="prose"><p>Un contrato publicado tiene usuarios que no conoces del todo. Cambiarlo es delicado, y la regla que usa casi toda la industria distingue dos tipos de cambio:</p><ul><li><b>Compatibles</b> (<i>backward compatible</i>): agregar un campo opcional, agregar una operación nueva, dar más detalle en un mensaje de error. Los que usan la versión anterior siguen funcionando sin tocar nada. Van en una <b>versión menor</b>: de la 4.0 a la 4.1.</li><li><b>Incompatibles</b> (<i>breaking changes</i>): renombrar o quitar un campo, volver obligatorio uno que era opcional, cambiar el tipo o el significado de un campo, mover un dato a otra estructura. Alguien se rompe. Van en una <b>versión mayor</b>: de la 4 a la 5.</li></ul><p>A esa forma de numerar se le dice <b>versionado semántico</b> (<i>semantic versioning</i>). El TM Forum la usa en sus Open APIs: la versión 5 de TMF622, publicada en 2023, cambió la forma de nombrar al cliente dentro del pedido. En la v4, <code>relatedParty</code> trae el <code>id</code> y el <code>role</code> directamente; en la v5, el <code>id</code> va dentro de un objeto nuevo, <code>partyOrPartyRole</code>. Un sistema que lee la v4 no encuentra el cliente en un pedido v5.</p></div><figure class="fig fig-comparacion" id="11-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" style="min-width:720px" aria-label="Cómo se versiona un contrato. Arriba, dos columnas. Cambios compatibles, que van en una versión menor: agregar un campo opcional, agregar una operación nueva, aceptar un valor nuevo que los consumidores pueden ignorar. Cambios incompatibles, que exigen una versión mayor: renombrar o quitar un campo, volver obligatorio un campo, cambiar el tipo o el significado de un campo, como el cliente que en TMF622 v4 va directo en relatedParty y en v5 va dentro de partyOrPartyRole. Abajo, una línea de tiempo: la versión 4 sigue publicada mientras se publica la 5; durante la convivencia, la app, el CRM y las tiendas se mudan uno por uno; la versión 4 se anuncia como obsoleta y se retira cuando ya nadie la usa.">
+<defs><marker id="s116-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s116-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s116-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="428" height="220" rx="12" class="c-enl"/>
+<text x="30" y="40" class="t t-b">Compatibles: versión menor (4.1)</text>
+<text x="34" y="72" class="t">+ agregar un campo opcional</text>
+<text x="34" y="102" class="t">+ agregar una operación nueva</text>
+<text x="34" y="132" class="t">+ un valor nuevo que se puede ignorar</text>
+<text x="34" y="162" class="t">+ más detalle en un mensaje de error</text>
+<text x="30" y="210" class="t t-s t-m">Los consumidores viejos siguen andando.</text>
+<rect x="458" y="14" width="428" height="220" rx="12" class="d-sis" style="stroke:var(--warm);stroke-width:2"/>
+<text x="474" y="40" class="t t-b k-warm">Incompatibles: versión mayor (5.0)</text>
+<text x="478" y="72" class="t">− renombrar o quitar un campo</text>
+<text x="478" y="102" class="t">− volver obligatorio un campo</text>
+<text x="478" y="132" class="t">− cambiar el tipo o el significado</text>
+<text x="478" y="162" class="t">− mover un dato a otra estructura</text>
+<text x="474" y="196" class="t t-s t-mono">v4: relatedParty: {id, role}</text>
+<text x="474" y="214" class="t t-s t-mono">v5: relatedParty: {role, partyOrPartyRole: {id}}</text>
+<line x1="40" y1="420" x2="870" y2="420" class="ln" style="stroke-width:1.4" marker-end="url(#s116-a)"/>
+<line x1="60" y1="414" x2="60" y2="426" class="ln" style="stroke-width:1.4"/>
+<text x="60" y="444" text-anchor="middle" class="t t-s t-m">hoy</text>
+<line x1="300" y1="414" x2="300" y2="426" class="ln" style="stroke-width:1.4"/>
+<text x="300" y="444" text-anchor="middle" class="t t-s t-m">publica v5</text>
+<line x1="560" y1="414" x2="560" y2="426" class="ln" style="stroke-width:1.4"/>
+<text x="560" y="444" text-anchor="middle" class="t t-s t-m">v4 obsoleta</text>
+<line x1="800" y1="414" x2="800" y2="426" class="ln" style="stroke-width:1.4"/>
+<text x="800" y="444" text-anchor="middle" class="t t-s t-m">retiro de v4</text>
+<rect x="60" y="274" width="740" height="30" rx="6" class="c-tra"/>
+<text x="70" y="294" class="t t-b t-s">TMF622 v4</text>
+<rect x="300" y="314" width="570" height="30" rx="6" class="c-red"/>
+<text x="310" y="334" class="t t-b t-s">TMF622 v5</text>
+<rect x="300" y="266" width="500" height="86" rx="6" class="caja" style="fill-opacity:0;stroke-dasharray:5 4"/>
+<text x="550" y="392" text-anchor="middle" class="t t-s k-warm t-b">convivencia: las dos versiones a la vez</text>
+<line x1="380" y1="304" x2="380" y2="312" class="ln" style="stroke-width:1.4" marker-end="url(#s116-a)"/>
+<text x="380" y="364" text-anchor="middle" class="t t-s">se muda: app</text>
+<line x1="470" y1="304" x2="470" y2="312" class="ln" style="stroke-width:1.4" marker-end="url(#s116-a)"/>
+<text x="470" y="364" text-anchor="middle" class="t t-s">se muda: tiendas</text>
+<line x1="640" y1="304" x2="640" y2="312" class="ln" style="stroke-width:1.4" marker-end="url(#s116-a)"/>
+<text x="640" y="364" text-anchor="middle" class="t t-s">se muda: CRM</text>
+</svg></div><figcaption><b>Cómo se versiona un contrato.</b> Arriba a la izquierda, los cambios compatibles (versión menor); arriba a la derecha, los incompatibles (versión mayor), con el ejemplo de <code>relatedParty</code> en TMF622 v4 y v5. Abajo, una línea de tiempo: la v4 sigue publicada cuando se publica la v5; durante la convivencia, la app, las tiendas y el CRM se mudan uno por uno; la v4 se anuncia como obsoleta y se retira cuando ya nadie la usa.</figcaption></figure><div class="prose"><p>Un cambio mayor nunca se hace «en el lugar». Se publica la versión nueva <b>al lado</b> de la vieja (por ejemplo, en <code>/v5/productOrder</code> junto a <code>/v4/productOrder</code>), se da un plazo de <b>convivencia</b> en el que cada consumidor se muda cuando puede, se anuncia la vieja como <b>obsoleta</b> (<i>deprecated</i>) con una fecha, se mide quién la sigue usando en la pasarela de APIs y se <b>retira</b> cuando ya no la usa nadie. Del otro lado, cada consumidor puede ayudar siendo un <b>lector tolerante</b> (<i>tolerant reader</i>): leer solo los campos que necesita e ignorar los que no conoce. Un consumidor estricto, que rechaza cualquier campo nuevo, convierte en incompatible hasta el cambio más inocente.</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Rompe el contrato</h3></div><p class="hint">Sobre el pedido de Carmen en formato TMF622, marca cambios: agregar un campo opcional, renombrar <code>productOffering</code>, quitar el lugar, mandar <code>quantity</code> como texto, usar una acción nueva o volver obligatoria la cuenta de facturación. Mira qué sistemas siguen funcionando (el gestor de órdenes, una facturación estricta, un CRM tolerante y una app vieja que manda pedidos) y qué versión le corresponde al cambio.</p><style>
+[id="11-lab-2"] .a11c-cambios{display:grid;gap:6px;margin-bottom:10px}
+[id="11-lab-2"] .a11c-cambios label{display:flex;gap:8px;align-items:flex-start;font:500 .9rem var(--f-display);color:var(--ink);cursor:pointer}
+[id="11-lab-2"] .a11c-cambios code{font-family:var(--f-mono);font-size:.85em}
+[id="11-lab-2"] .a11c-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+[id="11-lab-2"] pre.a11c-json{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:500 .8rem/1.5 var(--f-mono);color:var(--ink);overflow-x:auto;white-space:pre}
+[id="11-lab-2"] pre.a11c-json .a11c-mas{color:var(--good);font-weight:700}
+[id="11-lab-2"] pre.a11c-json .a11c-menos{color:var(--warm);text-decoration:line-through}
+[id="11-lab-2"] pre.a11c-json .a11c-cam{color:var(--warm);font-weight:700}
+[id="11-lab-2"] .a11c-cons{display:grid;gap:8px;align-content:start}
+[id="11-lab-2"] .a11c-c{border:1.5px solid var(--good);background:var(--good-soft);border-radius:10px;padding:7px 10px;font:500 .86rem var(--f-display);color:var(--ink)}
+[id="11-lab-2"] .a11c-c b{display:block;font-weight:700}
+[id="11-lab-2"] .a11c-c.a11c-roto{border-color:var(--warm);background:var(--warm-soft)}
+</style>
+<p class="hint">El pedido de Carmen, simplificado, en el formato de TMF622. Marca uno o varios cambios al contrato y mira qué sistemas siguen funcionando.</p>
+<div class="a11c-cambios" id="a11c-cambios"></div>
+<div class="a11c-dos">
+  <pre class="a11c-json" id="a11c-json" aria-label="El pedido con los cambios marcados"></pre>
+  <div class="a11c-cons" id="a11c-cons" aria-live="polite"></div>
+</div>
+<div class="readout texto" id="a11c-out" aria-live="polite"></div></div></section>
+<section><h2>Los otros estándares del sector</h2><div class="prose"><p>El TM Forum ordena el negocio y la operación, pero no es el único. Según de qué parte del operador se trate, mandan otros:</p><ul><li><b>MEF LSO</b> (<i>Lifecycle Service Orchestration</i>, orquestación del ciclo de vida del servicio), del foro MEF: APIs para que dos operadores se coticen, se pidan y sigan servicios entre sí. Su punto de referencia <b>Sonata</b> es el que usaría Fibra Ejemplo si comprara o vendiera acceso mayorista a otro operador.</li><li><b>ETSI NFV</b> (<i>Network Functions Virtualisation</i>, virtualización de funciones de red), del instituto europeo de normas ETSI: cómo se describen y se orquestan funciones de red que corren como software en servidores comunes, con su arquitectura de gestión y orquestación, <b>MANO</b> (<i>Management and Orchestration</i>).</li><li><b>ETSI ZSM</b> (<i>Zero-touch network and Service Management</i>, gestión de red y servicios sin intervención): el marco para automatizar la operación de punta a punta, la idea de la red autónoma.</li><li><b>3GPP SA5</b>, el grupo del 3GPP que define la gestión, la orquestación y la tarificación de las redes móviles.</li><li><b>Broadband Forum</b>: las normas de la banda ancha fija. Sus TR-069 y TR-369 son los protocolos del ACS con el equipo de la casa (a fondo en el curso <a href="https://aaramirez.github.io/gestion-remota-de-equipos/temario.html" target="_blank" rel="noopener">Gestión remota de equipos</a>), y su TR-101 describe la agregación de banda ancha sobre Ethernet hacia el BNG.</li><li><b>Proyectos abiertos</b> como <b>ONAP</b> (<i>Open Network Automation Platform</i>), de la Linux Foundation, que implementa en código abierto la orquestación de servicios y de funciones de red.</li></ul></div><figure class="fig fig-mapa" id="11-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" style="min-width:740px" aria-label="Dónde se usa cada estándar del sector, puesto sobre las capas de un operador. Arriba, negocio y operación: el TM Forum con eTOM, SID, ODA y las Open APIs. A la derecha, entre operadores: MEF LSO, con el punto de referencia Sonata para pedir y cotizar servicios a otro operador. En el medio, la orquestación y la automatización: ONAP como proyecto abierto y ETSI ZSM para la gestión sin intervención. Abajo, la red: en la red fija, el Broadband Forum con TR-069 y TR-369 para el equipo de la casa y TR-101 para la agregación de banda ancha hacia el BNG; en la red virtual, ETSI NFV con su gestión y orquestación (MANO); en la red móvil, 3GPP SA5 para la gestión y la tarificación. Cada caja dice quién publica el estándar.">
+<defs><marker id="s117-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="s117-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="s117-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="14" y="14" width="650" height="124" rx="10" class="caja"/>
+<text x="28" y="36" class="t t-b">Negocio y operación (BSS/OSS)</text>
+<rect x="14" y="150" width="650" height="124" rx="10" class="caja"/>
+<text x="28" y="172" class="t t-b">Orquestación y automatización</text>
+<rect x="14" y="286" width="650" height="124" rx="10" class="caja"/>
+<text x="28" y="308" class="t t-b">La red</text>
+<rect x="28" y="46" width="622" height="82" rx="8" class="d-sis"/>
+<text x="40" y="68" class="t t-b">TM Forum</text>
+<text x="40" y="86" class="t t-s t-m">consorcio de operadores y proveedores</text>
+<text x="40" y="104" class="t t-s">eTOM (procesos) · SID (datos) · ODA (componentes)</text>
+<text x="40" y="120" class="t t-s">Open APIs: TMF620, TMF622, TMF641, TMF639, TMF621…</text>
+<rect x="28" y="182" width="300" height="82" rx="8" class="c-tra"/>
+<text x="40" y="204" class="t t-b">ONAP</text>
+<text x="40" y="222" class="t t-s t-m">proyecto abierto de la Linux Foundation</text>
+<text x="40" y="240" class="t t-s">orquestación de servicios</text>
+<text x="40" y="256" class="t t-s">y de funciones de red</text>
+<rect x="342" y="182" width="308" height="82" rx="8" class="c-tra"/>
+<text x="354" y="204" class="t t-b">ETSI ZSM</text>
+<text x="354" y="222" class="t t-s t-m">instituto europeo de normas</text>
+<text x="354" y="240" class="t t-s">gestión de red y servicios</text>
+<text x="354" y="256" class="t t-s">sin intervención (zero-touch)</text>
+<rect x="28" y="318" width="200" height="82" rx="8" class="c-red"/>
+<text x="40" y="340" class="t t-b">Broadband Forum</text>
+<text x="40" y="358" class="t t-s t-m">red fija</text>
+<text x="40" y="376" class="t t-s">TR-069 y TR-369: ACS</text>
+<text x="40" y="392" class="t t-s">TR-101: agregación</text>
+<rect x="238" y="318" width="200" height="82" rx="8" class="c-red"/>
+<text x="250" y="340" class="t t-b">ETSI NFV</text>
+<text x="250" y="358" class="t t-s t-m">red virtual</text>
+<text x="250" y="376" class="t t-s">funciones virtuales y</text>
+<text x="250" y="392" class="t t-s">su orquestación (MANO)</text>
+<rect x="448" y="318" width="202" height="82" rx="8" class="c-red"/>
+<text x="460" y="340" class="t t-b">3GPP SA5</text>
+<text x="460" y="358" class="t t-s t-m">red móvil</text>
+<text x="460" y="376" class="t t-s">gestión, orquestación</text>
+<text x="460" y="392" class="t t-s">y tarificación móvil</text>
+<rect x="680" y="14" width="206" height="396" rx="10" class="caja ln-d"/>
+<text x="783" y="38" text-anchor="middle" class="t t-b">Entre operadores</text>
+<rect x="694" y="60" width="178" height="82" rx="8" class="d-casa"/>
+<text x="706" y="82" class="t t-b">MEF LSO</text>
+<text x="706" y="100" class="t t-s t-m">foro de servicios entre redes</text>
+<text x="706" y="118" class="t t-s">Sonata: cotizar, pedir</text>
+<text x="706" y="134" class="t t-s">y seguir un servicio</text>
+<rect x="694" y="300" width="178" height="52" rx="8" class="caja ln-d"/>
+<text x="783.0" y="323.0" text-anchor="middle" class="t t-b">Otro operador</text>
+<text x="783.0" y="338.0" text-anchor="middle" class="t t-m t-s">mayorista o socio</text>
+<line x1="783" y1="142" x2="783" y2="296" class="ln" style="stroke-width:1.8" marker-end="url(#s117-a)"/>
+<text x="791" y="226" class="t t-s t-m">pedido entre</text>
+<text x="791" y="242" class="t t-s t-m">operadores</text>
+<text x="450" y="440" text-anchor="middle" class="t t-s">Fibra Ejemplo usa los de su tamaño: TM Forum para negocio y operación,</text>
+<text x="450" y="458" text-anchor="middle" class="t t-s">Broadband Forum para la red fija y MEF si algún día compra o vende acceso mayorista.</text>
+</svg></div><figcaption><b>Dónde se usa cada estándar.</b> Tres franjas: arriba, negocio y operación, con el TM Forum; en el medio, orquestación y automatización, con ONAP y ETSI ZSM; abajo, la red, con el Broadband Forum (TR-069, TR-369 y TR-101), ETSI NFV y 3GPP SA5. A la derecha, entre operadores, MEF LSO con Sonata hacia otro operador. Cada caja dice quién publica el estándar.</figcaption></figure><div class="prose"><p>Un operador de fibra del tamaño de Fibra Ejemplo usa sobre todo dos: el TM Forum para sus sistemas de negocio y operación, y el Broadband Forum para su red de acceso. Los demás se vuelven importantes cuando la empresa crece hacia el móvil, virtualiza su red o empieza a vender acceso a otros operadores.</p></div></section>
+<section><h2>Lo que los marcos no resuelven</h2><div class="prose"><p>Los marcos del TM Forum son un idioma, no un sistema listo para usar. Silvana tiene tres advertencias para quien se entusiasma:</p><ul><li><b>El modelo perfecto que nadie implementa.</b> El SID completo tiene miles de entidades y el eTOM, cientos de procesos. Un operador que intenta implementarlos «tal cual» se pasa años modelando y nunca entrega nada. Se usan como referencia para nombrar y para no olvidar, y se adopta solo lo que hace falta.</li><li><b>Conforme no es compatible.</b> Dos productos que dicen implementar TMF622 pueden no entenderse: uno usa la v4 y otro la v5, uno trata la cuenta de facturación como obligatoria, los dos tienen extensiones propias. El TM Forum tiene pruebas de conformidad para sus APIs, y vale la pena pedir el resultado; aun así, la integración se prueba con datos reales.</li><li><b>El idioma no decide por ti.</b> Ningún marco dice si el perfil de velocidad vive en RADIUS o en la OLT, si el alta se orquesta o se coreografía, ni quién atiende la bandeja de excepciones. Esas son decisiones de arquitectura de cada operador, y son el tema de la Parte 5 del curso.</li></ul></div></section>
+<section><h2>El marco completo visto desde el negocio</h2><div class="prose"><p>Este capítulo usó el TM Forum para dibujar y negociar la arquitectura. La visión desde el negocio (cómo se usa el eTOM para ordenar las áreas, el catálogo y el pedido en detalle, y las Open APIs de la facturación y los pagos) está en el curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>, capítulo 2, «El idioma común de la industria: TM Forum, eTOM, SID y Open APIs». La separación entre producto, servicio y recurso, que el SID formaliza, está a fondo en <a href="https://aaramirez.github.io/oss/02-producto-servicio-recurso.html" target="_blank" rel="noopener">OSS, capítulo 2</a>, y la API de un sistema de red real con las Open APIs como referencia, en <a href="https://aaramirez.github.io/gestores-de-olt/12-la-api-del-gestor.html" target="_blank" rel="noopener">Gestores de OLT, capítulo 12</a>.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región licitó un sistema nuevo de pedidos y pidió en las bases que «cumpliera con TM Forum». Ganó el proveedor que más logos de conformidad mostraba. En la integración apareció la sorpresa: el sistema implementaba una versión de TMF622 distinta de la que usaba el portal de autogestión, y guardaba el lugar de instalación en una extensión propia. La segunda licitación, años después, fue distinta: las bases nombraban cada Open API con su número y su versión, pedían el resultado de las pruebas de conformidad y exigían una prueba de integración con un pedido real del operador antes de adjudicar. Tardaron un mes más en elegir y meses menos en integrar.</p></div><div class="ml"><b>En la práctica</b><p>Si participas en la compra de un sistema, pide que el proveedor responda en el idioma común: qué procesos del eTOM cubre, qué componente de ODA es y qué Open APIs implementa, con número y versión. Si trabajas en sistemas y vas a diseñar una API nueva, revisa primero si existe una Open API para eso: aunque no la implementes completa, usar sus nombres y su forma te ahorra discusiones. Y si trabajas en otra área, reconocer «TMF622» o «eTOM» en una presentación te dice de qué parte del operador se está hablando.</p></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de este capítulo, del catálogo común del curso.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Publicar el contrato de una API</td><td>Pasarela de APIs</td><td>—</td></tr><tr><td>Cambiar un contrato sin romper a los consumidores</td><td>Pasarela de APIs</td><td>Bus de eventos</td></tr></tbody></table></div><p>La pasarela publica y controla los contratos de las APIs, pero quien los escribe y los versiona es el sistema dueño de cada API, como se vio en el capítulo 9.</p><p>Lo que te llevas de este capítulo es que <b>hablar el idioma de la industria le da a cada frontera del mapa un nombre, un contrato y una versión</b>: el eTOM dice qué proceso sirve cada sistema, el SID cómo se llaman sus datos, ODA qué componente es y las Open APIs con qué contrato se habla. Con eso, comparar proveedores, integrar y cambiar un contrato dejan de ser discusiones de vocabulario. La Parte 4 del curso usa todo lo anterior para seguir los flujos de punta a punta, empezando por cómo nace una zona nueva.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué describe cada uno: eTOM, SID, ODA y las Open APIs?</summary><p>El eTOM, los procesos; el SID, los datos y sus relaciones; ODA, los componentes de software y sus fronteras; las Open APIs, los contratos con que se hablan esos componentes.</p></details><details><summary>¿Qué significan las columnas F, A y B del eTOM?</summary><p>Cumplimiento (<i>fulfillment</i>: vender y activar), aseguramiento (<i>assurance</i>: vigilar y reparar) y facturación (<i>billing</i>: cobrar).</p></details><details><summary>¿Por qué el SID separa la parte del cliente?</summary><p>Porque una misma persona u organización puede jugar varios papeles (clienta residencial, dueña de una pyme, contacto de otra cuenta); separándolos, sus datos personales viven en un solo lugar.</p></details><details><summary>¿Qué Open API usa el CRM para preguntar si hay cobertura y cuál para crear el pedido?</summary><p>TMF645 (Service Qualification) para la factibilidad y TMF622 (Product Ordering) para el pedido.</p></details><details><summary>Quieres agregar a TMF622 un campo opcional con el canal de venta. ¿Qué tipo de versión le corresponde y por qué?</summary><p>Una versión menor, porque es un cambio compatible: los consumidores que no conocen el campo siguen funcionando.</p></details><details><summary>¿Qué es un lector tolerante y por qué ayuda a versionar?</summary><p>Un consumidor que lee solo los campos que necesita e ignora los desconocidos; con él, los cambios compatibles no lo rompen.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo está hecho por dentro el Canvas de ODA y qué tiene que ver con Kubernetes?<small>Pista: busca «TM Forum ODA Canvas Kubernetes».</small></li><li>¿Qué son las pruebas de conformidad de las Open APIs del TM Forum (CTK) y qué certifica un sello de conformidad?<small>Pista: busca «TM Forum Open API conformance certification CTK».</small></li><li>¿Qué diferencia hay entre los puntos de referencia Sonata, Cantata y Legato de MEF LSO?<small>Pista: busca «MEF LSO reference points».</small></li><li>¿Qué es un VNF y qué cambia, para la orquestación, cuando una función de red pasa a ser un contenedor (CNF)?<small>Pista: busca «VNF vs CNF ETSI NFV».</small></li><li>¿Por qué la v5 de las Open APIs del TM Forum usa <code>@type</code> en casi todos los objetos y qué es el polimorfismo en un esquema OpenAPI?<small>Pista: busca «OpenAPI discriminator oneOf polymorphism».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://en.wikipedia.org/wiki/TM_Forum" target="_blank" rel="noopener">TM Forum en Wikipedia (inglés) <small>lectura</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Business_Process_Framework_(eTOM)" target="_blank" rel="noopener">El eTOM o Business Process Framework en Wikipedia (inglés) <small>lectura</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF622_ProductOrder" target="_blank" rel="noopener">Las Open APIs del TM Forum en GitHub, con TMF622 (inglés) <small>norma</small></a><a class="vid" href="https://github.com/stoplightio/prism" target="_blank" rel="noopener">Prism, el simulador de APIs de Stoplight (inglés) <small>herramienta</small></a><a class="vid" href="https://semver.org/lang/es/" target="_blank" rel="noopener">Versionado semántico 2.0.0 <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="11-lab-1"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var NOM={TMF620:'catálogo de productos',TMF622:'pedido de productos',TMF639:'inventario de recursos',TMF641:'pedido de servicios',
+    TMF645:'factibilidad (calificación del servicio)',TMF688:'eventos',TMF697:'órdenes de trabajo',TMF702:'activación y configuración de recursos',
+    TMF676:'pagos',TMF638:'inventario de servicios',TMF621:'tickets',TMF673:'direcciones'};
+  var mapa=null, flujo='alta', paso=0;
+  function oda(id){
+    var s=MapaFibra.sistema(id); if(!s) return;
+    q('#a11m-out').innerHTML='<span class="big">'+s.nombre+'</span><span>Componente ODA: <b>'+(s.oda||'no es un sistema: es un equipo o una persona')+'</b></span><span>'+s.frase+'</span>';
+  }
+  function api(p){
+    if(!p) return;
+    var t=p.tmf;
+    q('#a11m-out').innerHTML=t?('<span class="big"><span class="a11m-api">'+t+'</span> · '+(NOM[t]||'')+'</span><span>'+MapaFibra.sistema(p.de).corto+' → '+MapaFibra.sistema(p.a).corto+': '+p.dato+'</span><span>'+(p.tipo==='evento'?'Es un evento: el que avisa lo publica con el formato de eventos de TMF688 y no espera respuesta.':'Es una API: los dos lados se ponen de acuerdo en el contrato publicado por el TM Forum y cada uno traduce a su modelo interno.')+'</span>'):
+      ('<span class="big">Sin Open API</span><span>'+MapaFibra.sistema(p.de).corto+' → '+MapaFibra.sistema(p.a).corto+': '+p.dato+'</span><span>Esta flecha va a un equipo, a una persona o es un protocolo de red (RADIUS, TR-069, la consola de la OLT): ahí mandan otros estándares, no el TM Forum.</span>');
+  }
+  function dibujar(){
+    if(mapa){ var e=mapa.estado(); flujo=e.flujo||flujo; paso=e.paso||0; mapa.destruir(); }
+    mapa=MapaFibra.dibujar(raiz.querySelector('.a11m-mapa'),{version:'final',flujo:flujo,paso:paso,flujos:['alta','cambio-plan','corte','falla-reclamo'],
+      controles:['flujo','pasos'],etiqueta:q('#a11m-et').value,
+      titulo:'Mapa de Fibra Ejemplo en idioma TM Forum: cada flecha del flujo lleva la Open API que la implementa',
+      alTocar:function(id){oda(id);}, alPaso:function(p){api(p);}});
+  }
+  q('#a11m-et').addEventListener('change',dibujar);
+  dibujar();
+  q('#a11m-out').innerHTML='<span>El CRM pregunta la factibilidad con TMF645, crea el pedido con TMF622 y el pedido avisa con un evento TMF688. Avanza para ver el resto.</span>';
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="11-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var C=[
+    {k:'a',t:'Agregar un campo opcional <code>channel</code> (el canal de venta)',tipo:'compatible'},
+    {k:'b',t:'Renombrar <code>productOffering</code> a <code>offering</code>',tipo:'mayor'},
+    {k:'c',t:'Quitar <code>place</code> (el lugar de instalación)',tipo:'mayor'},
+    {k:'d',t:'Mandar <code>quantity</code> como texto (<code>"1"</code>) en lugar de número',tipo:'mayor'},
+    {k:'e',t:'Usar un valor nuevo en <code>action</code>: <code>"transfer"</code> para las mudanzas',tipo:'gris'},
+    {k:'f',t:'Volver obligatorio <code>billingAccount</code> (la cuenta de facturación)',tipo:'mayor'}
+  ];
+  var S=[
+    {n:'Gestor de órdenes',r:'lee la oferta, la acción y el lugar; ignora lo demás',rompe:{b:'no encuentra productOffering: no sabe qué servicio crear',c:'sin lugar no puede pedir la factibilidad ni la visita',e:'no sabe qué hacer con «transfer» y rechaza la línea'}},
+    {n:'Facturación',r:'valida el pedido completo contra el esquema viejo (lector estricto)',rompe:{a:'rechaza el campo desconocido channel, aunque no lo necesita',b:'falta un campo obligatorio y sobra uno desconocido',d:'esperaba un número en quantity',e:'«transfer» no está en la lista de valores que conoce'}},
+    {n:'CRM',r:'solo lee externalId y description para la historia (lector tolerante)',rompe:{}},
+    {n:'App vieja',r:'es la que manda pedidos: escribe con el contrato viejo',rompe:{f:'sus pedidos no traen billingAccount y ahora el servidor los rechaza con 400'}}
+  ];
+  q('#a11c-cambios').innerHTML=C.map(function(c){return '<label><input type="checkbox" value="'+c.k+'"> <span>'+c.t+'</span></label>';}).join('');
+  function sel(){var o={};raiz.querySelectorAll('#a11c-cambios input:checked').forEach(function(i){o[i.value]=true;});return o;}
+  function L(txt,cls){return cls?'<span class="'+cls+'">'+txt+'</span>':txt;}
+  function json(s){
+    var h=[];
+    h.push('{');
+    h.push('  "externalId": "PC-48213",');
+    h.push('  "description": "Alta de Hogar 500 + Voz",');
+    if(s.a) h.push(L('  "channel": "WhatsApp",','a11c-mas'));
+    if(s.f) h.push(L('  "billingAccount": {"id": "?"},   ← obligatorio','a11c-mas'));
+    h.push('  "productOrderItem": [{');
+    h.push('    "id": "1",');
+    h.push('    "action": '+(s.e?L('"transfer"','a11c-cam'):'"add"')+',');
+    h.push('    "quantity": '+(s.d?L('"1"','a11c-cam'):'1')+',');
+    if(s.b){h.push(L('    "productOffering": {"id": "hogar-500"},','a11c-menos'));h.push(L('    "offering": {"id": "hogar-500"},','a11c-mas'));}
+    else h.push('    "productOffering": {"id": "hogar-500"},');
+    var pl='    "product": {"place": [{\n      "role": "installationAddress",\n      "id": "DIR-CASA-214"}]}';
+    h.push(s.c?L(pl,'a11c-menos'):pl);
+    h.push('  }]');
+    h.push('}');
+    return h.join('\n');
+  }
+  function pintar(){
+    var s=sel(), keys=Object.keys(s);
+    q('#a11c-json').innerHTML=json(s);
+    var rotos=0;
+    q('#a11c-cons').innerHTML=S.map(function(x){
+      var m=keys.filter(function(k){return x.rompe[k];}).map(function(k){return x.rompe[k];});
+      if(m.length) rotos++;
+      return '<div class="a11c-c'+(m.length?' a11c-roto':'')+'"><b>'+(m.length?'✕ ':'✓ ')+x.n+'</b>'+(m.length?m.join('; '):x.r)+'</div>';
+    }).join('');
+    var mayor=keys.some(function(k){return C.filter(function(c){return c.k===k;})[0].tipo==='mayor';});
+    var gris=keys.indexOf('e')>=0, t;
+    if(!keys.length) t='Sin cambios, los cuatro funcionan. Marca un cambio.';
+    else if(mayor) t='Cambio incompatible: va en una versión mayor (TMF622 v5 en este ejemplo). Se publica al lado de la v4, cada sistema se muda cuando puede y la v4 se retira cuando ya nadie la usa. '+rotos+' de 4 sistemas se rompen si se cambia en el lugar.';
+    else if(gris) t='Un valor nuevo en una lista es la zona gris: a los lectores tolerantes no les pasa nada, pero los que validan la lista se rompen. Si no sabes quién lee, trátalo como un cambio mayor o avisa con tiempo.';
+    else t='Cambio compatible: va en una versión menor (4.1). Si algo se rompe, el problema es el lector estricto: la Facturación debería ignorar los campos que no conoce.';
+    q('#a11c-out').textContent=t;
+  }
+  q('#a11c-cambios').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

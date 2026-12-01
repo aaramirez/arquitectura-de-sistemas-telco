@@ -1,0 +1,21 @@
+sequenceDiagram
+    %% Cambio de plan de Elena: de 200 a 500 megas (flujo «cambio-plan» del mapa de Fibra Ejemplo)
+    %% Flecha continua (->>) = API: pide y espera. Discontinua con punta abierta (--)) = evento por el bus. Discontinua (-->>) = lote.
+    autonumber
+    actor cliente as Cliente
+    participant app as App
+    participant apis as APIs
+    participant catalogo as Catálogo
+    participant pedido as Pedido
+    participant ordenes as Órdenes
+    participant orquestador as Orquestador
+    participant gestor_olt as Gestor de OLT
+    participant olt as OLT-NORTE-1
+    participant radius as RADIUS
+    participant bng as BNG-NORTE-1/2
+    participant facturacion as Facturación
+    participant crm as CRM
+    cliente->>app: subir a Hogar 500
+    app->>apis: ofertas y cambio de plan de Elena
+    apis->>catalogo: ¿Hogar 500 para su cuenta? precio
+    %% TODO: completa los pasos que faltan (11 en el flujo del curso) y los que agrega tu arquitectura.

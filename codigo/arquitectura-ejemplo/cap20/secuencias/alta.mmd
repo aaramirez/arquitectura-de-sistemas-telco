@@ -1,0 +1,55 @@
+sequenceDiagram
+    %% Alta de Carmen: de prospecto a cobro (flujo «alta» del mapa de Fibra Ejemplo)
+    %% Flecha continua (->>) = API: pide y espera. Discontinua con punta abierta (--)) = evento por el bus. Discontinua (-->>) = lote.
+    autonumber
+    actor cliente as Cliente
+    participant contacto as Centro de contacto
+    participant crm as CRM
+    participant factibilidad as Factibilidad
+    participant gis as GIS
+    participant inventario as Inventario
+    participant catalogo as Catálogo
+    participant pedido as Pedido
+    participant ordenes as Órdenes
+    participant orquestador as Orquestador
+    participant ipam as IPAM
+    participant fsm as FSM
+    actor tecnico as Técnico
+    participant gestor_olt as Gestor de OLT
+    participant olt as OLT-NORTE-1
+    participant radius as RADIUS
+    participant acs as ACS
+    participant ont as ONT
+    participant bng as BNG-NORTE-1/2
+    participant facturacion as Facturación
+    participant pagos as Pagos y cobranza
+    participant erp as ERP
+    cliente->>contacto: nombre, teléfono y dirección
+    contacto->>crm: prospecto: Carmen Díaz, casa 214
+    crm->>factibilidad: dirección normalizada de la casa 214
+    factibilidad->>gis: casa 214 → caja NAP-ACA-14
+    factibilidad->>inventario: reservar puerto 6 de NAP-ACA-14 (0/5/3)
+    crm->>catalogo: ofertas para la casa 214
+    crm->>pedido: PC-48213: Hogar 500 + Voz, casa 214
+    pedido--)ordenes: pedido.creado PC-48213
+    ordenes->>orquestador: OS-77120: acceso-500-250 y hogar-500-voz
+    orquestador->>inventario: confirmar 0/5/3, ONT 5
+    orquestador->>ipam: IP para 0/5/3:5 → 100.64.12.142
+    ordenes->>fsm: OS-77120: instalar, cita jueves 9:00
+    fsm->>tecnico: orden de trabajo y dirección
+    tecnico->>fsm: serie EJMP0002D214, −21,4 dBm, fotos
+    fsm--)ordenes: visita terminada: EJMP0002D214
+    orquestador->>gestor_olt: autorizar EJMP0002D214 en 0/5/3/5 (acceso-500-250)
+    gestor_olt->>olt: alta de la ONT 5 en 0/5/3
+    orquestador->>radius: cuenta OLT-NORTE-1 xpon 0/5/3:5, PLAN-500
+    orquestador->>acs: perfil hogar-500-voz para EJMP0002D214
+    acs->>ont: Wi-Fi y voz (02) 555-0148
+    bng->>radius: Access-Request de 0/5/3:5 → PLAN-500, 100.64.12.142
+    orquestador--)ordenes: OS-77120 verificada
+    ordenes--)pedido: servicio.activado OS-77120
+    pedido--)facturacion: Hogar 500 + Voz desde el día de activación
+    pedido--)crm: pedido PC-48213 completado
+    facturacion-->>cliente: primera factura con prorrateo
+    cliente->>pagos: pago de la primera factura
+    pagos--)facturacion: pago.recibido
+    pagos-->>erp: conciliación del día

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marcos de arquitectura · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="marcos-de-arquitectura">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 16 DE 20</span><h1>Los marcos de arquitectura empresarial: TOGAF, ArchiMate, Zachman e ISO/IEC 42010</h1><p class="lede">Fernando quiere vender en un barrio nuevo y pregunta qué hay que cambiar en los sistemas. Silvana tiene el mapa de Fibra Ejemplo; le falta un método para decidir, un idioma que todos lean y una forma de mostrar a cada quien lo que le importa. Eso es lo que dan los marcos de arquitectura.</p></header>
+<section><div class="prose"><p>Es lunes y Fernando, el gerente de tecnología de Fibra Ejemplo, entra a la oficina de Silvana Ocampo, la arquitecta de sistemas. «Ventas quiere abrir Los Robles el próximo semestre. Ya sabemos que hoy no tiene red. ¿Qué tenemos que cambiar en los sistemas, cuánto cuesta y en qué orden?».</p><p>Silvana tiene el mapa que este curso fue armando capítulo a capítulo: seis capas, unos treinta sistemas, los flujos de punta a punta y el dueño de cada dato. Pero el mapa solo no contesta la pregunta de Fernando. Le falta <b>un método</b> para pasar de «queremos vender allá» a una lista de cambios aprobada, <b>un idioma</b> para dibujar esos cambios de modo que finanzas, red y el proveedor del CRM lean lo mismo, y <b>una forma de elegir qué mostrarle a quién</b>: a Fernando no le sirve el diagrama de servidores y a Noelia no le sirve el de costos.</p><p>Este capítulo presenta los marcos que la industria usa para eso. No hace falta adoptarlos completos (ningún operador lo hace), pero sí conocerlos: son el vocabulario de los comités de arquitectura, de los pliegos de compra y de los proveedores.</p></div></section>
+<section><h2>La analogía del plan urbano</h2><div class="analogia"><b>Imagínalo así</b><p>Una ciudad que crece necesita tres cosas distintas. Un <b>procedimiento</b> para decidir obras: primero se pregunta qué necesita el barrio, después se diseña, se presupuesta, se aprueba y se vigila que lo construido sea lo aprobado. <b>Planos que todos leen</b>: el electricista, el plomero y el inspector municipal entienden el mismo símbolo de una tubería. Y <b>normas que no cambian con cada obra</b>: el ancho mínimo de una calle o la distancia entre hidrantes. Sin procedimiento, cada barrio se hace a su manera; sin planos comunes, cada gremio dibuja distinto; sin normas, cada obra rompe lo que dejó la anterior.</p></div><div class="prose"><p>En arquitectura de sistemas pasa lo mismo, y cada necesidad tiene su marco:</p><ul><li><b>El procedimiento</b> es un <b>método de arquitectura</b>. El más conocido es TOGAF y su ciclo ADM.</li><li><b>Los planos</b> son las <b>notaciones</b>: ArchiMate para la empresa completa, BPMN para los procesos, C4 para el software y UML para el detalle.</li><li><b>Las normas</b> son los <b>principios</b> y los <b>estándares</b> del operador, guardados en un repositorio.</li><li>Hay además <b>marcos de clasificación</b>, como Zachman, que no dicen cómo trabajar sino cómo ordenar lo que se describe, y una <b>norma sobre descripciones</b>, ISO/IEC/IEEE 42010, que dice qué debe tener un documento de arquitectura para merecer ese nombre.</li><li>Y para un operador existe <b>contenido del sector</b>: los mapas de TM Forum (eTOM, SID, ODA) ya traen dibujados los procesos, los datos y los componentes de un telco.</li></ul></div><figure class="fig fig-esquema" id="16-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" style="min-width:720px" aria-label="Cinco marcos alrededor del mapa de Fibra Ejemplo. En el centro, el mapa en miniatura con sus seis capas: canales, negocio, integración, operación, datos y la columna de transversales. Alrededor, seis recuadros con flechas hacia el mapa: TOGAF, el método, responde cómo decidimos y entrega fases y decisiones; las notaciones ArchiMate, BPMN, C4 y UML responden cómo lo dibujamos y entregan planos que todos leen; Zachman, la clasificación, responde qué nos falta describir; ISO/IEC/IEEE 42010 responde qué ve cada interesado y entrega vistas; los principios y estándares responden qué reglas no cambian; TM Forum, el contenido del sector, responde qué ya está inventado para un telco y entrega procesos, datos y APIs. Abajo, la nota: se toma lo que sirve y se deja el resto.">
+<defs><marker id="f161-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<rect x="330" y="165" width="240" height="200" rx="12" class="caja"/>
+<text x="450" y="186" text-anchor="middle" class="t t-b">El mapa de Fibra Ejemplo</text>
+<rect x="342" y="198" width="176" height="24" rx="5" class="d-casa"/>
+<text x="430" y="214.5" text-anchor="middle" class="t t-s t-b">Canales</text>
+<rect x="342" y="226" width="176" height="24" rx="5" class="d-sis"/>
+<text x="430" y="242.5" text-anchor="middle" class="t t-s t-b">Negocio</text>
+<rect x="342" y="254" width="176" height="24" rx="5" class="c-tra"/>
+<text x="430" y="270.5" text-anchor="middle" class="t t-s t-b">Integración</text>
+<rect x="342" y="282" width="176" height="40" rx="5" class="c-red"/>
+<text x="430" y="306.5" text-anchor="middle" class="t t-s t-b">Operación</text>
+<rect x="342" y="326" width="176" height="24" rx="5" class="c-enl"/>
+<text x="430" y="342.5" text-anchor="middle" class="t t-s t-b">Datos</text>
+<rect x="526" y="198" width="32" height="152" rx="5" class="c-apl"/>
+<text x="542" y="280" text-anchor="middle" class="t t-xs t-b" transform="rotate(-90 542 280)">Transv.</text>
+<rect x="20" y="20" width="270" height="100" rx="10" class="caja"/>
+<rect x="20" y="20" width="8" height="100" rx="3" class="c-red"/>
+<text x="40" y="44" class="t t-b k-red">TOGAF · el método</text>
+<text x="40" y="66" class="t t-b">¿Cómo decidimos?</text>
+<text x="40" y="88" class="t t-m">Ciclo ADM: de la necesidad</text>
+<text x="40" y="105" class="t t-m">a los cambios aprobados</text>
+<line x1="290" y1="90" x2="330" y2="178" class="ln" marker-end="url(#f161-muted)"/>
+<rect x="610" y="20" width="270" height="100" rx="10" class="caja"/>
+<rect x="610" y="20" width="8" height="100" rx="3" class="c-tra"/>
+<text x="630" y="44" class="t t-b k-tra">ArchiMate, BPMN, C4, UML</text>
+<text x="630" y="66" class="t t-b">¿Cómo lo dibujamos?</text>
+<text x="630" y="88" class="t t-m">Planos que finanzas, red y el</text>
+<text x="630" y="105" class="t t-m">proveedor leen igual</text>
+<line x1="610" y1="90" x2="570" y2="178" class="ln" marker-end="url(#f161-muted)"/>
+<rect x="20" y="215" width="270" height="100" rx="10" class="caja"/>
+<rect x="20" y="215" width="8" height="100" rx="3" class="c-enl"/>
+<text x="40" y="239" class="t t-b k-enl">Zachman · la clasificación</text>
+<text x="40" y="261" class="t t-b">¿Qué nos falta describir?</text>
+<text x="40" y="283" class="t t-m">Seis preguntas por seis</text>
+<text x="40" y="300" class="t t-m">perspectivas: 36 celdas</text>
+<line x1="290" y1="265" x2="328" y2="265" class="ln" marker-end="url(#f161-muted)"/>
+<rect x="610" y="215" width="270" height="100" rx="10" class="caja"/>
+<rect x="610" y="215" width="8" height="100" rx="3" class="d-casa"/>
+<text x="630" y="239" class="t t-b k-casa">ISO/IEC/IEEE 42010</text>
+<text x="630" y="261" class="t t-b">¿Qué ve cada interesado?</text>
+<text x="630" y="283" class="t t-m">Una vista por preocupación,</text>
+<text x="630" y="300" class="t t-m">no un diagrama para todo</text>
+<line x1="610" y1="265" x2="572" y2="265" class="ln" marker-end="url(#f161-muted)"/>
+<rect x="20" y="410" width="270" height="100" rx="10" class="caja"/>
+<rect x="20" y="410" width="8" height="100" rx="3" class="c-apl"/>
+<text x="40" y="434" class="t t-b k-apl">Principios y estándares</text>
+<text x="40" y="456" class="t t-b">¿Qué reglas no cambian?</text>
+<text x="40" y="478" class="t t-m">«Un dato, un dueño» y otras</text>
+<text x="40" y="495" class="t t-m">normas para decidir</text>
+<line x1="290" y1="440" x2="330" y2="352" class="ln" marker-end="url(#f161-muted)"/>
+<rect x="610" y="410" width="270" height="100" rx="10" class="caja"/>
+<rect x="610" y="410" width="8" height="100" rx="3" class="d-sis"/>
+<text x="630" y="434" class="t t-b k-sis">TM Forum · el sector</text>
+<text x="630" y="456" class="t t-b">¿Qué ya está inventado?</text>
+<text x="630" y="478" class="t t-m">eTOM, SID, ODA y Open APIs:</text>
+<text x="630" y="495" class="t t-m">procesos, datos y contratos</text>
+<line x1="610" y1="440" x2="570" y2="352" class="ln" marker-end="url(#f161-muted)"/>
+<text x="450" y="405" text-anchor="middle" class="t t-m">Se toma lo que sirve al operador</text>
+<text x="450" y="423" text-anchor="middle" class="t t-m">y se deja el resto</text>
+</svg></div><figcaption><b>Cinco marcos, cinco preguntas, un mismo mapa.</b> En el centro, el mapa de Fibra Ejemplo con sus seis capas, en pequeño. Alrededor, cada marco con la pregunta que responde y su color: TOGAF (el método: ¿cómo decidimos?), ArchiMate, BPMN, C4 y UML (las notaciones: ¿cómo lo dibujamos?), Zachman (la clasificación: ¿qué nos falta describir?), ISO/IEC/IEEE 42010 (la descripción: ¿qué le mostramos a cada interesado?) y TM Forum (el contenido del sector: ¿qué ya está inventado para un telco?). Las flechas muestran qué entrega cada uno al mapa.</figcaption></figure></section>
+<section><h2>TOGAF y su ciclo ADM</h2><div class="prose"><p><b>TOGAF</b> (<i>The Open Group Architecture Framework</i>, marco de arquitectura de The Open Group) es el método de arquitectura empresarial más difundido. Lo publica <b>The Open Group</b>, un consorcio de empresas de tecnología; la edición vigente es la décima, de 2022, que separó un núcleo estable («contenido fundamental») de guías que se actualizan aparte. Su corazón es el <b>ADM</b> (<i>Architecture Development Method</i>, método de desarrollo de arquitectura): un ciclo de fases que lleva de una necesidad del negocio a cambios en los sistemas, y que se repite cada vez que aparece una necesidad nueva.</p><p>Las fases, explicadas con la pregunta de Fernando:</p><ul><li><b>Preliminar.</b> Antes de cualquier proyecto: quién hace arquitectura en la empresa, con qué principios y con qué herramientas. En Fibra Ejemplo, es decidir que Silvana lleva el repositorio y que existe un comité que aprueba sistemas nuevos.</li><li><b>A. Visión de la arquitectura.</b> El alcance, los interesados y el resultado esperado, en una página. «Vender Hogar 200 y Hogar 500 en Los Robles a partir de marzo, con los mismos sistemas, en tres meses».</li><li><b>B. Arquitectura de negocio.</b> Qué procesos y capacidades cambian: hay que construir red, vender en un barrio nuevo, instalar y atender. ¿Hay oferta especial de lanzamiento?</li><li><b>C. Arquitectura de sistemas de información</b>, que TOGAF divide en <b>datos</b> y <b>aplicaciones</b>. Qué datos nuevos aparecen (las direcciones de Los Robles, sus cajas y puertos) y qué sistemas los reciben (GIS, inventario, factibilidad, catálogo).</li><li><b>D. Arquitectura de tecnología.</b> Qué servidores, redes y plataformas hacen falta: más capacidad en el gestor de OLT, un pool de direcciones nuevo en el IPAM, el NMS vigilando las OLT nuevas.</li><li><b>E. Oportunidades y soluciones.</b> Se agrupa el trabajo en paquetes y se decide qué se compra, qué se configura y qué se construye.</li><li><b>F. Planificación de la migración.</b> El orden y las fechas: primero la planta en el GIS, después el inventario, al final abrir la factibilidad a ventas.</li><li><b>G. Gobierno de la implementación.</b> Mientras los proyectos construyen, alguien revisa que lo construido sea lo aprobado: que nadie agregue una integración «provisoria» por fuera del bus.</li><li><b>H. Gestión del cambio de la arquitectura.</b> Ya en operación, se vigila si aparecen necesidades nuevas que reabren el ciclo.</li><li><b>Gestión de requisitos</b>, en el centro del círculo, toca todas las fases: los requisitos entran, cambian y se rastrean durante todo el ciclo.</li></ul></div><figure class="fig fig-flujo" id="16-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 690" role="img" style="min-width:860px" aria-label="El ciclo ADM de TOGAF aplicado a vender en Los Robles. Nueve fases en círculo, en el sentido de las agujas del reloj: Preliminar arriba (quién hace arquitectura, los principios y el comité que aprueba), A visión (vender Hogar 200 y 500 en Los Robles en marzo), B negocio (construir, vender, instalar y atender el barrio), C datos y aplicaciones (direcciones, cajas y puertos; GIS, inventario y factibilidad), D tecnología (OLT nueva, pool en el IPAM, el NMS que la vigila), E oportunidades y soluciones (qué se compra, se configura o se construye), F migración (primero el GIS, después el inventario y al final ventas), G gobierno de la implementación (revisar que lo construido sea lo aprobado) y H cambio de la arquitectura (necesidades nuevas reabren el ciclo). En el centro, la gestión de requisitos, con flechas hacia cada fase. B, C y D van con el color de las capas que tocan.">
+<defs><marker id="f162-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<path d="M601.0 90.3 A250 250 0 0 1 629.7 100.7" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M738.5 192.0 A250 250 0 0 1 753.7 218.5" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M778.4 358.3 A250 250 0 0 1 773.1 388.4" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M702.1 511.3 A250 250 0 0 1 678.7 531.0" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M545.3 579.5 A250 250 0 0 1 514.7 579.5" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M381.3 531.0 A250 250 0 0 1 357.9 511.3" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M286.9 388.4 A250 250 0 0 1 281.6 358.3" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M306.3 218.5 A250 250 0 0 1 321.5 192.0" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<path d="M430.3 100.7 A250 250 0 0 1 459.0 90.3" class="ln" marker-end="url(#f162-muted)" style="stroke-width:2"/>
+<line x1="530.0" y1="254.0" x2="530.0" y2="150.0" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="578.9" y1="271.8" x2="645.7" y2="192.1" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="604.8" y1="316.8" x2="707.3" y2="298.7" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="595.8" y1="368.0" x2="685.9" y2="420.0" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="556.0" y1="401.4" x2="591.6" y2="499.1" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="504.0" y1="401.4" x2="468.4" y2="499.1" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="464.2" y1="368.0" x2="374.1" y2="420.0" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="455.2" y1="316.8" x2="352.7" y2="298.7" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<line x1="481.1" y1="271.8" x2="414.3" y2="192.1" class="ln ln-d" marker-end="url(#f162-muted)"/>
+<circle cx="530" cy="330" r="72" class="c-apl"/>
+<text x="530" y="324" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="530" y="341" text-anchor="middle" class="t t-b">requisitos</text>
+<rect x="455.0" y="54.0" width="150" height="52" rx="10" class="caja"/>
+<text x="530.0" y="85.0" text-anchor="middle" class="t t-b">Preliminar</text>
+<text x="615.0" y="72.0" class="t t-s">Quién hace arquitectura,</text>
+<text x="615.0" y="86.0" class="t t-s">principios y comité</text>
+<rect x="615.7" y="112.5" width="150" height="52" rx="10" class="caja"/>
+<text x="690.7" y="143.5" text-anchor="middle" class="t t-b">A · Visión</text>
+<text x="775.7" y="134.5" class="t t-s">Una página: vender Hogar 200</text>
+<text x="775.7" y="148.5" class="t t-s">y 500 en Los Robles en marzo</text>
+<rect x="701.2" y="260.6" width="150" height="52" rx="10" class="d-sis"/>
+<text x="776.2" y="291.6" text-anchor="middle" class="t t-b">B · Negocio</text>
+<text x="861.2" y="282.6" class="t t-s">Construir, vender, instalar</text>
+<text x="861.2" y="296.6" class="t t-s">y atender el barrio nuevo</text>
+<rect x="671.5" y="429.0" width="150" height="52" rx="10" class="c-red"/>
+<text x="746.5" y="451.0" text-anchor="middle" class="t t-b">C · Datos y</text>
+<text x="746.5" y="467.0" text-anchor="middle" class="t t-b">aplicaciones</text>
+<text x="831.5" y="451.0" class="t t-s">Direcciones, cajas, puertos;</text>
+<text x="831.5" y="465.0" class="t t-s">GIS, inventario, factibilidad</text>
+<rect x="540.5" y="538.9" width="150" height="52" rx="10" class="d-inet"/>
+<text x="615.5" y="569.9" text-anchor="middle" class="t t-b">D · Tecnología</text>
+<text x="615.5" y="608.9" text-anchor="middle" class="t t-s">OLT nueva, pool</text>
+<text x="615.5" y="622.9" text-anchor="middle" class="t t-s">en el IPAM, NMS</text>
+<text x="615.5" y="636.9" text-anchor="middle" class="t t-s">que la vigile</text>
+<rect x="369.5" y="538.9" width="150" height="52" rx="10" class="caja"/>
+<text x="444.5" y="560.9" text-anchor="middle" class="t t-b">E · Oportunidades</text>
+<text x="444.5" y="576.9" text-anchor="middle" class="t t-b">y soluciones</text>
+<text x="444.5" y="608.9" text-anchor="middle" class="t t-s">Qué se compra,</text>
+<text x="444.5" y="622.9" text-anchor="middle" class="t t-s">qué se configura</text>
+<text x="444.5" y="636.9" text-anchor="middle" class="t t-s">y qué se construye</text>
+<rect x="238.5" y="429.0" width="150" height="52" rx="10" class="caja"/>
+<text x="313.5" y="460.0" text-anchor="middle" class="t t-b">F · Migración</text>
+<text x="228.5" y="451.0" text-anchor="end" class="t t-s">Primero el GIS, luego el</text>
+<text x="228.5" y="465.0" text-anchor="end" class="t t-s">inventario y al final ventas</text>
+<rect x="208.8" y="260.6" width="150" height="52" rx="10" class="caja"/>
+<text x="283.8" y="282.6" text-anchor="middle" class="t t-b">G · Gobierno de la</text>
+<text x="283.8" y="298.6" text-anchor="middle" class="t t-b">implementación</text>
+<text x="198.8" y="282.6" text-anchor="end" class="t t-s">Revisar que lo construido</text>
+<text x="198.8" y="296.6" text-anchor="end" class="t t-s">sea lo aprobado</text>
+<rect x="294.3" y="112.5" width="150" height="52" rx="10" class="caja"/>
+<text x="369.3" y="134.5" text-anchor="middle" class="t t-b">H · Cambio de la</text>
+<text x="369.3" y="150.5" text-anchor="middle" class="t t-b">arquitectura</text>
+<text x="284.3" y="134.5" text-anchor="end" class="t t-s">Necesidades nuevas</text>
+<text x="284.3" y="148.5" text-anchor="end" class="t t-s">reabren el ciclo</text>
+</svg></div><figcaption><b>El ciclo ADM con la pregunta de Fernando.</b> Un círculo de nueve fases que se recorre en el sentido de las agujas del reloj: Preliminar arriba, luego A (visión), B (negocio), C (datos y aplicaciones), D (tecnología), E (oportunidades y soluciones), F (migración), G (gobierno de la implementación) y H (cambio de la arquitectura), que vuelve a A. En el centro, la gestión de requisitos con flechas hacia cada fase. Junto a cada fase, en una línea, lo que entrega para «vender en Los Robles». Las fases B, C y D, que son las que dibujan el mapa, van con el color de las capas que tocan.</figcaption></figure><div class="prose"><p>Dos aclaraciones que evitan malentendidos. El ADM <b>no es una cascada</b>: TOGAF dice explícitamente que las fases se pueden repetir, recorrer en paralelo o saltar según el caso, y que el ciclo se adapta a la empresa. Y <b>no es un proyecto de software</b>: produce decisiones y planos, no código. Los proyectos que construyen son los que vigila la fase G.</p><p>Recorre el ciclo con tres necesidades distintas de Fibra Ejemplo y mira qué sistemas del mapa toca cada fase.</p></div><div class="lab" id="16-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Recorre el ciclo ADM con Fibra Ejemplo</h3></div><p class="hint">Elige una necesidad: vender en una zona nueva, cambiar la facturación o sumar televisión para todos. Toca cada fase del ciclo y mira qué entrega, qué se decide y quién participa. En el mapa se encienden los sistemas que esa fase pone sobre la mesa.</p><style>
+[id="16-lab-1"] .opciones label{grid-column:1/-1}
+[id="16-lab-1"] .a16a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="16-lab-1"] .a16a-ciclo{width:100%;max-width:380px;height:auto;display:block;margin:0 auto;font-family:var(--f-display)}
+[id="16-lab-1"] .a16a-f{cursor:pointer}
+[id="16-lab-1"] .a16a-f circle{fill:var(--card);stroke:var(--line);stroke-width:2}
+[id="16-lab-1"] .a16a-f text{fill:var(--ink);font-size:15px;font-weight:700}
+[id="16-lab-1"] .a16a-f.hecha circle{fill:var(--accent-soft);stroke:var(--accent)}
+[id="16-lab-1"] .a16a-f.sel circle{fill:var(--accent);stroke:var(--accent)}
+[id="16-lab-1"] .a16a-f.sel text{fill:var(--card)}
+[id="16-lab-1"] .a16a-f:focus{outline:none}
+[id="16-lab-1"] .a16a-f:focus circle{stroke:var(--warm);stroke-width:3}
+[id="16-lab-1"] .a16a-arco{fill:none;stroke:var(--line);stroke-width:2}
+[id="16-lab-1"] .a16a-req{fill:var(--c-apl-s);stroke:var(--c-apl);stroke-width:1.5}
+[id="16-lab-1"] .a16a-rt{fill:var(--ink);font-size:12px;font-weight:600}
+[id="16-lab-1"] .a16a-nom{fill:var(--muted);font-size:11px}
+[id="16-lab-1"] .a16a-fase{font:700 1.05rem var(--f-display);margin:0 0 6px}
+[id="16-lab-1"] .a16a-ficha dl{margin:0;display:grid;gap:6px}
+[id="16-lab-1"] .a16a-ficha dt{font:600 .75rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="16-lab-1"] .a16a-ficha dd{margin:0 0 4px}
+[id="16-lab-1"] .a16a-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Necesidad de Fibra Ejemplo
+    <select id="a16a-nec">
+      <option value="zona">Vender en una zona nueva (Los Robles)</option>
+      <option value="factura">Cambiar la facturación sin dejar de facturar</option>
+      <option value="tv">Sumar televisión para todos los clientes</option>
+    </select></label>
+</div>
+<div class="a16a-grid">
+  <svg class="a16a-ciclo" viewBox="0 0 380 380" role="group" aria-label="Ciclo ADM: toca o enfoca una fase con el teclado"></svg>
+  <div class="a16a-ficha readout texto" aria-live="polite"></div>
+</div>
+<div class="btns">
+  <button type="button" id="a16a-ant">← Fase anterior</button>
+  <button type="button" id="a16a-sig" class="primary">Fase siguiente →</button>
+</div>
+<div class="a16a-mapa"></div>
+<p class="hint">Los sistemas encendidos son los que la fase pone sobre la mesa; los demás quedan atenuados. Toca un sistema para ver su ficha.</p>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>El repositorio de arquitectura y los principios</h2><div class="prose"><p>Un método sin memoria obliga a empezar de cero cada vez. Por eso TOGAF pide un <b>repositorio de arquitectura</b> (<i>architecture repository</i>): el lugar donde se guarda todo lo que el equipo de arquitectura produce y usa. Puede ser una herramienta especializada, una carpeta compartida o un repositorio de Git; lo que importa es que tenga partes reconocibles:</p><ul><li><b>El metamodelo</b> (<i>architecture metamodel</i>): qué tipos de cosas se describen y cómo se relacionan (sistema, dato, proceso, servidor, «el sistema A es dueño del dato B»).</li><li><b>El panorama</b> (<i>architecture landscape</i>): las arquitecturas dibujadas, la actual y las futuras. El mapa de Fibra Ejemplo vive aquí.</li><li><b>La base de estándares</b> (<i>Standards Information Base</i>, SIB): los estándares que el operador adopta, como «toda API nueva sigue una Open API de TM Forum si existe» o «los eventos se publican en el bus».</li><li><b>La biblioteca de referencia</b> (<i>reference library</i>): modelos de otros, por ejemplo eTOM, SID y ODA.</li><li><b>El registro de gobierno</b> (<i>governance log</i>): las decisiones, las excepciones aprobadas y los resultados de las revisiones. Los registros de decisiones (ADR) del capítulo 18 se guardan aquí.</li><li><b>Los requisitos</b> y <b>el panorama de soluciones</b>: lo que se pidió y los productos concretos que lo cumplen.</li></ul><p>Los <b>principios de arquitectura</b> (<i>architecture principles</i>) son las normas de la analogía: reglas generales y duraderas que se usan para decidir. TOGAF propone escribir cada uno con cuatro partes: <b>nombre</b>, <b>enunciado</b> (la regla), <b>fundamento</b> (por qué) e <b>implicaciones</b> (qué obliga a hacer y qué cuesta). Un principio sin implicaciones es un eslogan.</p></div><figure class="fig fig-esquema" id="16-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" style="min-width:760px" aria-label="El repositorio de arquitectura de Fibra Ejemplo y cuatro de sus principios. A la izquierda, un archivador con seis cajones: metamodelo (qué tipos de cosas y relaciones), panorama (el mapa actual y los futuros), base de estándares (Open APIs y eventos en el bus), biblioteca de referencia (eTOM, SID, ODA), registro de gobierno (decisiones ADR y excepciones) y requisitos y soluciones. A la derecha, cuatro tarjetas de principios con enunciado, fundamento e implicación: un dato, un dueño; integrar por contrato publicado; comprar lo común y construir lo que diferencia; ningún cambio en la red sin orden. Abajo, la decisión que sale de aplicarlos: la factibilidad de Los Robles se publica por la pasarela de APIs y no se lee la base del GIS; la decisión se anota en el registro de gobierno.">
+<defs><marker id="f163-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="20" y="26" class="t t-b k-apl">Repositorio de arquitectura</text>
+<rect x="20" y="40" width="310" height="70" rx="6" class="caja"/>
+<text x="36" y="68" class="t t-b">Metamodelo</text>
+<text x="36" y="90" class="t t-s t-m">qué tipos de cosas y relaciones</text>
+<rect x="290" y="66" width="26" height="12" rx="4" class="caja"/>
+<rect x="20" y="118" width="310" height="70" rx="6" class="caja"/>
+<text x="36" y="146" class="t t-b">Panorama</text>
+<text x="36" y="168" class="t t-s t-m">el mapa actual y los futuros</text>
+<rect x="290" y="144" width="26" height="12" rx="4" class="caja"/>
+<rect x="236" y="130" width="40" height="7" rx="2" class="d-casa"/>
+<rect x="236" y="139" width="40" height="7" rx="2" class="d-sis"/>
+<rect x="236" y="148" width="40" height="7" rx="2" class="c-tra"/>
+<rect x="236" y="157" width="40" height="7" rx="2" class="c-red"/>
+<rect x="236" y="166" width="40" height="7" rx="2" class="c-enl"/>
+<rect x="20" y="196" width="310" height="70" rx="6" class="caja"/>
+<text x="36" y="224" class="t t-b">Base de estándares (SIB)</text>
+<text x="36" y="246" class="t t-s t-m">Open APIs, eventos en el bus</text>
+<rect x="290" y="222" width="26" height="12" rx="4" class="caja"/>
+<rect x="20" y="274" width="310" height="70" rx="6" class="caja"/>
+<text x="36" y="302" class="t t-b">Biblioteca de referencia</text>
+<text x="36" y="324" class="t t-s t-m">eTOM, SID, ODA</text>
+<rect x="290" y="300" width="26" height="12" rx="4" class="caja"/>
+<rect x="20" y="352" width="310" height="70" rx="6" class="caja"/>
+<text x="36" y="380" class="t t-b">Registro de gobierno</text>
+<text x="36" y="402" class="t t-s t-m">decisiones (ADR) y excepciones</text>
+<rect x="290" y="378" width="26" height="12" rx="4" class="caja"/>
+<rect x="20" y="430" width="310" height="70" rx="6" class="caja"/>
+<text x="36" y="458" class="t t-b">Requisitos y soluciones</text>
+<text x="36" y="480" class="t t-s t-m">lo pedido y lo que lo cumple</text>
+<rect x="290" y="456" width="26" height="12" rx="4" class="caja"/>
+<rect x="370" y="40" width="250" height="190" rx="10" class="c-apl"/>
+<text x="384" y="64" class="t t-b">Un dato, un dueño</text>
+<text x="384" y="85" class="t t-s t-b k-apl">Enunciado</text>
+<text x="384" y="100" class="t t-s">cada dato tiene un solo sistema</text>
+<text x="384" y="115" class="t t-s">que lo crea y lo corrige</text>
+<text x="384" y="136" class="t t-s t-b k-apl">Fundamento</text>
+<text x="384" y="151" class="t t-s">dos dueños son dos verdades</text>
+<text x="384" y="172" class="t t-s t-b k-apl">Implicación</text>
+<text x="384" y="187" class="t t-s">las direcciones nuevas entran al</text>
+<text x="384" y="202" class="t t-s">GIS; el CRM solo las consulta</text>
+<rect x="635" y="40" width="250" height="190" rx="10" class="c-apl"/>
+<text x="649" y="64" class="t t-b">Integrar por contrato publicado</text>
+<text x="649" y="85" class="t t-s t-b k-apl">Enunciado</text>
+<text x="649" y="100" class="t t-s">APIs y eventos con contrato;</text>
+<text x="649" y="115" class="t t-s">nunca leer la base del otro</text>
+<text x="649" y="136" class="t t-s t-b k-apl">Fundamento</text>
+<text x="649" y="151" class="t t-s">cambiar un sistema sin romper</text>
+<text x="649" y="166" class="t t-s">a los demás</text>
+<text x="649" y="187" class="t t-s t-b k-apl">Implicación</text>
+<text x="649" y="202" class="t t-s">la factibilidad se consulta por</text>
+<text x="649" y="217" class="t t-s">la pasarela de APIs</text>
+<rect x="370" y="245" width="250" height="190" rx="10" class="c-apl"/>
+<text x="384" y="269" class="t t-b">Comprar lo común, construir</text>
+<text x="384" y="284" class="t t-b">lo que diferencia</text>
+<text x="384" y="305" class="t t-s t-b k-apl">Enunciado</text>
+<text x="384" y="320" class="t t-s">lo que todos hacen igual se compra</text>
+<text x="384" y="341" class="t t-s t-b k-apl">Fundamento</text>
+<text x="384" y="356" class="t t-s">el esfuerzo propio, donde se compite</text>
+<text x="384" y="377" class="t t-s t-b k-apl">Implicación</text>
+<text x="384" y="392" class="t t-s">no se desarrolla un GIS propio</text>
+<text x="384" y="407" class="t t-s">para el barrio nuevo</text>
+<rect x="635" y="245" width="250" height="190" rx="10" class="c-apl"/>
+<text x="649" y="269" class="t t-b">Ningún cambio en la red sin orden</text>
+<text x="649" y="290" class="t t-s t-b k-apl">Enunciado</text>
+<text x="649" y="305" class="t t-s">toda configuración sale de una</text>
+<text x="649" y="320" class="t t-s">orden registrada</text>
+<text x="649" y="341" class="t t-s t-b k-apl">Fundamento</text>
+<text x="649" y="356" class="t t-s">el inventario y la red coinciden</text>
+<text x="649" y="377" class="t t-s t-b k-apl">Implicación</text>
+<text x="649" y="392" class="t t-s">las OLT nuevas entran al inventario</text>
+<text x="649" y="407" class="t t-s">antes de configurarse</text>
+<line x1="625" y1="437" x2="625" y2="452" class="ln" marker-end="url(#f163-muted)"/>
+<rect x="370" y="455" width="515" height="52" rx="10" class="c-red"/>
+<text x="384" y="477" class="t t-b">Decisión: la factibilidad de Los Robles se publica por la</text>
+<text x="384" y="496" class="t t-b">pasarela de APIs; ventas no lee la base del GIS</text>
+<path d="M370 481 L348 481 L348 395 L334 395" class="ln ln-d" marker-end="url(#f163-muted)"/>
+</svg></div><figcaption><b>El repositorio de Fibra Ejemplo y sus principios.</b> A la izquierda, el repositorio como un archivador con seis cajones: metamodelo, panorama (con el mapa en miniatura), base de estándares, biblioteca de referencia (eTOM, SID, ODA), registro de gobierno (con los ADR) y requisitos. A la derecha, cuatro tarjetas de principios con sus cuatro partes: «Un dato, un dueño», «Integrar por contrato publicado», «Comprar lo común, construir lo que diferencia» y «Ningún cambio en la red sin orden». Una flecha va de los principios a una decisión concreta: la factibilidad de Los Robles se publica por la pasarela de APIs y no con una consulta directa a la base del GIS.</figcaption></figure><div class="prose"><p>Los cuatro principios de la figura resumen lo que este curso fue mostrando:</p><div class="tbl"><table><thead><tr><th>Principio</th><th>Enunciado</th><th>Implicación para Los Robles</th></tr></thead><tbody><tr><td>Un dato, un dueño</td><td>Cada dato tiene un solo sistema que lo crea y lo corrige (capítulo 2)</td><td>Las direcciones nuevas entran al GIS; el CRM solo las consulta</td></tr><tr><td>Integrar por contrato publicado</td><td>Los sistemas se hablan por APIs y eventos con contrato, nunca leyendo la base del otro (capítulos 9 y 11)</td><td>La factibilidad se consulta por la pasarela de APIs</td></tr><tr><td>Comprar lo común, construir lo que diferencia</td><td>Lo que todos los operadores hacen igual se compra; lo que distingue al operador se construye (capítulo 18)</td><td>No se desarrolla un GIS propio para el barrio nuevo</td></tr><tr><td>Ningún cambio en la red sin orden</td><td>Toda configuración de la red sale de una orden registrada (capítulo 6)</td><td>Las OLT nuevas se dan de alta en el inventario antes de configurarse</td></tr></tbody></table></div><p>Cuando Fernando pregunte por qué no conviene que ventas lea directo la base del GIS «porque es más rápido», Silvana no tiene que inventar una respuesta: señala el principio, su fundamento y las implicaciones que el comité ya aceptó.</p></div></section>
+<section><h2>ArchiMate: la notación por capas</h2><div class="prose"><p>TOGAF dice qué hacer; no dice cómo dibujarlo. Para eso The Open Group mantiene <b>ArchiMate</b>, un lenguaje gráfico para describir la empresa completa. Su versión 3.2, de 2022, es la que soportan hoy casi todas las herramientas; en abril de 2026 se publicó <b>ArchiMate 4</b>, que simplifica el lenguaje y mantiene la compatibilidad con lo que ya existe.</p><p>ArchiMate ordena todo en una cuadrícula de <b>capas</b> y <b>aspectos</b>:</p><ul><li>Tres <b>capas centrales</b>: <b>negocio</b> (<i>business</i>: actores, roles, procesos, servicios de negocio, objetos de negocio), <b>aplicación</b> (<i>application</i>: componentes de aplicación, servicios de aplicación, objetos de datos) y <b>tecnología</b> (<i>technology</i>: nodos, dispositivos, software de sistema, redes). A su alrededor hay capas de <b>estrategia</b> (capacidades, recursos), <b>motivación</b> (interesados, objetivos, principios, requisitos) e <b>implementación y migración</b> (paquetes de trabajo, mesetas, brechas).</li><li>Tres <b>aspectos</b>: la <b>estructura activa</b> (quién hace: un actor, un componente, un nodo), el <b>comportamiento</b> (qué se hace: un proceso, una función, un servicio) y la <b>estructura pasiva</b> (sobre qué se hace: un objeto de negocio, un objeto de datos, un archivo).</li><li>Unas pocas <b>relaciones</b> con significado preciso: <b>sirve a</b> (<i>serving</i>), <b>realiza</b> (<i>realization</i>), <b>asignada a</b> (<i>assignment</i>), <b>accede a</b> (<i>access</i>), <b>compuesta por</b> y <b>agregación</b> (<i>composition</i>, <i>aggregation</i>), <b>dispara</b> (<i>triggering</i>) y <b>fluye</b> (<i>flow</i>).</li></ul><p>La gracia de ArchiMate es que <b>cada caja y cada flecha significan una sola cosa</b>. Una flecha de «sirve a» entre el servicio «consultar factibilidad» y el proceso «vender» dice exactamente que el proceso usa ese servicio; no es una línea que alguien trazó porque «tienen algo que ver». Eso permite preguntarle al modelo «¿qué procesos dejan de funcionar si cae este nodo?» y recibir una respuesta.</p></div><figure class="fig fig-capas" id="16-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" role="img" style="min-width:860px" aria-label="El mapa de Fibra Ejemplo en ArchiMate, en tres capas. Capa de negocio: el actor Cliente (Carmen), el proceso Vender e instalar, el servicio de negocio Internet Hogar 500, que sirve al cliente y que el proceso realiza, y el objeto de negocio Pedido, al que accede el proceso. Capa de aplicación: los componentes CRM, Pedido, Órdenes, Orquestador y RADIUS, cada uno realiza su servicio de aplicación: consultar cliente, registrar pedido, gestionar orden, activar servicio y autenticar línea; los tres primeros sirven al proceso Vender e instalar y activar servicio sirve a Órdenes. Capa de tecnología: el nodo Servidores de aplicaciones, asignado a CRM, Pedido, Órdenes y Orquestador; el nodo radius-1 y radius-2, asignado a RADIUS; la red de gestión 10.10.0.0/16 que une los nodos con los dispositivos OLT-NORTE-1 y BNG-NORTE-1/2. Abajo, la leyenda de relaciones: sirve a, realiza, asignado a y accede a.">
+<defs><marker id="f164-sv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" style="fill:none;stroke:var(--muted);stroke-width:1.4"/></marker><marker id="f164-re" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f164-as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f164-pt" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="4" style="fill:var(--muted)"/></marker><marker id="f164-ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" style="fill:none;stroke:var(--muted);stroke-width:1.4"/></marker></defs>
+<rect x="10" y="14" width="980" height="170" rx="10" class="caja"/>
+<text x="24" y="34" class="t t-b k-sis" style="letter-spacing:.06em">CAPA DE NEGOCIO</text>
+<rect x="10" y="196" width="980" height="214" rx="10" class="caja"/>
+<text x="24" y="216" class="t t-b k-red" style="letter-spacing:.06em">CAPA DE APLICACIÓN</text>
+<rect x="10" y="422" width="980" height="196" rx="10" class="caja"/>
+<text x="24" y="442" class="t t-b k-enl" style="letter-spacing:.06em">CAPA DE TECNOLOGÍA</text>
+<rect x="40" y="70" width="170" height="64" rx="4" class="d-sis"/>
+<circle cx="190" cy="84" r="5" class="ln"/><path d="M190 89v10M183 93h14M190 99l-6 8M190 99l6 8" class="ln"/>
+<text x="110" y="98" text-anchor="middle" class="t t-b">Cliente</text>
+<text x="110" y="115" text-anchor="middle" class="t t-b">(Carmen)</text>
+<path d="M290 72 H440 L458 102 L440 132 H290 L308 102 Z" class="d-sis"/>
+<text x="374" y="98" text-anchor="middle" class="t t-b">Vender e</text>
+<text x="374" y="115" text-anchor="middle" class="t t-b">instalar</text>
+<rect x="540" y="76" width="190" height="52" rx="26" class="d-sis"/>
+<text x="635" y="98" text-anchor="middle" class="t t-b">Internet</text>
+<text x="635" y="115" text-anchor="middle" class="t t-b">Hogar 500</text>
+<rect x="810" y="70" width="150" height="64" rx="2" class="d-sis"/>
+<line x1="810" y1="86" x2="960" y2="86" class="ln"/>
+<text x="885" y="114" text-anchor="middle" class="t t-b">Pedido</text>
+<text x="885" y="82" text-anchor="middle" class="t t-xs t-m">objeto</text>
+<path d="M600 76 L600 50 L150 50 L150 68" class="ln" marker-end="url(#f164-sv)"/>
+<text x="380" y="44" text-anchor="middle" class="t t-s t-m">sirve a</text>
+<line x1="458" y1="102" x2="538" y2="102" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<text x="498" y="95" text-anchor="middle" class="t t-s t-m">realiza</text>
+<path d="M420 132 L420 156 L860 156 L860 136" class="ln" marker-end="url(#f164-ac)" style="stroke-dasharray:2 3"/>
+<text x="640" y="150" text-anchor="middle" class="t t-s t-m">accede a</text>
+<rect x="40" y="238" width="160" height="46" rx="23" class="c-red"/>
+<text x="120" y="257" text-anchor="middle" class="t t-b">consultar</text>
+<text x="120" y="272" text-anchor="middle" class="t t-b">cliente</text>
+<rect x="40" y="338" width="160" height="52" rx="3" class="c-red"/>
+<rect x="170" y="346" width="20" height="14" rx="1" class="caja"/>
+<rect x="166" y="349" width="8" height="3" rx="0" class="caja"/>
+<rect x="166" y="355" width="8" height="3" rx="0" class="caja"/>
+<text x="104" y="370" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="120" y1="338" x2="120" y2="286" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<rect x="230" y="238" width="160" height="46" rx="23" class="c-red"/>
+<text x="310" y="257" text-anchor="middle" class="t t-b">registrar</text>
+<text x="310" y="272" text-anchor="middle" class="t t-b">pedido</text>
+<rect x="230" y="338" width="160" height="52" rx="3" class="c-red"/>
+<rect x="360" y="346" width="20" height="14" rx="1" class="caja"/>
+<rect x="356" y="349" width="8" height="3" rx="0" class="caja"/>
+<rect x="356" y="355" width="8" height="3" rx="0" class="caja"/>
+<text x="294" y="370" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="310" y1="338" x2="310" y2="286" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<rect x="420" y="238" width="160" height="46" rx="23" class="c-red"/>
+<text x="500" y="257" text-anchor="middle" class="t t-b">gestionar</text>
+<text x="500" y="272" text-anchor="middle" class="t t-b">orden</text>
+<rect x="420" y="338" width="160" height="52" rx="3" class="c-red"/>
+<rect x="550" y="346" width="20" height="14" rx="1" class="caja"/>
+<rect x="546" y="349" width="8" height="3" rx="0" class="caja"/>
+<rect x="546" y="355" width="8" height="3" rx="0" class="caja"/>
+<text x="484" y="370" text-anchor="middle" class="t t-b">Órdenes</text>
+<line x1="500" y1="338" x2="500" y2="286" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<rect x="610" y="238" width="160" height="46" rx="23" class="c-red"/>
+<text x="690" y="257" text-anchor="middle" class="t t-b">activar</text>
+<text x="690" y="272" text-anchor="middle" class="t t-b">servicio</text>
+<rect x="610" y="338" width="160" height="52" rx="3" class="c-red"/>
+<rect x="740" y="346" width="20" height="14" rx="1" class="caja"/>
+<rect x="736" y="349" width="8" height="3" rx="0" class="caja"/>
+<rect x="736" y="355" width="8" height="3" rx="0" class="caja"/>
+<text x="674" y="370" text-anchor="middle" class="t t-b">Orquestador</text>
+<line x1="690" y1="338" x2="690" y2="286" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<rect x="800" y="238" width="160" height="46" rx="23" class="c-red"/>
+<text x="880" y="257" text-anchor="middle" class="t t-b">autenticar</text>
+<text x="880" y="272" text-anchor="middle" class="t t-b">línea</text>
+<rect x="800" y="338" width="160" height="52" rx="3" class="c-red"/>
+<rect x="930" y="346" width="20" height="14" rx="1" class="caja"/>
+<rect x="926" y="349" width="8" height="3" rx="0" class="caja"/>
+<rect x="926" y="355" width="8" height="3" rx="0" class="caja"/>
+<text x="864" y="370" text-anchor="middle" class="t t-b">RADIUS</text>
+<line x1="880" y1="338" x2="880" y2="286" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<text x="126" y="316" class="t t-s t-m">realiza</text>
+<line x1="120" y1="238" x2="326.5" y2="134" class="ln" marker-end="url(#f164-sv)"/>
+<line x1="310" y1="238" x2="374.0" y2="134" class="ln" marker-end="url(#f164-sv)"/>
+<line x1="500" y1="238" x2="421.5" y2="134" class="ln" marker-end="url(#f164-sv)"/>
+<path d="M690 284 L690 304 L560 304 L560 336" class="ln" marker-end="url(#f164-sv)"/>
+<text x="625" y="298" text-anchor="middle" class="t t-s t-m">sirve a</text>
+<path d="M40 470 l10 -10 h680 l-10 10 z M730 470 l10 -10 v46 l-10 10 z" class="c-enl"/>
+<rect x="40" y="470" width="690" height="46" rx="0" class="c-enl"/>
+<text x="310" y="498" text-anchor="middle" class="t t-b">Nodo: servidores de aplicaciones</text>
+<path d="M770 470 l10 -10 h170 l-10 10 z M940 470 l10 -10 v46 l-10 10 z" class="c-enl"/>
+<rect x="770" y="470" width="170" height="46" rx="0" class="c-enl"/>
+<text x="855" y="498" text-anchor="middle" class="t t-b t-s">Nodo: radius-1 y radius-2</text>
+<line x1="120" y1="470" x2="120" y2="392" class="ln" marker-start="url(#f164-pt)" marker-end="url(#f164-as)"/>
+<line x1="310" y1="470" x2="310" y2="392" class="ln" marker-start="url(#f164-pt)" marker-end="url(#f164-as)"/>
+<line x1="500" y1="470" x2="500" y2="392" class="ln" marker-start="url(#f164-pt)" marker-end="url(#f164-as)"/>
+<line x1="690" y1="470" x2="690" y2="392" class="ln" marker-start="url(#f164-pt)" marker-end="url(#f164-as)"/>
+<line x1="880" y1="470" x2="880" y2="392" class="ln" marker-start="url(#f164-pt)" marker-end="url(#f164-as)"/>
+<text x="515" y="446" class="t t-s t-m">asignado a</text>
+<line x1="60" y1="548" x2="950" y2="548" class="ln" style="stroke-width:2.5"/>
+<text x="70" y="541" class="t t-s t-b k-enl">Red de gestión 10.10.0.0/16</text>
+<line x1="310" y1="516" x2="310" y2="548" class="ln"/>
+<line x1="855" y1="516" x2="855" y2="548" class="ln"/>
+<rect x="360" y="566" width="150" height="36" rx="3" class="c-enl"/>
+<text x="435" y="589" text-anchor="middle" class="t t-b t-mono t-s">OLT-NORTE-1</text>
+<line x1="435" y1="548" x2="435" y2="566" class="ln"/>
+<rect x="560" y="566" width="150" height="36" rx="3" class="c-enl"/>
+<text x="635" y="589" text-anchor="middle" class="t t-b t-mono t-s">BNG-NORTE-1/2</text>
+<line x1="635" y1="548" x2="635" y2="566" class="ln"/>
+<text x="530" y="614" text-anchor="middle" class="t t-xs t-m">dispositivos de la red</text>
+<line x1="30" y1="650" x2="80" y2="650" class="ln" marker-end="url(#f164-sv)"/>
+<text x="88" y="654" class="t t-s">sirve a</text>
+<line x1="190" y1="650" x2="240" y2="650" class="ln" marker-end="url(#f164-re)" style="stroke-dasharray:6 4"/>
+<text x="248" y="654" class="t t-s">realiza</text>
+<line x1="350" y1="650" x2="400" y2="650" class="ln" marker-start="url(#f164-pt)" marker-end="url(#f164-as)"/>
+<text x="408" y="654" class="t t-s">asignado a</text>
+<line x1="520" y1="650" x2="570" y2="650" class="ln" marker-end="url(#f164-ac)" style="stroke-dasharray:2 3"/>
+<text x="578" y="654" class="t t-s">accede a</text>
+<rect x="680" y="640" width="34" height="20" rx="10" class="caja"/>
+<text x="720" y="654" class="t t-s">servicio</text>
+<rect x="800" y="640" width="34" height="20" rx="2" class="caja"/>
+<text x="840" y="654" class="t t-s">componente o nodo</text>
+</svg></div><figcaption><b>El mapa de Fibra Ejemplo en ArchiMate, en tres capas.</b> Arriba, la capa de negocio: el actor Cliente (Carmen), el proceso «Vender e instalar», el servicio de negocio «Internet Hogar 500» y el objeto de negocio «Pedido». En el medio, la capa de aplicación: los componentes CRM, Pedido, Órdenes, Orquestador y RADIUS, cada uno con el servicio de aplicación que ofrece («consultar cliente», «registrar pedido», «activar servicio», «autenticar línea»). Abajo, la capa de tecnología: los nodos del centro de datos (servidores de aplicaciones, <code>radius-1</code> y <code>radius-2</code>), la red de gestión <code>10.10.0.0/16</code> y los equipos <code>OLT-NORTE-1</code> y <code>BNG-NORTE-1/2</code>. Las flechas de «sirve a» suben de una capa a la otra y las de «realiza» unen cada componente con su servicio. A la derecha, la leyenda con la forma de cada elemento y de cada relación.</figcaption></figure><div class="prose"><p>En la figura, los colores siguen la costumbre de ArchiMate (negocio cálido, aplicación azul, tecnología verde), que no son los colores de las seis capas de este curso: ArchiMate y el mapa de Fibra Ejemplo cortan la empresa de manera distinta. El mapa del curso separa canales, negocio, integración y operación porque responde «¿de quién es cada dato y quién habla con quién?»; ArchiMate separa negocio, aplicación y tecnología porque responde «¿qué servicio presta cada capa a la de arriba?». En ArchiMate, el CRM y el orquestador son los dos <b>componentes de aplicación</b>; la diferencia entre negocio y operación queda en los servicios que prestan.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Dibuja el mapa de Fibra Ejemplo en Archi</h3></div><p><b>Archi</b> es una herramienta gratuita y de código abierto para dibujar en ArchiMate, con instaladores para Windows, macOS y Linux. Descárgala de <a href="https://www.archimatetool.com/downloads/archi/" target="_blank" rel="noopener">su página oficial</a>, que publica también la suma SHA-256 de cada archivo. Los comandos bajan la versión 5.12.0 (noviembre de 2026, con ArchiMate 3.2) y comprueban que el archivo descargado es el publicado: si la página muestra una versión más nueva, cambia el número en los nombres.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -LO https://github.com/archimatetool/archi.io/releases/download/5_12/Archi-Win64-Setup-5.12.0.exe</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -LO https://github.com/archimatetool/archi.io/releases/download/5_12/Archi-5.12.0-SHA256.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>certutil -hashfile Archi-Win64-Setup-5.12.0.exe SHA256</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path Archi-5.12.0-SHA256.txt -Pattern Win64-Setup</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\Archi-Win64-Setup-5.12.0.exe</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><p class="cmd-nota">macOS (Apple Silicon; con Intel, usa Archi-Mac-5.12.0.dmg)</p><div class="cmd-l"><code>curl -LO https://github.com/archimatetool/archi.io/releases/download/5_12/Archi-Mac-Silicon-5.12.0.dmg</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -LO https://github.com/archimatetool/archi.io/releases/download/5_12/Archi-5.12.0-SHA256.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>shasum -a 256 Archi-Mac-Silicon-5.12.0.dmg</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep Mac-Silicon Archi-5.12.0-SHA256.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>open Archi-Mac-Silicon-5.12.0.dmg</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>curl -LO https://github.com/archimatetool/archi.io/releases/download/5_12/Archi-Linux64-5.12.0.tgz</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -LO https://github.com/archimatetool/archi.io/releases/download/5_12/Archi-5.12.0-SHA256.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sha256sum Archi-Linux64-5.12.0.tgz</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep Linux64 Archi-5.12.0-SHA256.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tar -xzf Archi-Linux64-5.12.0.tgz</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./Archi/Archi</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara las dos sumas: la que calculó tu computadora y la línea del archivo publicado deben ser idénticas. Instala (en macOS, arrastra Archi a Aplicaciones).</span></li><li><span>Crea un modelo nuevo (<i>File → New → Empty Model</i>) llamado «Fibra Ejemplo» y abre su vista por omisión (<i>Default View</i>). La paleta del editor de vistas trae los elementos agrupados por capa.</span></li><li><span>En la capa de negocio, agrega el actor «Cliente», el proceso «Vender e instalar» y el servicio de negocio «Internet Hogar 500». En la de aplicación, los componentes CRM, Pedido, Órdenes, Orquestador, Gestor de OLT, ACS y RADIUS, cada uno con un servicio de aplicación. En la de tecnología, un nodo «Centro de datos» con los servidores, el dispositivo <code>OLT-NORTE-1</code> y la red de gestión.</span></li><li><span>Une con relaciones: cada componente <b>realiza</b> su servicio; cada servicio <b>sirve a</b> un proceso o a otro componente; cada componente está <b>asignado</b> a un nodo. Archi solo te deja trazar las relaciones válidas: si una no aparece, el lenguaje te está diciendo algo.</span></li><li><span>Haz dos vistas del mismo modelo (clic derecho sobre la carpeta <i>Views</i> del árbol → <i>New → ArchiMate View</i>): «Para dirección», con el servicio de negocio, el proceso y los componentes, sin tecnología; y «Para sistemas», con los componentes, los nodos y la red. Arrastra a cada vista los elementos que ya existen en el árbol del modelo, sin crearlos de nuevo.</span></li><li><span>Exporta cada vista como imagen (<i>File → Export → View As Image…</i>) y guarda el modelo (<code>.archimate</code>).</span></li></ol><p><b>Qué observar:</b> los elementos son del modelo y las vistas solo los muestran; si renombras «Órdenes» en una vista, cambia en las dos. En la vista para dirección sobran los nodos y las redes, y en la de sistemas sobra el proceso. Anota qué relación no supiste dibujar: lo habitual es dudar entre «sirve a» y «fluye» para un evento del bus, o no saber dónde poner al centro de contacto tercerizado. Esas dudas son decisiones de modelado que el equipo tiene que tomar una vez y escribir en el repositorio.</p></div></section>
+<section><h2>Zachman: la matriz de preguntas y perspectivas</h2><div class="prose"><p>En 1987, John Zachman, entonces en IBM, publicó una idea simple que sigue en uso: describir una empresa es responder <b>seis preguntas</b> (<b>qué</b>, <b>cómo</b>, <b>dónde</b>, <b>quién</b>, <b>cuándo</b> y <b>por qué</b>) desde <b>seis perspectivas</b>, de la más general a la más concreta. Su versión 3.0, de 2011, nombra las perspectivas por su público: la <b>dirección</b> (el alcance), la <b>gerencia del negocio</b> (los conceptos del negocio), el <b>arquitecto</b> (la lógica del sistema), el <b>ingeniero</b> (la tecnología), el <b>técnico</b> (las piezas) y, en la última fila, <b>la empresa funcionando</b>.</p><p>El resultado es una <b>matriz de 36 celdas</b>. Zachman insiste en que no es un método, sino una <b>ontología</b> (una forma de clasificar): no dice en qué orden llenar las celdas ni con qué notación, solo que cada celda es una descripción distinta y que confundirlas trae problemas.</p></div><figure class="fig fig-comparacion" id="16-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" role="img" style="min-width:860px" aria-label="La matriz de Zachman con ejemplos de Fibra Ejemplo. Seis columnas: qué (inventario), cómo (procesos), dónde (lugares), quién (personas), cuándo (tiempos) y por qué (motivos). Seis filas de perspectivas: dirección, gerencia del negocio, arquitecto, ingeniero, técnico y la empresa funcionando. Las celdas en verde las cubre este curso: por ejemplo, arquitecto por qué es el dueño de cada dato; arquitecto por cómo, las secuencias entre sistemas; ingeniero por dónde, la red de gestión 10.10.0.0/16; gerencia por por qué, los principios. Las celdas en gris están a fondo en los cursos especializados, como el código del servicio de órdenes o los servidores radius-1 y radius-2. Las celdas en blanco son las que casi nadie dibuja, sobre todo cuándo y por qué en las filas técnicas. La última fila es la empresa real funcionando, no un plano.">
+<text x="208.0" y="30" text-anchor="middle" class="t t-b">Qué</text>
+<text x="208.0" y="48" text-anchor="middle" class="t t-xs t-m">inventario</text>
+<text x="344.0" y="30" text-anchor="middle" class="t t-b">Cómo</text>
+<text x="344.0" y="48" text-anchor="middle" class="t t-xs t-m">procesos</text>
+<text x="480.0" y="30" text-anchor="middle" class="t t-b">Dónde</text>
+<text x="480.0" y="48" text-anchor="middle" class="t t-xs t-m">lugares</text>
+<text x="616.0" y="30" text-anchor="middle" class="t t-b">Quién</text>
+<text x="616.0" y="48" text-anchor="middle" class="t t-xs t-m">personas</text>
+<text x="752.0" y="30" text-anchor="middle" class="t t-b">Cuándo</text>
+<text x="752.0" y="48" text-anchor="middle" class="t t-xs t-m">tiempos</text>
+<text x="888.0" y="30" text-anchor="middle" class="t t-b">Por qué</text>
+<text x="888.0" y="48" text-anchor="middle" class="t t-xs t-m">motivos</text>
+<text x="14" y="98" class="t t-b">Dirección</text>
+<text x="14" y="116" class="t t-xs t-m">alcance</text>
+<text x="14" y="168" class="t t-b">Gerencia</text>
+<text x="14" y="186" class="t t-xs t-m">negocio</text>
+<text x="14" y="238" class="t t-b">Arquitecto</text>
+<text x="14" y="256" class="t t-xs t-m">lógica</text>
+<text x="14" y="308" class="t t-b">Ingeniero</text>
+<text x="14" y="326" class="t t-xs t-m">tecnología</text>
+<text x="14" y="378" class="t t-b">Técnico</text>
+<text x="14" y="396" class="t t-xs t-m">piezas</text>
+<text x="14" y="448" class="t t-b">Empresa</text>
+<text x="14" y="466" class="t t-xs t-m">funcionando</text>
+<rect x="143" y="69" width="130" height="64" rx="6" class="c-enl"/>
+<text x="208.0" y="97" text-anchor="middle" class="t t-s">clientes, planes</text>
+<text x="208.0" y="113" text-anchor="middle" class="t t-s">y barrios</text>
+<rect x="279" y="69" width="130" height="64" rx="6" class="c-enl"/>
+<text x="344.0" y="97" text-anchor="middle" class="t t-s">vender, entregar,</text>
+<text x="344.0" y="113" text-anchor="middle" class="t t-s">cobrar, atender</text>
+<rect x="415" y="69" width="130" height="64" rx="6" class="c-enl"/>
+<text x="480.0" y="97" text-anchor="middle" class="t t-s">tres ciudades,</text>
+<text x="480.0" y="113" text-anchor="middle" class="t t-s">ocho centrales</text>
+<rect x="551" y="69" width="130" height="64" rx="6" class="c-enl"/>
+<text x="616.0" y="97" text-anchor="middle" class="t t-s">áreas y</text>
+<text x="616.0" y="113" text-anchor="middle" class="t t-s">Contacto Uno</text>
+<rect x="687" y="69" width="130" height="64" rx="6" class="caja"/>
+<rect x="823" y="69" width="130" height="64" rx="6" class="caja"/>
+<rect x="143" y="139" width="130" height="64" rx="6" class="c-enl"/>
+<text x="208.0" y="167" text-anchor="middle" class="t t-s">producto, servicio</text>
+<text x="208.0" y="183" text-anchor="middle" class="t t-s">y recurso</text>
+<rect x="279" y="139" width="130" height="64" rx="6" class="c-enl"/>
+<text x="344.0" y="167" text-anchor="middle" class="t t-s">flujos de</text>
+<text x="344.0" y="183" text-anchor="middle" class="t t-s">punta a punta</text>
+<rect x="415" y="139" width="130" height="64" rx="6" class="c-enl"/>
+<text x="480.0" y="167" text-anchor="middle" class="t t-s">Las Acacias,</text>
+<text x="480.0" y="183" text-anchor="middle" class="t t-s">Los Pinos, Los Robles</text>
+<rect x="551" y="139" width="130" height="64" rx="6" class="c-enl"/>
+<text x="616.0" y="167" text-anchor="middle" class="t t-s">quién usa cada</text>
+<text x="616.0" y="183" text-anchor="middle" class="t t-s">sistema</text>
+<rect x="687" y="139" width="130" height="64" rx="6" class="c-enl"/>
+<text x="752.0" y="167" text-anchor="middle" class="t t-s">ciclo de factura,</text>
+<text x="752.0" y="183" text-anchor="middle" class="t t-s">corte por mora</text>
+<rect x="823" y="139" width="130" height="64" rx="6" class="c-enl"/>
+<text x="888.0" y="167" text-anchor="middle" class="t t-s">principios</text>
+<text x="888.0" y="183" text-anchor="middle" class="t t-s">(cap. 16)</text>
+<rect x="143" y="209" width="130" height="64" rx="6" class="c-enl"/>
+<text x="208.0" y="237" text-anchor="middle" class="t t-s">dueño de cada</text>
+<text x="208.0" y="253" text-anchor="middle" class="t t-s">dato (cap. 2)</text>
+<rect x="279" y="209" width="130" height="64" rx="6" class="c-enl"/>
+<text x="344.0" y="237" text-anchor="middle" class="t t-s">secuencias entre</text>
+<text x="344.0" y="253" text-anchor="middle" class="t t-s">sistemas</text>
+<rect x="415" y="209" width="130" height="64" rx="6" class="c-enl"/>
+<text x="480.0" y="237" text-anchor="middle" class="t t-s">las seis capas</text>
+<text x="480.0" y="253" text-anchor="middle" class="t t-s">del mapa</text>
+<rect x="551" y="209" width="130" height="64" rx="6" class="c-enl"/>
+<text x="616.0" y="237" text-anchor="middle" class="t t-s">roles y permisos</text>
+<text x="616.0" y="253" text-anchor="middle" class="t t-s">(identidad)</text>
+<rect x="687" y="209" width="130" height="64" rx="6" class="c-enl"/>
+<text x="752.0" y="237" text-anchor="middle" class="t t-s">eventos y sagas</text>
+<text x="752.0" y="253" text-anchor="middle" class="t t-s">(cap. 9 y 10)</text>
+<rect x="823" y="209" width="130" height="64" rx="6" class="c-enl"/>
+<text x="888.0" y="237" text-anchor="middle" class="t t-s">registros de</text>
+<text x="888.0" y="253" text-anchor="middle" class="t t-s">decisión (cap. 18)</text>
+<rect x="143" y="279" width="130" height="64" rx="6" class="c-enl"/>
+<text x="208.0" y="307" text-anchor="middle" class="t t-s">esquemas de</text>
+<text x="208.0" y="323" text-anchor="middle" class="t t-s">datos y eventos</text>
+<rect x="279" y="279" width="130" height="64" rx="6" class="c-enl"/>
+<text x="344.0" y="307" text-anchor="middle" class="t t-s">APIs con contrato</text>
+<text x="344.0" y="323" text-anchor="middle" class="t t-s">(cap. 11)</text>
+<rect x="415" y="279" width="130" height="64" rx="6" class="c-enl"/>
+<text x="480.0" y="307" text-anchor="middle" class="t t-s">red de gestión</text>
+<text x="480.0" y="323" text-anchor="middle" class="t t-s">10.10.0.0/16</text>
+<rect x="551" y="279" width="130" height="64" rx="6" class="caja"/>
+<rect x="687" y="279" width="130" height="64" rx="6" class="caja"/>
+<rect x="823" y="279" width="130" height="64" rx="6" class="caja"/>
+<rect x="143" y="349" width="130" height="64" rx="6" class="d-inet"/>
+<text x="208.0" y="377" text-anchor="middle" class="t t-s">tablas y campos</text>
+<text x="208.0" y="393" text-anchor="middle" class="t t-s">de cada base</text>
+<rect x="279" y="349" width="130" height="64" rx="6" class="d-inet"/>
+<text x="344.0" y="377" text-anchor="middle" class="t t-s">código del servicio</text>
+<text x="344.0" y="393" text-anchor="middle" class="t t-s">de órdenes</text>
+<rect x="415" y="349" width="130" height="64" rx="6" class="d-inet"/>
+<text x="480.0" y="377" text-anchor="middle" class="t t-s">servidores radius-1</text>
+<text x="480.0" y="393" text-anchor="middle" class="t t-s">y radius-2</text>
+<rect x="551" y="349" width="130" height="64" rx="6" class="caja"/>
+<rect x="687" y="349" width="130" height="64" rx="6" class="caja"/>
+<rect x="823" y="349" width="130" height="64" rx="6" class="caja"/>
+<rect x="143" y="419" width="130" height="64" rx="6" class="caja ln-d"/>
+<text x="208.0" y="447" text-anchor="middle" class="t t-s t-m">100.000 clientes</text>
+<text x="208.0" y="463" text-anchor="middle" class="t t-s t-m">reales</text>
+<rect x="279" y="419" width="130" height="64" rx="6" class="caja ln-d"/>
+<text x="344.0" y="447" text-anchor="middle" class="t t-s t-m">las órdenes</text>
+<text x="344.0" y="463" text-anchor="middle" class="t t-s t-m">de hoy</text>
+<rect x="415" y="419" width="130" height="64" rx="6" class="caja ln-d"/>
+<text x="480.0" y="447" text-anchor="middle" class="t t-s t-m">la red</text>
+<text x="480.0" y="463" text-anchor="middle" class="t t-s t-m">en servicio</text>
+<rect x="551" y="419" width="130" height="64" rx="6" class="caja ln-d"/>
+<text x="616.0" y="447" text-anchor="middle" class="t t-s t-m">las personas</text>
+<text x="616.0" y="463" text-anchor="middle" class="t t-s t-m">con turno</text>
+<rect x="687" y="419" width="130" height="64" rx="6" class="caja ln-d"/>
+<text x="752.0" y="447" text-anchor="middle" class="t t-s t-m">lo que pasa</text>
+<text x="752.0" y="463" text-anchor="middle" class="t t-s t-m">ahora</text>
+<rect x="823" y="419" width="130" height="64" rx="6" class="caja ln-d"/>
+<text x="888.0" y="447" text-anchor="middle" class="t t-s t-m">los resultados</text>
+<text x="888.0" y="463" text-anchor="middle" class="t t-s t-m">del año</text>
+<rect x="14" y="498" width="26" height="16" rx="4" class="c-enl"/>
+<text x="48" y="511" class="t t-s">lo cubre este curso</text>
+<rect x="220" y="498" width="26" height="16" rx="4" class="d-inet"/>
+<text x="254" y="511" class="t t-s">a fondo en los cursos especializados</text>
+<rect x="500" y="498" width="26" height="16" rx="4" class="caja"/>
+<text x="534" y="511" class="t t-s">casi nadie lo dibuja</text>
+<rect x="690" y="498" width="26" height="16" rx="4" class="caja ln-d"/>
+<text x="724" y="511" class="t t-s">la empresa real, no un plano</text>
+</svg></div><figcaption><b>La matriz de Zachman con Fibra Ejemplo.</b> Seis columnas (qué, cómo, dónde, quién, cuándo, por qué) y seis filas (dirección, gerencia del negocio, arquitecto, ingeniero, técnico, empresa funcionando). Algunas celdas traen un ejemplo de Fibra Ejemplo: en «arquitecto × qué», el modelo de datos con cliente, producto, servicio y recurso; en «arquitecto × cómo», los flujos de punta a punta; en «ingeniero × dónde», la red de gestión <code>10.10.0.0/16</code>; en «gerencia × quién», las áreas y sus sistemas; en «gerencia × por qué», los principios. Las celdas que este curso ya cubrió van con color; las que casi nadie dibuja (cuándo y por qué en las filas bajas) quedan en blanco.</figcaption></figure><div class="prose"><p>¿Para qué sirve hoy? Para <b>revisar completitud</b>. Cuando Silvana arma la carpeta de Los Robles, la matriz le recuerda lo que suele olvidarse: el «cuándo» (¿a qué hora corre el lote que copia las direcciones del GIS a la factibilidad?) y el «por qué» bajado a las filas técnicas (¿qué principio justifica que la OLT nueva se gestione desde el mismo gestor?). Casi todos los equipos dibujan bien el «qué» y el «cómo», y casi ninguno el «cuándo».</p></div></section>
+<section><h2>ISO/IEC/IEEE 42010: qué es una descripción de arquitectura</h2><div class="prose"><p>Cuando alguien entrega «la arquitectura» en un documento de doscientas páginas, ¿cómo se sabe si está completa? La norma <b>ISO/IEC/IEEE 42010</b> (su edición vigente es de 2022) responde eso. No propone un método ni una notación: define qué es una <b>descripción de arquitectura</b> (<i>architecture description</i>) y qué tiene que contener. Sus conceptos centrales son pocos:</p><ul><li><b>Interesados</b> (<i>stakeholders</i>): las personas o grupos con algo en juego. Fernando, el NOC, atención, finanzas, el regulador, el proveedor del CRM.</li><li><b>Preocupaciones</b> (<i>concerns</i>): lo que a cada interesado le importa. A Fernando, el costo y el plazo; al NOC, qué pasa si cae un servidor; a atención, qué sistema le responde cada pregunta del cliente.</li><li><b>Puntos de vista</b> (<i>viewpoints</i>): la «receta» de un tipo de vista: qué preocupaciones atiende, para quién y con qué tipos de modelo. Se definen una vez y se reutilizan.</li><li><b>Vistas</b> (<i>views</i>): la aplicación de un punto de vista a un sistema concreto. «La vista de dependencias de Fibra Ejemplo al 1 de diciembre».</li><li><b>Tipos de modelo</b> (<i>model kinds</i>) y <b>correspondencias</b>: con qué se dibuja cada vista y cómo se enlazan elementos de vistas distintas, para que «Órdenes» en una sea el mismo «Órdenes» en la otra.</li><li><b>Decisiones y fundamentos</b> (<i>rationale</i>): por qué la arquitectura es como es.</li></ul><p>La idea que deja la norma es que <b>no existe «el» diagrama de la arquitectura</b>. Existe un conjunto de vistas, cada una pensada para preocupaciones concretas, y una descripción está completa cuando toda preocupación de todo interesado tiene una vista que la atiende.</p></div><figure class="fig fig-esquema" id="16-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" style="min-width:820px" aria-label="De los interesados a las vistas según ISO/IEC/IEEE 42010, con Fibra Ejemplo. Cuatro columnas: interesados, preocupaciones, punto de vista y vista concreta. Fernando se preocupa por el costo y el plazo; lo atiende el punto de vista de inversión con la vista del plan de Los Robles con montos. El NOC pregunta qué se cae si cae un servidor; lo atiende el punto de vista de dependencias con el grafo de la CMDB del capítulo 17. Atención en Contacto Uno pregunta qué sistema responde cada pregunta del cliente; lo atiende el punto de vista de funciones por sistema con la tabla ¿Qué sistema lo hace? El proveedor del CRM pregunta qué API tiene que cumplir; lo atiende el punto de vista de contratos con la especificación TMF622. El regulador pregunta qué pasa si cae el centro de datos, y esa preocupación no tiene punto de vista ni vista: es un hueco en la descripción.">
+<defs><marker id="f166-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="120.0" y="32" text-anchor="middle" class="t t-b">Interesados</text>
+<text x="375.0" y="32" text-anchor="middle" class="t t-b">Preocupaciones</text>
+<text x="645.0" y="32" text-anchor="middle" class="t t-b">Punto de vista</text>
+<text x="885.0" y="32" text-anchor="middle" class="t t-b">Vista concreta</text>
+<rect x="20" y="52" width="200" height="70" rx="8" class="caja ln-d"/>
+<text x="120" y="82" text-anchor="middle" class="t t-b">Fernando</text>
+<text x="120" y="102" text-anchor="middle" class="t t-s t-m">gerente de tecnología</text>
+<rect x="250" y="52" width="250" height="70" rx="8" class="caja"/>
+<text x="375" y="82" text-anchor="middle" class="t">¿Cuánto cuesta y</text>
+<text x="375" y="100" text-anchor="middle" class="t">cuándo está?</text>
+<line x1="220" y1="87" x2="248" y2="87" class="ln" marker-end="url(#f166-muted)"/>
+<line x1="500" y1="87" x2="548" y2="87" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="550" y="52" width="190" height="70" rx="8" class="c-tra"/>
+<text x="645" y="92" text-anchor="middle" class="t t-b">Inversión</text>
+<line x1="740" y1="87" x2="788" y2="87" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="790" y="52" width="190" height="70" rx="8" class="d-casa"/>
+<text x="885" y="82" text-anchor="middle" class="t">Plan de Los Robles</text>
+<text x="885" y="100" text-anchor="middle" class="t">con montos</text>
+<rect x="20" y="142" width="200" height="70" rx="8" class="caja ln-d"/>
+<text x="120" y="172" text-anchor="middle" class="t t-b">El NOC</text>
+<text x="120" y="192" text-anchor="middle" class="t t-s t-m">Daniela, Rodrigo, Beatriz</text>
+<rect x="250" y="142" width="250" height="70" rx="8" class="caja"/>
+<text x="375" y="172" text-anchor="middle" class="t">¿Qué se cae si cae</text>
+<text x="375" y="190" text-anchor="middle" class="t">un servidor?</text>
+<line x1="220" y1="177" x2="248" y2="177" class="ln" marker-end="url(#f166-muted)"/>
+<line x1="500" y1="177" x2="548" y2="177" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="550" y="142" width="190" height="70" rx="8" class="c-tra"/>
+<text x="645" y="182" text-anchor="middle" class="t t-b">Dependencias</text>
+<line x1="740" y1="177" x2="788" y2="177" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="790" y="142" width="190" height="70" rx="8" class="d-casa"/>
+<text x="885" y="172" text-anchor="middle" class="t">Grafo de la CMDB</text>
+<text x="885" y="190" text-anchor="middle" class="t">(capítulo 17)</text>
+<rect x="20" y="232" width="200" height="70" rx="8" class="caja ln-d"/>
+<text x="120" y="262" text-anchor="middle" class="t t-b">Atención</text>
+<text x="120" y="282" text-anchor="middle" class="t t-s t-m">Lucía en Contacto Uno</text>
+<rect x="250" y="232" width="250" height="70" rx="8" class="caja"/>
+<text x="375" y="262" text-anchor="middle" class="t">¿Qué sistema responde</text>
+<text x="375" y="280" text-anchor="middle" class="t">cada pregunta?</text>
+<line x1="220" y1="267" x2="248" y2="267" class="ln" marker-end="url(#f166-muted)"/>
+<line x1="500" y1="267" x2="548" y2="267" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="550" y="232" width="190" height="70" rx="8" class="c-tra"/>
+<text x="645" y="262" text-anchor="middle" class="t t-b">Funciones por</text>
+<text x="645" y="279" text-anchor="middle" class="t t-b">sistema</text>
+<line x1="740" y1="267" x2="788" y2="267" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="790" y="232" width="190" height="70" rx="8" class="d-casa"/>
+<text x="885" y="262" text-anchor="middle" class="t">Tabla «¿Qué sistema</text>
+<text x="885" y="280" text-anchor="middle" class="t">lo hace?»</text>
+<rect x="20" y="322" width="200" height="70" rx="8" class="caja ln-d"/>
+<text x="120" y="352" text-anchor="middle" class="t t-b">Proveedor del CRM</text>
+<text x="120" y="372" text-anchor="middle" class="t t-s t-m">empresa externa</text>
+<rect x="250" y="322" width="250" height="70" rx="8" class="caja"/>
+<text x="375" y="352" text-anchor="middle" class="t">¿Qué API tengo</text>
+<text x="375" y="370" text-anchor="middle" class="t">que cumplir?</text>
+<line x1="220" y1="357" x2="248" y2="357" class="ln" marker-end="url(#f166-muted)"/>
+<line x1="500" y1="357" x2="548" y2="357" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="550" y="322" width="190" height="70" rx="8" class="c-tra"/>
+<text x="645" y="362" text-anchor="middle" class="t t-b">Contratos</text>
+<line x1="740" y1="357" x2="788" y2="357" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="790" y="322" width="190" height="70" rx="8" class="d-casa"/>
+<text x="885" y="352" text-anchor="middle" class="t">Especificación</text>
+<text x="885" y="370" text-anchor="middle" class="t">TMF622</text>
+<rect x="20" y="412" width="200" height="70" rx="8" class="caja ln-d"/>
+<text x="120" y="442" text-anchor="middle" class="t t-b">Regulador</text>
+<text x="120" y="462" text-anchor="middle" class="t t-s t-m">autoridad del sector</text>
+<rect x="250" y="412" width="250" height="70" rx="8" class="caja"/>
+<text x="375" y="442" text-anchor="middle" class="t">¿Qué pasa si cae el</text>
+<text x="375" y="460" text-anchor="middle" class="t">centro de datos?</text>
+<line x1="220" y1="447" x2="248" y2="447" class="ln" marker-end="url(#f166-muted)"/>
+<rect x="550" y="412" width="430" height="70" rx="8" class="caja" style="stroke:var(--warm);stroke-dasharray:6 4"/>
+<text x="765" y="443" text-anchor="middle" class="t t-b k-warm">Hueco: ninguna vista atiende esta preocupación</text>
+<text x="765" y="463" text-anchor="middle" class="t t-s t-m">(la continuidad del capítulo 17 la llenaría)</text>
+</svg></div><figcaption><b>De los interesados a las vistas, con Fibra Ejemplo.</b> Cuatro columnas de izquierda a derecha: interesados (Fernando, el NOC, atención en Contacto Uno, el proveedor del CRM), sus preocupaciones (costo y plazo; qué se cae si cae un servidor; qué sistema responde cada pregunta; qué API tiene que cumplir), el punto de vista que las atiende (inversión, dependencias, funciones por sistema, contratos) y la vista concreta (el plan de Los Robles con montos, el grafo de la CMDB del capítulo 17, la tabla «¿Qué sistema lo hace?», la especificación TMF622). Una flecha une cada interesado con su vista. En la última fila, el regulador pregunta qué pasa si cae el centro de datos y ninguna vista le responde: una preocupación sin flecha marca un hueco en la descripción.</figcaption></figure><div class="prose"><p>En la práctica de Archi ya aplicaste la norma sin nombrarla: dos vistas del mismo modelo para dos interesados distintos, con elementos que se corresponden.</p></div></section>
+<section><h2>Otras notaciones del día a día: BPMN, C4 y UML</h2><div class="prose"><p>ArchiMate describe la empresa completa, pero se queda corto para el detalle de un proceso o de un programa. En el trabajo diario aparecen otras tres notaciones, cada una para su pregunta:</p><ul><li><b>BPMN</b> (<i>Business Process Model and Notation</i>, modelo y notación de procesos de negocio), del <b>OMG</b> (<i>Object Management Group</i>, el consorcio que también mantiene UML). La versión 2.0 es también la norma ISO/IEC 19510. Dibuja <b>quién hace cada tarea y en qué orden</b>: carriles (<i>lanes</i>) por área o sistema, tareas, decisiones (los rombos llamados <i>gateways</i>), eventos de inicio y fin. Es la notación natural de un proceso como el cambio de plan o la reconexión por pago.</li><li><b>C4</b>, propuesto por Simon Brown, describe <b>software en cuatro niveles de zoom</b>: contexto (el sistema y quién lo usa), contenedores (las aplicaciones y bases que lo forman), componentes y código. Es el que conviene para explicar cómo está hecho el servicio de órdenes por dentro. C4 a fondo está en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/temario.html" target="_blank" rel="noopener">Ingeniería de software</a>.</li><li><b>UML</b> (<i>Unified Modeling Language</i>, lenguaje unificado de modelado), también del OMG, es una familia de catorce tipos de diagrama. En arquitectura de sistemas se usan sobre todo dos: el de <b>secuencia</b>, que es el que usa este curso para los flujos (quién le habla a quién, en qué orden), y el de <b>estados</b>, para el ciclo de vida de un pedido o una orden.</li></ul></div><div class="lab" id="16-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un sistema, cuatro vistas</h3></div><p class="hint">El mismo cambio de plan de Elena, de 200 a 500 megas, dibujado en ArchiMate, en BPMN, en C4 y como diagrama de secuencia. Elige una pregunta («¿qué sistemas participan?», «¿quién hace cada paso?», «¿en qué orden se hablan?», «¿en qué servidor corre?») y mira cuál de las cuatro la responde, cuál la responde a medias y cuál no la ve.</p><style>
+[id="16-lab-2"] .a16b-lienzo{overflow-x:auto}
+[id="16-lab-2"] .a16b-svg{width:100%;min-width:560px;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="16-lab-2"] .a16b-svg .bx{stroke-width:1.4}
+[id="16-lab-2"] .a16b-svg .neg{fill:var(--d-sis-s);stroke:var(--d-sis)}
+[id="16-lab-2"] .a16b-svg .apl{fill:var(--c-red-s);stroke:var(--c-red)}
+[id="16-lab-2"] .a16b-svg .tec{fill:var(--c-enl-s);stroke:var(--c-enl)}
+[id="16-lab-2"] .a16b-svg .can{fill:var(--d-casa-s);stroke:var(--d-casa)}
+[id="16-lab-2"] .a16b-svg .tra{fill:var(--c-tra-s);stroke:var(--c-tra)}
+[id="16-lab-2"] .a16b-svg .red{fill:var(--d-inet-s);stroke:var(--d-inet)}
+[id="16-lab-2"] .a16b-svg .neu{fill:var(--card);stroke:var(--line)}
+[id="16-lab-2"] .a16b-svg .per{fill:var(--card);stroke:var(--muted);stroke-dasharray:3 3}
+[id="16-lab-2"] .a16b-svg .tx{fill:var(--ink);font-size:12px}
+[id="16-lab-2"] .a16b-svg .tb{fill:var(--ink);font-size:12px;font-weight:700}
+[id="16-lab-2"] .a16b-svg .tm{fill:var(--muted);font-size:11px}
+[id="16-lab-2"] .a16b-svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
+[id="16-lab-2"] .a16b-svg .dd{stroke-dasharray:5 4}
+[id="16-lab-2"] .a16b-svg .vida{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
+[id="16-lab-2"] .a16b-svg .fl{fill:var(--muted)}
+[id="16-lab-2"] .a16b-svg .marca{stroke:var(--warm);stroke-width:2.5;fill:none}
+[id="16-lab-2"] .opciones label{grid-column:1/-1}
+[id="16-lab-2"] .a16b-tbl td,[id="16-lab-2"] .a16b-tbl th{padding:6px 8px}
+[id="16-lab-2"] .a16b-tbl tr.sel td{background:var(--accent-soft)}
+[id="16-lab-2"] .a16b-si{color:var(--good);font-weight:700}
+[id="16-lab-2"] .a16b-med{color:var(--accent);font-weight:700}
+[id="16-lab-2"] .a16b-no{color:var(--warm);font-weight:700}
+</style>
+<div class="btns" role="group" aria-label="Vista">
+  <button type="button" data-v="archimate" aria-pressed="true">ArchiMate</button>
+  <button type="button" data-v="bpmn" aria-pressed="false">BPMN</button>
+  <button type="button" data-v="c4" aria-pressed="false">C4 (contenedores)</button>
+  <button type="button" data-v="seq" aria-pressed="false">Diagrama de secuencia</button>
+</div>
+<div class="a16b-lienzo"><svg class="a16b-svg" viewBox="0 0 680 330" role="img" aria-label="El cambio de plan de Elena en la vista elegida"></svg></div>
+<div class="opciones">
+  <label>Pregunta que quieres responder
+    <select id="a16b-q">
+      <option value="sis">¿Qué sistemas participan?</option>
+      <option value="quien">¿Quién hace cada paso y qué se decide?</option>
+      <option value="orden">¿En qué orden se hablan y qué dato cruza?</option>
+      <option value="srv">¿En qué servidor o equipo corre cada cosa?</option>
+      <option value="valor">¿Qué servicio recibe la clienta?</option>
+    </select></label>
+</div>
+<div class="readout texto" aria-live="polite"></div>
+<div class="tbl"><table class="a16b-tbl"><thead><tr><th>Vista</th><th>¿La responde?</th><th>Por qué</th></tr></thead><tbody></tbody></table></div></div><div class="prose"><p>La regla práctica: <b>una notación por pregunta, no una notación para todo</b>. Un comité que discute si comprar un orquestador necesita ArchiMate; un analista que rediseña la reconexión necesita BPMN; el equipo que programa el servicio de órdenes necesita C4 y secuencias.</p></div></section>
+<section><h2>TOGAF con TM Forum: el método y el contenido del sector</h2><div class="prose"><p>TOGAF es genérico: sirve igual para un banco, un hospital o un operador. Le dice al arquitecto <b>qué</b> producir en cada fase, pero no trae los procesos, los datos ni los componentes de un telco. Eso lo pone <b>TM Forum</b>, la asociación del sector que el capítulo 11 presenta a fondo, con cuatro piezas que encajan en las fases del ADM como <b>arquitecturas de referencia</b>:</p><ul><li><b>eTOM</b> (<i>enhanced Telecom Operations Map</i>, mapa mejorado de operaciones de telecomunicaciones), el mapa de procesos del operador, alimenta la <b>fase B</b> (negocio).</li><li><b>SID</b> (<i>Shared Information/Data model</i>, modelo compartido de información y datos), el diccionario de cliente, producto, servicio y recurso, alimenta la <b>fase C de datos</b>.</li><li><b>ODA</b> (<i>Open Digital Architecture</i>, arquitectura digital abierta), el operador armado por componentes, y su antecesor, el mapa de aplicaciones <b>TAM</b> (<i>Application Framework</i>), alimentan la <b>fase C de aplicaciones</b>.</li><li><b>Las Open APIs</b>, las interfaces con número (TMF620, TMF622, TMF641…), alimentan las <b>fases D y E</b>: son los estándares técnicos que se exigen al construir o al comprar.</li></ul></div><figure class="fig fig-esquema" id="16-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" style="min-width:820px" aria-label="TOGAF pone el método y TM Forum pone el contenido. A la izquierda, las fases del ADM: A visión, B negocio, C datos, C aplicaciones, D tecnología y E oportunidades y soluciones. A la derecha, las piezas de la biblioteca de referencia de TM Forum que toma cada fase: la visión es propia del operador; eTOM para la fase B; SID para la fase C de datos; ODA y el TAM para la fase C de aplicaciones; las Open APIs para las fases D y E. En el medio, lo que produce Fibra Ejemplo al cruzarlas: la visión de Los Robles, su mapa de procesos, el modelo de datos del capítulo 2, el mapa de sistemas de este curso, los contratos de integración como TMF645 y TMF622 y el pliego que exige esas APIs al proveedor.">
+<defs><marker id="f167-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="130" y="30" text-anchor="middle" class="t t-b k-red">TOGAF: el método</text>
+<text x="500" y="30" text-anchor="middle" class="t t-b">Lo que produce Fibra Ejemplo</text>
+<text x="870" y="30" text-anchor="middle" class="t t-b k-sis">TM Forum: la referencia</text>
+<rect x="30" y="50" width="200" height="56" rx="8" class="c-red"/>
+<text x="130" y="83" text-anchor="middle" class="t t-b">A · Visión</text>
+<rect x="330" y="50" width="340" height="56" rx="8" class="caja"/>
+<text x="500" y="83" text-anchor="middle" class="t">Visión de Los Robles en una página</text>
+<line x1="230" y1="78" x2="328" y2="78" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="770" y="50" width="200" height="56" rx="8" class="caja ln-d"/>
+<text x="870" y="83" text-anchor="middle" class="t t-m">propia del operador</text>
+<rect x="30" y="122" width="200" height="56" rx="8" class="c-red"/>
+<text x="130" y="155" text-anchor="middle" class="t t-b">B · Negocio</text>
+<rect x="330" y="122" width="340" height="56" rx="8" class="caja"/>
+<text x="500" y="146" text-anchor="middle" class="t">Mapa de procesos: vender, entregar,</text>
+<text x="500" y="163" text-anchor="middle" class="t">cobrar, atender</text>
+<line x1="230" y1="150" x2="328" y2="150" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="770" y="122" width="200" height="56" rx="8" class="d-sis"/>
+<text x="870" y="155" text-anchor="middle" class="t t-b">eTOM</text>
+<line x1="770" y1="150" x2="672" y2="150" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="30" y="194" width="200" height="56" rx="8" class="c-red"/>
+<text x="130" y="227" text-anchor="middle" class="t t-b">C · Datos</text>
+<rect x="330" y="194" width="340" height="56" rx="8" class="caja"/>
+<text x="500" y="218" text-anchor="middle" class="t">Modelo de datos: cliente, producto,</text>
+<text x="500" y="235" text-anchor="middle" class="t">servicio, recurso (capítulo 2)</text>
+<line x1="230" y1="222" x2="328" y2="222" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="770" y="194" width="200" height="56" rx="8" class="d-sis"/>
+<text x="870" y="227" text-anchor="middle" class="t t-b">SID</text>
+<line x1="770" y1="222" x2="672" y2="222" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="30" y="266" width="200" height="56" rx="8" class="c-red"/>
+<text x="130" y="299" text-anchor="middle" class="t t-b">C · Aplicaciones</text>
+<rect x="330" y="266" width="340" height="56" rx="8" class="caja"/>
+<text x="500" y="290" text-anchor="middle" class="t">Mapa de sistemas de Fibra Ejemplo</text>
+<text x="500" y="307" text-anchor="middle" class="t">(este curso)</text>
+<line x1="230" y1="294" x2="328" y2="294" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="770" y="266" width="200" height="56" rx="8" class="d-sis"/>
+<text x="870" y="299" text-anchor="middle" class="t t-b">ODA y TAM</text>
+<line x1="770" y1="294" x2="672" y2="294" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="30" y="338" width="200" height="56" rx="8" class="c-red"/>
+<text x="130" y="371" text-anchor="middle" class="t t-b">D · Tecnología</text>
+<rect x="330" y="338" width="340" height="56" rx="8" class="caja"/>
+<text x="500" y="362" text-anchor="middle" class="t">Contratos de integración:</text>
+<text x="500" y="379" text-anchor="middle" class="t">TMF645 factibilidad, TMF622 pedido</text>
+<line x1="230" y1="366" x2="328" y2="366" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="770" y="338" width="200" height="56" rx="8" class="d-sis"/>
+<text x="870" y="371" text-anchor="middle" class="t t-b">Open APIs</text>
+<line x1="770" y1="366" x2="672" y2="366" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="30" y="410" width="200" height="56" rx="8" class="c-red"/>
+<text x="130" y="443" text-anchor="middle" class="t t-b">E · Soluciones</text>
+<rect x="330" y="410" width="340" height="56" rx="8" class="caja"/>
+<text x="500" y="434" text-anchor="middle" class="t">Pliego de compra: el proveedor</text>
+<text x="500" y="451" text-anchor="middle" class="t">cumple las Open APIs</text>
+<line x1="230" y1="438" x2="328" y2="438" class="ln" marker-end="url(#f167-muted)"/>
+<rect x="770" y="410" width="200" height="56" rx="8" class="d-sis"/>
+<text x="870" y="443" text-anchor="middle" class="t t-b">Open APIs</text>
+<line x1="770" y1="438" x2="672" y2="438" class="ln" marker-end="url(#f167-muted)"/>
+<text x="500" y="490" text-anchor="middle" class="t t-s t-m">El método asegura que nada se salte; la referencia evita reinventar lo que ya existe</text>
+</svg></div><figcaption><b>TOGAF pone el método, TM Forum pone el contenido.</b> A la izquierda, las fases del ADM de la A a la F en una columna. A la derecha, las piezas de TM Forum que cada fase toma de la biblioteca de referencia: eTOM para la fase B, SID para la fase C de datos, ODA y el TAM para la fase C de aplicaciones, y las Open APIs para las fases D y E. En el medio, lo que produce Fibra Ejemplo al cruzarlas: su mapa de procesos, su modelo de datos (el del capítulo 2), su mapa de sistemas y sus contratos de integración.</figcaption></figure><div class="prose"><p>Así trabajan muchos operadores: <b>el ADM como esqueleto y TM Forum como relleno</b>. En vez de inventar el modelo de datos de Los Robles, Silvana parte del SID; en vez de diseñar la API de factibilidad, exige la TMF645 al proveedor. El método asegura que nada se salte; el contenido del sector asegura que no se reinvente lo que ya existe.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región compró la licencia de una herramienta de arquitectura empresarial y contrató a un consultor para «implantar TOGAF». A los seis meses tenía un repositorio con cientos de elementos que nadie consultaba, porque cada proyecto seguía decidiendo por correo. Lo que finalmente funcionó fue mucho más chico: un mapa de sistemas de una página, ocho principios con sus implicaciones, una revisión de arquitectura de media hora para cada proyecto que agregara un sistema o una integración, y los diagramas guardados junto al código, en el mismo repositorio. Tomaron del marco el ciclo y el repositorio, de ArchiMate solo tres tipos de vista, y dejaron el resto.</p></div><div class="ml"><b>En la práctica</b><p>Para empezar en un operador pequeño basta con poco: <b>un mapa</b> (como el de este curso) en el repositorio, <b>cinco a diez principios</b> escritos con sus implicaciones, <b>una plantilla de visión</b> de una página para la fase A y <b>una revisión de arquitectura</b> obligatoria para todo lo que agregue un sistema, una integración o un dato nuevo. Las notaciones se eligen por pregunta: ArchiMate o el mapa por capas para la dirección, BPMN para los procesos, secuencias para los flujos y C4 para el software. Lo demás de los marcos se agrega cuando hace falta, no antes.</p></div><div class="prose"><p>Lo que te llevas de este capítulo: <b>un marco da el método y una notación da el idioma; se toma lo que sirve al operador y se deja el resto.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre TOGAF y ArchiMate?</summary><p>TOGAF es un método (qué hacer y en qué orden para decidir la arquitectura, con su ciclo ADM); ArchiMate es una notación (cómo dibujarla). Los publica la misma organización y se usan juntos.</p></details><details><summary>¿Qué fase del ADM se ocupa de que lo construido sea lo aprobado?</summary><p>La fase G, gobierno de la implementación.</p></details><details><summary>¿Por qué el ADM no es una cascada?</summary><p>Porque sus fases se pueden repetir, recorrer en paralelo o saltar según la necesidad, y el ciclo entero se repite cada vez que aparece una necesidad nueva.</p></details><details><summary>¿Qué cuatro partes tiene un principio de arquitectura según TOGAF?</summary><p>Nombre, enunciado, fundamento e implicaciones.</p></details><details><summary>En ArchiMate, ¿qué relación usas para decir que el componente RADIUS ofrece el servicio «autenticar línea»? ¿Y para decir que ese servicio lo usa el orquestador?</summary><p>Realización (el componente realiza el servicio) y «sirve a» (el servicio sirve al orquestador).</p></details><details><summary>¿Qué dice ISO/IEC/IEEE 42010 sobre «el diagrama de la arquitectura»?</summary><p>Que no hay uno solo: una descripción de arquitectura es un conjunto de vistas, cada una construida con un punto de vista que atiende las preocupaciones de ciertos interesados.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el <i>Enterprise Continuum</i> de TOGAF y qué lugar ocupan en él las arquitecturas «de la industria» como las de TM Forum?<small>Pista: busca «TOGAF Enterprise Continuum foundation common systems industry organization-specific».</small></li><li>¿Qué certificaciones de TOGAF y de ArchiMate existen y qué evalúa cada nivel?<small>Pista: busca en el sitio de The Open Group las certificaciones de personas.</small></li><li>¿Qué es el formato de intercambio de modelos de ArchiMate (<i>Open Exchange File Format</i>) y qué problema resuelve entre herramientas?<small>Pista: busca «ArchiMate Model Exchange File Format».</small></li><li>¿Qué cambió en ArchiMate 4 respecto de la versión 3.2 y qué elementos se fusionaron?<small>Pista: busca la especificación y su guía de bolsillo en el sitio de The Open Group.</small></li><li>¿Qué es DMN y cómo se usa junto a BPMN para escribir reglas de decisión?<small>Pista: busca «Decision Model and Notation OMG».</small></li><li>¿Qué otros marcos de arquitectura empresarial existen además de TOGAF, como FEAF o DoDAF, y en qué sectores se usan?<small>Pista: busca «Federal Enterprise Architecture Framework» y «DoDAF».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.opengroup.org/togaf" target="_blank" rel="noopener">El estándar TOGAF, décima edición (The Open Group, inglés) <small>referencia</small></a><a class="vid" href="https://www.opengroup.org/archimate-forum/archimate-overview" target="_blank" rel="noopener">ArchiMate: presentación del lenguaje (The Open Group, inglés) <small>referencia</small></a><a class="vid" href="https://www.archimatetool.com/downloads/archi/" target="_blank" rel="noopener">Archi: descarga oficial (inglés) <small>herramienta</small></a><a class="vid" href="https://c4model.com/" target="_blank" rel="noopener">El modelo C4 (Simon Brown, inglés) <small>referencia</small></a><a class="vid" href="https://www.omg.org/spec/BPMN/" target="_blank" rel="noopener">BPMN, especificación del OMG (inglés) <small>norma</small></a><a class="vid" href="11-tm-forum-y-contratos.html" target="_blank" rel="noopener">El idioma común: TM Forum, eTOM, SID, ODA y las Open APIs, capítulo 11 de este curso <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="16-lab-1"]');
+  var svg=raiz.querySelector('.a16a-ciclo'), ficha=raiz.querySelector('.a16a-ficha'), sel=raiz.querySelector('#a16a-nec');
+  var FASES=[['P','Preliminar'],['A','Visión'],['B','Negocio'],['C','Datos y aplicaciones'],['D','Tecnología'],['E','Oportunidades y soluciones'],['F','Migración'],['G','Gobierno de la implementación'],['H','Cambio de la arquitectura']];
+  var PRE={e:'El equipo de arquitectura, sus principios y el comité que revisa cada proyecto que agregue un sistema, una integración o un dato.',d:'Si la necesidad pasa por revisión de arquitectura: sí, porque cambia datos y sistemas.',q:'Silvana Ocampo y Fernando',s:[]};
+  var D={
+    zona:[PRE,
+      {e:'Visión de una página: vender Hogar 200 y Hogar 500 en Los Robles desde marzo, con los sistemas que ya existen.',d:'El alcance: la primera etapa no lleva televisión.',q:'Fernando, ventas, red y finanzas',s:['crm','catalogo','factibilidad']},
+      {e:'Los procesos que cambian: construir la red, vender con preventa, instalar y atender un barrio nuevo.',d:'Habrá preventa: los interesados se anotan en el CRM antes de que exista la red.',q:'Ventas, operaciones de campo y atención',s:['crm','contacto','fsm','tickets']},
+      {e:'Los datos nuevos (direcciones, cajas NAP y puertos) y los sistemas que los reciben.',d:'El GIS es el dueño de las direcciones; la factibilidad las consulta por la pasarela de APIs.',q:'Silvana con los equipos del GIS y del inventario',s:['gis','inventario','factibilidad','catalogo','apis']},
+      {e:'La OLT nueva en el gestor, un pool de direcciones en el IPAM, el NMS vigilándola y capacidad en RADIUS.',d:'Si alcanzan la capacidad del gestor de OLT y de radius-1 y radius-2.',q:'Noelia, Rodrigo y el equipo de sistemas',s:['gestor_olt','ipam','nms','radius','olt','bng']},
+      {e:'Paquetes de trabajo: cargar la planta, configurar el catálogo, ampliar el gestor de OLT y comprar equipos.',d:'Todo se configura o se compra; no hace falta construir software.',q:'Silvana y compras',s:['gis','catalogo','gestor_olt','erp']},
+      {e:'El orden: planta en el GIS, después el inventario, pruebas y, al final, la factibilidad abierta a ventas.',d:'La fecha de apertura y qué pasa si la obra se atrasa.',q:'La oficina de proyectos',s:['gis','inventario','factibilidad','crm']},
+      {e:'Revisiones mientras se construye: que cada integración pase por el contrato publicado.',d:'Se rechaza una planilla «provisoria» que copiaba direcciones del GIS a ventas.',q:'Silvana y los líderes de proyecto',s:['gis','factibilidad','apis']},
+      {e:'Los indicadores del barrio ya en operación: ventas, fallas y demanda.',d:'Si los clientes piden televisión, se abre un ciclo nuevo.',q:'Fernando y el equipo de BI',s:['bi','lago','crm']}],
+    factura:[PRE,
+      {e:'Visión: una facturación nueva con prepago y postpago en un año, sin dejar de facturar ni un ciclo.',d:'Se migra por segmentos, nunca de golpe (capítulo 19).',q:'Fernando, finanzas y cobranza',s:['facturacion','pagos','erp']},
+      {e:'Los procesos que tocan la factura: ciclo de facturación, cobranza, corte por mora y reconexión.',d:'El corte y la reconexión no cambian para el cliente.',q:'Finanzas, cobranza y atención',s:['facturacion','pagos','contacto','crm']},
+      {e:'Los datos (cuentas, saldos, facturas históricas) y las integraciones con pedido, mediación y pagos.',d:'La facturación sigue siendo dueña del saldo; el lago guarda la historia.',q:'Silvana con finanzas y el equipo de datos',s:['facturacion','pedido','mediacion','pagos','lago']},
+      {e:'La plataforma: SaaS o servidores propios, inicio de sesión único y enlaces con los bancos.',d:'SaaS con los datos alojados en la región y acceso por la identidad de la empresa.',q:'Sistemas y seguridad',s:['facturacion','identidad','apis']},
+      {e:'Las opciones del mercado: suite BSS, facturación SaaS o un componente abierto.',d:'Se compra la facturación; se construye solo el adaptador hacia el gestor de órdenes.',q:'Silvana, compras y finanzas',s:['facturacion','ordenes','bus']},
+      {e:'El plan de convivencia: primero los clientes nuevos, después cada ciclo de los viejos.',d:'La regla que dice qué sistema manda sobre cada cuenta mientras conviven.',q:'La oficina de proyectos y finanzas',s:['facturacion','pedido','crm']},
+      {e:'Revisiones: que el proveedor cumpla los contratos acordados.',d:'Se exige que cada pago recibido se publique como evento en el bus.',q:'Silvana y el proveedor',s:['pagos','bus','facturacion']},
+      {e:'Tres ciclos con facturas comparadas en paralelo, viejo contra nuevo.',d:'Cuándo se apaga el sistema viejo.',q:'Finanzas y Fernando',s:['facturacion','bi']}],
+    tv:[PRE,
+      {e:'Visión: televisión para los clientes de los tres planes, con un paquete Hogar + TV.',d:'Si la TV se vende como producto aparte o incluida en el plan.',q:'Fernando, ventas y finanzas',s:['catalogo','crm','facturacion']},
+      {e:'Los procesos: vender TV, activar el decodificador y atender las fallas de imagen.',d:'La activación de la TV va en la misma orden que el alta de Internet.',q:'Ventas, campo y atención',s:['crm','ordenes','tickets','contacto']},
+      {e:'Los datos: la oferta de TV en el catálogo, el servicio de TV en el inventario y los decodificadores en el ERP.',d:'El inventario registra el servicio de TV con su VLAN 40.',q:'Silvana con los equipos de catálogo e inventario',s:['catalogo','inventario','erp']},
+      {e:'La tecnología: multicast en la VLAN 40, la plataforma de TV y el decodificador gestionado a distancia.',d:'Si el decodificador se gestiona desde el ACS o desde la plataforma de TV.',q:'Noelia y el equipo de gestión remota',s:['acs','gestor_olt','olt','ont','nms']},
+      {e:'Paquetes: comprar la plataforma de TV y agregar perfiles al gestor de OLT y al orquestador.',d:'Se compra la plataforma; el orquestador se extiende con pasos nuevos.',q:'Silvana y compras',s:['orquestador','gestor_olt','acs']},
+      {e:'El orden: un piloto en Las Acacias y después las demás centrales.',d:'El barrio piloto y el criterio para seguir.',q:'La oficina de proyectos',s:['orquestador','inventario','fsm']},
+      {e:'Revisiones: que la plataforma de TV no hable directo con la facturación.',d:'La TV publica sus eventos en el bus como los demás sistemas.',q:'Silvana y el proveedor de TV',s:['bus','facturacion']},
+      {e:'Medir el uso y las fallas de la TV en operación.',d:'Si la TV necesita su propia cola de tickets.',q:'Fernando y el equipo de BI',s:['tickets','bi']}]
+  };
+  var NS='http://www.w3.org/2000/svg', cx=190, cy=190, R=145, fase=0;
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a16a-mapa'),{ficha:'breve',conexiones:false,titulo:'Mapa de Fibra Ejemplo con los sistemas de la fase elegida encendidos'});
+  // ciclo
+  for(var i=0;i<9;i++){
+    var a1=(-90+40*i+13)*Math.PI/180, a2=(-90+40*i+27)*Math.PI/180;
+    svg.appendChild(el('path',{d:'M'+(cx+R*Math.cos(a1)).toFixed(1)+' '+(cy+R*Math.sin(a1)).toFixed(1)+' A'+R+' '+R+' 0 0 1 '+(cx+R*Math.cos(a2)).toFixed(1)+' '+(cy+R*Math.sin(a2)).toFixed(1),'class':'a16a-arco'}));
+  }
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:52,'class':'a16a-req'}));
+  svg.appendChild(el('text',{x:cx,y:cy-3,'text-anchor':'middle','class':'a16a-rt'},'Gestión de'));
+  svg.appendChild(el('text',{x:cx,y:cy+13,'text-anchor':'middle','class':'a16a-rt'},'requisitos'));
+  var nodos=FASES.map(function(f,i){
+    var a=(-90+40*i)*Math.PI/180, x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    var g=el('g',{'class':'a16a-f',tabindex:'0',role:'button','aria-label':'Fase '+(f[0]==='P'?'preliminar':f[0]+': '+f[1])});
+    g.appendChild(el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:22}));
+    g.appendChild(el('text',{x:x.toFixed(1),y:(y+5).toFixed(1),'text-anchor':'middle'},f[0]));
+    g.addEventListener('click',function(){ir(i);});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ir(i);}});
+    svg.appendChild(g);return g;
+  });
+  function ir(i){fase=(i+9)%9;pintar();}
+  function nom(id){var s=MapaFibra.sistema(id);return s?s.corto:id;}
+  function pintar(){
+    var d=D[sel.value][fase], f=FASES[fase];
+    nodos.forEach(function(g,i){g.setAttribute('class','a16a-f'+(i===fase?' sel':(i<fase?' hecha':'')));});
+    ficha.innerHTML='<p class="a16a-fase">'+(f[0]==='P'?'Fase preliminar':'Fase '+f[0]+' · '+f[1])+'</p>'+
+      '<dl><dt>Qué entrega</dt><dd>'+d.e+'</dd><dt>Qué se decide</dt><dd>'+d.d+'</dd><dt>Quién participa</dt><dd>'+d.q+'</dd>'+
+      '<dt>Sistemas del mapa</dt><dd>'+(d.s.length?d.s.map(nom).join(', '):'Ninguno todavía: esta fase prepara cómo se trabaja, no qué se cambia.')+'</dd></dl>';
+    mapa.resaltar(d.s);
+  }
+  raiz.querySelector('#a16a-ant').addEventListener('click',function(){ir(fase-1);});
+  raiz.querySelector('#a16a-sig').addEventListener('click',function(){ir(fase+1);});
+  sel.addEventListener('change',function(){fase=0;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="16-lab-2"]');
+  var svg=raiz.querySelector('.a16b-svg'), out=raiz.querySelector('.readout'), q=raiz.querySelector('#a16b-q'), tb=raiz.querySelector('tbody');
+  var NOM={archimate:'ArchiMate',bpmn:'BPMN',c4:'C4 (contenedores)',seq:'Diagrama de secuencia'};
+  var vista='archimate';
+  function bx(x,y,w,h,c,r){return '<rect class="bx '+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r==null?6:r)+'"/>';}
+  function tx(x,y,s,c,a){return '<text x="'+x+'" y="'+y+'" class="'+(c||'tx')+'"'+(a?' text-anchor="'+a+'"':' text-anchor="middle"')+'>'+s+'</text>';}
+  function fl(x1,y1,x2,y2,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="ln '+(c||'')+'" marker-end="url(#a16b-m)"/>';}
+  var DEF='<defs><marker id="a16b-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl"/></marker></defs>';
+  var V={
+    archimate:function(){var h='';
+      h+=tx(14,20,'NEGOCIO','tm','start')+tx(14,120,'APLICACIÓN','tm','start')+tx(14,250,'TECNOLOGÍA','tm','start');
+      h+=bx(30,30,120,44,'neg',4)+tx(90,57,'Elena (clienta)','tb');
+      h+=bx(220,30,160,44,'neg',22)+tx(300,57,'Internet Hogar 500','tb');
+      h+=bx(460,30,190,44,'neg',4)+tx(555,57,'Proceso: cambiar de plan','tb');
+      h+=fl(220,52,152,52)+fl(460,52,382,52,'dd');
+      ['App','Pedido','Órdenes','Orquestador','Gestor de OLT','RADIUS'].forEach(function(n,i){var x=30+i*106;h+=bx(x,130,96,40,'apl',3)+tx(x+48,155,n,'tb');});
+      for(var i=0;i<5;i++)h+=fl(126+i*106,150,134+i*106,150);
+      h+=fl(78,130,470,76);
+      h+=bx(30,262,112,40,'tec',3)+tx(86,287,'Celular de Elena','tb');
+      h+=bx(150,262,370,40,'tec',3)+tx(335,287,'Nodo: servidores de aplicaciones','tb');
+      h+=bx(530,262,130,40,'tec',3)+tx(595,287,'radius-1 y radius-2','tb');
+      [78,184,290,396,502,608].forEach(function(x){h+='<line x1="'+x+'" y1="262" x2="'+x+'" y2="172" class="ln"/>';});
+      h+=tx(340,322,'Cajas y relaciones con significado fijo: sirve a, realiza, asignado a','tm');
+      return h;},
+    bpmn:function(){var h='',L=['Elena','App','Pedido','Órdenes y orquestador','RADIUS y BNG'];
+      L.forEach(function(n,i){var y=12+i*58;h+=bx(10,y,660,58,'neu',0)+'<line x1="40" y1="'+y+'" x2="40" y2="'+(y+58)+'" class="ln"/>'+'<text transform="rotate(-90 26 '+(y+29)+')" x="26" y="'+(y+33)+'" class="tm" text-anchor="middle">'+(n.length>8?n.split(' ')[0]:n)+'</text>';});
+      h+='<circle cx="66" cy="41" r="12" class="bx neu" style="stroke-width:2"/>'+fl(78,41,98,41);
+      h+=bx(100,24,104,34,'can',8)+tx(152,45,'Pide Hogar 500');
+      h+=fl(152,58,152,82)+bx(100,82,104,34,'can',8)+tx(152,103,'Muestra precio');
+      h+=fl(204,99,236,99)+'<path d="M256 79 L276 99 L256 119 L236 99 Z" class="bx neu"/>'+tx(256,104,'?','tb');
+      h+=tx(282,92,'¿elegible?','tm','start');
+      h+=fl(276,99,296,140)+bx(296,138,110,34,'neg',8)+tx(351,159,'Crea el pedido');
+      h+=fl(406,155,430,196)+bx(430,194,110,34,'apl',8)+tx(485,215,'OS-80455');
+      h+=fl(485,228,485,252)+bx(430,252,110,34,'apl',8)+tx(485,266,'Perfil en la OLT','tx')+tx(485,280,'y en RADIUS','tx');
+      h+=fl(540,269,560,269)+bx(560,252,100,34,'red',8)+tx(610,273,'CoA: PLAN-500');
+      h+='<circle cx="640" cy="41" r="12" class="bx neu" style="stroke-width:4"/>';
+      h+='<path d="M610 252 L610 41 L626 41" class="ln dd" marker-end="url(#a16b-m)"/>'+tx(618,30,'Plan aplicado','tm','end');
+      return h;},
+    c4:function(){var h='';
+      h+=bx(20,128,96,60,'per',30)+tx(68,154,'Elena','tb')+tx(68,170,'[persona]','tm');
+      h+='<rect x="150" y="14" width="516" height="306" rx="10" class="ln dd"/>'+tx(162,32,'Fibra Ejemplo [sistema]','tm','start');
+      h+=bx(170,128,110,60,'can',6)+tx(225,152,'App','tb')+tx(225,170,'[móvil]','tm');
+      h+=bx(310,128,110,60,'tra',6)+tx(365,152,'Pasarela','tb')+tx(365,170,'de APIs','tm');
+      h+=bx(450,44,120,60,'neg',6)+tx(510,68,'Servicio de','tb')+tx(510,84,'pedidos','tb');
+      h+=bx(300,48,110,48,'neu',20)+tx(355,69,'Base de','tx')+tx(355,83,'pedidos','tx');
+      h+=bx(450,214,120,60,'apl',6)+tx(510,238,'Gestor de','tb')+tx(510,254,'órdenes','tb');
+      h+=bx(592,214,66,60,'apl',6)+tx(625,238,'Orques-','tb')+tx(625,254,'tador','tb');
+      h+=fl(116,158,168,158)+tx(142,150,'usa','tm');
+      h+=fl(280,158,308,158)+tx(294,124,'HTTPS','tm');
+      h+=fl(395,128,458,106)+tx(440,128,'JSON','tm','start');
+      h+=fl(450,72,412,72);
+      h+=fl(510,104,510,212,'dd')+tx(518,170,'evento','tm','start');
+      h+=fl(570,244,590,244);
+      h+=tx(340,306,'El gestor de OLT, RADIUS y el BNG quedan fuera de esta vista: son otros contenedores','tm');
+      return h;},
+    seq:function(){var h='',P=['Elena','App','APIs','Pedido','Órdenes','Orquest.','Gest. OLT','RADIUS','BNG'],C=['per','can','tra','neg','apl','apl','apl','apl','red'];
+      P.forEach(function(n,i){var x=10+i*74;h+=bx(x,8,70,30,C[i],6)+tx(x+35,28,n,'tb')+'<line x1="'+(x+35)+'" y1="38" x2="'+(x+35)+'" y2="322" class="vida"/>';});
+      var M=[[0,1,'① subir a 500',''],[1,2,'② cambio de plan',''],[2,3,'③ pedido',''],[3,4,'④ pedido.creado','dd'],[4,5,'⑤ OS-80455',''],[5,6,'⑥ acceso-500-250',''],[5,7,'⑦ PLAN-500',''],[7,8,'⑧ CoA',''],[5,4,'⑨ completa','dd']];
+      M.forEach(function(m,k){var y=62+k*29,x1=45+m[0]*74,x2=45+m[1]*74;h+=fl(x1,y,x2+(x2>x1?-2:2),y,m[3])+tx((x1+x2)/2,y-6,m[2]);});
+      return h;}
+  };
+  var Q={
+    sis:{archimate:['si','Cada componente de aplicación aparece con su nombre y su capa.'],bpmn:['med','Los carriles agrupan sistemas, pero varios comparten carril.'],c4:['si','Los contenedores son justamente las aplicaciones y sus bases.'],seq:['si','Cada participante es una línea de vida.']},
+    quien:{archimate:['med','Muestra el proceso, pero no sus pasos ni sus decisiones.'],bpmn:['si','Tareas en el carril de quien las hace y el rombo de la decisión (¿elegible?).'],c4:['no','C4 describe software, no tareas de personas.'],seq:['med','Se ve quién manda cada mensaje, pero no las decisiones.']},
+    orden:{archimate:['no','Las relaciones de ArchiMate no tienen tiempo.'],bpmn:['med','Ordena las tareas, pero no muestra los mensajes técnicos.'],c4:['med','Dice qué protocolo usa cada flecha (HTTPS, evento), no en qué orden.'],seq:['si','El tiempo corre hacia abajo y cada flecha lleva su dato numerado.']},
+    srv:{archimate:['si','La capa de tecnología asigna cada componente a un nodo o equipo.'],bpmn:['no','BPMN no conoce servidores.'],c4:['med','Los contenedores dicen qué se despliega; dónde corre es otro diagrama C4, el de despliegue.'],seq:['no','Las líneas de vida no dicen dónde corre nada.']},
+    valor:{archimate:['si','El servicio de negocio «Internet Hogar 500» sirve a la clienta.'],bpmn:['med','Se ve el resultado del proceso (plan aplicado), no el servicio.'],c4:['no','C4 no modela servicios de negocio.'],seq:['no','Solo mensajes entre sistemas.']}
+  };
+  var ET={si:'<span class="a16b-si">Sí</span>',med:'<span class="a16b-med">A medias</span>',no:'<span class="a16b-no">No</span>'};
+  var RES={archimate:'la empresa por capas: qué servicio se presta, qué sistema lo realiza y dónde corre',bpmn:'el proceso: quién hace cada tarea, en qué orden y dónde se decide',c4:'el software: qué aplicaciones y bases hay y cómo se conectan',seq:'la conversación: quién le habla a quién, en qué orden y con qué dato'};
+  function pintar(){
+    svg.innerHTML=DEF+V[vista]();
+    svg.setAttribute('aria-label','El cambio de plan de Elena, de 200 a 500 megas, en '+NOM[vista]);
+    raiz.querySelectorAll('[data-v]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===vista?'true':'false');});
+    var r=Q[q.value];
+    tb.innerHTML=Object.keys(NOM).map(function(k){return '<tr'+(k===vista?' class="sel"':'')+'><td>'+NOM[k]+'</td><td>'+ET[r[k][0]]+'</td><td>'+r[k][1]+'</td></tr>';}).join('');
+    var mejor=Object.keys(NOM).filter(function(k){return r[k][0]==='si';}).map(function(k){return NOM[k];});
+    out.innerHTML='<p style="margin:0"><b>'+NOM[vista]+'</b> dibuja '+RES[vista]+'. Para «'+q.options[q.selectedIndex].text+'», esta vista: '+ET[r[vista][0]]+'. '+(r[vista][0]==='si'?'':'La responde mejor: '+mejor.join(' o ')+'.')+'</p>';
+  }
+  raiz.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){vista=b.dataset.v;pintar();});});
+  q.addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

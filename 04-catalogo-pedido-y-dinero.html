@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo, pedido y dinero · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="catalogo-pedido-y-dinero">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 20</span><h1>Lo que se vende y lo que se cobra: catálogo, pedido, facturación y finanzas</h1><p class="lede">Entre el plan que Carmen elige y el asiento que registra el contador hay seis sistemas, cada uno con una frontera clara. Este capítulo presenta la ficha del catálogo, el pedido, la mediación, la facturación, los pagos y el ERP, y muestra qué se rompe cuando se mezclan.</p></header>
+<section><div class="prose"><p>Es fin de mes en Fibra Ejemplo y el área de finanzas no cierra. La facturación dice que en noviembre se facturaron ingresos por un monto; el ERP, donde se lleva la contabilidad, registra otro. La diferencia no es grande, pero <b>Fernando</b> quiere saber de dónde sale antes de firmar el cierre. <b>Silvana Ocampo</b> sigue el rastro y encuentra tres causas, una en cada frontera: un plan promocional que alguien creó directamente en la facturación y que el catálogo no conocía; un lote de pagos de un banco que llegó al ERP pero no a pagos y cobranza; y unos cargos por llamadas que la mediación tarificó dos veces.</p><p>Ninguno de los tres sistemas estaba «mal». Cada uno hizo algo que le correspondía a otro. Este capítulo presenta la familia del dinero: el <b>catálogo</b>, que dice qué se vende; el <b>pedido</b>, que guarda qué pidió cada cliente; la <b>mediación</b>, que cuenta el uso; la <b>facturación</b>, que calcula qué se debe; <b>pagos y cobranza</b>, que recibe el dinero y persigue la mora; y el <b>ERP</b>, que registra qué pasó con el dinero en la empresa. En el mapa son siete cajas de la capa de negocio, junto al CRM del capítulo 3.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" style="min-width:680px" aria-label="Del restaurante al operador. Arriba, cinco momentos de una cena: el menú, la comanda, la cuenta, la caja y la contabilidad. Abajo, el sistema de Fibra Ejemplo que cumple el mismo papel: catálogo, qué se vende; pedido, qué se pidió; facturación, qué se debe; pagos y cobranza, qué se cobró; y ERP, qué pasó con el dinero. Entre el pedido y la facturación, la mediación, que cuenta el uso. Flechas de izquierda a derecha con el dato que cruza: oferta, pedido, cargos, factura, pago y asiento.">
+<defs><marker id="a4a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">EN EL RESTAURANTE</text>
+<rect x="20" y="40" width="140" height="40" rx="8" class="caja"/>
+<text x="90" y="64.5" text-anchor="middle" class="t t-b">Menú</text>
+<line x1="90" y1="84" x2="90" y2="132" class="vida"/>
+<rect x="200" y="40" width="140" height="40" rx="8" class="caja"/>
+<text x="270" y="64.5" text-anchor="middle" class="t t-b">Comanda</text>
+<line x1="270" y1="84" x2="270" y2="132" class="vida"/>
+<rect x="380" y="40" width="140" height="40" rx="8" class="caja"/>
+<text x="450" y="64.5" text-anchor="middle" class="t t-b">Cuenta</text>
+<line x1="450" y1="84" x2="450" y2="132" class="vida"/>
+<rect x="560" y="40" width="140" height="40" rx="8" class="caja"/>
+<text x="630" y="64.5" text-anchor="middle" class="t t-b">Caja</text>
+<line x1="630" y1="84" x2="630" y2="132" class="vida"/>
+<rect x="740" y="40" width="140" height="40" rx="8" class="caja"/>
+<text x="810" y="64.5" text-anchor="middle" class="t t-b">Contabilidad</text>
+<line x1="810" y1="84" x2="810" y2="132" class="vida"/>
+<text x="20" y="128" class="t t-b t-m" style="letter-spacing:.08em">EN FIBRA EJEMPLO</text>
+<rect x="20" y="140" width="140" height="60" rx="10" class="d-sis"/>
+<text x="90" y="166" text-anchor="middle" class="t t-b">Catálogo</text>
+<text x="90" y="186" text-anchor="middle" class="t t-s t-m">qué se vende</text>
+<rect x="200" y="140" width="140" height="60" rx="10" class="d-sis"/>
+<text x="270" y="166" text-anchor="middle" class="t t-b">Pedido</text>
+<text x="270" y="186" text-anchor="middle" class="t t-s t-m">qué se pidió</text>
+<rect x="380" y="140" width="140" height="60" rx="10" class="d-sis"/>
+<text x="450" y="166" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="450" y="186" text-anchor="middle" class="t t-s t-m">qué se debe</text>
+<rect x="560" y="140" width="140" height="60" rx="10" class="d-sis"/>
+<text x="630" y="166" text-anchor="middle" class="t t-b">Pagos y cobranza</text>
+<text x="630" y="186" text-anchor="middle" class="t t-s t-m">qué se cobró</text>
+<rect x="740" y="140" width="140" height="60" rx="10" class="d-sis"/>
+<text x="810" y="166" text-anchor="middle" class="t t-b">ERP</text>
+<text x="810" y="186" text-anchor="middle" class="t t-s t-m">qué pasó con el dinero</text>
+<line x1="162" y1="170" x2="198" y2="170" class="ln" style="stroke-width:1.8" marker-end="url(#a4a-a)"/>
+<line x1="342" y1="170" x2="378" y2="170" class="ln" style="stroke-width:1.8" marker-end="url(#a4a-a)"/>
+<line x1="522" y1="170" x2="558" y2="170" class="ln" style="stroke-width:1.8" marker-end="url(#a4a-a)"/>
+<line x1="702" y1="170" x2="738" y2="170" class="ln" style="stroke-width:1.8" marker-end="url(#a4a-a)"/>
+<text x="180" y="218" text-anchor="middle" class="t t-s">oferta</text>
+<text x="360" y="218" text-anchor="middle" class="t t-s">pedido</text>
+<text x="540" y="218" text-anchor="middle" class="t t-s">factura y pago</text>
+<text x="720" y="218" text-anchor="middle" class="t t-s">asiento</text>
+<rect x="300" y="250" width="140" height="44" rx="8" class="d-sis"/>
+<text x="370" y="269" text-anchor="middle" class="t t-b t-s">Mediación</text>
+<text x="370" y="284" text-anchor="middle" class="t t-b t-s">cuenta el uso</text>
+<line x1="442" y1="250" x2="448" y2="203" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4a-a)"/>
+<text x="456" y="256" class="t t-s">uso tarificado</text>
+<text x="450" y="320" text-anchor="middle" class="t t-b">Cada momento tiene un dueño; mezclarlos es perder la cuenta.</text>
+</svg></div><figcaption><b>Del restaurante al operador.</b> Arriba, cinco momentos de una cena en fila, de izquierda a derecha: el menú, la comanda, la cuenta, la caja y la contabilidad del restaurante. Abajo, debajo de cada uno, el sistema de Fibra Ejemplo que cumple el mismo papel, con el color del negocio: catálogo («qué se vende»), pedido («qué se pidió»), facturación («qué se debe»), pagos y cobranza («qué se cobró») y ERP («qué pasó con el dinero»). Entre la comanda y la cuenta, una caja más pequeña: la mediación, que en el restaurante sería contar las copas que se sirvieron. Flechas de izquierda a derecha unen los cinco sistemas con el dato que cruza: oferta, pedido, cargos, factura, pago y asiento.</figcaption></figure></section>
+<section><h2>La analogía del restaurante</h2><div class="analogia"><b>Imagínalo así</b><p>En un restaurante, el <b>menú</b> dice qué se puede pedir y a qué precio; lo escribe el dueño y no lo cambia el mozo. La <b>comanda</b> dice qué pidió la mesa 7: dos platos del día y una botella de agua. La <b>cuenta</b> suma lo que se sirvió, con los descuentos y la propina. La <b>caja</b> recibe el pago, en efectivo o con tarjeta, y al cerrar el día cuadra lo cobrado con lo que dice el banco. Y la <b>contabilidad</b> registra los ingresos del mes, las compras de verduras, los sueldos y los impuestos. Si el mozo inventa un precio que no está en el menú, la cuenta no cuadra; si la caja cobra una mesa que no comió, alguien reclama; si el contador anota ventas que la caja no recibió, el balance miente.</p></div><div class="prose"><p>Fibra Ejemplo tiene los mismos cinco momentos, y cada uno tiene su sistema dueño. El menú es el catálogo; la comanda, el pedido comercial; la cuenta, la facturación; la caja, pagos y cobranza; la contabilidad, el ERP. Y hay un sexto, que en un restaurante casi no se ve: la <b>mediación</b>, que cuenta lo que se consumió cuando el precio depende del uso, como los minutos de la línea de voz. La regla del capítulo cabe en una línea: <b>el catálogo dice qué se vende, el pedido qué se pidió, la facturación qué se debe y el ERP qué pasó con el dinero</b>.</p></div></section>
+<section><h2>Ficha del catálogo de productos</h2><div class="prose"><p>El <b>catálogo de productos</b> (<i>product catalog</i>) es el dueño de «qué se vende». Ahí viven los planes de Fibra Ejemplo, «Hogar 200», «Hogar 500» y «Hogar 1000», los adicionales («+ Voz», la televisión) y los paquetes que los combinan. Cada cosa que se puede vender se llama una <b>oferta de producto</b> (<i>product offering</i>): «Hogar 500 + Voz» es una oferta, con su precio, sus condiciones y las zonas donde se puede vender.</p><p>Detrás de cada oferta hay dos descripciones que conviene distinguir. La comercial, que es la que ve el cliente: nombre, precio mensual, permanencia, promoción. Y la técnica, que es la que necesita la operación: qué <b>servicios</b> lleva la oferta y con qué parámetros. «Hogar 500» lleva un acceso de 500/250 Mbps, que en la red se traduce en la política <code>PLAN-500</code> del BNG y el perfil <code>acceso-500-250</code> de la OLT. El capítulo 2 ya mostró por qué esa traducción vive aquí: si cada sistema la guardara por su cuenta, el perfil de velocidad tendría tres dueños.</p><p><b>Catálogo de productos</b></p><ul><li><b>Qué hace:</b> define ofertas, precios y paquetes; dice qué se puede vender en cada zona; describe qué servicios técnicos lleva cada plan.</li><li><b>Qué no hace:</b> no sabe quién compró qué (eso es del pedido); no cobra (la facturación aplica sus precios).</li><li><b>★ Dueño de:</b> las ofertas y los precios; las reglas de <b>elegibilidad</b> (<i>eligibility</i>, quién puede comprar qué y dónde) y los paquetes.</li><li><b>Con quién habla:</b> el CRM, el pedido, la facturación, la pasarela de APIs y la factibilidad.</li><li><b>Quién lo usa:</b> producto y marketing, que lo administran; ventas, que lo consulta.</li><li><b>Ejemplos del mercado:</b> los módulos de catálogo de las suites BSS (Amdocs, Ericsson, Netcracker) y el módulo de productos de Odoo.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>, capítulo 4, «El catálogo».</li></ul><p>La regla de oro del catálogo es que <b>un plan nuevo se crea solo aquí</b>. La promoción del caso del principio, creada directamente en la facturación, cobraba bien, pero la web no la mostraba, la app no la reconocía como plan válido para un cambio y el orquestador no sabía qué perfil técnico aplicarle. En el catálogo de funciones del curso, «definir un plan nuevo y su precio» tiene un dueño, el catálogo, y tres sistemas que solo lo consultan: el pedido, la facturación y el CRM.</p></div><figure class="fig fig-esquema" id="04-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:680px" aria-label="Qué hay dentro de una oferta del catálogo. En el centro, la oferta Hogar 500 más Voz, dueño el catálogo. A la izquierda, su cara comercial: precio mensual de ejemplo de 52 dólares, Hogar 500 a 45 más Voz a 7, sin permanencia, vendible en zonas con cobertura de fibra. A la derecha, su cara técnica: el acceso a Internet de 500/250 Mbps, que la red traduce en PLAN-500 en el BNG y acceso-500-250 en la OLT, y la línea de voz, perfil hogar-500-voz en el ACS. Abajo, quién lee cada cara: el CRM, la web y el pedido leen la comercial; la facturación lee el precio; el orquestador lee la técnica.">
+<defs><marker id="a4b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="330" y="150" width="240" height="80" rx="12" class="d-sis" style="stroke-width:2.5"/>
+<text x="450" y="182" text-anchor="middle" class="t t-b" style="font-size:17px">Hogar 500 + Voz</text>
+<text x="450" y="206" text-anchor="middle" class="t t-s k-warm t-b">oferta del catálogo ★</text>
+<text x="20" y="30" class="t t-b k-sis" style="letter-spacing:.08em">CARA COMERCIAL</text>
+<rect x="20" y="44" width="270" height="150" rx="10" class="caja"/>
+<text x="34" y="72" class="t">Precio: US$ 52,00 al mes</text>
+<text x="34" y="98" class="t">   Hogar 500: US$ 45,00</text>
+<text x="34" y="124" class="t">   + Voz: US$ 7,00</text>
+<text x="34" y="150" class="t">Sin permanencia</text>
+<text x="34" y="176" class="t">Se vende donde hay fibra</text>
+<text x="610" y="30" class="t t-b k-red" style="letter-spacing:.08em">CARA TÉCNICA</text>
+<rect x="610" y="44" width="270" height="74" rx="10" class="c-red"/>
+<text x="624" y="66" class="t t-b">Acceso a Internet 500/250</text>
+<text x="624" y="86" class="t t-mono t-s">BNG: PLAN-500</text>
+<text x="624" y="104" class="t t-mono t-s">OLT: acceso-500-250</text>
+<rect x="610" y="130" width="270" height="56" rx="10" class="c-red"/>
+<text x="624" y="152" class="t t-b">Línea de voz</text>
+<text x="624" y="172" class="t t-mono t-s">ACS: hogar-500-voz</text>
+<line x1="292" y1="120" x2="328" y2="175" class="ln"/>
+<line x1="572" y1="175" x2="608" y2="90" class="ln"/>
+<line x1="572" y1="195" x2="608" y2="158" class="ln"/>
+<rect x="40" y="320" width="110" height="40" rx="8" class="d-sis"/>
+<text x="95" y="344.5" text-anchor="middle" class="t t-b">CRM</text>
+<text x="140" y="332" text-anchor="middle" class="t k-warm">◇</text>
+<text x="95" y="380" text-anchor="middle" class="t t-s t-m">lee comercial</text>
+<line x1="95" y1="318" x2="370" y2="232" class="ln" style="stroke-width:1.8" marker-end="url(#a4b-a)"/>
+<rect x="170" y="320" width="110" height="40" rx="8" class="d-casa"/>
+<text x="225" y="344.5" text-anchor="middle" class="t t-b">Web</text>
+<text x="270" y="332" text-anchor="middle" class="t k-warm">◇</text>
+<text x="225" y="380" text-anchor="middle" class="t t-s t-m">lee comercial</text>
+<line x1="225" y1="318" x2="402.5" y2="232" class="ln" style="stroke-width:1.8" marker-end="url(#a4b-a)"/>
+<rect x="300" y="320" width="110" height="40" rx="8" class="d-sis"/>
+<text x="355" y="344.5" text-anchor="middle" class="t t-b">Pedido</text>
+<text x="400" y="332" text-anchor="middle" class="t k-warm">◇</text>
+<text x="355" y="380" text-anchor="middle" class="t t-s t-m">lee comercial</text>
+<line x1="355" y1="318" x2="435" y2="232" class="ln" style="stroke-width:1.8" marker-end="url(#a4b-a)"/>
+<rect x="470" y="320" width="110" height="40" rx="8" class="d-sis"/>
+<text x="525" y="344.5" text-anchor="middle" class="t t-b">Facturación</text>
+<text x="570" y="332" text-anchor="middle" class="t k-warm">◇</text>
+<text x="525" y="380" text-anchor="middle" class="t t-s t-m">lee el precio</text>
+<line x1="525" y1="318" x2="477.5" y2="232" class="ln" style="stroke-width:1.8" marker-end="url(#a4b-a)"/>
+<rect x="680" y="320" width="110" height="40" rx="8" class="c-red"/>
+<text x="735" y="344.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<text x="780" y="332" text-anchor="middle" class="t k-warm">◇</text>
+<text x="735" y="380" text-anchor="middle" class="t t-s t-m">lee la técnica</text>
+<line x1="735" y1="318" x2="530" y2="232" class="ln" style="stroke-width:1.8" marker-end="url(#a4b-a)"/>
+<text x="450" y="410" text-anchor="middle" class="t t-b">Un plan nuevo se crea solo aquí; los demás lo consultan.</text>
+</svg></div><figcaption><b>Qué hay dentro de una oferta del catálogo.</b> En el centro, la oferta «Hogar 500 + Voz» (★ catálogo). A la izquierda, su cara comercial: precio mensual de ejemplo de US$ 52,00 (Hogar 500 a US$ 45,00 más Voz a US$ 7,00), sin permanencia, vendible en zonas con cobertura de fibra. A la derecha, su cara técnica: dos especificaciones de servicio, el acceso a Internet de 500/250 Mbps (que la red traduce en <code>PLAN-500</code> en el BNG y <code>acceso-500-250</code> en la OLT) y la línea de voz (perfil <code>hogar-500-voz</code> en el ACS). Abajo, quién lee cada cara: el CRM, la web y el pedido leen la comercial (◇); la facturación lee el precio (◇); el orquestador lee la técnica (◇).</figcaption></figure></section>
+<section><h2>Ficha del pedido comercial</h2><div class="prose"><p>El <b>pedido comercial</b> (<i>product order</i>) es la comanda: guarda lo que pidió cada cliente, en qué estado está y cuándo pasa a la operación. El de Carmen es el <code>PC-48213</code>: «Hogar 500 + Voz» para la casa 214. Cuando el pedido se completa, deja algo más que un registro histórico: el <b>producto contratado</b> (<i>product inventory</i>), la lista de lo que cada cliente tiene hoy. Es ahí donde la facturación, el CRM y RADIUS miran qué plan tiene Carmen.</p><p>El pedido es un sistema de frontera, el primero que encuentras en el mapa. Nace en el negocio y termina en la operación. Su trabajo no es configurar la red, sino <b>decidir que algo hay que hacer</b> y avisarle al gestor de órdenes, que lo convierte en la orden de servicio <code>OS-77120</code>. Mientras la operación trabaja, el pedido espera y va cambiando de estado: confirmado, en curso, completado. Si la operación falla, el pedido no queda «a medias» en silencio: pasa a un estado de error que alguien atiende.</p><p><b>Pedido comercial</b></p><ul><li><b>Qué hace:</b> registra altas, cambios de plan, traslados y bajas; lleva el estado de cada pedido; guarda los productos contratados.</li><li><b>Qué no hace:</b> no configura nada en la red (le pasa la orden al gestor de órdenes); no emite facturas.</li><li><b>★ Dueño de:</b> los pedidos comerciales; los productos contratados por cada cliente.</li><li><b>Con quién habla:</b> el CRM, el catálogo, el gestor de órdenes, la facturación, la pasarela de APIs y el bus de eventos.</li><li><b>Quién lo usa:</b> ventas, atención y el back office comercial.</li><li><b>Ejemplos del mercado:</b> los módulos de pedidos de las suites BSS y el módulo de ventas de Odoo.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>, capítulo 5, «El pedido».</li></ul></div><figure class="fig fig-flujo" id="04-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" style="min-width:680px" aria-label="La vida del pedido PC-48213. Una fila de estados: borrador, confirmado, en curso y completado. Del borrador a confirmado, el contrato firmado. De confirmado a en curso, el evento pedido.creado que escucha el gestor de órdenes y la orden OS-77120. De en curso a completado, el evento servicio.activado. Del estado en curso salen dos caminos: fallido, que atiende una persona, y cancelado, si el cliente se arrepiente antes de la visita. Al completarse, dos eventos salen hacia la facturación, para abrir la facturación desde el día de activación, y hacia el CRM, y el plan queda como producto contratado.">
+<defs><marker id="a4c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="60" width="160" height="50" rx="8" class="d-sis"/>
+<text x="100" y="89.5" text-anchor="middle" class="t t-b">Borrador</text>
+<rect x="230" y="60" width="160" height="50" rx="8" class="d-sis"/>
+<text x="310" y="89.5" text-anchor="middle" class="t t-b">Confirmado</text>
+<rect x="440" y="60" width="160" height="50" rx="8" class="d-sis"/>
+<text x="520" y="89.5" text-anchor="middle" class="t t-b">En curso</text>
+<rect x="650" y="60" width="160" height="50" rx="8" class="d-sis" style="stroke-width:2.2"/>
+<text x="730" y="89.5" text-anchor="middle" class="t t-b">Completado</text>
+<line x1="182" y1="85" x2="228" y2="85" class="ln" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<text x="205" y="132" text-anchor="middle" class="t t-s">contrato firmado</text>
+<line x1="392" y1="85" x2="438" y2="85" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<text x="415" y="132" text-anchor="middle" class="t t-s">pedido.creado → OS-77120</text>
+<line x1="602" y1="85" x2="648" y2="85" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<text x="625" y="132" text-anchor="middle" class="t t-s">servicio.activado</text>
+<rect x="370" y="200" width="120" height="44" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="430" y="226.5" text-anchor="middle" class="t t-b">Fallido</text>
+<rect x="510" y="200" width="120" height="44" rx="8" class="caja"/>
+<text x="570" y="226.5" text-anchor="middle" class="t t-b">Cancelado</text>
+<line x1="500" y1="112" x2="440" y2="198" class="ln" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<line x1="540" y1="112" x2="570" y2="198" class="ln" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<text x="430" y="266" text-anchor="middle" class="t t-s t-m">una persona lo atiende</text>
+<text x="570" y="266" text-anchor="middle" class="t t-s t-m">antes de la visita</text>
+<text x="730" y="52" text-anchor="middle" class="t t-s t-b k-warm">producto contratado ★</text>
+<rect x="660" y="290" width="110" height="40" rx="8" class="d-sis"/>
+<text x="715" y="314.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="790" y="290" width="90" height="40" rx="8" class="d-sis"/>
+<text x="835" y="314.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="715" y1="140" x2="715" y2="288" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<line x1="750" y1="140" x2="830" y2="288" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4c-a)"/>
+<text x="705" y="350" text-anchor="middle" class="t t-s">facturar desde la activación</text>
+<text x="840" y="350" text-anchor="middle" class="t t-s">historia</text>
+<text x="20" y="30" class="t t-b">El pedido decide qué hay que hacer; la operación lo hace y le avisa.</text>
+</svg></div><figcaption><b>La vida del pedido <code>PC-48213</code>.</b> Una fila de estados de izquierda a derecha, en el color del negocio: borrador, confirmado, en curso y completado. Debajo de cada flecha, lo que provoca el cambio: el contrato firmado (de borrador a confirmado); el evento <code>pedido.creado</code> que escucha el gestor de órdenes y la orden <code>OS-77120</code> (de confirmado a en curso); el evento <code>servicio.activado</code> que vuelve de la operación (de en curso a completado). Del estado «en curso» salen dos caminos más, hacia abajo: fallido (si la orden no se pudo cumplir, con una persona que lo atiende) y cancelado (si el cliente se arrepiente antes de la visita). Al llegar a completado, dos flechas discontinuas salen hacia la facturación («abrir la facturación desde el día de activación») y hacia el CRM («historia actualizada»), y el plan queda como producto contratado (★).</figcaption></figure></section>
+<section><h2>Ficha de la mediación y la tarificación</h2><div class="prose"><p>Casi todo lo que vende Fibra Ejemplo tiene precio fijo: «Hogar 500» cuesta lo mismo navegues mucho o poco. Pero hay excepciones: las llamadas de la línea de voz a celulares o al exterior, que se cobran por minuto, y, en otros operadores, los datos móviles o los servicios por consumo. Para todo eso hace falta contar el uso y ponerle precio. Eso hace la <b>mediación</b> (<i>mediation</i>) junto con la <b>tarificación</b> (<i>rating</i>).</p><p>La mediación recoge los registros de uso que generan los equipos de la red: los <b>CDR</b> (<i>Call Detail Records</i>, registros de detalle de llamada) de la plataforma de voz, y los registros de <b>contabilidad</b> (<i>accounting</i>) que RADIUS guarda de cada sesión de Internet, con su inicio, su fin y cuántos datos pasaron. Los limpia (quita duplicados, descarta los incompletos, une los que llegaron partidos), los relaciona con el cliente correcto y la tarificación les pone precio con las tarifas del catálogo. Lo que sale es un registro tarificado, listo para que la facturación lo sume en la próxima factura.</p><p><b>Mediación y tarificación</b></p><ul><li><b>Qué hace:</b> recoge registros de uso de la red; quita duplicados y errores; le pone precio a cada uso.</li><li><b>Qué no hace:</b> no emite la factura; no decide el precio (lo toma del catálogo).</li><li><b>★ Dueña de:</b> los registros de uso (CDR) tarificados.</li><li><b>Con quién habla:</b> RADIUS, la facturación y el lago de datos.</li><li><b>Quién la usa:</b> facturación y <b>aseguramiento de ingresos</b> (<i>revenue assurance</i>), el área que vigila que todo lo que se usa se cobre.</li><li><b>Ejemplos del mercado:</b> CGRateS y los módulos de mediación de las suites BSS.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>, capítulo 6, «Mediación y tarificación».</li></ul><p>El tercer error del caso del principio estaba aquí: un archivo de CDR de un día llegó dos veces y la mediación lo procesó dos veces. La limpieza de duplicados existe justamente para eso, y es la razón de que la mediación sea un sistema y no una planilla: cada registro tiene un identificador único, y la mediación recuerda cuáles ya procesó.</p></div><figure class="fig fig-flujo" id="04-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" style="min-width:680px" aria-label="El camino del uso hasta la factura. A la izquierda, la plataforma de voz entrega archivos de CDR y RADIUS entrega los registros de contabilidad de cada sesión, en lotes. En el centro, la mediación en cuatro pasos: recoger, limpiar con un registro duplicado tachado, relacionar con el cliente y tarificar con las tarifas que pide al catálogo. A la derecha, la facturación recibe los registros tarificados una vez por día y el lago de datos recibe una copia. Abajo, una llamada de ejemplo de la línea (02) 555-0148 de Carmen: 12 minutos a un celular, a 0,05 dólares el minuto, 0,60 dólares en su factura.">
+<defs><marker id="a4d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="70" width="130" height="46" rx="8" class="c-red"/>
+<text x="85" y="90.5" text-anchor="middle" class="t t-b t-s">Plataforma</text>
+<text x="85" y="104.5" text-anchor="middle" class="t t-b t-s">de voz</text>
+<rect x="20" y="170" width="130" height="46" rx="8" class="c-red"/>
+<text x="85" y="197.5" text-anchor="middle" class="t t-b">RADIUS</text>
+<rect x="190" y="50" width="470" height="190" rx="12" class="d-sis"/>
+<text x="206" y="72" class="t-xs t-b k-sis">MEDIACIÓN Y TARIFICACIÓN ★</text>
+<rect x="206" y="120" width="96" height="46" rx="8" class="caja"/>
+<text x="254" y="147.5" text-anchor="middle" class="t t-b t-s">Recoger</text>
+<line x1="304" y1="143" x2="316" y2="143" class="ln" style="stroke-width:1.8" marker-end="url(#a4d-a)"/>
+<rect x="318" y="120" width="96" height="46" rx="8" class="caja"/>
+<text x="366" y="147.5" text-anchor="middle" class="t t-b t-s">Limpiar</text>
+<line x1="416" y1="143" x2="428" y2="143" class="ln" style="stroke-width:1.8" marker-end="url(#a4d-a)"/>
+<rect x="430" y="120" width="96" height="46" rx="8" class="caja"/>
+<text x="478" y="147.5" text-anchor="middle" class="t t-b t-s">Relacionar</text>
+<line x1="528" y1="143" x2="540" y2="143" class="ln" style="stroke-width:1.8" marker-end="url(#a4d-a)"/>
+<rect x="542" y="120" width="96" height="46" rx="8" class="caja"/>
+<text x="590" y="147.5" text-anchor="middle" class="t t-b t-s">Tarificar</text>
+<text x="318" y="194" text-anchor="middle" class="t t-s k-warm">CDR duplicado</text>
+<line x1="270" y1="189" x2="366" y2="189" class="ln s-warm" style="stroke-width:1.6"/>
+<text x="430" y="194" text-anchor="middle" class="t t-s">cliente 48214</text>
+<line x1="152" y1="93" x2="204" y2="133" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4d-a)"/>
+<text x="158" y="78" class="t t-s">CDR</text>
+<line x1="152" y1="193" x2="204" y2="153" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4d-a)"/>
+<text x="150" y="240" class="t t-s">accounting</text>
+<rect x="540" y="280" width="110" height="40" rx="8" class="d-sis"/>
+<text x="595" y="304.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="590" y1="168" x2="590" y2="278" class="ln" style="stroke-width:1.8" marker-end="url(#a4d-a)"/>
+<text x="598" y="250" class="t t-s">tarifas</text>
+<rect x="720" y="90" width="150" height="46" rx="8" class="d-sis"/>
+<text x="795" y="117.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="720" y="180" width="150" height="46" rx="8" class="c-enl"/>
+<text x="795" y="207.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+<line x1="662" y1="120" x2="718" y2="113" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4d-a)"/>
+<text x="690" y="104" text-anchor="middle" class="t t-s">diario</text>
+<line x1="662" y1="170" x2="718" y2="200" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4d-a)"/>
+<text x="690" y="214" text-anchor="middle" class="t t-s">copia</text>
+<rect x="20" y="296" width="480" height="64" rx="10" class="caja"/>
+<text x="34" y="320" class="t t-mono t-s">Línea (02) 555-0148 de Carmen → celular, 12 min</text>
+<text x="34" y="344" class="t t-mono t-s t-b">12 min × US$ 0,05 = US$ 0,60 en la factura</text>
+</svg></div><figcaption><b>El camino del uso hasta la factura.</b> De izquierda a derecha. A la izquierda, dos fuentes en el color de la operación: la plataforma de voz, que entrega archivos de CDR (flecha de puntos, lote), y RADIUS, que entrega los registros de contabilidad de cada sesión (flecha de puntos). En el centro, la mediación en cuatro pasos encadenados: recoger, limpiar (con un registro duplicado tachado en rojo), relacionar con el cliente y tarificar con las tarifas que pide al catálogo (flecha continua). A la derecha, la facturación recibe los registros tarificados (flecha de puntos, una vez por día) y el lago de datos recibe una copia para el análisis. Debajo, una llamada de ejemplo de la línea <code>(02) 555-0148</code> de Carmen: 12 minutos a un celular, tarificados a US$ 0,05 el minuto, US$ 0,60 en su factura.</figcaption></figure></section>
+<section><h2>Ficha de la facturación</h2><div class="prose"><p>La <b>facturación</b> (<i>billing</i>) es la cuenta del restaurante: calcula lo que debe cada cliente y emite la factura. Es el dueño de la <b>cuenta de facturación</b> (<code>CF-48214</code> en el caso de Carmen), del <b>saldo</b> y de cada factura, cargo y crédito. Cuatro ideas explican casi todo lo que hace.</p><p><b>El ciclo.</b> En el modelo de <b>postpago</b> (<i>postpaid</i>), el cliente usa el servicio y paga después. La facturación agrupa a los clientes en <b>ciclos de facturación</b> (<i>billing cycles</i>): una fecha de corte mensual en la que suma los cargos fijos del mes que empieza, el uso tarificado del mes que terminó, los créditos y los descuentos, y emite la factura con su fecha de vencimiento. Repartir a los clientes en varios ciclos evita que todas las facturas salgan el mismo día.</p><p><b>El prorrateo.</b> Si el servicio empieza, cambia o termina a mitad de ciclo, la facturación cobra solo los días que corresponden. A eso se le llama <b>prorrateo</b> (<i>proration</i>). Carmen se activó a mitad de mes: su primera factura cobra solo los días desde la activación, y esa fecha la toma del pedido, no la inventa. Elena subió de «Hogar 200» a «Hogar 500» con la orden <code>OS-80455</code>: su factura siguiente acredita los días de 200 que no usó y cobra los días de 500.</p><p><b>Prepago y postpago.</b> En el modelo de <b>prepago</b> (<i>prepaid</i>), el cliente paga antes y consume un saldo. Es común en telefonía móvil y en algunos operadores de fibra que venden «días de Internet». La facturación lleva el saldo y lo descuenta; cuando el saldo se acaba, en lugar de una factura vencida hay un servicio que se suspende hasta la próxima <b>recarga</b> (<i>top-up</i>). En los servicios por consumo en tiempo real, como los datos móviles, el saldo se controla segundo a segundo con un <b>sistema de cobro en línea</b> (<i>Online Charging System</i>, OCS); en la fibra con planes de precio fijo, alcanza con mirar el saldo una vez por día.</p><p><b>El crédito.</b> Antes de vender a un cliente nuevo en postpago, la facturación puede evaluar su <b>crédito</b> (<i>credit check</i>): si tiene deudas anteriores, qué garantía pedir o si conviene ofrecerle prepago. Y durante la vida del cliente lleva su saldo a favor y en contra: las notas de crédito, como la de US$ 8,00 que recibió Carmen por una falla en el capítulo 3, se registran aquí y en ningún otro lugar.</p><p><b>Facturación</b></p><ul><li><b>Qué hace:</b> abre y cierra la facturación de cada servicio; calcula cargos y prorrateos; emite facturas y lleva el saldo.</li><li><b>Qué no hace:</b> no cobra ni concilia (eso es de pagos); no lleva la contabilidad (le pasa los totales al ERP).</li><li><b>★ Dueña de:</b> la cuenta de facturación y el saldo; las facturas, los cargos y los créditos.</li><li><b>Con quién habla:</b> el pedido, el catálogo, la mediación, pagos y cobranza, el ERP, el CRM, la pasarela de APIs y el bus de eventos.</li><li><b>Quién la usa:</b> finanzas, atención y cobranza.</li><li><b>Ejemplos del mercado:</b> la facturación de Odoo, Kill Bill, Zuora.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>, capítulos 7, «La facturación», y 8, «Prepago y postpago».</li></ul></div><figure class="fig fig-comparacion" id="04-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" style="min-width:680px" aria-label="Un ciclo de postpago con prorrateo y el prepago al lado. Arriba, la línea de tiempo de un ciclo de 30 días de Elena: del día 1 al 14, Hogar 200 a 30 dólares; el día 15 entra la orden OS-80455 y del día 15 al 30, Hogar 500 a 45 dólares. A la derecha, la cuenta de la factura siguiente: crédito por 16 días de 200 no usados, menos 16 dólares; cargo por 16 días de 500, más 24 dólares; ajuste de 8 dólares. Abajo, el prepago: una barra de saldo que baja desde una recarga, llega a cero y el servicio se suspende hasta la próxima recarga.">
+<defs><marker id="a4e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">POSTPAGO: SE USA Y DESPUÉS SE PAGA</text>
+<line x1="30" y1="100" x2="570" y2="100" class="ln" style="stroke-width:2"/>
+<line x1="30" y1="92" x2="30" y2="108" class="ln"/>
+<text x="30" y="84" text-anchor="middle" class="t t-s">día 1</text>
+<line x1="282" y1="92" x2="282" y2="108" class="ln"/>
+<text x="282" y="84" text-anchor="middle" class="t t-s">día 15</text>
+<line x1="570" y1="92" x2="570" y2="108" class="ln"/>
+<text x="570" y="84" text-anchor="middle" class="t t-s">día 30</text>
+<rect x="30" y="118" width="252" height="26" rx="4" class="c-enl"/>
+<text x="156" y="136" text-anchor="middle" class="t t-s t-b">Hogar 200 · US$ 30,00</text>
+<rect x="282" y="118" width="288" height="26" rx="4" class="c-red"/>
+<text x="426" y="136" text-anchor="middle" class="t t-s t-b">Hogar 500 · US$ 45,00</text>
+<text x="282" y="170" text-anchor="middle" class="t t-s k-red">OS-80455: cambio de plan</text>
+<line x1="282" y1="148" x2="282" y2="158" class="ln s-red"/>
+<rect x="610" y="50" width="270" height="130" rx="10" class="d-sis"/>
+<text x="624" y="74" class="t t-b t-s">Factura siguiente (facturación ★)</text>
+<text x="624" y="100" class="t t-s">Crédito 16 días de 200</text>
+<text x="866" y="100" text-anchor="end" class="t t-s t-mono">−16,00</text>
+<text x="624" y="124" class="t t-s">Cargo 16 días de 500</text>
+<text x="866" y="124" text-anchor="end" class="t t-s t-mono">+24,00</text>
+<line x1="624" y1="136" x2="866" y2="136" class="ln"/>
+<text x="624" y="160" class="t t-b">Ajuste</text>
+<text x="866" y="160" text-anchor="end" class="t t-b t-mono">+US$ 8,00</text>
+<line x1="20" y1="206" x2="880" y2="206" class="vida"/>
+<text x="20" y="232" class="t t-b t-m" style="letter-spacing:.08em">PREPAGO: SE PAGA Y DESPUÉS SE USA</text>
+<polygon points="40,262 300,340 40,340" class="c-enl"/>
+<text x="46" y="280" class="t t-s t-b">recarga</text>
+<text x="300" y="360" text-anchor="middle" class="t t-s k-warm">saldo en cero</text>
+<rect x="300" y="330" width="200" height="10" rx="2" class="caja" style="stroke:var(--warm)"/>
+<text x="400" y="326" text-anchor="middle" class="t t-s k-warm">suspendido</text>
+<polygon points="500,262 760,340 500,340" class="c-enl"/>
+<text x="506" y="280" class="t t-s t-b">nueva recarga</text>
+<text x="780" y="300" class="t t-s">La facturación lleva</text>
+<text x="780" y="316" class="t t-s">el saldo y lo descuenta</text>
+</svg></div><figcaption><b>Un ciclo de postpago con prorrateo, y el prepago al lado.</b> Arriba, una línea de tiempo de un ciclo de 30 días de Elena. El día 1 empieza el ciclo con «Hogar 200» a US$ 30,00; el día 15 entra la orden <code>OS-80455</code> y el plan pasa a «Hogar 500» a US$ 45,00. Dos barras debajo de la línea: los días 1 a 14 en el color de 200 y los días 15 a 30 en el color de 500. A la derecha, la cuenta de la factura siguiente: crédito por los 16 días de 200 que no usó (−US$ 16,00) y cargo por 16 días de 500 (+US$ 24,00): una diferencia de US$ 8,00. Abajo, el prepago: una barra de saldo que baja día a día desde una recarga, llega a cero y se suspende el servicio hasta la siguiente recarga; a la derecha, la diferencia en una frase: en postpago se usa y después se paga; en prepago se paga y después se usa.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula el prorrateo de Elena y mira de dónde sale cada número</h3></div><p>Vas a calcular, con un programa corto en <b>Python</b>, el ajuste que aparece en la factura de Elena cuando sube de «Hogar 200» a «Hogar 500» a mitad de ciclo, y a marcar qué sistema es dueño de cada dato que usa el cálculo. Copia el programa en un archivo <code>prorrateo.py</code>; los precios son de ejemplo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># prorrateo.py: el ajuste del cambio de plan de Elena (precios de ejemplo)</span>
+<span class="ln">from decimal import Decimal, ROUND_HALF_UP</span>
+<span class="ln"></span>
+<span class="ln">DATOS = {</span>
+<span class="ln">    "precio_hogar_200": (Decimal("30.00"), "catálogo"),</span>
+<span class="ln">    "precio_hogar_500": (Decimal("45.00"), "catálogo"),</span>
+<span class="ln">    "dias_del_ciclo":   (30,               "facturación"),</span>
+<span class="ln">    "dia_del_cambio":   (15,               "pedido (fecha de la orden OS-80455)"),</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">def valor(clave):</span>
+<span class="ln">    return DATOS[clave][0]</span>
+<span class="ln"></span>
+<span class="ln">dias = valor("dias_del_ciclo")</span>
+<span class="ln">restantes = dias - valor("dia_del_cambio") + 1          # del día 15 al 30, incluidos</span>
+<span class="ln">dos = lambda x: x.quantize(Decimal("0.01"), ROUND_HALF_UP)</span>
+<span class="ln"></span>
+<span class="ln">credito = dos(valor("precio_hogar_200") * restantes / dias)</span>
+<span class="ln">cargo = dos(valor("precio_hogar_500") * restantes / dias)</span>
+<span class="ln"></span>
+<span class="ln">for clave, (v, duenio) in DATOS.items():</span>
+<span class="ln">    print(f"{clave:18} = {v!s:&gt;6}   dueño: {duenio}")</span>
+<span class="ln">print(f"\nDías con el plan nuevo: {restantes} de {dias}")</span>
+<span class="ln">print(f"Crédito por Hogar 200 no usado: -{credito}")</span>
+<span class="ln">print(f"Cargo por Hogar 500:            +{cargo}")</span>
+<span class="ln">print(f"Ajuste en la próxima factura:   +{cargo - credito}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 26 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python prorrateo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 prorrateo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el programa y lee el ajuste: un crédito por los días de 200 que Elena no usó y un cargo por los días de 500.</span></li><li><span>Cambia <code>dia_del_cambio</code> a 2 y a 29 y vuelve a correrlo. Mira cómo cambia el ajuste.</span></li><li><span>Ahora imagina que la fecha del cambio no viniera del pedido, sino del día en que la persona de facturación cargó el cambio a mano, tres días después. Cambia <code>dia_del_cambio</code> a 18 y compara.</span></li></ol><p><b>Qué observar:</b> el cálculo usa datos de tres dueños distintos: los precios del catálogo, el largo del ciclo de la facturación y la fecha del cambio, que viene del pedido. La facturación no inventa ninguno; solo aplica la regla. Con el cambio el día 15, el ajuste es de US$ 8,00. Si la fecha se carga a mano tres días tarde, Elena navega tres días a 500 pagando 200: una pequeña fuga de ingreso que, multiplicada por miles de cambios de plan al mes, se vuelve grande. Por eso, en el mapa, la fecha la avisa el pedido con un evento y la facturación no la escribe. El programa usa <code>Decimal</code> y no números con coma flotante, porque el dinero no se calcula con aproximaciones.</p></div></section>
+<section><h2>Ficha de pagos y cobranza</h2><div class="prose"><p><b>Pagos y cobranza</b> es la caja del restaurante, con una tarea más: perseguir a quien no paga. Recibe el dinero por todos los caminos (la <b>pasarela de pagos</b> (<i>payment gateway</i>) de la web y la app, los bancos, los agentes de cobro y el pago por teléfono a Lucía), lo <b>concilia</b> con lo que dice el banco y lleva la <b>mora</b> (<i>delinquency</i>), el estado de los clientes con facturas vencidas.</p><p><b>La conciliación.</b> Cada pago que entra por la pasarela o por un banco tiene que cuadrar con el movimiento que aparece en la cuenta bancaria de Fibra Ejemplo. Conciliar (<i>reconcile</i>) es cruzar, todos los días, lo que pagos registró con lo que el banco dice que llegó, y tratar cada diferencia: un pago que el banco tiene y pagos no (el segundo error del caso del principio), un pago registrado que el banco rechazó, un pago duplicado. Es la misma idea de la reconciliación del capítulo 2, aplicada al dinero.</p><p><b>La mora y la orden de suspensión.</b> Cuando una factura vence sin pago, cobranza no corta la red: sigue una secuencia de <b>gestiones de cobranza</b> (<i>dunning</i>), que en Fibra Ejemplo son un aviso por mensaje, una campaña de llamadas preventivas desde Contacto Uno y, vencido el plazo, la <b>orden de suspensión</b>. Esa orden es una frontera más: pagos y cobranza pide la suspensión al gestor de órdenes, el orquestador cambia el perfil de la cuenta en RADIUS y el BNG deja a Marcos Ibáñez, de la casa 37, con 1 Mbps y el portal de pago, con la orden <code>OS-80470</code>, el día 3 a las 00:05. Cuando Marcos paga, pagos avisa con el evento <code>pago.recibido</code> y sale la orden de reconexión <code>OS-80471</code>. El capítulo 15 sigue el corte y la reconexión paso a paso.</p><p><b>Pagos y cobranza</b></p><ul><li><b>Qué hace:</b> recibe pagos de la web, la app, los bancos y los agentes; concilia lo cobrado con el banco; lleva la mora y pide suspender o reconectar.</li><li><b>Qué no hace:</b> no calcula la deuda (la toma de la facturación); no corta la red (pide la orden de suspensión).</li><li><b>★ Dueño de:</b> los pagos y las conciliaciones; el estado de mora y las gestiones de cobranza.</li><li><b>Con quién habla:</b> la facturación, el ERP, el gestor de órdenes, el centro de contacto, la pasarela de APIs y el bus de eventos.</li><li><b>Quién lo usa:</b> cobranza, tesorería y atención.</li><li><b>Ejemplos del mercado:</b> Stripe, Mercado Pago, Adyen, como pasarelas.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>, capítulos 9, «Pagos y conciliación», y 10, «Cobranza».</li></ul></div><figure class="fig fig-flujo" id="04-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" role="img" style="min-width:700px" aria-label="Del pago a la conciliación y de la mora a la suspensión. Arriba, Carmen paga en la app; la app pide por la pasarela de APIs y pagos cobra en la pasarela de pagos; pagos avisa pago.recibido y la facturación deja el saldo en cero; por la noche el banco entrega su extracto y pagos concilia; la conciliación del día pasa al ERP. Abajo, la mora de Marcos: la factura vence, aviso por mensaje, campaña de llamadas desde Contacto Uno y el día 3 a las 00:05 la orden de suspensión OS-80470 que pagos pide al gestor de órdenes y termina en RADIUS y el BNG con 1 Mbps y el portal de pago. Al pagar, pago.recibido y la reconexión OS-80471.">
+<defs><marker id="a4f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b t-m" style="letter-spacing:.08em">EL PAGO</text>
+<rect x="20" y="50" width="110" height="44" rx="8" class="d-casa"/>
+<text x="75" y="76.5" text-anchor="middle" class="t t-b">App</text>
+<rect x="160" y="50" width="110" height="44" rx="8" class="c-tra"/>
+<text x="215" y="76.5" text-anchor="middle" class="t t-b">APIs</text>
+<rect x="300" y="50" width="110" height="44" rx="8" class="d-sis"/>
+<text x="355" y="76.5" text-anchor="middle" class="t t-b">Pagos ★</text>
+<rect x="510" y="50" width="110" height="44" rx="8" class="d-sis"/>
+<text x="565" y="76.5" text-anchor="middle" class="t t-b">Facturación</text>
+<rect x="700" y="50" width="110" height="44" rx="8" class="d-sis"/>
+<text x="755" y="76.5" text-anchor="middle" class="t t-b">ERP</text>
+<line x1="132" y1="72" x2="158" y2="72" class="ln" style="stroke-width:1.8" marker-end="url(#a4f-a)"/>
+<line x1="272" y1="72" x2="298" y2="72" class="ln" style="stroke-width:1.8" marker-end="url(#a4f-a)"/>
+<line x1="412" y1="72" x2="508" y2="72" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4f-a)"/>
+<text x="460" y="64" text-anchor="middle" class="t t-s">pago.recibido</text>
+<rect x="300" y="140" width="110" height="40" rx="8" class="caja"/>
+<text x="355" y="164.5" text-anchor="middle" class="t t-b t-s">Pasarela</text>
+<line x1="355" y1="96" x2="355" y2="138" class="ln" style="stroke-width:1.8" marker-end="url(#a4f-a)"/>
+<text x="363" y="122" class="t t-s">cobrar</text>
+<rect x="150" y="140" width="110" height="40" rx="8" class="caja"/>
+<text x="205" y="164.5" text-anchor="middle" class="t t-b t-s">Banco</text>
+<line x1="240" y1="138" x2="318" y2="98" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4f-a)"/>
+<text x="205" y="198" text-anchor="middle" class="t t-s">extracto nocturno</text>
+<path d="M412 90 C520 170 640 170 740 98" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4f-a)"/>
+<text x="580" y="178" text-anchor="middle" class="t t-s">conciliación del día</text>
+<text x="565" y="42" text-anchor="middle" class="t t-s t-mono">saldo = 0</text>
+<line x1="20" y1="220" x2="920" y2="220" class="vida"/>
+<text x="20" y="246" class="t t-b t-m" style="letter-spacing:.08em">LA MORA DE MARCOS (CASA 37)</text>
+<line x1="30" y1="300" x2="900" y2="300" class="ln" style="stroke-width:2"/>
+<circle cx="60" cy="300" r="6" class="d-sis"/>
+<text x="60" y="284" text-anchor="middle" class="t t-s">vence la factura</text>
+<circle cx="230" cy="300" r="6" class="d-sis"/>
+<text x="230" y="284" text-anchor="middle" class="t t-s">aviso por mensaje</text>
+<circle cx="420" cy="300" r="6" class="d-sis"/>
+<text x="420" y="284" text-anchor="middle" class="t t-s">llamadas de Contacto Uno</text>
+<circle cx="640" cy="300" r="6" class="d-sis"/>
+<text x="640" y="284" text-anchor="middle" class="t t-s">día 3, 00:05: suspensión</text>
+<rect x="560" y="320" width="160" height="40" rx="8" class="c-red"/>
+<text x="640" y="344.5" text-anchor="middle" class="t t-b t-s">Órdenes: OS-80470</text>
+<line x1="640" y1="306" x2="640" y2="318" class="ln" style="stroke-width:1.8" marker-end="url(#a4f-a)"/>
+<rect x="740" y="320" width="170" height="40" rx="8" class="c-red"/>
+<text x="825" y="344.5" text-anchor="middle" class="t t-b t-s">RADIUS → BNG</text>
+<line x1="722" y1="340" x2="738" y2="340" class="ln" style="stroke-width:1.8" marker-end="url(#a4f-a)"/>
+<text x="825" y="380" text-anchor="middle" class="t t-s">1 Mbps y portal de pago</text>
+<text x="30" y="380" class="t t-b">Pagos pide la suspensión; nunca toca la red.</text>
+<text x="30" y="410" class="t t-s t-m">Al pagar: pago.recibido → reconexión OS-80471 (10:12).</text>
+</svg></div><figcaption><b>Del pago a la conciliación, y de la mora a la suspensión.</b> Dos franjas. Arriba, el pago: Carmen paga en la app; la app pide por la pasarela de APIs y pagos cobra en la pasarela de pagos (flechas continuas); pagos avisa <code>pago.recibido</code> (flecha discontinua) y la facturación deja el saldo en cero; por la noche, el banco entrega su extracto (flecha de puntos) y pagos concilia; la conciliación del día pasa al ERP como asiento (flecha de puntos). Abajo, la mora de Marcos sobre una línea de tiempo: la factura vence; aviso por mensaje; campaña de llamadas desde Contacto Uno; el día 3, a las 00:05, la orden de suspensión que pagos pide al gestor de órdenes (<code>OS-80470</code>) y que termina en RADIUS y el BNG con 1 Mbps y el portal de pago. Una flecha de regreso, al pagar: <code>pago.recibido</code> y la reconexión <code>OS-80471</code>.</figcaption></figure></section>
+<section><h2>Ficha del ERP y las finanzas</h2><div class="prose"><p>El <b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa) es la contabilidad del restaurante y algo más: lleva la empresa entera. Registra los <b>asientos contables</b> (<i>journal entries</i>) en el <b>libro mayor</b> (<i>general ledger</i>), compra ONT, cables y servicios a los proveedores, lleva el stock de equipos en la bodega, paga a los contratistas de las cuadrillas y calcula los impuestos.</p><p>La frontera con la facturación es la que más se confunde, porque las dos hablan de facturas y de dinero. La diferencia está en de quién es cada factura y en el nivel de detalle:</p><ul><li>La <b>facturación</b> emite las facturas <b>a los clientes</b>, una por una: la de Carmen, la de Elena, las cien mil del mes. Sabe qué plan tiene cada uno y cuánto debe.</li><li>El <b>ERP</b> registra los <b>totales</b>: los ingresos del mes por tipo de servicio, las <b>cuentas por cobrar</b> (<i>accounts receivable</i>) en conjunto, el dinero que entró al banco. Y lleva las facturas <b>de los proveedores</b>: la compra de un lote de ONT, el pago al contratista que instaló en Las Acacias.</li></ul><p>El ERP no necesita saber que Carmen tiene «Hogar 500 + Voz»; necesita saber cuánto se facturó en total por Internet y por voz, y cuánto se cobró. Por eso la facturación y pagos le pasan resúmenes (un lote diario o mensual) y no cada factura. Y el ERP no sabe qué ONT está en qué casa: sabe cuántas compró y cuántas quedan en la bodega. Cuando Jorge instala la ONT <code>EJMP0002D214</code> en la casa 214, sale de la bodega del ERP y entra en el inventario de red, que la sigue desde ahí.</p><p><b>ERP y finanzas</b></p><ul><li><b>Qué hace:</b> registra asientos contables; compra ONT, cables y servicios; lleva el stock de equipos en la bodega.</li><li><b>Qué no hace:</b> no emite las facturas de los clientes; no sabe qué ONT está en qué casa (eso es del inventario de red).</li><li><b>★ Dueño de:</b> la contabilidad (los asientos); las compras y los proveedores; el stock de equipos en la bodega.</li><li><b>Con quién habla:</b> la facturación, pagos y cobranza, el FSM, el GIS y el inventario.</li><li><b>Quién lo usa:</b> finanzas, compras y logística.</li><li><b>Ejemplos del mercado:</b> SAP S/4HANA, Odoo, Oracle NetSuite, ERPNext.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">ERP: el sistema que lleva la empresa</a>.</li></ul></div><figure class="fig fig-comparacion" id="04-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" style="min-width:680px" aria-label="La frontera entre la facturación y el ERP. A la izquierda, la facturación, dueña de las facturas a clientes: cien mil facturas individuales, una de Carmen con Hogar 500 más Voz. A la derecha, el ERP, dueño de asientos, compras y bodega: un libro mayor con pocas líneas, ingresos por Internet, voz y televisión, cuentas por cobrar y banco, y facturas de proveedores por un lote de ONT y de un contratista. En el medio, flechas de lote: totales del mes desde la facturación y conciliación del día desde pagos. Abajo, una ONT sale de la bodega del ERP y entra en el inventario de red cuando el técnico la instala.">
+<defs><marker id="a4g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b k-sis">FACTURACIÓN ★ facturas a clientes</text>
+<rect x="40" y="50" width="230" height="130" rx="8" class="caja"/>
+<rect x="48" y="58" width="230" height="130" rx="8" class="caja"/>
+<rect x="56" y="66" width="230" height="130" rx="8" class="caja"/>
+<text x="70" y="92" class="t t-b t-s">Factura · CF-48214</text>
+<text x="70" y="114" class="t t-s">Carmen Díaz</text>
+<text x="70" y="134" class="t t-s t-mono">Hogar 500 + Voz   52,00</text>
+<text x="70" y="154" class="t t-s t-m">… y otras 99.999</text>
+<text x="520" y="26" class="t t-b k-sis">ERP ★ asientos, compras, bodega</text>
+<rect x="520" y="44" width="360" height="150" rx="10" class="d-sis"/>
+<text x="534" y="68" class="t t-b t-s">Libro mayor de noviembre</text>
+<text x="534" y="94" class="t t-s">Ingresos Internet</text>
+<text x="866" y="94" text-anchor="end" class="t t-s t-m">(total)</text>
+<text x="534" y="116" class="t t-s">Ingresos voz y TV</text>
+<text x="866" y="116" text-anchor="end" class="t t-s t-m">(total)</text>
+<text x="534" y="138" class="t t-s">Cuentas por cobrar</text>
+<text x="866" y="138" text-anchor="end" class="t t-s t-m">(total)</text>
+<text x="534" y="160" class="t t-s">Banco</text>
+<text x="866" y="160" text-anchor="end" class="t t-s t-m">(total)</text>
+<rect x="520" y="210" width="170" height="50" rx="8" class="caja"/>
+<text x="605" y="232" text-anchor="middle" class="t t-s">Proveedor: lote de ONT</text>
+<text x="605" y="250" text-anchor="middle" class="t t-s t-m">factura de compra</text>
+<rect x="710" y="210" width="170" height="50" rx="8" class="caja"/>
+<text x="795" y="232" text-anchor="middle" class="t t-s">Contratista</text>
+<text x="795" y="250" text-anchor="middle" class="t t-s t-m">pago por instalaciones</text>
+<line x1="290" y1="100" x2="518" y2="100" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4g-a)"/>
+<text x="400" y="92" text-anchor="middle" class="t t-s">totales del mes</text>
+<rect x="320" y="150" width="120" height="40" rx="8" class="d-sis"/>
+<text x="380" y="174.5" text-anchor="middle" class="t t-b">Pagos</text>
+<line x1="442" y1="170" x2="518" y2="160" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4g-a)"/>
+<text x="380" y="208" text-anchor="middle" class="t t-s">conciliación del día</text>
+<line x1="20" y1="290" x2="880" y2="290" class="vida"/>
+<text x="20" y="316" class="t t-b t-m" style="letter-spacing:.08em">LA OTRA FRONTERA DEL ERP: EL EQUIPO</text>
+<rect x="40" y="336" width="200" height="50" rx="8" class="d-sis"/>
+<text x="140" y="358" text-anchor="middle" class="t t-b t-s">Bodega (ERP ★)</text>
+<text x="140" y="373" text-anchor="middle" class="t t-b t-s">stock de ONT</text>
+<rect x="330" y="336" width="220" height="50" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="440" y="358" text-anchor="middle" class="t t-b t-s">Jorge instala</text>
+<text x="440" y="373" text-anchor="middle" class="t t-b t-s">EJMP0002D214</text>
+<rect x="640" y="336" width="230" height="50" rx="8" class="c-red"/>
+<text x="755" y="358" text-anchor="middle" class="t t-b t-s">Inventario (★)</text>
+<text x="755" y="373" text-anchor="middle" class="t t-b t-s">ONT en la casa 214</text>
+<line x1="242" y1="361" x2="328" y2="361" class="ln" style="stroke-width:1.8" marker-end="url(#a4g-a)"/>
+<line x1="552" y1="361" x2="638" y2="361" class="ln" style="stroke-width:1.8" marker-end="url(#a4g-a)"/>
+</svg></div><figcaption><b>La frontera entre la facturación y el ERP.</b> Dos columnas. A la izquierda, la facturación (★ facturas a clientes): cien mil facturas individuales apiladas, una con el nombre de Carmen y «Hogar 500 + Voz». A la derecha, el ERP (★ asientos, compras y bodega): un libro mayor con pocas líneas (ingresos del mes por Internet, por voz y por televisión; cuentas por cobrar; banco) y, debajo, una factura de un proveedor por un lote de ONT y una de un contratista por instalaciones. En el medio, dos flechas de puntos de izquierda a derecha: «totales del mes» desde la facturación y «conciliación del día» desde pagos. Abajo, la otra frontera del ERP: una ONT sale de la bodega (★ ERP) y entra en el inventario de red cuando el técnico la instala (★ inventario).</figcaption></figure></section>
+<section><h2>El detalle está en el curso de BSS</h2><div class="prose"><p>Cada ficha de este capítulo es la puerta de un capítulo del curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS: los sistemas del negocio del operador</a>: el capítulo 4, «El catálogo»; el 5, «El pedido»; el 6, «Mediación y tarificación»; el 7, «La facturación»; el 8, «Prepago y postpago»; el 9, «Pagos y conciliación»; y el 10, «Cobranza». Allí están los modelos de datos, los ciclos completos, las reglas de prorrateo, los procesos de mora y las Open APIs del TM Forum de cada sistema: la TMF620 del catálogo, la TMF622 del pedido, la TMF678 de la factura y la TMF676 de los pagos. Lo que importa aquí es la frontera de cada uno y cómo se pasan el trabajo. El <a href="https://aaramirez.github.io/telco/34-bss.html" target="_blank" rel="noopener">capítulo 34 de «Cómo funciona un telco»</a> cuenta el mismo recorrido para quien empieza desde cero.</p><p>Juntas, las seis fichas forman una cadena que se puede seguir con un solo cliente. Pruébala con la versión 3 del mapa.</p></div><figure class="fig fig-flujo" id="04-diagrama-8"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" role="img" style="min-width:720px" aria-label="El dinero de Carmen de punta a punta. Participantes: Carmen, el CRM, el catálogo, el pedido, la facturación, pagos y cobranza y el ERP. Uno, el CRM pide al catálogo las ofertas para la casa 214 y dos, recibe Hogar 500 más Voz a 52 dólares. Tres, el CRM crea el pedido PC-48213. Cuatro, al activarse el servicio, el pedido avisa a la facturación con un evento. Cinco, la facturación emite la primera factura con prorrateo. Seis, Carmen paga en la app y pagos cobra. Siete, pagos avisa pago.recibido y el saldo queda en cero. Ocho, por la noche pagos pasa la conciliación al ERP y nueve, al cierre del mes la facturación pasa los totales. A la derecha, las fases: vender, facturar, cobrar y contabilizar.">
+<defs><marker id="a4h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="10" y="14" width="100" height="40" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="60" y="38.5" text-anchor="middle" class="t t-b">Carmen</text>
+<line x1="60" y1="54" x2="60" y2="456" class="vida"/>
+<rect x="122" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="172" y="38.5" text-anchor="middle" class="t t-b">CRM</text>
+<line x1="172" y1="54" x2="172" y2="456" class="vida"/>
+<rect x="234" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="284" y="38.5" text-anchor="middle" class="t t-b">Catálogo</text>
+<line x1="284" y1="54" x2="284" y2="456" class="vida"/>
+<rect x="346" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="396" y="38.5" text-anchor="middle" class="t t-b">Pedido</text>
+<line x1="396" y1="54" x2="396" y2="456" class="vida"/>
+<rect x="458" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="508" y="38.5" text-anchor="middle" class="t t-b">Facturación</text>
+<line x1="508" y1="54" x2="508" y2="456" class="vida"/>
+<rect x="570" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="620" y="38.5" text-anchor="middle" class="t t-b">Pagos</text>
+<line x1="620" y1="54" x2="620" y2="456" class="vida"/>
+<rect x="682" y="14" width="100" height="40" rx="8" class="d-sis"/>
+<text x="732" y="38.5" text-anchor="middle" class="t t-b">ERP</text>
+<line x1="732" y1="54" x2="732" y2="456" class="vida"/>
+<line x1="175" y1="90" x2="281" y2="90" class="ln" style="stroke-width:1.8" marker-end="url(#a4h-a)"/>
+<text x="180" y="83" class="t">① ofertas para la casa 214</text>
+<line x1="281" y1="126" x2="175" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#a4h-a)"/>
+<text x="180" y="119" class="t">② Hogar 500 + Voz, 52,00</text>
+<line x1="175" y1="166" x2="393" y2="166" class="ln" style="stroke-width:1.8" marker-end="url(#a4h-a)"/>
+<text x="180" y="159" class="t">③ PC-48213</text>
+<line x1="399" y1="206" x2="505" y2="206" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4h-a)"/>
+<text x="404" y="199" class="t">④ facturar desde la activación</text>
+<line x1="505" y1="248" x2="63" y2="248" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4h-a)"/>
+<text x="68" y="241" class="t">⑤ primera factura con prorrateo</text>
+<line x1="63" y1="290" x2="617" y2="290" class="ln" style="stroke-width:1.8" marker-end="url(#a4h-a)"/>
+<text x="68" y="283" class="t">⑥ pago (por la app)</text>
+<line x1="617" y1="330" x2="511" y2="330" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#a4h-a)"/>
+<text x="516" y="323" class="t">⑦ pago.recibido</text>
+<line x1="623" y1="372" x2="729" y2="372" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4h-a)"/>
+<text x="628" y="365" class="t">⑧ conciliación del día</text>
+<line x1="511" y1="414" x2="729" y2="414" class="ln" style="stroke-width:1.8;stroke-dasharray:1.5 4" marker-end="url(#a4h-a)"/>
+<text x="516" y="407" class="t">⑨ totales del mes</text>
+<rect x="812" y="76" width="8" height="100" rx="4" class="d-sis"/>
+<text x="830" y="131" class="t t-b">Vender</text>
+<rect x="812" y="192" width="8" height="66" rx="4" class="d-sis"/>
+<text x="830" y="230" class="t t-b">Facturar</text>
+<rect x="812" y="276" width="8" height="64" rx="4" class="d-sis"/>
+<text x="830" y="313" class="t t-b">Cobrar</text>
+<rect x="812" y="358" width="8" height="66" rx="4" class="d-sis"/>
+<text x="830" y="396" class="t t-b">Contabilizar</text>
+</svg></div><figcaption><b>El dinero de Carmen, de punta a punta.</b> Participantes arriba: Carmen, el CRM, el catálogo, el pedido, la facturación, pagos y cobranza y el ERP. El tiempo corre hacia abajo. ① El CRM pide al catálogo las ofertas para la casa 214 y ② recibe «Hogar 500 + Voz, US$ 52,00». ③ El CRM crea el pedido <code>PC-48213</code>. ④ Al activarse el servicio, el pedido avisa a la facturación con un evento: «facturar desde el día de activación». ⑤ La facturación emite la primera factura con prorrateo (lote del ciclo). ⑥ Carmen paga en la app y pagos cobra. ⑦ Pagos avisa <code>pago.recibido</code> y la facturación deja el saldo en cero. ⑧ Por la noche, pagos pasa la conciliación al ERP y ⑨ al cierre del mes la facturación pasa los totales: el ERP registra el ingreso. A la derecha, las fases: vender, facturar, cobrar y contabilizar.</figcaption></figure><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 3</h3></div><p class="hint">Elige qué vender en la casa 214 (Hogar 500, Hogar 500 + Voz u Hogar 500 + TV) y avanza paso a paso: mira en el mapa qué sistema guarda la oferta, el pedido, el cargo, el uso, la factura, el pago y el asiento contable, y qué dato cruza cada flecha.</p><style>
+[id="04-lab-1"] .a4v-mapa{min-width:0}
+</style>
+<div class="opciones">
+  <label>Qué se vende en la casa 214
+    <select id="a4v-plan">
+      <option value="500">Hogar 500 (US$ 45,00)</option>
+      <option value="voz" selected>Hogar 500 + Voz (US$ 52,00)</option>
+      <option value="tv">Hogar 500 + TV (US$ 55,00)</option>
+    </select></label>
+</div>
+<div class="btns">
+  <button type="button" id="a4v-ini">Inicio</button>
+  <button type="button" id="a4v-ant">Anterior</button>
+  <button type="button" id="a4v-sig">Siguiente</button>
+</div>
+<div class="readout texto" id="a4v-out" aria-live="polite"></div>
+<div class="a4v-mapa"></div>
+<p class="hint">Precios de ejemplo. Los sistemas fuera de la capa de negocio se ven como fantasmas: se presentan en los capítulos siguientes.</p>
+<script src="mapa/mapa.js"></script></div><div class="prose"><p>Para terminar de fijar las fronteras, clasifica las tareas del dinero según su dueño. La mayoría de las confusiones aparecen entre la facturación, pagos y el ERP.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Facturación o ERP?</h3></div><p class="hint">Toca una tarea del dinero y después el sistema que crees que es su dueño: la facturación, pagos y cobranza, el ERP o la mediación. Al pulsar «Revisar», el laboratorio te dice cuáles acertaste, por qué, y marca en el mapa el dueño y los que solo consultan.</p><style>
+[id="04-lab-2"] .a4f-pozo{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px dashed var(--line);border-radius:10px;background:var(--paper);min-height:44px}
+[id="04-lab-2"] .a4f-dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+[id="04-lab-2"] .a4f-caja{border:2px solid var(--d-sis);border-radius:10px;background:var(--card);padding:8px;display:grid;gap:6px;align-content:start;min-height:80px;cursor:pointer;min-width:0}
+[id="04-lab-2"] .a4f-caja:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[id="04-lab-2"] .a4f-caja h4{margin:0;font:700 .88rem var(--f-display);color:var(--d-sis)}
+[id="04-lab-2"] .a4f-dentro{display:flex;flex-wrap:wrap;gap:6px}
+[id="04-lab-2"] .a4f-t{font:600 .8rem var(--f-display);padding:5px 9px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+[id="04-lab-2"] .a4f-t[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+[id="04-lab-2"] .a4f-t.a4f-bien{border-color:var(--good);background:var(--good-soft)}
+[id="04-lab-2"] .a4f-t.a4f-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="04-lab-2"] .a4f-mapa{min-width:0}
+[id="04-lab-2"] .a4f-lista{margin:.3em 0 0;padding-left:1.2em}
+</style>
+<p class="hint">Tareas sin clasificar (toca una y después su dueño):</p>
+<div class="a4f-pozo" id="a4f-pozo"></div>
+<div class="a4f-dest" id="a4f-dest"></div>
+<div class="btns"><button type="button" id="a4f-rev">Revisar</button><button type="button" id="a4f-otra">Empezar de nuevo</button></div>
+<div class="readout texto" id="a4f-out" aria-live="polite"></div>
+<div class="a4f-mapa"></div>
+<script src="mapa/mapa.js"></script></div></section>
+<section><h2>¿Qué sistema lo hace?</h2><div class="prose"><p>Las funciones de la familia del dinero, del catálogo común del curso:</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Definir un plan nuevo y su precio</td><td>Catálogo</td><td>Pedido, facturación, CRM</td></tr><tr><td>Saber qué planes se pueden vender en una dirección</td><td>Catálogo</td><td>Factibilidad, CRM, web</td></tr><tr><td>Armar un paquete con televisión y voz</td><td>Catálogo</td><td>Pedido</td></tr><tr><td>Registrar el pedido de un cliente</td><td>Pedido</td><td>CRM, gestor de órdenes</td></tr><tr><td>Saber en qué estado está un pedido</td><td>Pedido</td><td>CRM, centro de contacto, app</td></tr><tr><td>Saber qué plan tiene contratado un cliente</td><td>Pedido</td><td>Facturación, CRM, RADIUS</td></tr><tr><td>Contar los minutos de llamadas de la línea de voz</td><td>Mediación</td><td>Facturación</td></tr><tr><td>Ponerle precio al consumo</td><td>Mediación</td><td>Catálogo, facturación</td></tr><tr><td>Emitir la factura</td><td>Facturación</td><td>ERP, CRM</td></tr><tr><td>Calcular el prorrateo de un cambio de plan</td><td>Facturación</td><td>Pedido</td></tr><tr><td>Recargar saldo en prepago</td><td>Facturación</td><td>Pagos, app</td></tr><tr><td>Aplicar un descuento o crédito a una factura</td><td>Facturación</td><td>CRM, tickets</td></tr><tr><td>Evaluar el crédito de un cliente nuevo</td><td>Facturación</td><td>CRM, pedido</td></tr><tr><td>Recibir un pago por la pasarela</td><td>Pagos y cobranza</td><td>Facturación, web, app</td></tr><tr><td>Conciliar los pagos con el banco</td><td>Pagos y cobranza</td><td>ERP</td></tr><tr><td>Generar la orden de suspensión por mora</td><td>Pagos y cobranza</td><td>Gestor de órdenes, facturación</td></tr><tr><td>Llamar a los clientes con facturas vencidas</td><td>Pagos y cobranza</td><td>Centro de contacto, CRM</td></tr><tr><td>Registrar el ingreso en la contabilidad</td><td>ERP</td><td>Facturación</td></tr><tr><td>Comprar un lote de ONT</td><td>ERP</td><td>Inventario</td></tr><tr><td>Pagar a un contratista</td><td>ERP</td><td>FSM</td></tr><tr><td>Calcular y declarar los impuestos</td><td>ERP</td><td>Facturación</td></tr><tr><td>Saber cuántas ONT hay en bodega</td><td>ERP</td><td>FSM, inventario</td></tr></tbody></table></div><p>Fíjate en dos filas que suelen sorprender. «Conciliar los pagos con el banco» es de pagos y cobranza, no del ERP: el ERP recibe la conciliación ya hecha. Y «llamar a los clientes con facturas vencidas» es de cobranza, aunque las llamadas las haga Contacto Uno: el centro de contacto pone la voz, la lista y las reglas son de cobranza.</p></div><div class="ml"><b>En la práctica</b><p>Cuando un número de dinero no cuadra, pregunta primero en qué frontera se perdió. Si el precio está mal, mira el catálogo; si el plan del cliente está mal, el pedido; si la factura está mal pero el plan está bien, la facturación; si el cliente pagó y sigue con deuda, pagos y cobranza; si el cierre del mes no coincide con la facturación, el lote que pasa los totales al ERP. Corregir en el sistema equivocado (por ejemplo, ajustar el saldo en el CRM o un ingreso a mano en el ERP) hace desaparecer el síntoma y deja la causa viva para el mes siguiente.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región lanzaba sus promociones creándolas directamente en la facturación, porque era lo más rápido. Con los años, la facturación llegó a tener más de cien «planes» que el catálogo no conocía, muchos con el mismo nombre comercial y precios distintos. Cada cambio de plan exigía que una persona eligiera a mano cuál aplicar, y los reclamos por cobros incorrectos eran la primera causa de llamadas al centro de contacto en la semana de facturación. La corrección llevó meses: cada promoción pasó a ser una oferta del catálogo con su fecha de fin, y la facturación dejó de aceptar planes que no vinieran de un pedido.</p></div><div class="prose"><p>Lo que te llevas de este capítulo es la cadena del dinero y sus fronteras: <b>el catálogo dice qué se vende, el pedido qué se pidió, la facturación qué se debe y el ERP qué pasó con el dinero; mezclarlos es perder la cuenta.</b> La mediación cuenta el uso entre el pedido y la factura, y pagos y cobranza cuida la caja y, cuando hace falta, pide a la operación que suspenda. Con esto, la capa de negocio del mapa está completa. El siguiente capítulo baja a la operación: el inventario y la factibilidad, que dicen si la casa de Carmen se puede conectar.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre el catálogo y el pedido?</summary><p>El catálogo es dueño de qué se vende (ofertas, precios, paquetes y reglas); el pedido es dueño de qué pidió cada cliente y de los productos que tiene contratados.</p></details><details><summary>¿Por qué la traducción técnica de un plan («Hogar 500» lleva <code>PLAN-500</code> y <code>acceso-500-250</code>) vive en el catálogo?</summary><p>Porque así hay una sola traducción para todos: el orquestador la lee de ahí y nadie guarda su propia versión del perfil de velocidad.</p></details><details><summary>¿Qué hace la mediación con un archivo de CDR que llega dos veces?</summary><p>Lo reconoce por el identificador de cada registro y no lo procesa de nuevo: quitar duplicados es parte de su trabajo, para no cobrar dos veces el mismo uso.</p></details><details><summary>¿Qué diferencia hay entre prepago y postpago?</summary><p>En postpago el cliente usa y después paga una factura del ciclo; en prepago paga antes y consume un saldo, y cuando el saldo se acaba el servicio se suspende hasta la recarga.</p></details><details><summary>¿Quién corta el servicio de un cliente en mora?</summary><p>Nadie en el negocio: pagos y cobranza pide la orden de suspensión al gestor de órdenes, y el orquestador cambia el perfil en RADIUS, que se lo aplica al BNG.</p></details><details><summary>¿Por qué el ERP recibe totales y no cada factura de cliente?</summary><p>Porque su trabajo es la contabilidad de la empresa (ingresos por tipo, cuentas por cobrar, banco), no el detalle de cada cliente, que es de la facturación.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la norma internacional de contabilidad NIIF 15 y por qué cambia el momento en que un operador registra el ingreso de un paquete?<small>Pista: busca «NIIF 15 ingresos telecomunicaciones».</small></li><li>¿Qué es la facturación electrónica y qué papel tiene la autoridad tributaria de tu país en cada factura?<small>Pista: busca «factura electrónica» junto con el nombre de la autoridad tributaria de tu país.</small></li><li>¿Qué es el estándar PCI DSS y por qué los operadores prefieren que los datos de la tarjeta los guarde la pasarela de pagos?<small>Pista: busca «PCI DSS tokenización».</small></li><li>¿Qué es Diameter y cómo lo usa un sistema de cobro en línea (OCS) para controlar el saldo de un celular?<small>Pista: busca «Diameter Gy credit control».</small></li><li>¿Qué es el redondeo «del banquero» (<i>half-even</i>) y por qué algunos sistemas de facturación lo prefieren al redondeo de toda la vida?<small>Pista: busca «round half to even».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/34-bss.html" target="_blank" rel="noopener">BSS: del producto a la factura, capítulo 34 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/44-corte-y-reconexion.html" target="_blank" rel="noopener">Corte y reconexión, capítulo 44 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF620_ProductCatalog" target="_blank" rel="noopener">TMF620 Product Catalog, la Open API del TM Forum (inglés) <small>referencia</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF678_CustomerBill" target="_blank" rel="noopener">TMF678 Customer Bill, la Open API del TM Forum (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="04-lab-1"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var PL={'500':{n:'Hogar 500',p:'45,00'},voz:{n:'Hogar 500 + Voz',p:'52,00'},tv:{n:'Hogar 500 + TV',p:'55,00'}};
+  function pasos(k){
+    var pl=PL[k], s=[
+      {que:'La oferta',du:'catalogo',fl:[['crm','catalogo','ofertas para la casa 214','api']],t:'El CRM pregunta al catálogo qué se puede vender en la casa 214. El catálogo es dueño de la oferta «'+pl.n+'», de su precio (US$ '+pl.p+') y de su traducción técnica.'},
+      {que:'El pedido',du:'pedido',fl:[['crm','pedido','PC-48213: '+pl.n,'api']],t:'Con el contrato firmado, el CRM crea el pedido comercial PC-48213. El pedido es dueño de lo que pidió Carmen y, al completarse, de su producto contratado.'},
+      {que:'El cargo',du:'facturacion',fl:[['pedido','facturacion',pl.n+' desde la activación','evento']],t:'Cuando el servicio se activa, el pedido avisa con un evento y la facturación abre los cargos desde ese día: US$ '+pl.p+' al mes, prorrateado en la primera factura.'}];
+    if(k==='voz')s.push({que:'El uso',du:'mediacion',fl:[['mediacion','facturacion','12 min a celular: US$ 0,60','lote']],t:'La línea de voz se cobra por minuto fuera del plan: la mediación recoge los CDR, quita duplicados, les pone precio con la tarifa del catálogo y los pasa a la facturación.'});
+    else if(k==='tv')s.push({que:'El uso',du:'mediacion',fl:[],t:'La televisión de este plan tiene precio fijo: no hay uso que contar y la mediación no participa. Si Carmen alquilara una película, sí aparecería aquí.'});
+    else s.push({que:'El uso',du:'mediacion',fl:[],t:'Hogar 500 tiene precio fijo, navegue mucho o poco: no hay uso que tarificar y la mediación no participa en esta venta.'});
+    s.push({que:'La factura',du:'facturacion',fl:[['facturacion','cliente','primera factura con prorrateo','lote']],t:'Al cierre del ciclo, la facturación emite la factura de la cuenta CF-48214. Es la única que sabe cuánto debe Carmen.'});
+    s.push({que:'El pago',du:'pagos',fl:[['cliente','app','pagar la factura','api'],['app','apis','pago','api'],['apis','pagos','cobrar en la pasarela','api'],['pagos','facturacion','pago.recibido','evento']],t:'Carmen paga desde la app. La app solo le habla a la pasarela de APIs; pagos y cobranza cobra en la pasarela de pagos y avisa pago.recibido: la facturación deja el saldo en cero.'});
+    s.push({que:'El asiento contable',du:'erp',fl:[['pagos','erp','conciliación del día','lote'],['facturacion','erp','totales del mes','lote']],t:'Por la noche, pagos pasa al ERP la conciliación del día, y al cierre del mes la facturación pasa los totales. El ERP registra el ingreso: no ve a Carmen, ve sumas.'});
+    return s;
+  }
+  var i=0, P=pasos('voz');
+  function nombre(id){var s=MapaFibra.sistema(id);return s?s.corto:id;}
+  var mapa=MapaFibra.dibujar(q('.a4v-mapa'),{version:3,conexiones:false,ficha:'breve',
+    titulo:'Mapa de Fibra Ejemplo, versión 3: canales, CRM y la familia del dinero; el paso actual resalta al sistema dueño y el dato que cruza'});
+  function pintar(){
+    var p=P[i], ins={}, res=[p.du], fl=[];
+    P.slice(0,i).forEach(function(x){x.fl.forEach(function(f){fl.push({de:f[0],a:f[1],dato:'',tipo:f[3]});});});
+    p.fl.forEach(function(f){fl.push({de:f[0],a:f[1],dato:f[2],tipo:f[3],estado:'act'});if(res.indexOf(f[0])<0)res.push(f[0]);if(res.indexOf(f[1])<0)res.push(f[1]);});
+    P.slice(0,i+1).forEach(function(x){if(x.fl.length||x===p)ins[x.du]='★';});
+    mapa.flechas(fl).insignias(ins).resaltar(res);
+    q('#a4v-out').innerHTML='<p style="margin:0">Paso '+(i+1)+' de '+P.length+' · <b>'+p.que+'</b> · dueño: <b>'+nombre(p.du)+'</b> (★)</p><p style="margin:0">'+p.t+'</p>'+
+      (i===P.length-1?'<p style="margin:0"><span class="ok">Cadena completa:</span> oferta en el catálogo, pedido en el pedido, cargo y factura en la facturación, pago en pagos y asiento en el ERP. Cada dato vive en un solo sistema dueño; los demás lo reciben.</p>':'');
+    q('#a4v-ant').disabled=i===0;q('#a4v-sig').disabled=i===P.length-1;
+  }
+  q('#a4v-plan').addEventListener('change',function(e){P=pasos(e.target.value);i=0;pintar();});
+  q('#a4v-ini').addEventListener('click',function(){i=0;pintar();});
+  q('#a4v-ant').addEventListener('click',function(){if(i>0)i--;pintar();});
+  q('#a4v-sig').addEventListener('click',function(){if(i<P.length-1)i++;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="04-lab-2"]');
+  var q=function(s){return raiz.querySelector(s);};
+  var IDS=['f034','f035','f036','f037','f038','f039','f040','f041','f042','f043','f044','f045','f046','f047','f032'];
+  var DEST=['facturacion','pagos','erp','mediacion'];
+  var POR={facturacion:'la facturación es dueña de cada factura, cargo, crédito y del saldo de cada cliente',
+    pagos:'pagos y cobranza recibe el dinero, lo concilia con el banco y lleva la mora hasta pedir la suspensión',
+    erp:'el ERP lleva la contabilidad, las compras, los proveedores, la bodega y los impuestos de toda la empresa',
+    mediacion:'la mediación cuenta el uso de la red y le pone precio antes de facturar'};
+  var F={};MapaFibra.datos.funciones.forEach(function(f){F[f.id]=f;});
+  var sel=null, donde={};
+  function nombre(id){var s=MapaFibra.sistema(id);return s?s.corto:id;}
+  var mapa=MapaFibra.dibujar(q('.a4f-mapa'),{version:3,conexiones:false,ficha:'breve',
+    titulo:'Mapa de Fibra Ejemplo, versión 3: al elegir una tarea revisada se marcan su dueño y los que solo la consultan'});
+  function boton(id){
+    var b=document.createElement('button');b.type='button';b.className='a4f-t';b.dataset.id=id;b.textContent=F[id].funcion;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(ev){ev.stopPropagation();
+      if(b.classList.contains('a4f-bien')||b.classList.contains('a4f-mal')){mostrar(id);}
+      if(sel&&sel!==b)sel.setAttribute('aria-pressed','false');
+      sel=sel===b?null:b; b.setAttribute('aria-pressed',sel===b?'true':'false');});
+    return b;
+  }
+  function mostrar(id){var f=F[id],ins={};ins[f.duenio]='★';f.consultan.forEach(function(c){ins[c]='◇';});
+    mapa.insignias(ins).resaltar([f.duenio].concat(f.consultan)).flechas(f.consultan.map(function(c){return {de:f.duenio,a:c,dato:'',tipo:'api',estado:'act'};}));}
+  function poner(id,d){var b=raiz.querySelector('.a4f-t[data-id="'+id+'"]');b.classList.remove('a4f-bien','a4f-mal');b.setAttribute('aria-pressed','false');
+    q('.a4f-caja[data-d="'+d+'"] .a4f-dentro').appendChild(b);donde[id]=d;sel=null;
+    var n=IDS.filter(function(i){return donde[i];}).length;
+    q('#a4f-out').innerHTML='<p style="margin:0">'+n+' de '+IDS.length+' tareas clasificadas.'+(n===IDS.length?' Pulsa «Revisar».':'')+'</p>';}
+  function armar(){
+    var de=q('#a4f-dest');de.innerHTML='';
+    DEST.forEach(function(d){var c=document.createElement('div');c.className='a4f-caja';c.dataset.d=d;c.tabIndex=0;c.setAttribute('role','button');
+      c.setAttribute('aria-label','Dueño: '+MapaFibra.sistema(d).nombre);
+      c.innerHTML='<h4>'+MapaFibra.sistema(d).nombre+'</h4><div class="a4f-dentro"></div>';
+      c.addEventListener('click',function(){if(sel)poner(sel.dataset.id,d);});
+      c.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&sel){ev.preventDefault();poner(sel.dataset.id,d);}});
+      de.appendChild(c);});
+    var pz=q('#a4f-pozo');pz.innerHTML='';
+    var o=IDS.slice();for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=o[i];o[i]=o[j];o[j]=t;}
+    o.forEach(function(id){pz.appendChild(boton(id));donde[id]=null;});
+    sel=null;mapa.insignias({}).resaltar([]).flechas([]);
+    q('#a4f-out').innerHTML='<p style="margin:0">0 de '+IDS.length+' tareas clasificadas.</p>';
+  }
+  q('#a4f-rev').addEventListener('click',function(){
+    var mal=[],bien=0,falta=0;
+    IDS.forEach(function(id){var b=raiz.querySelector('.a4f-t[data-id="'+id+'"]');b.classList.remove('a4f-bien','a4f-mal');
+      if(!donde[id]){falta++;return;} if(donde[id]===F[id].duenio){bien++;b.classList.add('a4f-bien');}else{b.classList.add('a4f-mal');mal.push(id);}});
+    var h='<p style="margin:0"><b>'+bien+' de '+(IDS.length-falta)+'</b> bien clasificadas'+(falta?' ('+falta+' sin clasificar)':'')+'. Toca una tarea revisada para ver en el mapa su dueño (★) y quién la consulta (◇).</p>';
+    if(mal.length)h+='<ul class="a4f-lista">'+mal.map(function(id){var f=F[id];return '<li><b>'+f.funcion+'</b>: no es de '+nombre(donde[id])+', es de <b>'+nombre(f.duenio)+'</b>, porque '+POR[f.duenio]+'.'+(f.consultan.length?' La consultan: '+f.consultan.map(nombre).join(', ')+'.':'')+'</li>';}).join('')+'</ul>';
+    q('#a4f-out').innerHTML=h;
+    if(mal.length)mostrar(mal[0]);
+  });
+  q('#a4f-otra').addEventListener('click',armar);
+  armar();
+})();
+</script>
+</body>
+</html>

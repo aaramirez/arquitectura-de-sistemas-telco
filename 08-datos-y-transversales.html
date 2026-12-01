@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datos y transversales · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="datos-y-transversales">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 20</span><h1>Lo que cruza todas las capas: datos, identidad, seguridad y observabilidad</h1><p class="lede">Hay sistemas que no venden, no entregan ni reparan, pero sin ellos el operador no aprende, no sabe quién hace qué y no puede seguir una orden de punta a punta. Este capítulo presenta la capa de datos y los transversales: el lago y BI, la identidad, la seguridad entre sistemas y la observabilidad, con la etiqueta que viaja con cada pedido.</p></header>
+<section><div class="prose"><p>Fernando, el gerente de tecnología de Fibra Ejemplo, tiene tres preguntas sobre la mesa el mismo lunes. Dirección quiere un tablero con las ventas del mes y la predicción de cuántos clientes van a caer en mora. Seguridad quiere saber quién puede autorizar una ONT y por qué la clave del orquestador estaba escrita en un archivo de configuración. Y atención se queja de que el alta de Carmen tardó cuarenta minutos en activarse después de la visita y nadie sabe dónde se fue el tiempo.</p><p>Silvana Ocampo, la arquitecta, toma el mapa y señala dos lugares que todavía no se habían encendido: la franja de <b>datos</b>, abajo, y la columna de los <b>transversales</b>, a la derecha. Las tres preguntas de Fernando no son de ningún sistema de los capítulos anteriores. Son de los sistemas que miran a todos los demás.</p></div><figure class="fig fig-mapa" id="08-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" style="min-width:720px" aria-label="Mapa de los sistemas de Fibra Ejemplo, versión 7. Encendidos los sistemas de este capítulo: en la capa de datos, abajo, el lago de datos y BI e IA; en la columna transversal de la derecha, identidad y observabilidad. Flechas de puntos (lotes) llevan copias al lago desde el CRM, la facturación y RADIUS; una flecha discontinua (evento) va del bus al lago, y otra de puntos del lago a BI e IA. El resto del mapa, atenuado.">
+<defs><marker id="f08a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08a-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08a-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08a-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08a-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08a-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08a-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08a-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="10.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="25.0" class="t t-b t-s k-casa">CANALES</text>
+<rect x="12.0" y="86.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="101.0" class="t t-b t-s k-sis">NEGOCIO</text>
+<rect x="12.0" y="162.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="177.0" class="t t-b t-s k-tra">INTEGRACIÓN</text>
+<rect x="12.0" y="238.0" width="748.0" height="116.0" rx="10" class="caja"/>
+<text x="22.0" y="253.0" class="t t-b t-s k-red">OPERACIÓN</text>
+<rect x="12.0" y="426.0" width="748.0" height="70.0" rx="10" class="caja"/>
+<text x="22.0" y="441.0" class="t t-b t-s k-enl">DATOS</text>
+<rect x="772.0" y="10.0" width="116.0" height="486.0" rx="10" class="caja"/>
+<text x="782.0" y="25.0" class="t t-b t-s k-apl">Transversales</text>
+<rect x="12.0" y="360.0" width="748.0" height="60.0" rx="10" class="caja ln-d"/>
+<text x="22.0" y="375.0" class="t t-b t-s k-inet">LA RED</text>
+<g class="apagado">
+<rect x="22.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="71.0" y="56.5" text-anchor="middle" class="t t-b">Web</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="176.0" y="56.5" text-anchor="middle" class="t t-b">App</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="281.0" y="49.5" text-anchor="middle" class="t t-b">Centro de</text>
+<text x="281.0" y="63.5" text-anchor="middle" class="t t-b">contacto</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="32.0" width="98.0" height="40.0" rx="8" class="d-casa"/>
+<text x="386.0" y="56.5" text-anchor="middle" class="t t-b">Tiendas</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="56.5" text-anchor="middle" class="t t-b">Técnico</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="32.0" width="98.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="701.0" y="56.5" text-anchor="middle" class="t t-b">Cliente</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="71.0" y="132.5" text-anchor="middle" class="t t-b">CRM</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="176.0" y="132.5" text-anchor="middle" class="t t-b">Catálogo</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="281.0" y="132.5" text-anchor="middle" class="t t-b">Pedido</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="386.0" y="132.5" text-anchor="middle" class="t t-b">Mediación</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="491.0" y="132.5" text-anchor="middle" class="t t-b">Facturación</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="596.0" y="125.5" text-anchor="middle" class="t t-b">Pagos y</text>
+<text x="596.0" y="139.5" text-anchor="middle" class="t t-b">cobranza</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="108.0" width="98.0" height="40.0" rx="8" class="d-sis"/>
+<text x="701.0" y="132.5" text-anchor="middle" class="t t-b">ERP</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="184.0" width="98.0" height="40.0" rx="8" class="c-tra"/>
+<text x="71.0" y="208.5" text-anchor="middle" class="t t-b">APIs</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="184.0" width="623.0" height="40.0" rx="8" class="c-tra"/>
+<text x="438.5" y="208.5" text-anchor="middle" class="t t-b">Bus de eventos</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="71.0" y="284.5" text-anchor="middle" class="t t-b">GIS</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="176.0" y="284.5" text-anchor="middle" class="t t-b">Inventario</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="281.0" y="284.5" text-anchor="middle" class="t t-b">Factibilidad</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="284.5" text-anchor="middle" class="t t-b">IPAM</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="491.0" y="284.5" text-anchor="middle" class="t t-b">Órdenes</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="596.0" y="284.5" text-anchor="middle" class="t t-b">Orquestador</text>
+</g>
+<g class="apagado">
+<rect x="652.0" y="260.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="701.0" y="284.5" text-anchor="middle" class="t t-b">FSM</text>
+</g>
+<g class="apagado">
+<rect x="22.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="71.0" y="330.5" text-anchor="middle" class="t t-b">Tickets</text>
+</g>
+<g class="apagado">
+<rect x="127.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="176.0" y="323.5" text-anchor="middle" class="t t-b">Gestión de</text>
+<text x="176.0" y="337.5" text-anchor="middle" class="t t-b">servicio</text>
+</g>
+<g class="apagado">
+<rect x="232.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="281.0" y="330.5" text-anchor="middle" class="t t-b">NMS</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="386.0" y="323.5" text-anchor="middle" class="t t-b">Gestor de</text>
+<text x="386.0" y="337.5" text-anchor="middle" class="t t-b">OLT</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="491.0" y="330.5" text-anchor="middle" class="t t-b">ACS</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="306.0" width="98.0" height="40.0" rx="8" class="c-red"/>
+<text x="596.0" y="330.5" text-anchor="middle" class="t t-b">RADIUS</text>
+</g>
+<g class="apagado">
+<rect x="337.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="386.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">OLT-NORTE-1</text>
+</g>
+<g class="apagado">
+<rect x="442.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="491.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">ONT</text>
+</g>
+<g class="apagado">
+<rect x="547.0" y="382.0" width="98.0" height="32.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="596.0" y="402.5" text-anchor="middle" class="t t-b t-s t-mono">BNG-NORTE-1/2</text>
+</g>
+<g>
+<rect x="22.0" y="448.0" width="203.0" height="40.0" rx="8" class="c-enl" style="stroke-width:2.6"/>
+<text x="123.5" y="472.5" text-anchor="middle" class="t t-b">Lago de datos</text>
+</g>
+<g>
+<rect x="232.0" y="448.0" width="98.0" height="40.0" rx="8" class="c-enl" style="stroke-width:2.6"/>
+<text x="281.0" y="472.5" text-anchor="middle" class="t t-b">BI e IA</text>
+</g>
+<g>
+<rect x="778.0" y="50.0" width="104.0" height="48.0" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="830.0" y="78.5" text-anchor="middle" class="t t-b">Identidad</text>
+</g>
+<g>
+<rect x="778.0" y="210.0" width="104.0" height="48.0" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="830.0" y="238.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+</g>
+<g class="apagado">
+<rect x="778.0" y="370.0" width="104.0" height="48.0" rx="8" class="c-apl"/>
+<text x="830.0" y="398.5" text-anchor="middle" class="t t-b">CMDB</text>
+</g>
+<path d="M60 148 C 30 250, 30 380, 60 446" class="ln s-enl" marker-end="url(#f08a-good)" style="stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:2"/>
+<path d="M491 148 C 520 300, 300 360, 190 446" class="ln s-enl" marker-end="url(#f08a-good)" style="stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:2"/>
+<path d="M596 346 C 560 420, 260 400, 160 446" class="ln s-enl" marker-end="url(#f08a-good)" style="stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:2"/>
+<path d="M150 224 C 140 300, 120 380, 120 446" class="ln ln-d s-enl" marker-end="url(#f08a-good)" style="stroke-width:2"/>
+<line x1="225.0" y1="468.0" x2="229.0" y2="468.0" class="ln s-enl" marker-end="url(#f08a-good)" style="stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:2"/>
+<rect x="12.0" y="512.0" width="876.0" height="40.0" rx="8" class="c-enl"/>
+<text x="450.0" y="537.0" text-anchor="middle" class="t t-b">Este capítulo: la capa de datos (copias con fecha) y lo que cruza todas las capas: identidad, seguridad y observabilidad</text>
+</svg></div><figcaption><b>El mapa de Fibra Ejemplo, versión 7.</b> Encendidos, abajo, el lago de datos y BI e IA; a la derecha, en la columna transversal, identidad y observabilidad. Las flechas de puntos son copias por lotes que llegan al lago desde el CRM, la facturación y RADIUS; la discontinua es la copia por eventos que llega desde el bus; y la última, del lago a BI e IA. Fíjate en el sentido: todas las flechas de la capa de datos <b>llegan</b> al lago, ninguna sale de él hacia un sistema que opera.</figcaption></figure></section>
+<section><h2>La analogía de la ciudad</h2><div class="analogia"><b>Imagínalo así</b><p>Una ciudad tiene oficinas que hacen cosas: el registro civil, el catastro, el hospital, la escuela. Y tiene servicios que no hacen ninguna de esas cosas, pero las cruzan todas. La oficina de estadísticas copia datos de todas las oficinas, con fecha, para saber cuánta gente nació este año; nadie va a estadísticas a sacar su partida de nacimiento. El sistema de llaves y guardias decide quién entra a cada edificio con su credencial, y es el mismo para todos. Y las cámaras de las avenidas permiten seguir una ambulancia de punta a punta por la ciudad, aunque cruce diez barrios distintos.</p></div><div class="prose"><p>La oficina de estadísticas es la <b>capa de datos</b>: el lago y los tableros que se alimentan de él. Las llaves y los guardias son la <b>identidad</b> y la <b>seguridad entre sistemas</b>. Las cámaras son la <b>observabilidad</b>. Ninguno de los cuatro vende, entrega ni repara, y cada uno tiene una regla que lo define por lo que <b>no</b> debe hacer: el lago no es fuente de verdad, la identidad no decide reglas de negocio, la observabilidad no corrige nada.</p></div><figure class="fig fig-comparacion" id="08-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 516" role="img" style="min-width:760px" aria-label="Fichas de los cuatro sistemas del capítulo, con la forma fija de siete partes. Dos columnas en el color de la capa de datos, el lago de datos y BI e IA, y dos en el color de los transversales, identidad y observabilidad. El lago es dueño de las copias históricas y los modelos analíticos, pero no de datos maestros; BI e IA, de los tableros y modelos; identidad, de los usuarios, roles, permisos, credenciales y secretos; observabilidad, de los registros, métricas y trazas de las aplicaciones.">
+<defs><marker id="f08b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08b-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08b-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08b-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08b-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08b-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08b-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08b-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08b-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="162.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-enl" style="stroke-width:2.2"/>
+<text x="262.0" y="38.5" text-anchor="middle" class="t t-b">Almacén y lago de datos</text>
+<rect x="370.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-enl" style="stroke-width:2.2"/>
+<text x="470.0" y="38.5" text-anchor="middle" class="t t-b">BI e IA</text>
+<rect x="578.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-apl" style="stroke-width:2.2"/>
+<text x="678.0" y="38.5" text-anchor="middle" class="t t-b">Identidad y accesos</text>
+<rect x="786.0" y="12.0" width="200.0" height="46.0" rx="8" class="c-apl" style="stroke-width:2.2"/>
+<text x="886.0" y="38.5" text-anchor="middle" class="t t-b">Observabilidad</text>
+<rect x="12.0" y="70.0" width="142.0" height="74.0" rx="6" class="caja"/>
+<text x="22.0" y="89.0" class="t t-b">Qué hace</text>
+<rect x="162.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="170.0" y="89.0" class="t" style="font-size:12px">Recibe copias por lotes y por</text>
+<text x="170.0" y="104.0" class="t" style="font-size:12px">eventos, guarda años de</text>
+<text x="170.0" y="119.0" class="t" style="font-size:12px">historia y alimenta tableros y</text>
+<text x="170.0" y="134.0" class="t" style="font-size:12px">modelos</text>
+<rect x="370.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="378.0" y="89.0" class="t" style="font-size:12px">Arma tableros e indicadores,</text>
+<text x="378.0" y="104.0" class="t" style="font-size:12px">predice mora y abandono, y</text>
+<text x="378.0" y="119.0" class="t" style="font-size:12px">responde preguntas con un</text>
+<text x="378.0" y="134.0" class="t" style="font-size:12px">asistente</text>
+<rect x="578.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="586.0" y="89.0" class="t" style="font-size:12px">Autentica personas y sistemas,</text>
+<text x="586.0" y="104.0" class="t" style="font-size:12px">asigna roles y permisos, y</text>
+<text x="586.0" y="119.0" class="t" style="font-size:12px">guarda credenciales y secretos</text>
+<rect x="786.0" y="70.0" width="200.0" height="74.0" rx="6" class="caja"/>
+<text x="794.0" y="89.0" class="t" style="font-size:12px">Junta registros, métricas y</text>
+<text x="794.0" y="104.0" class="t" style="font-size:12px">trazas de las aplicaciones y</text>
+<text x="794.0" y="119.0" class="t" style="font-size:12px">sigue una orden de punta a</text>
+<text x="794.0" y="134.0" class="t" style="font-size:12px">punta</text>
+<rect x="12.0" y="150.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="169.0" class="t t-b">Qué no hace</text>
+<rect x="162.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="169.0" class="t" style="font-size:12px">No es fuente de verdad ni sirve</text>
+<text x="170.0" y="184.0" class="t" style="font-size:12px">para operar: nadie corrige un</text>
+<text x="170.0" y="199.0" class="t" style="font-size:12px">cliente aquí</text>
+<rect x="370.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="169.0" class="t" style="font-size:12px">No consulta en vivo la base del</text>
+<text x="378.0" y="184.0" class="t" style="font-size:12px">CRM ni la de facturación; no</text>
+<text x="378.0" y="199.0" class="t" style="font-size:12px">corrige datos</text>
+<rect x="578.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="169.0" class="t" style="font-size:12px">No decide reglas de negocio; no</text>
+<text x="586.0" y="184.0" class="t" style="font-size:12px">reemplaza la seguridad de cada</text>
+<text x="586.0" y="199.0" class="t" style="font-size:12px">sistema</text>
+<rect x="786.0" y="150.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="169.0" class="t" style="font-size:12px">No vigila la red (eso es del</text>
+<text x="794.0" y="184.0" class="t" style="font-size:12px">NMS); no corrige nada</text>
+<rect x="12.0" y="215.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="234.0" class="t t-b k-warm">★ Dueño de</text>
+<rect x="162.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="234.0" class="t" style="font-size:12px">Copias históricas y modelos</text>
+<text x="170.0" y="249.0" class="t" style="font-size:12px">analíticos (no datos maestros)</text>
+<rect x="370.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="234.0" class="t" style="font-size:12px">Tableros, indicadores y</text>
+<text x="378.0" y="249.0" class="t" style="font-size:12px">modelos predictivos</text>
+<rect x="578.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="234.0" class="t" style="font-size:12px">Usuarios, roles y permisos ·</text>
+<text x="586.0" y="249.0" class="t" style="font-size:12px">credenciales de servicio y</text>
+<text x="586.0" y="264.0" class="t" style="font-size:12px">secretos</text>
+<rect x="786.0" y="215.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="234.0" class="t" style="font-size:12px">Registros, métricas y trazas de</text>
+<text x="794.0" y="249.0" class="t" style="font-size:12px">las aplicaciones</text>
+<rect x="12.0" y="280.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="299.0" class="t t-b">Con quién habla</text>
+<rect x="162.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="299.0" class="t" style="font-size:12px">Bus, CRM, facturación,</text>
+<text x="170.0" y="314.0" class="t" style="font-size:12px">RADIUS, NMS, mediación, BI e</text>
+<text x="170.0" y="329.0" class="t" style="font-size:12px">IA</text>
+<rect x="370.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="299.0" class="t" style="font-size:12px">Lago de datos, CRM, GIS</text>
+<rect x="578.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="299.0" class="t" style="font-size:12px">APIs, web, app, Contacto Uno,</text>
+<text x="586.0" y="314.0" class="t" style="font-size:12px">tiendas, CRM, FSM</text>
+<rect x="786.0" y="280.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="299.0" class="t" style="font-size:12px">Bus, orquestador, APIs,</text>
+<text x="794.0" y="314.0" class="t" style="font-size:12px">órdenes, CMDB</text>
+<rect x="12.0" y="345.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="364.0" class="t t-b">Quién lo usa</text>
+<rect x="162.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="364.0" class="t" style="font-size:12px">Analistas, científicos de datos</text>
+<rect x="370.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="364.0" class="t" style="font-size:12px">Dirección, finanzas, marketing,</text>
+<text x="378.0" y="379.0" class="t" style="font-size:12px">NOC</text>
+<rect x="578.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="364.0" class="t" style="font-size:12px">Todos los empleados, los</text>
+<text x="586.0" y="379.0" class="t" style="font-size:12px">clientes y los sistemas</text>
+<rect x="786.0" y="345.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="364.0" class="t" style="font-size:12px">Desarrollo, operación de</text>
+<text x="794.0" y="379.0" class="t" style="font-size:12px">sistemas</text>
+<rect x="12.0" y="395.0" width="142.0" height="59.0" rx="6" class="caja"/>
+<text x="22.0" y="414.0" class="t t-b">Ejemplos del</text>
+<text x="22.0" y="429.0" class="t t-b">mercado</text>
+<rect x="162.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="170.0" y="414.0" class="t" style="font-size:12px">Snowflake, Google BigQuery,</text>
+<text x="170.0" y="429.0" class="t" style="font-size:12px">Databricks, PostgreSQL</text>
+<rect x="370.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="378.0" y="414.0" class="t" style="font-size:12px">Metabase, Apache Superset,</text>
+<text x="378.0" y="429.0" class="t" style="font-size:12px">Power BI</text>
+<rect x="578.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="586.0" y="414.0" class="t" style="font-size:12px">Keycloak, Microsoft Entra ID,</text>
+<text x="586.0" y="429.0" class="t" style="font-size:12px">OpenLDAP; HashiCorp Vault</text>
+<text x="586.0" y="444.0" class="t" style="font-size:12px">para secretos</text>
+<rect x="786.0" y="395.0" width="200.0" height="59.0" rx="6" class="caja"/>
+<text x="794.0" y="414.0" class="t" style="font-size:12px">OpenTelemetry, Jaeger,</text>
+<text x="794.0" y="429.0" class="t" style="font-size:12px">Grafana, Elastic</text>
+<rect x="12.0" y="460.0" width="142.0" height="44.0" rx="6" class="caja"/>
+<text x="22.0" y="479.0" class="t t-b">A fondo en</text>
+<rect x="162.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="170.0" y="479.0" class="t" style="font-size:12px">Ingeniería de datos, caps. 5 y 6</text>
+<rect x="370.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="378.0" y="479.0" class="t" style="font-size:12px">Ingeniería de datos</text>
+<rect x="578.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="586.0" y="479.0" class="t" style="font-size:12px">Seguridad informática ·</text>
+<text x="586.0" y="494.0" class="t" style="font-size:12px">Protección de datos</text>
+<rect x="786.0" y="460.0" width="200.0" height="44.0" rx="6" class="caja"/>
+<text x="794.0" y="479.0" class="t" style="font-size:12px">DevOps</text>
+</svg></div><figcaption><b>Las cuatro fichas, lado a lado.</b> Dos columnas en verde, la capa de datos (almacén y lago de datos, y BI e IA), y dos en rosa, los transversales (identidad y observabilidad). La fila «Qué no hace» tiene las cuatro reglas del capítulo. En «★ Dueño de», el lago aclara entre paréntesis lo más importante: tiene copias y modelos, no datos maestros.</figcaption></figure></section>
+<section><h2>Ficha del almacén y el lago de datos</h2><div class="prose"><p>Los sistemas de los capítulos anteriores guardan <b>el presente</b>: el CRM sabe quién es cliente hoy, la facturación cuánto debe cada uno ahora, RADIUS qué sesiones están abiertas. Para preguntas sobre <b>la historia</b> («¿cuántas altas hubo cada mes de los últimos tres años?», «¿qué barrios consumen más los domingos?») hace falta otro lugar, que junte copias de todos con su fecha.</p><p>Ese lugar tiene dos nombres que se usan juntos. Un <b>almacén de datos</b> (<i>data warehouse</i>) guarda datos ya ordenados en tablas pensadas para analizar: ventas por mes, clientes por barrio. Un <b>lago de datos</b> (<i>data lake</i>) guarda los datos como llegan, en archivos baratos, incluso los que todavía nadie sabe cómo usar, como años de registros de sesión de RADIUS. Hoy muchos operadores combinan los dos en una sola plataforma, y en el mapa de Fibra Ejemplo es una sola caja: el lago de datos.</p><p>Las copias llegan por dos caminos. <b>Por lotes</b> (<i>batch</i>): cada noche, a las 2:00, una copia completa del CRM y de la facturación; cada hora, los archivos de la mediación y los registros de sesión de RADIUS; cada cinco minutos, un resumen de las métricas del NMS. <b>Por eventos</b>: cada aviso que pasa por el bus de eventos (pedido creado, servicio activado, pago recibido) llega al lago en segundos. El proceso que extrae, transforma y carga esas copias se llama <b>ETL</b> (<i>Extract, Transform, Load</i>) o <b>ELT</b> si primero se carga y después se transforma.</p></div><figure class="fig fig-comparacion" id="08-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" style="min-width:760px" aria-label="Con cuánto retraso llega cada copia al lago de datos. Una barra por fuente, en escala logarítmica de tiempo, de segundos a un día. El bus de eventos llega en segundos; el NMS, cada 5 minutos; RADIUS y la mediación, cada hora; el CRM y la facturación, hasta 24 horas después, en la copia de cada noche. A la derecha, la regla: un tablero que cruza varias fuentes es tan fresco como su copia más lenta.">
+<defs><marker id="f08d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08d-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08d-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08d-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08d-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08d-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08d-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08d-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08d-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<line x1="250.0" y1="30.0" x2="250.0" y2="330.0" class="vida"/>
+<text x="250.0" y="350.0" text-anchor="middle" class="t t-s t-m">3 s</text>
+<line x1="439.6" y1="30.0" x2="439.6" y2="330.0" class="vida"/>
+<text x="439.6" y="350.0" text-anchor="middle" class="t t-s t-m">1 min</text>
+<line x1="541.5" y1="30.0" x2="541.5" y2="330.0" class="vida"/>
+<text x="541.5" y="350.0" text-anchor="middle" class="t t-s t-m">5 min</text>
+<line x1="698.8" y1="30.0" x2="698.8" y2="330.0" class="vida"/>
+<text x="698.8" y="350.0" text-anchor="middle" class="t t-s t-m">1 h</text>
+<line x1="900.0" y1="30.0" x2="900.0" y2="330.0" class="vida"/>
+<text x="900.0" y="350.0" text-anchor="middle" class="t t-s t-m">24 h</text>
+<text x="20.0" y="58.0" class="t t-b">CRM</text>
+<text x="20.0" y="74.0" class="t t-s t-m">clientes y casos</text>
+<rect x="250.0" y="46.0" width="652.0" height="26.0" rx="5" class="c-enl"/>
+<text x="892.0" y="64.0" text-anchor="end" class="t t-b t-s">hasta 24 h</text>
+<text x="20.0" y="106.0" class="t t-b">Facturación</text>
+<text x="20.0" y="122.0" class="t t-s t-m">facturas y saldos</text>
+<rect x="250.0" y="94.0" width="652.0" height="26.0" rx="5" class="c-enl"/>
+<text x="892.0" y="112.0" text-anchor="end" class="t t-b t-s">hasta 24 h</text>
+<text x="20.0" y="154.0" class="t t-b">Mediación</text>
+<text x="20.0" y="170.0" class="t t-s t-m">uso tarificado</text>
+<rect x="250.0" y="142.0" width="450.8" height="26.0" rx="5" class="c-enl"/>
+<text x="706.8" y="160.0" class="t t-b t-s">1 h</text>
+<text x="20.0" y="202.0" class="t t-b">RADIUS</text>
+<text x="20.0" y="218.0" class="t t-s t-m">sesiones y consumo</text>
+<rect x="250.0" y="190.0" width="450.8" height="26.0" rx="5" class="c-enl"/>
+<text x="706.8" y="208.0" class="t t-b t-s">1 h</text>
+<text x="20.0" y="250.0" class="t t-b">NMS</text>
+<text x="20.0" y="266.0" class="t t-s t-m">métricas de la red</text>
+<rect x="250.0" y="238.0" width="293.5" height="26.0" rx="5" class="c-enl"/>
+<text x="549.5" y="256.0" class="t t-b t-s">5 min</text>
+<text x="20.0" y="298.0" class="t t-b">Bus de eventos</text>
+<text x="20.0" y="314.0" class="t t-s t-m">eventos del negocio</text>
+<rect x="250.0" y="286.0" width="45.9" height="26.0" rx="5" class="c-enl" style="stroke-dasharray:4 3"/>
+<text x="301.9" y="304.0" class="t t-b t-s">segundos</text>
+<text x="575.0" y="395.0" text-anchor="middle" class="t t-b k-warm">Un tablero que cruza la facturación con RADIUS es tan fresco como la facturación: hasta 24 h.</text>
+</svg></div><figcaption><b>Con cuánto retraso llega cada copia.</b> Una barra por fuente, en una escala de tiempo que va de segundos a un día (cada marca multiplica el tiempo, no lo suma). El bus llega en segundos; el NMS, cada 5 minutos; RADIUS y la mediación, cada hora; el CRM y la facturación, hasta 24 horas tarde, en la copia de cada noche. Abajo, la regla que más se olvida: un tablero que cruza dos fuentes es tan fresco como la más lenta.</figcaption></figure><div class="prose"><p>La consecuencia de esas barras es la regla de la ficha: <b>el lago es una copia con fecha, nunca la fuente de verdad.</b> Si a las 10:00 el tablero dice que Carmen no es clienta, es porque la copia del CRM es de las 2:00 y Carmen firmó a las 9:00. Nadie debe «corregir» a Carmen en el lago, y nadie debe atender una llamada mirando el lago: para operar se pregunta al dueño del dato.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión 7</h3></div><p class="hint">Elige una pregunta del tablero y la hora en que lo miras. El mapa enciende las copias que usa esa pregunta, con su retraso escrito sobre cada flecha, y la tabla dice cuándo llegó la última copia de cada fuente. Prueba la pregunta que cruza la mora con el consumo a las 9:00 y a las 23:00, y mira cuál de las dos copias manda.</p><style>
+[id="08-lab-1"] .a8a-mapa{min-width:0}
+[id="08-lab-1"] .a8a-tabla{width:100%;border-collapse:collapse;font-size:.86rem}
+[id="08-lab-1"] .a8a-tabla td,[id="08-lab-1"] .a8a-tabla th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="08-lab-1"] .a8a-tabla tr.a8a-usa td{background:var(--c-enl-s);font-weight:600}
+[id="08-lab-1"] .a8a-tabla td.num{text-align:right;font-family:var(--f-mono)}
+[id="08-lab-1"] .a8a-lenta{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Pregunta del tablero
+    <select id="a8a-preg">
+      <option value="altas">¿Cuántas altas se activaron hoy?</option>
+      <option value="clientes">¿Cuántos clientes nuevos hay en el CRM?</option>
+      <option value="consumo">¿Cuánto consumió cada barrio en la última hora?</option>
+      <option value="mora">¿Los clientes con mora siguen navegando mucho?</option>
+      <option value="trafico">¿Cómo está el tráfico de la OLT-NORTE-3?</option>
+    </select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Hora en que miras el tablero <output id="a8a-hv">10:00</output><input type="range" id="a8a-h" min="0" max="95" step="1" value="40" aria-label="Hora del día en que se mira el tablero"></label>
+</div>
+<div class="a8a-mapa"></div>
+<div style="overflow-x:auto"><table class="a8a-tabla"><thead><tr><th>Fuente</th><th>Cómo llega</th><th>Última copia</th><th class="num">Antigüedad</th></tr></thead><tbody id="a8a-tb"></tbody></table></div>
+<div class="readout texto" id="a8a-out" aria-live="polite"></div>
+<p class="hint">Las copias del CRM y de la facturación corren cada noche a las 2:00; la mediación y RADIUS mandan archivos cada hora en punto; el NMS, un resumen cada 5 minutos; el bus, cada evento en segundos.</p>
+<script src="mapa/mapa.js"></script></div><div class="prose"><ul><li><b>Qué hace:</b> recibe copias por lotes y por eventos, guarda años de historia y alimenta tableros y modelos.</li><li><b>Qué no hace:</b> no es fuente de verdad y no se usa para operar: nadie corrige un cliente aquí.</li><li><b>★ Dueño de:</b> las copias históricas y los modelos analíticos, no los datos maestros.</li><li><b>Con quién habla:</b> el bus de eventos, el CRM, la facturación, RADIUS, el NMS, la mediación y BI e IA.</li><li><b>Quién lo usa:</b> analistas y científicos de datos.</li><li><b>Ejemplos del mercado:</b> Snowflake, Google BigQuery y Databricks; en operadores pequeños, una base PostgreSQL dedicada.</li><li><b>A fondo en:</b> <a href="https://aaramirez.github.io/ingenieria-de-datos/05-data-warehouse.html" target="_blank" rel="noopener">Ingeniería de datos, cap. 5 «Data warehouse»</a> y <a href="https://aaramirez.github.io/ingenieria-de-datos/06-data-lake-y-lakehouse.html" target="_blank" rel="noopener">cap. 6 «Data lake y lakehouse»</a>.</li></ul><p>Una obligación viaja con las copias: los datos personales. El lago guarda nombres, direcciones y teléfonos de cien mil clientes durante años, y eso lo vuelve un blanco. Por eso las copias para analizar se <b>enmascaran</b> (<i>masking</i>): el analista que estudia el consumo por barrio no necesita el nombre de Carmen, le basta un identificador que no la delata. Cuánto se guarda, cuánto tiempo y quién lo ve es tema del curso <a href="https://aaramirez.github.io/proteccion-de-datos/temario.html" target="_blank" rel="noopener">Protección de datos</a>.</p></div></section>
+<section><h2>Ficha de BI e IA</h2><div class="prose"><p>Encima del lago viven los que lo usan. <b>BI</b> (<i>Business Intelligence</i>, inteligencia de negocios) son los tableros e indicadores: las ventas del mes que pide Dirección, la disponibilidad de la red que pide el NOC, la mora por ciclo que pide Finanzas. La <b>IA</b> (<i>inteligencia artificial</i>) son los modelos que aprenden de la historia para predecir: qué clientes van a caer en mora el mes que viene, cuáles tienen señales de que se van a ir a otro operador, cuántas llamadas va a recibir Contacto Uno el lunes.</p><p>En los últimos años apareció un tercer uso: el <b>asistente</b> que responde preguntas en lenguaje natural («¿por qué Carmen tuvo dos visitas este mes?») consultando varios sistemas. Ese asistente es el caso más delicado de la ficha. Si contesta con datos del lago, puede responder con información de ayer; si contesta preguntando a los sistemas en vivo, tiene que hacerlo por las mismas puertas que los demás: la pasarela de APIs, con una identidad propia y permisos limitados. Un asistente con acceso directo a la base del CRM rompe todas las reglas de este capítulo a la vez.</p><ul><li><b>Qué hace:</b> arma tableros e indicadores, predice mora y abandono, y responde preguntas con un asistente.</li><li><b>Qué no hace:</b> no consulta en vivo la base del CRM ni la de la facturación, y no corrige datos.</li><li><b>★ Dueño de:</b> los tableros, los indicadores y los modelos predictivos.</li><li><b>Con quién habla:</b> el lago de datos y, para mostrar lo que predice donde se usa, el CRM y el GIS.</li><li><b>Quién lo usa:</b> dirección, finanzas, marketing y el NOC.</li><li><b>Ejemplos del mercado:</b> Metabase, Apache Superset y Power BI.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/ingenieria-de-datos/temario.html" target="_blank" rel="noopener">Ingeniería de datos</a>.</li></ul></div></section>
+<section><h2>Datos operacionales frente a analíticos</h2><div class="prose"><p>La regla del lago se entiende mejor con un error que todo operador comete alguna vez. Alguien de ventas necesita un tablero «en vivo» y le piden a sistemas que lo conecte directo a la base del CRM. Funciona. Pero a las 9:00, cuando Lucía y los vendedores empiezan a trabajar, el tablero corre su consulta de todos los clientes del mes, la base del CRM se pone lenta y la pantalla de Lucía tarda veinte segundos en abrir la ficha de un cliente.</p><p>Son dos trabajos distintos con necesidades opuestas. Los <b>datos operacionales</b> (<i>operational data</i>) son los que usan los sistemas para trabajar: muchas consultas pequeñas, rápidas, sobre un cliente a la vez, con el dato exacto de este segundo. Los <b>datos analíticos</b> (<i>analytical data</i>) son los que se usan para entender: pocas consultas enormes, sobre millones de filas, donde una diferencia de horas no importa. Ponerlos en la misma base es hacer que cada uno moleste al otro.</p></div><figure class="fig fig-comparacion" id="08-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" role="img" style="min-width:780px" aria-label="Antes y después. A la izquierda, antes: el tablero de ventas consulta directo la base del CRM a las 9:00, la misma base donde Lucía y los vendedores trabajan; la consulta pesada la pone lenta y la pantalla de Lucía tarda. A la derecha, después: el CRM, la facturación, RADIUS y el bus mandan copias al lago de datos (por lotes cada noche o cada hora, y por eventos en segundos), y el tablero y los modelos leen solo del lago. El CRM queda libre para operar y el tablero muestra la fecha de cada dato.">
+<defs><marker id="f08c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08c-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08c-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08c-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08c-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08c-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08c-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08c-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08c-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="12.0" width="470.0" height="416.0" rx="12" class="caja"/>
+<text x="30.0" y="40.0" class="t t-b k-warm">Antes: el tablero consulta la base en vivo</text>
+<rect x="150.0" y="80.0" width="180.0" height="60.0" rx="8" class="d-sis" style="stroke-width:2"/>
+<text x="240.0" y="107.0" text-anchor="middle" class="t t-b">CRM</text>
+<text x="240.0" y="121.0" text-anchor="middle" class="t t-m t-s">la base de la operación</text>
+<rect x="40.0" y="250.0" width="150.0" height="54.0" rx="8" class="d-casa"/>
+<text x="115.0" y="274.0" text-anchor="middle" class="t t-b">Lucía y ventas</text>
+<text x="115.0" y="288.0" text-anchor="middle" class="t t-m t-s">atienden clientes</text>
+<rect x="290.0" y="250.0" width="160.0" height="54.0" rx="8" class="c-enl"/>
+<text x="370.0" y="274.0" text-anchor="middle" class="t t-b">Tablero de ventas</text>
+<text x="370.0" y="288.0" text-anchor="middle" class="t t-m t-s">consulta pesada a las 9:00</text>
+<line x1="115.0" y1="248.0" x2="190.0" y2="143.0" class="ln" marker-end="url(#f08c-a)"/>
+<line x1="370.0" y1="248.0" x2="300.0" y2="143.0" class="ln s-warm" marker-end="url(#f08c-warm)" style="stroke-width:3"/>
+<text x="110.0" y="330.0" class="t t-b k-warm">la pantalla tarda 20 s</text>
+<text x="300.0" y="330.0" class="t t-b k-warm">bloquea las tablas</text>
+<text x="246.0" y="390.0" text-anchor="middle" class="t t-b k-warm">✕ dos trabajos distintos sobre la misma base</text>
+<rect x="518.0" y="12.0" width="470.0" height="416.0" rx="12" class="caja"/>
+<text x="536.0" y="40.0" class="t t-b k-enl">Después: copias con fecha en el lago</text>
+<rect x="540.0" y="70.0" width="130.0" height="44.0" rx="8" class="d-sis"/>
+<text x="605.0" y="95.5" text-anchor="middle" class="t t-b t-s">CRM</text>
+<line x1="672.0" y1="92.0" x2="768.0" y2="200.0" class="ln s-enl" marker-end="url(#f08c-enl)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<rect x="540.0" y="130.0" width="130.0" height="44.0" rx="8" class="d-sis"/>
+<text x="605.0" y="155.5" text-anchor="middle" class="t t-b t-s">Facturación</text>
+<line x1="672.0" y1="152.0" x2="768.0" y2="200.0" class="ln s-enl" marker-end="url(#f08c-enl)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<rect x="540.0" y="190.0" width="130.0" height="44.0" rx="8" class="c-red"/>
+<text x="605.0" y="215.5" text-anchor="middle" class="t t-b t-s">RADIUS</text>
+<line x1="672.0" y1="212.0" x2="768.0" y2="200.0" class="ln s-enl" marker-end="url(#f08c-enl)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<rect x="540.0" y="250.0" width="130.0" height="44.0" rx="8" class="c-tra"/>
+<text x="605.0" y="275.5" text-anchor="middle" class="t t-b t-s">Bus de eventos</text>
+<line x1="672.0" y1="272.0" x2="768.0" y2="200.0" class="ln ln-d s-enl" marker-end="url(#f08c-enl)" style="stroke-width:1.8"/>
+<text x="700.0" y="120.0" class="t t-s k-enl">lotes</text>
+<text x="700.0" y="286.0" class="t t-s k-enl">eventos</text>
+<rect x="770.0" y="160.0" width="200.0" height="80.0" rx="8" class="c-enl" style="stroke-width:2.4"/>
+<text x="870.0" y="197.0" text-anchor="middle" class="t t-b">Lago de datos</text>
+<text x="870.0" y="211.0" text-anchor="middle" class="t t-m t-s">copias con fecha</text>
+<rect x="790.0" y="320.0" width="160.0" height="54.0" rx="8" class="c-enl"/>
+<text x="870.0" y="344.0" text-anchor="middle" class="t t-b">Tableros y modelos</text>
+<text x="870.0" y="358.0" text-anchor="middle" class="t t-m t-s">BI e IA</text>
+<line x1="870.0" y1="242.0" x2="870.0" y2="318.0" class="ln s-enl" marker-end="url(#f08c-enl)" style="stroke-dasharray:1.5 4;stroke-linecap:round"/>
+<text x="753.0" y="400.0" text-anchor="middle" class="t t-b k-enl">✔ el CRM opera; el tablero analiza una copia</text>
+</svg></div><figcaption><b>Antes y después.</b> A la izquierda, el tablero consulta en vivo la misma base donde trabajan Lucía y ventas: la flecha roja gruesa es la consulta pesada de las 9:00 que bloquea a los demás. A la derecha, el CRM, la facturación, RADIUS y el bus mandan copias al lago (lotes de puntos, eventos discontinuos) y los tableros y modelos leen solo del lago. El CRM queda libre para operar, y el tablero muestra la fecha de cada dato en vez de fingir que es «en vivo».</figcaption></figure><div class="prose"><p>Cuando de verdad hace falta un dato fresco en un tablero (las altas de hoy, por ejemplo), la respuesta no es volver a la base del CRM sino usar el camino rápido: los eventos del bus llegan al lago en segundos. El capítulo 9 explica cuándo conviene avisar por evento.</p></div></section>
+<section><h2>Ficha de identidad y accesos</h2><div class="prose"><p>Fibra Ejemplo tiene unos veinte sistemas, y cada uno necesita saber quién le está hablando. Si cada sistema tuviera sus propios usuarios y claves, Lucía tendría diez claves, el día que alguien se va de la empresa habría que acordarse de borrarlo en diez lugares, y nadie sabría con certeza quién puede autorizar una ONT. El sistema de <b>identidad y accesos</b> (<i>identity and access management</i>, IAM) resuelve eso en un solo lugar.</p><p>Lleva tres cosas. <b>El directorio</b>: quién es cada empleado, cada técnico de un contratista, cada cliente de la app y cada sistema. <b>Los roles y permisos</b>: Lucía es «agente de atención», que puede ver la ficha del cliente y el estado de su ONT pero no autorizarla; Jorge es «técnico», que ve sus visitas en el FSM; el orquestador tiene el permiso «activar ONT». Y <b>el inicio de sesión único</b> (<i>single sign-on</i>, SSO): Lucía se identifica una vez por la mañana, con su clave y un <b>segundo factor</b> (<i>multi-factor authentication</i>, MFA: un código en su celular), y entra a todos los sistemas que su rol le permite.</p><p>El inicio de sesión único funciona con un protocolo estándar, <b>OpenID Connect</b> (identidad sobre OAuth 2.0, el protocolo de autorización de la web). El CRM no le pide la clave a Lucía: la manda al sistema de identidad, que la autentica y le devuelve al CRM un <b>token</b> (<i>token</i>, ficha firmada) con su nombre y su rol. El CRM confía en la firma y le muestra la pantalla que le corresponde.</p></div><figure class="fig fig-flujo" id="08-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 476" role="img" style="min-width:760px" aria-label="Diagrama de secuencia de identidad, en dos partes. Arriba, una persona: Lucía abre el CRM; el CRM la manda al sistema de identidad con OpenID Connect; Lucía se identifica con usuario, clave y segundo factor; identidad le entrega al CRM un token con su nombre y su rol, agente de atención; el CRM le muestra la pantalla que corresponde a ese rol. Abajo, un sistema: el orquestador presenta su credencial de servicio a identidad y recibe un token con el permiso activar ONT; con ese token le pide al gestor de OLT que autorice una ONT, y el gestor verifica la firma y el permiso antes de obedecer. A la derecha, las fases: una persona y un sistema.">
+<defs><marker id="f08e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08e-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08e-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08e-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08e-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08e-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08e-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08e-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08e-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="35.0" y="14.0" width="120.0" height="40.0" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="95.0" y="37.5" text-anchor="middle" class="t t-b">Lucía</text>
+<rect x="185.0" y="14.0" width="120.0" height="40.0" rx="8" class="d-sis"/>
+<text x="245.0" y="37.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="335.0" y="14.0" width="120.0" height="40.0" rx="8" class="c-apl"/>
+<text x="395.0" y="37.5" text-anchor="middle" class="t t-b">Identidad</text>
+<rect x="485.0" y="14.0" width="120.0" height="40.0" rx="8" class="c-red"/>
+<text x="545.0" y="37.5" text-anchor="middle" class="t t-b">Orquestador</text>
+<rect x="635.0" y="14.0" width="120.0" height="40.0" rx="8" class="c-red"/>
+<text x="695.0" y="37.5" text-anchor="middle" class="t t-b">Gestor OLT</text>
+<line x1="95.0" y1="54.0" x2="95.0" y2="462.0" class="vida"/>
+<line x1="245.0" y1="54.0" x2="245.0" y2="462.0" class="vida"/>
+<line x1="395.0" y1="54.0" x2="395.0" y2="462.0" class="vida"/>
+<line x1="545.0" y1="54.0" x2="545.0" y2="462.0" class="vida"/>
+<line x1="695.0" y1="54.0" x2="695.0" y2="462.0" class="vida"/>
+<line x1="98.0" y1="88.0" x2="242.0" y2="88.0" class="ln" marker-end="url(#f08e-a)" style="stroke-width:1.8"/>
+<rect x="129.1" y="68.0" width="81.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="170.0" y="80.0" text-anchor="middle" class="t t-s">① abre el CRM</text>
+<line x1="248.0" y1="130.0" x2="392.0" y2="130.0" class="ln s-apl" marker-end="url(#f08e-apl)" style="stroke-width:1.8"/>
+<rect x="236.4" y="110.0" width="167.3" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="320.0" y="122.0" text-anchor="middle" class="t t-s">② ¿quién es? (OpenID Connect)</text>
+<line x1="98.0" y1="172.0" x2="392.0" y2="172.0" class="ln s-apl" marker-end="url(#f08e-apl)" style="stroke-width:1.8"/>
+<rect x="152.3" y="152.0" width="185.3" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="245.0" y="164.0" text-anchor="middle" class="t t-s">③ usuario, clave y segundo factor</text>
+<line x1="392.0" y1="214.0" x2="248.0" y2="214.0" class="ln s-apl" marker-end="url(#f08e-apl)" style="stroke-width:1.8"/>
+<rect x="224.9" y="194.0" width="190.2" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="320.0" y="206.0" text-anchor="middle" class="t t-s">④ token: Lucía, rol agente-atencion</text>
+<line x1="242.0" y1="256.0" x2="98.0" y2="256.0" class="ln" marker-end="url(#f08e-a)" style="stroke-width:1.8"/>
+<rect x="106.6" y="236.0" width="126.8" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="170.0" y="248.0" text-anchor="middle" class="t t-s">⑤ pantalla según su rol</text>
+<line x1="542.0" y1="298.0" x2="398.0" y2="298.0" class="ln s-apl" marker-end="url(#f08e-apl)" style="stroke-width:1.8"/>
+<rect x="389.7" y="278.0" width="160.7" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="470.0" y="290.0" text-anchor="middle" class="t t-s">⑥ credencial del orquestador</text>
+<line x1="398.0" y1="340.0" x2="542.0" y2="340.0" class="ln s-apl" marker-end="url(#f08e-apl)" style="stroke-width:1.8"/>
+<rect x="390.9" y="320.0" width="158.1" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="470.0" y="332.0" text-anchor="middle" class="t t-s">⑦ token: permiso activar-ont</text>
+<line x1="548.0" y1="382.0" x2="692.0" y2="382.0" class="ln s-red" marker-end="url(#f08e-red)" style="stroke-width:1.8"/>
+<rect x="553.9" y="362.0" width="132.3" height="15" rx="3" style="fill:var(--card);opacity:.92"/>
+<text x="620.0" y="374.0" text-anchor="middle" class="t t-s">⑧ autorizar ONT + token</text>
+<path d="M695.0 416 h34 v16 h-31" class="ln s-red" marker-end="url(#f08e-red)"/>
+<text x="735.0" y="428.0" class="t t-s">⑨ verifica el token</text>
+<rect x="920.0" y="74.0" width="8.0" height="192.0" rx="4" class="c-apl"/>
+<text x="936.0" y="168.0" class="t t-b">Una persona</text>
+<text x="936.0" y="185.0" class="t t-m t-s">inicio de sesión único</text>
+<rect x="920.0" y="284.0" width="8.0" height="150.0" rx="4" class="c-apl"/>
+<text x="936.0" y="357.0" class="t t-b">Un sistema</text>
+<text x="936.0" y="374.0" class="t t-m t-s">credencial de servicio</text>
+</svg></div><figcaption><b>Identidad para una persona y para un sistema.</b> Arriba (① a ⑤), Lucía abre el CRM, el CRM la manda a identidad con OpenID Connect, ella se identifica con usuario, clave y segundo factor, identidad le entrega al CRM un token con su rol y el CRM le muestra su pantalla. Abajo (⑥ a ⑨), lo mismo sin personas: el orquestador presenta su credencial de servicio, recibe un token con el permiso «activar ONT», lo manda con su pedido al gestor de OLT, y el gestor verifica la firma y el permiso antes de obedecer. Las flechas rosas son las de identidad: son pocas, pero están en todos los flujos.</figcaption></figure><div class="prose"><ul><li><b>Qué hace:</b> autentica personas y sistemas, asigna roles y permisos, y guarda las credenciales de servicio y los secretos.</li><li><b>Qué no hace:</b> no decide reglas de negocio (no sabe qué plan puede vender Lucía, solo que puede vender) y no reemplaza la seguridad de cada sistema.</li><li><b>★ Dueño de:</b> los usuarios, los roles y los permisos, y las credenciales de servicio y los secretos.</li><li><b>Con quién habla:</b> la pasarela de APIs, la web y la app, Contacto Uno, las tiendas, el CRM y el FSM: todos los que tienen personas del otro lado.</li><li><b>Quién lo usa:</b> todos los empleados, los clientes y los propios sistemas.</li><li><b>Ejemplos del mercado:</b> Keycloak, Microsoft Entra ID y OpenLDAP como directorio e inicio de sesión; HashiCorp Vault para los secretos.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>.</li></ul></div></section>
+<section><h2>Seguridad entre sistemas</h2><div class="prose"><p>La pregunta de seguridad de Fernando no era sobre personas: era sobre la clave del orquestador, escrita en un archivo de configuración. Entre sistemas hay tantas credenciales como entre personas, y se olvidan más. Cuatro ideas ordenan esa seguridad.</p><p><b>Credenciales de servicio.</b> Cada sistema tiene su propia identidad, como un empleado más: el orquestador se presenta como el orquestador, no con la clave de un administrador ni con la de un desarrollador. Si una credencial se filtra, se sabe de quién es y se cambia sin tocar a los demás.</p><p><b>Secretos en una bóveda.</b> Una clave escrita en el código o en un archivo de configuración termina, tarde o temprano, en un repositorio o en una captura de pantalla. Los <b>secretos</b> (<i>secrets</i>) van en una <b>bóveda</b> (<i>vault</i>), un sistema que los guarda cifrados, los entrega al sistema que los necesita cuando arranca y registra quién los pidió.</p><p><b>La red de gestión.</b> Los equipos de la red se administran por una red separada de la de los clientes, la <code>10.10.0.0/16</code> de Fibra Ejemplo. Solo los sistemas de activación y el NMS llegan a ella, y entre zonas hay <b>cortafuegos</b> (<i>firewalls</i>) que dejan pasar solo las conexiones previstas. Desde la web o la app nadie llega a una OLT, aunque encuentre un error en la pasarela.</p><p><b>Mínimo privilegio</b> (<i>least privilege</i>). Cada credencial puede solo lo que su sistema necesita. El CRM puede leer el estado de una ONT, pero no autorizarla; el orquestador puede autorizarla, pero no cambiar la configuración de un BNG; el tablero de BI puede leer el lago, pero no la base del CRM. Es la misma regla de «quién toca qué» del capítulo 6, escrita como permisos.</p></div><figure class="fig fig-arquitectura" id="08-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img" style="min-width:780px" aria-label="Seguridad entre sistemas en tres zonas. A la izquierda, la zona expuesta: la web, la app y la pasarela de APIs, a la que llegan los clientes desde Internet. En el centro, la zona de aplicaciones: CRM, pedido, gestor de órdenes y orquestador. A la derecha, la red de gestión 10.10.0.0/16, separada de la de clientes, con el gestor de OLT, el ACS, RADIUS, las OLT y los BNG. Entre zonas, cortafuegos que solo dejan pasar las flechas dibujadas. Abajo, la bóveda de secretos, de donde cada sistema toma su credencial, y una tabla de mínimo privilegio: el CRM puede leer el estado de una ONT pero no autorizarla; el orquestador puede autorizarla; nadie de la zona expuesta llega a la red de gestión.">
+<defs><marker id="f08f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08f-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08f-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08f-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08f-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08f-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08f-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08f-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08f-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<rect x="12.0" y="12.0" width="316.0" height="280.0" rx="12" class="caja"/>
+<text x="26.0" y="36.0" class="t t-b">Zona expuesta</text>
+<text x="26.0" y="54.0" class="t t-s t-m">Internet y canales</text>
+<rect x="342.0" y="12.0" width="316.0" height="280.0" rx="12" class="caja"/>
+<text x="356.0" y="36.0" class="t t-b">Zona de aplicaciones</text>
+<text x="356.0" y="54.0" class="t t-s t-m">negocio y orden</text>
+<rect x="672.0" y="12.0" width="316.0" height="280.0" rx="12" class="caja"/>
+<text x="686.0" y="36.0" class="t t-b">Red de gestión</text>
+<text x="686.0" y="54.0" class="t t-s t-m t-mono">10.10.0.0/16</text>
+<rect x="330.0" y="60.0" width="8.0" height="200.0" rx="3" class="c-apl"/>
+<rect x="660.0" y="60.0" width="8.0" height="200.0" rx="3" class="c-apl"/>
+<text x="334.0" y="278.0" text-anchor="middle" class="t t-s k-apl">cortafuegos</text>
+<text x="664.0" y="278.0" text-anchor="middle" class="t t-s k-apl">cortafuegos</text>
+<rect x="40.0" y="80.0" width="200.0" height="46.0" rx="8" class="d-casa"/>
+<text x="140.0" y="106.5" text-anchor="middle" class="t t-b">Web y app</text>
+<rect x="40.0" y="180.0" width="200.0" height="46.0" rx="8" class="c-tra"/>
+<text x="140.0" y="206.5" text-anchor="middle" class="t t-b">Pasarela de APIs</text>
+<rect x="370.0" y="80.0" width="200.0" height="46.0" rx="8" class="d-sis"/>
+<text x="470.0" y="106.5" text-anchor="middle" class="t t-b">CRM</text>
+<rect x="370.0" y="180.0" width="200.0" height="46.0" rx="8" class="c-red"/>
+<text x="470.0" y="206.5" text-anchor="middle" class="t t-b">Órdenes y orquestador</text>
+<rect x="700.0" y="70.0" width="160.0" height="46.0" rx="8" class="c-red"/>
+<text x="780.0" y="96.5" text-anchor="middle" class="t t-b t-s">Gestor de OLT</text>
+<rect x="700.0" y="130.0" width="160.0" height="46.0" rx="8" class="c-red"/>
+<text x="780.0" y="156.5" text-anchor="middle" class="t t-b t-s">ACS</text>
+<rect x="700.0" y="190.0" width="160.0" height="46.0" rx="8" class="c-red"/>
+<text x="780.0" y="216.5" text-anchor="middle" class="t t-b t-s">RADIUS</text>
+<rect x="872.0" y="100.0" width="110.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="927.0" y="126.5" text-anchor="middle" class="t t-b t-s">OLT</text>
+<rect x="872.0" y="190.0" width="110.0" height="46.0" rx="8" class="d-inet" style="stroke-dasharray:5 3"/>
+<text x="927.0" y="216.5" text-anchor="middle" class="t t-b t-s">BNG</text>
+<line x1="140.0" y1="128.0" x2="140.0" y2="177.0" class="ln" marker-end="url(#f08f-a)"/>
+<line x1="242.0" y1="203.0" x2="368.0" y2="103.0" class="ln" marker-end="url(#f08f-a)"/>
+<line x1="242.0" y1="203.0" x2="368.0" y2="203.0" class="ln" marker-end="url(#f08f-a)"/>
+<line x1="572.0" y1="203.0" x2="698.0" y2="93.0" class="ln s-red" marker-end="url(#f08f-red)"/>
+<line x1="572.0" y1="203.0" x2="698.0" y2="153.0" class="ln s-red" marker-end="url(#f08f-red)"/>
+<line x1="572.0" y1="203.0" x2="698.0" y2="213.0" class="ln s-red" marker-end="url(#f08f-red)"/>
+<line x1="862.0" y1="93.0" x2="870.0" y2="115.0" class="ln" marker-end="url(#f08f-a)"/>
+<line x1="862.0" y1="213.0" x2="870.0" y2="213.0" class="ln" marker-end="url(#f08f-a)"/>
+<path d="M242 220 C 400 320, 600 320, 698 228" class="ln ln-d s-warm" marker-end="url(#f08f-warm)" style="stroke-width:2"/>
+<text x="470.0" y="328.0" text-anchor="middle" class="t t-b t-s k-warm">✕ la zona expuesta nunca llega a la red de gestión</text>
+<rect x="20.0" y="336.0" width="280.0" height="120.0" rx="8" class="c-apl" style="stroke-width:2"/>
+<text x="160.0" y="386.5" text-anchor="middle" class="t t-b">Bóveda de secretos</text>
+<text x="160.0" y="400.5" text-anchor="middle" class="t t-m t-s">cada sistema toma su credencial al arrancar; nadie</text>
+<text x="160.0" y="413.5" text-anchor="middle" class="t t-m t-s">la escribe en el código</text>
+<rect x="330.0" y="336.0" width="650.0" height="120.0" rx="10" class="caja"/>
+<text x="346.0" y="360.0" class="t t-b">Mínimo privilegio: cada credencial puede solo lo que su sistema necesita</text>
+<text x="346.0" y="386.0" class="t t-b t-s">CRM</text>
+<text x="460.0" y="386.0" class="t t-s k-enl">✔ leer el estado de una ONT</text>
+<text x="700.0" y="386.0" class="t t-s k-warm">✕ autorizar una ONT</text>
+<text x="346.0" y="410.0" class="t t-b t-s">Orquestador</text>
+<text x="460.0" y="410.0" class="t t-s k-enl">✔ autorizar una ONT</text>
+<text x="700.0" y="410.0" class="t t-s k-warm">✕ cambiar la configuración de un BNG</text>
+<text x="346.0" y="434.0" class="t t-b t-s">Tablero de BI</text>
+<text x="460.0" y="434.0" class="t t-s k-enl">✔ leer el lago de datos</text>
+<text x="700.0" y="434.0" class="t t-s k-warm">✕ leer la base del CRM en vivo</text>
+</svg></div><figcaption><b>Seguridad entre sistemas en tres zonas.</b> La zona expuesta (web, app y pasarela de APIs), la de aplicaciones (CRM, órdenes y orquestador) y la red de gestión <code>10.10.0.0/16</code> (gestor de OLT, ACS, RADIUS, las OLT y los BNG), separadas por cortafuegos. Las flechas grises y azules son las únicas conexiones permitidas; la roja punteada tachada es la que nunca debe existir. Abajo, la bóveda de secretos y la tabla de mínimo privilegio, con lo que cada credencial puede (✔) y no puede (✕) hacer.</figcaption></figure><div class="prose"><p>El detalle de cada pieza (cifrado entre servicios, rotación de claves, auditoría) está en el curso <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>, y el panorama del sector en <a href="https://aaramirez.github.io/telco/32-seguridad-en-un-telco.html" target="_blank" rel="noopener">Seguridad en un telco, capítulo 32 de Cómo funciona un telco</a>.</p></div></section>
+<section><h2>Ficha de la observabilidad</h2><div class="prose"><p>La tercera pregunta de Fernando es la del alta de cuarenta minutos. El NMS no la puede contestar: vigila equipos, no aplicaciones. Hace falta la <b>observabilidad</b> (<i>observability</i>): la capacidad de entender qué pasa dentro de los sistemas a partir de lo que ellos mismos cuentan. Se apoya en tres señales:</p><ul><li><b>Registros</b> (<i>logs</i>): líneas de texto con fecha que cada sistema escribe sobre lo que hace. «12:04:10 autorizar EJMP0002D214: tiempo agotado».</li><li><b>Métricas</b> (<i>metrics</i>): números a lo largo del tiempo. Altas por hora, tiempo promedio de cada paso, errores por minuto.</li><li><b>Trazas</b> (<i>traces</i>): el recorrido de un pedido por todos los sistemas, como una sola historia. Cada sistema aporta uno o varios <b>tramos</b> (<i>spans</i>), con su inicio, su duración y su padre, y todos comparten el mismo <b>identificador de traza</b> (<i>trace ID</i>).</li></ul><p>Las trazas son las que responden la pregunta de Fernando, porque muestran en una sola imagen dónde se fue el tiempo. Para que funcionen, cada sistema tiene que pasarle al siguiente el identificador de la traza en cada llamada. El estándar para hacerlo es <b>W3C Trace Context</b>: una cabecera HTTP llamada <code>traceparent</code> que lleva el identificador de la traza y el del tramo que llama. Y la herramienta abierta que la mayoría usa para instrumentar los programas es <b>OpenTelemetry</b>, un proyecto de la CNCF (<i>Cloud Native Computing Foundation</i>) con bibliotecas para casi todos los lenguajes.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Sigue un alta con OpenTelemetry</h3></div><p>Vas a correr tres servicios mínimos de Fibra Ejemplo (pedido, orquestador y activación), escritos en Python e instrumentados con OpenTelemetry, que escriben cada tramo de la traza en la terminal. Corren en tu computadora, en los puertos 8101 a 8103 de <code>127.0.0.1</code>, sin Docker ni servidores: solo Python 3.9 o más nuevo y dos bibliotecas que se instalan en un entorno virtual. Descarga el <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip" target="_blank" rel="noopener">código del curso</a>, descomprímelo y entra a la carpeta <code>arquitectura-ejemplo/cap08</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -m venv venv-otel</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-otel\Scripts\python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-otel\Scripts\python alta.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-otel\Scripts\python alta.py --sin-propagar</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv venv-otel</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-otel/bin/python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-otel/bin/python alta.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>venv-otel/bin/python alta.py --sin-propagar</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Con <code>alta.py</code>, mira la segunda columna de cada línea: los primeros ocho caracteres del identificador de traza. Cuenta cuántos tramos lo comparten y de cuántos servicios son.</span></li><li><span>Las líneas salen cuando cada tramo termina, así que los hijos aparecen antes que sus padres. Lee de abajo hacia arriba y sigue la columna «padre» desde <code>crear pedido comercial</code> hasta las hojas.</span></li><li><span>Corre <code>alta.py --sin-propagar</code>: el orquestador «olvida» pasarle la cabecera <code>traceparent</code> a la activación. Compara los identificadores de traza de los tramos de la activación con los del orquestador.</span></li></ol><p><b>Qué observar:</b> en la primera corrida, los nueve tramos de los tres servicios comparten el mismo identificador de traza: el contexto viajó en la cabecera <code>traceparent</code> de cada llamada HTTP, y cada tramo apunta a su padre, así que se puede dibujar el alta completa. En la segunda, los tres tramos de la activación (gestor de OLT, RADIUS y ACS) dicen <code>padre (raíz)</code> y tienen identificadores de traza distintos: son tres trazas sueltas, y en la traza del pedido quedan los pasos del orquestador sin saber qué pasó adentro. Lo único que todavía los une es la última columna, <code>OS-77120</code>: el identificador de la orden que cada servicio anotó por su cuenta. Los identificadores cambian en cada corrida; las duraciones son simuladas.</p></div><figure class="fig fig-esquema" id="08-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 534" role="img" style="min-width:780px" aria-label="Una traza del alta de Carmen, con y sin propagación. Arriba, la traza completa: un mismo identificador de traza une nueve tramos de tres servicios, dibujados como barras en el tiempo; la raíz es crear el pedido comercial, debajo ejecutar la orden de servicio y, dentro, confirmar el puerto, autorizar la ONT, crear la cuenta en RADIUS y cargar el perfil en el ACS, cada uno con su tramo en la activación. Abajo, la misma alta cuando el orquestador no propaga la cabecera traceparent: la traza del pedido y el orquestador queda con huecos y los tres tramos de la activación aparecen como trazas sueltas, con otros identificadores; solo el atributo de la orden OS-77120 permite encontrarlos.">
+<defs><marker id="f08g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f08g-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="f08g-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="f08g-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="f08g-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="f08g-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="f08g-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="f08g-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="f08g-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<text x="20.0" y="28.0" class="t t-b">Con propagación: una sola traza</text>
+<text x="20.0" y="46.0" class="t t-s t-m t-mono">traza 1564011b… · 9 tramos · 3 servicios</text>
+<text x="20.0" y="73.0" class="t t-s">crear pedido comercial</text>
+<text x="250.0" y="73.0" class="t t-s t-m">pedido</text>
+<rect x="360.0" y="62.0" width="594.2" height="15.0" rx="3" class="d-sis"/>
+<text x="34.0" y="95.0" class="t t-s">ejecutar orden de servicio</text>
+<text x="250.0" y="95.0" class="t t-s t-m">orquestador</text>
+<rect x="394.6" y="84.0" width="538.8" height="15.0" rx="3" class="c-red"/>
+<text x="48.0" y="117.0" class="t t-s">confirmar puerto 0/5/3</text>
+<text x="250.0" y="117.0" class="t t-s t-m">orquestador</text>
+<rect x="396.9" y="106.0" width="24.2" height="15.0" rx="3" class="c-red"/>
+<text x="48.0" y="139.0" class="t t-s">paso: autorizar ONT</text>
+<text x="250.0" y="139.0" class="t t-s t-m">orquestador</text>
+<rect x="423.5" y="128.0" width="291.9" height="15.0" rx="3" class="c-red"/>
+<text x="62.0" y="161.0" class="t t-s">gestor de OLT: alta</text>
+<text x="250.0" y="161.0" class="t t-s t-m">activacion</text>
+<rect x="424.6" y="150.0" width="288.5" height="15.0" rx="3" class="c-apl"/>
+<text x="48.0" y="183.0" class="t t-s">paso: crear cuenta</text>
+<text x="250.0" y="183.0" class="t t-s t-m">orquestador</text>
+<rect x="717.7" y="172.0" width="79.6" height="15.0" rx="3" class="c-red"/>
+<text x="62.0" y="205.0" class="t t-s">RADIUS: cuenta PLAN-500</text>
+<text x="250.0" y="205.0" class="t t-s t-m">activacion</text>
+<rect x="718.8" y="194.0" width="57.7" height="15.0" rx="3" class="c-apl"/>
+<text x="48.0" y="227.0" class="t t-s">paso: perfil de la casa</text>
+<text x="250.0" y="227.0" class="t t-s t-m">orquestador</text>
+<rect x="798.5" y="216.0" width="140.8" height="15.0" rx="3" class="c-red"/>
+<text x="62.0" y="249.0" class="t t-s">ACS: Wi-Fi y voz</text>
+<text x="250.0" y="249.0" class="t t-s t-m">activacion</text>
+<rect x="799.6" y="238.0" width="138.5" height="15.0" rx="3" class="c-apl"/>
+<line x1="20.0" y1="262.0" x2="980.0" y2="262.0" class="vida"/>
+<text x="20.0" y="286.0" class="t t-b">Sin propagación: la traza queda con huecos</text>
+<text x="20.0" y="304.0" class="t t-s t-m t-mono">traza 1568c3ef… · 6 tramos · los de la activación, sueltos</text>
+<text x="20.0" y="331.0" class="t t-s">crear pedido comercial</text>
+<text x="250.0" y="331.0" class="t t-s t-m">pedido</text>
+<rect x="360.0" y="320.0" width="594.2" height="15.0" rx="3" class="d-sis"/>
+<text x="34.0" y="353.0" class="t t-s">ejecutar orden de servicio</text>
+<text x="250.0" y="353.0" class="t t-s t-m">orquestador</text>
+<rect x="394.6" y="342.0" width="538.8" height="15.0" rx="3" class="c-red"/>
+<text x="48.0" y="375.0" class="t t-s">confirmar puerto 0/5/3</text>
+<text x="250.0" y="375.0" class="t t-s t-m">orquestador</text>
+<rect x="396.9" y="364.0" width="24.2" height="15.0" rx="3" class="c-red"/>
+<text x="48.0" y="397.0" class="t t-s">paso: autorizar ONT ¿?</text>
+<text x="250.0" y="397.0" class="t t-s t-m">orquestador</text>
+<rect x="423.5" y="386.0" width="291.9" height="15.0" rx="3" class="c-red"/>
+<text x="48.0" y="419.0" class="t t-s">paso: crear cuenta</text>
+<text x="250.0" y="419.0" class="t t-s t-m">orquestador</text>
+<rect x="717.7" y="408.0" width="79.6" height="15.0" rx="3" class="c-red"/>
+<text x="48.0" y="441.0" class="t t-s">paso: perfil de la casa</text>
+<text x="250.0" y="441.0" class="t t-s t-m">orquestador</text>
+<rect x="798.5" y="430.0" width="140.8" height="15.0" rx="3" class="c-red"/>
+<rect x="360.0" y="460.0" width="420.0" height="30.0" rx="8" class="c-apl" style="stroke-dasharray:4 3"/>
+<text x="372.0" y="480.0" class="t t-b t-s">3 trazas sueltas de la activación:</text>
+<text x="570.0" y="480.0" class="t t-s t-mono">36f87a0c… · 77391bc0… · 9326af16…</text>
+<text x="500.0" y="518.0" text-anchor="middle" class="t t-b k-warm">Solo el atributo fibra.orden = OS-77120 permite encontrar los tramos sueltos: el identificador de correlación.</text>
+</svg></div><figcaption><b>Una traza, con y sin propagación.</b> Cada fila es un tramo y cada barra, su duración, en el mismo eje de tiempo; la sangría muestra quién es hijo de quién y el color, de qué servicio es. Arriba, la traza completa de la práctica: el pedido, la orden y, dentro de cada paso del orquestador, el tramo de la activación. Abajo, la misma alta sin propagación: los pasos del orquestador quedan con huecos y los tramos de la activación aparecen aparte, como tres trazas sueltas. Solo el atributo <code>fibra.orden</code> los vuelve a encontrar.</figcaption></figure><div class="prose"><ul><li><b>Qué hace:</b> junta registros, métricas y trazas de las aplicaciones, une los pasos de una orden por su identificador y avisa cuando un sistema se demora.</li><li><b>Qué no hace:</b> no vigila la red (eso es del NMS: vigila las aplicaciones) y no corrige nada.</li><li><b>★ Dueño de:</b> los registros, las métricas y las trazas de las aplicaciones.</li><li><b>Con quién habla:</b> el bus de eventos, el orquestador, la pasarela de APIs, el gestor de órdenes y la CMDB (que le dice en qué servidor corre cada sistema).</li><li><b>Quién lo usa:</b> desarrollo y operación de sistemas.</li><li><b>Ejemplos del mercado:</b> OpenTelemetry para instrumentar; Jaeger, Grafana y Elastic para guardar y mirar.</li><li><b>A fondo en:</b> el curso <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a>, en su capítulo 9 «Observabilidad: logs, métricas y trazas».</li></ul></div></section>
+<section><h2>El identificador de correlación</h2><div class="prose"><p>La práctica dejó una pista: cuando la traza se rompe, lo que salva la investigación es el número de la orden. Esa es la idea más simple y más útil del capítulo. Un <b>identificador de correlación</b> (<i>correlation ID</i>) es una etiqueta que viaja con cada pedido por todos los sistemas, y que cada uno escribe en sus registros, sus tramos y sus eventos.</p><p>En Fibra Ejemplo hay dos niveles. El <b>identificador de traza</b> lo genera la observabilidad, es técnico (32 caracteres hexadecimales) y une las llamadas de una misma ejecución. El <b>identificador de negocio</b> lo genera el sistema dueño y lo entiende cualquiera: el pedido <code>PC-48213</code>, la orden <code>OS-77120</code>. Los dos se complementan. Con el de traza, desarrollo ve la cadena de llamadas; con el de negocio, atención puede buscar «OS-77120» y encontrar todo lo que le pasó al alta de Carmen en todos los sistemas, aunque la traza se haya cortado.</p><p>La regla de diseño es pedirle a cada sistema dos cosas: que <b>propague</b> lo que recibe (la cabecera <code>traceparent</code> y el número de la orden) y que lo <b>escriba</b> en todo lo que registra. El capítulo 2 decía que cada dato tiene un identificador estable; este capítulo agrega que ese identificador también tiene que aparecer en la historia de lo que se hizo con él.</p><p>Ahora usa ese identificador para contestar la pregunta de Fernando.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Sigue la traza</h3></div><p class="hint">El alta de Carmen tardó 40 minutos entre la visita y el servicio activo. Abre su traza con el identificador de correlación <code>OS-77120</code>, toca cada barra para ver el detalle del tramo y elige qué sistema se demoró. Después marca que el gestor de OLT no propaga la traza y mira qué queda: un hueco de casi 35 minutos sin explicación.</p><style>
+[id="08-lab-2"] .a8b-lienzo{overflow-x:auto}
+[id="08-lab-2"] svg{min-width:620px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="08-lab-2"] svg .tx{fill:var(--ink);font-size:12px}
+[id="08-lab-2"] svg .tm{fill:var(--muted);font-size:11px}
+[id="08-lab-2"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="08-lab-2"] svg .b{cursor:pointer;stroke-width:1.5}
+[id="08-lab-2"] svg .b:focus{outline:none;stroke-width:3}
+[id="08-lab-2"] svg .s-ped{fill:var(--d-sis-s);stroke:var(--d-sis)}
+[id="08-lab-2"] svg .s-op{fill:var(--c-red-s);stroke:var(--c-red)}
+[id="08-lab-2"] svg .s-act{fill:var(--c-apl-s);stroke:var(--c-apl)}
+[id="08-lab-2"] svg .s-err{fill:var(--warm-soft);stroke:var(--warm)}
+[id="08-lab-2"] svg .sel{stroke:var(--accent);stroke-width:3}
+[id="08-lab-2"] svg .hueco{fill:none;stroke:var(--warm);stroke-dasharray:4 3}
+[id="08-lab-2"] .a8b-busca{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+[id="08-lab-2"] .a8b-busca label{display:inline-flex;gap:6px;align-items:center;width:auto}
+[id="08-lab-2"] .a8b-busca input[type="checkbox"]{width:auto}
+[id="08-lab-2"] .a8b-busca input#a8b-id{font:600 .9rem var(--f-mono);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:12em}
+</style>
+<div class="a8b-busca">
+  <label for="a8b-id">Identificador de correlación</label>
+  <input id="a8b-id" value="OS-77120" spellcheck="false">
+  <button type="button" id="a8b-buscar">Abrir la traza</button>
+  <label><input type="checkbox" id="a8b-rota"> El gestor de OLT no propaga la traza</label>
+</div>
+<div class="a8b-lienzo"><svg id="a8b-svg" viewBox="0 0 760 330" role="img" aria-label="Traza del alta: un tramo por fila y una barra por duración"></svg></div>
+<div class="opciones">
+  <label>¿Qué sistema demoró el alta?
+    <select id="a8b-resp">
+      <option value="">Elige un sistema</option>
+      <option value="ordenes">Gestor de órdenes</option>
+      <option value="inventario">Inventario</option>
+      <option value="gestor_olt">Gestor de OLT</option>
+      <option value="radius">RADIUS</option>
+      <option value="acs">ACS</option>
+    </select></label>
+</div>
+<div class="readout texto" id="a8b-out" aria-live="polite"></div>
+<p class="hint">Toca una barra (o enfócala con Tab y pulsa Enter) para ver el detalle del tramo. Los tiempos están en minutos desde que el FSM avisó que terminó la visita.</p></div><div class="prose"><p>El laboratorio cuenta un caso que se repite: la traza no culpa al gestor de OLT ni a la OLT, sino a una tarea programada (la colecta nocturna de estados) que chocaba con las altas. Sin la traza, la discusión habría sido entre el equipo del gestor y el de la red, cada uno con sus propios registros. Con la traza, la causa estuvo a la vista en un minuto. El curso <a href="https://aaramirez.github.io/gestores-de-olt/14-colectar-sin-saturar.html" target="_blank" rel="noopener">Gestores de OLT, cap. 14 «Colectar sin saturar»</a> muestra cómo se evita ese choque.</p><h3>¿Qué sistema lo hace?</h3><p>Las funciones de este capítulo, con su dueño (★) y los que solo consultan (◇), del catálogo común del curso.</p><div class="tbl"><table><thead><tr><th>Función</th><th>★ Dueño</th><th>◇ Consultan</th></tr></thead><tbody><tr><td>Ver el tablero de ventas del mes</td><td>BI e IA</td><td>Lago de datos</td></tr><tr><td>Predecir qué clientes van a caer en mora</td><td>BI e IA</td><td>Lago de datos, pagos</td></tr><tr><td>Predecir qué clientes se van a ir</td><td>BI e IA</td><td>Lago de datos, CRM</td></tr><tr><td>Responder preguntas con un asistente que consulta varios sistemas</td><td>BI e IA</td><td>APIs, CRM, facturación</td></tr><tr><td>Guardar la historia de consumo de varios años</td><td>Lago de datos</td><td>RADIUS, BI e IA</td></tr><tr><td>Enmascarar los datos personales en las copias para analizar</td><td>Lago de datos</td><td>Identidad</td></tr><tr><td>Dar acceso a un empleado nuevo</td><td>Identidad</td><td>CRM, FSM</td></tr><tr><td>Quitarle los accesos a quien se va de la empresa</td><td>Identidad</td><td>—</td></tr><tr><td>Entrar una sola vez a todos los sistemas</td><td>Identidad</td><td>—</td></tr><tr><td>Guardar las claves con que se hablan los sistemas</td><td>Identidad</td><td>APIs, orquestador</td></tr><tr><td>Seguir una orden por todos los sistemas</td><td>Observabilidad</td><td>Orquestador, bus</td></tr><tr><td>Saber qué sistema se demoró en un alta</td><td>Observabilidad</td><td>Gestor de órdenes</td></tr><tr><td>Ver los registros de una aplicación</td><td>Observabilidad</td><td>—</td></tr></tbody></table></div></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía las claves de sus integraciones repartidas en archivos de configuración de cada servidor, y varias eran la misma clave de administrador, compartida por cinco sistemas porque «así fue más rápido». El día que un contratista dejó de trabajar con el operador, nadie pudo decir con certeza qué claves conocía, y cambiarlas obligó a detener las altas durante una tarde para tocar los cinco sistemas a la vez. La reforma tuvo tres pasos: una credencial de servicio por sistema, los secretos en una bóveda que los entrega al arrancar y los registra, y permisos recortados a lo que cada integración usaba de verdad. El siguiente cambio de claves se hizo un martes por la mañana sin que nadie lo notara. La lección: los transversales se diseñan una vez para todos, o se pagan muchas veces, sistema por sistema.</p></div><div class="ml"><b>En la práctica</b><p>Si te piden un tablero, pregunta de qué copia sale y con qué fecha, y escríbela en el tablero: «datos del CRM hasta las 2:00 de hoy» evita la mitad de las discusiones. Si te piden acceso a un sistema para alguien nuevo, el pedido va al sistema de identidad con un rol, no a cada sistema con una clave. Si integras dos sistemas, pide una credencial de servicio propia, con los permisos justos, y nunca escribas la clave en el código. Y si diseñas o pides un desarrollo, exige que cada mensaje lleve el número de la orden y la cabecera <code>traceparent</code>: es barato el primer día y no tiene precio el día del incidente.</p></div><div class="prose"><p>Lo que te llevas: <b>los datos analíticos son copias con fecha; la identidad, la seguridad y la observabilidad se diseñan una vez para todos los sistemas.</b> El lago aprende de todos sin mandar sobre ninguno, la identidad dice quién es quién en un solo lugar, la seguridad recorta lo que cada credencial puede hacer, y el identificador de correlación permite contar la historia completa de cada pedido. Con este capítulo el mapa de Fibra Ejemplo tiene todas sus cajas; la Parte 3 se ocupa de las flechas: cómo se hablan.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>A las 10:00 el tablero de BI dice que Carmen no es clienta, pero firmó a las 9:00. ¿Qué pasó y qué se hace?</summary><p>La copia del CRM en el lago es de las 2:00 de la mañana: el dato todavía no llegó. No se corrige nada en el lago; para operar se consulta al CRM, que es el dueño del dato.</p></details><details><summary>¿Por qué un tablero no debe consultar directo la base del CRM?</summary><p>Porque los datos operacionales y los analíticos tienen necesidades opuestas: las consultas grandes del tablero ponen lenta la base donde trabajan atención y ventas. El tablero debe leer copias en el lago.</p></details><details><summary>¿Qué tres cosas lleva el sistema de identidad y qué no decide?</summary><p>El directorio de personas y sistemas, los roles y permisos, y el inicio de sesión único (con las credenciales y secretos). No decide reglas de negocio ni reemplaza la seguridad de cada sistema.</p></details><details><summary>¿Qué diferencia hay entre lo que vigila el NMS y lo que vigila la observabilidad?</summary><p>El NMS vigila la red (equipos, puertos, enlaces); la observabilidad vigila las aplicaciones (registros, métricas y trazas de los sistemas).</p></details><details><summary>¿Qué pasa con una traza si un servicio no propaga la cabecera <code>traceparent</code>?</summary><p>Los tramos de ese servicio empiezan trazas nuevas, sueltas, y la traza original queda con un hueco. Solo un identificador de negocio escrito en cada tramo, como la orden <code>OS-77120</code>, permite volver a encontrarlos.</p></details><details><summary>¿Por qué cada sistema necesita su propia credencial de servicio?</summary><p>Para saber quién hizo cada cosa, darle solo los permisos que necesita y poder cambiar una credencial filtrada sin tocar a los demás.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un esquema en estrella y por qué los almacenes de datos ordenan así sus tablas?<small>Pista: busca «modelo dimensional tabla de hechos y dimensiones».</small></li><li>¿Qué diferencia hay entre autenticación y autorización, y qué papel cumple OAuth 2.0 en cada una?<small>Pista: busca «OAuth 2.0 frente a OpenID Connect».</small></li><li>¿Qué es un JWT y cómo comprueba un sistema que un token no fue modificado?<small>Pista: busca «JSON Web Token firma <a href="https://www.rfc-editor.org/rfc/rfc7519" target="_blank" rel="noopener">RFC 7519</a>».</small></li><li>¿Qué es el muestreo de trazas y por qué un sistema con mucho tráfico no guarda todas?<small>Pista: busca «OpenTelemetry sampling head tail».</small></li><li>¿Qué diferencia hay entre enmascarar, seudonimizar y anonimizar un dato personal?<small>Pista: busca «seudonimización y anonimización protección de datos».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/ingenieria-de-datos/12-calidad-linaje-y-gobierno.html" target="_blank" rel="noopener">Calidad, linaje y gobierno, capítulo 12 del curso Ingeniería de datos <small>lectura</small></a><a class="vid" href="https://opentelemetry.io/docs/concepts/signals/traces/" target="_blank" rel="noopener">Trazas en OpenTelemetry (inglés) <small>referencia</small></a><a class="vid" href="https://www.w3.org/TR/trace-context/" target="_blank" rel="noopener">W3C Trace Context (inglés) <small>norma</small></a><a class="vid" href="https://openid.net/developers/how-connect-works/" target="_blank" rel="noopener">Cómo funciona OpenID Connect (inglés) <small>referencia</small></a><a class="vid" href="https://aaramirez.github.io/telco/32-seguridad-en-un-telco.html" target="_blank" rel="noopener">Seguridad en un telco, capítulo 32 de Cómo funciona un telco <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="08-lab-1"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var F=MapaFibra.flujo('copias-al-lago').pasos;
+  var FUENTES={crm:{como:'lote cada noche',ult:function(m){return m>=120?120:120-1440;}},
+    facturacion:{como:'lote cada noche',ult:function(m){return m>=120?120:120-1440;}},
+    mediacion:{como:'archivo cada hora',ult:function(m){return Math.floor(m/60)*60;}},
+    radius:{como:'archivo cada hora',ult:function(m){return Math.floor(m/60)*60;}},
+    nms:{como:'resumen cada 5 min',ult:function(m){return Math.floor(m/5)*5;}},
+    bus:{como:'evento',ult:function(m){return m-0.05;}}};
+  var PREG={altas:['bus'],clientes:['crm'],consumo:['radius'],mora:['facturacion','radius'],trafico:['nms']};
+  var mapa=MapaFibra.dibujar($('.a8a-mapa'),{version:7,ficha:'breve',
+    titulo:'Mapa de Fibra Ejemplo, versión 7: las copias que recibe el lago de datos y su retraso'});
+  function hhmm(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60),mi=m%60;return h+':'+(mi<10?'0':'')+mi;}
+  function edad(x,bus){if(x<1)return bus?'segundos':'menos de 1 min';if(x<60)return Math.round(x)+' min';var h=x/60;return (h<10?h.toLocaleString('es',{maximumFractionDigits:1}):Math.round(h))+' h';}
+  function actualizar(){
+    var m=+$('#a8a-h').value*15; $('#a8a-hv').textContent=hhmm(m);
+    var usa=PREG[$('#a8a-preg').value];
+    var fl=F.map(function(p){
+      var sel=usa.indexOf(p.de)>=0||(p.de==='lago');
+      return {de:p.de,a:p.a,dato:p.retraso,tipo:p.tipo,estado:sel?'act':undefined};
+    });
+    mapa.flechas(fl).resaltar(usa.concat(['lago','bi']));
+    var h='',peor=null;
+    Object.keys(FUENTES).forEach(function(id){
+      var u=FUENTES[id].ult(m), e=m-u, s=MapaFibra.sistema(id);
+      var esta=usa.indexOf(id)>=0;
+      if(esta&&(!peor||e>peor.e))peor={id:id,e:e};
+      h+='<tr class="'+(esta?'a8a-usa':'')+'"><td>'+s.corto+'</td><td>'+FUENTES[id].como+'</td><td>'+(id==='bus'?'hace segundos':(u<0?'ayer ':'')+hhmm(u))+'</td><td class="num">'+edad(e,id==='bus')+'</td></tr>';
+    });
+    $('#a8a-tb').innerHTML=h;
+    var s=MapaFibra.sistema(peor.id).corto;
+    $('#a8a-out').innerHTML='<p>A las <b>'+hhmm(m)+'</b>, esta pregunta usa '+usa.map(function(i){return MapaFibra.sistema(i).corto;}).join(' y ')+'. El tablero muestra datos de hasta <span class="a8a-lenta">'+edad(peor.e)+'</span> de antigüedad: '+
+      (usa.length>1?'la copia más lenta es la de '+s+', y un cruce es tan fresco como su parte más vieja. ':'')+
+      (peor.e>=60*6?'Si alguien de ventas mira el tablero y llama a un cliente «nuevo» que firmó esta mañana, no lo va a encontrar: ese dato todavía no llegó. ':'')+
+      'Para operar (atender una llamada, cortar un servicio) se pregunta al sistema dueño, nunca al lago.</p>';
+  }
+  $('#a8a-preg').addEventListener('change',actualizar);
+  $('#a8a-h').addEventListener('input',actualizar);
+  actualizar();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="08-lab-2"]');
+  var $=function(s){return raiz.querySelector(s);};
+  var TRAZA='4bf92f3577b34da6a3ce929d0e0e4736';
+  var S=[
+    {id:'a',sis:'ordenes',n:'visita terminada → retomar OS-77120',i:0,d:0.1,c:'s-op',p:0,det:'El gestor de órdenes recibe el aviso del FSM con la serie EJMP0002D214 y le pide al orquestador que siga.'},
+    {id:'b',sis:'orquestador',n:'ejecutar activación',i:0.1,d:39.6,c:'s-op',p:0,det:'El tramo padre de toda la activación: dura casi 40 minutos, pero eso no dice quién se demoró. Hay que mirar sus hijos.'},
+    {id:'c',sis:'inventario',n:'confirmar 0/5/3, ONT 5',i:0.2,d:0.05,c:'s-op',p:1,det:'3 segundos. Normal.'},
+    {id:'d',sis:'gestor_olt',n:'autorizar EJMP0002D214',i:0.3,d:34.7,c:'s-op',p:1,det:'34,7 minutos. Adentro hay cuatro intentos: los tres primeros terminan por tiempo de espera agotado y el cuarto funciona.'},
+    {id:'d1',sis:'gestor_olt',n:'intento 1 → OLT-NORTE-1',i:0.3,d:2,c:'s-err',p:2,det:'Tiempo agotado (2 min). El registro del gestor dice: «OLT-NORTE-1 ocupada: colecta nocturna de estados en curso».'},
+    {id:'d2',sis:'gestor_olt',n:'intento 2',i:6.3,d:2,c:'s-err',p:2,det:'Tiempo agotado otra vez. Entre intento e intento, el gestor espera cada vez más: 4, 8 y 16 minutos.'},
+    {id:'d3',sis:'gestor_olt',n:'intento 3',i:16.3,d:2,c:'s-err',p:2,det:'Tiempo agotado. La colecta de la OLT todavía no termina.'},
+    {id:'d4',sis:'gestor_olt',n:'intento 4: ONT autorizada',i:34.3,d:0.7,c:'s-op',p:2,det:'Funciona en 42 segundos: la colecta terminó. La causa no es el gestor ni la OLT, sino una tarea programada que choca con las altas.'},
+    {id:'e',sis:'radius',n:'cuenta 0/5/3:5, PLAN-500',i:35.1,d:0.1,c:'s-op',p:1,det:'6 segundos. Normal.'},
+    {id:'f',sis:'acs',n:'perfil hogar-500-voz',i:35.1,d:2.7,c:'s-op',p:1,det:'2,7 minutos: lo que tarda la ONT en presentarse al ACS por primera vez y recibir su configuración. Normal para TR-069.'},
+    {id:'g',sis:'orquestador',n:'verificar la sesión',i:37.9,d:1.7,c:'s-op',p:1,det:'1,7 minutos esperando que el BNG abra la sesión con PLAN-500. Normal.'},
+    {id:'h',sis:'ordenes',n:'servicio.activado',i:39.7,d:0.1,c:'s-op',p:0,det:'El gestor de órdenes avisa al pedido: 39,8 minutos después de la visita.'}
+  ];
+  var sel=null, abierta=false;
+  function nombre(id){return {ordenes:'Órdenes',orquestador:'Orquestador',inventario:'Inventario',gestor_olt:'Gestor de OLT',radius:'RADIUS',acs:'ACS'}[id];}
+  function dibujar(){
+    var rota=$('#a8b-rota').checked;
+    var vis=[];S.forEach(function(s){if(rota&&s.sis==='gestor_olt'){if(s.id==='d')vis.push({id:'hueco'});return;}vis.push(s);});
+    var X=function(m){return 300+m/40*440;};
+    var h='';
+    [0,10,20,30,40].forEach(function(m){h+='<line x1="'+X(m)+'" y1="20" x2="'+X(m)+'" y2="'+(28+vis.length*24)+'" class="eje"/><text x="'+X(m)+'" y="14" text-anchor="middle" class="tm">'+m+' min</text>';});
+    if(!abierta){h+='<text x="20" y="60" class="tx">Escribe el identificador de la orden y aprieta «Abrir la traza».</text>';$('#a8b-svg').innerHTML=h;return;}
+    vis.forEach(function(s,k){
+      var y=26+k*24;
+      if(s.id==='hueco'){h+='<text x="38" y="'+(y+13)+'" class="tm" style="fill:var(--warm)">(ningún tramo)</text><rect x="'+X(0.3)+'" y="'+(y+2)+'" width="'+(34.7/40*440)+'" height="15" rx="3" class="hueco"/><text x="'+X(18)+'" y="'+(y+13)+'" text-anchor="middle" class="tm" style="fill:var(--warm)">34,7 min sin explicación</text>';return;}
+      h+='<text x="'+(10+s.p*14)+'" y="'+(y+13)+'" class="tx">'+s.n+'</text><text x="292" y="'+(y+13)+'" text-anchor="end" class="tm">'+nombre(s.sis)+'</text>';
+      h+='<rect tabindex="0" role="button" aria-label="'+s.n+', '+s.d.toLocaleString('es')+' minutos" data-id="'+s.id+'" x="'+X(s.i)+'" y="'+(y+2)+'" width="'+Math.max(s.d/40*440,4)+'" height="15" rx="3" class="b '+s.c+(sel===s.id?' sel':'')+'"/>';
+    });
+    $('#a8b-svg').setAttribute('viewBox','0 0 760 '+(40+vis.length*24));
+    $('#a8b-svg').innerHTML=h;
+  }
+  function leer(){
+    if(!abierta)return;
+    var rota=$('#a8b-rota').checked, r=$('#a8b-resp').value, t='';
+    t+='Traza <code>'+TRAZA.slice(0,8)+'…</code> · orden OS-77120 · '+(rota?'7':'12')+' tramos · 39,8 minutos de punta a punta. ';
+    if(sel){var s=S.find(function(x){return x.id===sel;});t+='<br><b>'+s.n+'</b> ('+nombre(s.sis)+', '+s.d.toLocaleString('es')+' min): '+s.det;}
+    if(rota)t+='<br><b>Sin propagación:</b> los tramos del gestor de OLT quedaron en otra traza. En esta se ve un hueco de 34,7 minutos entre la confirmación del puerto y RADIUS, y nadie sabe qué pasó adentro. Solo buscando OS-77120 en los registros del gestor aparecen los cuatro intentos.';
+    if(r){t+='<br>'+(r==='gestor_olt'?'✔ <b>Correcto.</b> El gestor de OLT tardó 34,7 de los 39,8 minutos, en cuatro intentos contra una OLT ocupada por su colecta nocturna. La corrección no es «comprar un gestor más rápido»: es mover la colecta o hacerla más liviana, y que las altas tengan prioridad.':'✕ '+nombre(r)+' no fue: mira la longitud de su barra frente a la del gestor de OLT. La raíz dura 40 minutos, pero el tiempo se va en un solo hijo.');}
+    $('#a8b-out').innerHTML='<p>'+t+'</p>';
+  }
+  $('#a8b-buscar').addEventListener('click',function(){
+    var v=$('#a8b-id').value.trim().toUpperCase();
+    if(v!=='OS-77120'&&v!=='PC-48213'&&v.indexOf(TRAZA.slice(0,8).toUpperCase())!==0){abierta=false;dibujar();$('#a8b-out').textContent='No hay trazas con «'+v+'». Prueba con la orden del alta de Carmen, OS-77120.';return;}
+    abierta=true;dibujar();leer();
+  });
+  $('#a8b-svg').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(!b)return;sel=b.getAttribute('data-id');dibujar();leer();});
+  $('#a8b-svg').addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var b=e.target.closest('[data-id]');if(!b)return;e.preventDefault();sel=b.getAttribute('data-id');dibujar();leer();var nb=raiz.querySelector('[data-id="'+sel+'"]');if(nb)nb.focus();});
+  $('#a8b-rota').addEventListener('change',function(){if($('#a8b-rota').checked&&sel&&sel.charAt(0)==='d')sel=null;dibujar();leer();});
+  $('#a8b-resp').addEventListener('change',leer);
+  dibujar();
+})();
+</script>
+</body>
+</html>

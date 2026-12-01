@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Migrar sin dejar de operar · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan · Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="migrar-sin-dejar-de-operar">
+<header class="topbar"><a class="brand" href="index.html">Arquitectura de <b>sistemas</b> telco</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 19 DE 20</span><h1>Cambiar un sistema sin apagar el operador: estrangulamiento, convivencia y migración de datos</h1><p class="lede">Fibra Ejemplo tiene que reemplazar un sistema viejo mientras sigue vendiendo, instalando y cobrando todos los días. Este capítulo muestra cómo se hace sin un fin de semana heroico: una fachada que desvía flujo por flujo, dos sistemas que conviven con reglas claras, datos que se migran y se concilian, una corrida en paralelo y un plan de vuelta atrás escrito antes del día del cambio.</p></header>
+<section><div class="prose"><p>Fernando, el gerente de tecnología de Fibra Ejemplo, entra a la sala con una pregunta corta: «¿Cuándo apagamos el sistema viejo?». Habla del sistema de clientes y pedidos que el operador compró hace quince años, cuando tenía un solo barrio. Guarda los nombres en mayúsculas y sin tildes, escribe la dirección en un solo renglón y no tiene una API decente. El proyecto para reemplazarlo ya compró el sistema nuevo. Falta lo difícil: cambiar uno por otro sin que el centro de contacto deje de atender, sin que las tiendas dejen de vender y sin que nadie reciba una factura equivocada.</p><p>Silvana Ocampo, la arquitecta de sistemas, contesta con otra pregunta: «¿Qué flujo quieres que deje de pasar por el viejo primero?». En esa respuesta está todo el capítulo. Un sistema que está en el centro del mapa no se apaga: se le van quitando flujos, uno por uno, hasta que no le queda nada que hacer.</p></div></section>
+<section><h2>La analogía del puente que se reemplaza con el tráfico pasando</h2><div class="analogia"><b>Imagínalo así</b><p>Una ciudad tiene que reemplazar un puente viejo por el que pasan miles de autos al día. Cerrarlo un fin de semana y abrir el nuevo el lunes suena rápido, pero si el lunes el puente nuevo tiene una falla, la ciudad queda partida en dos. Lo que hacen los ingenieros es construir el puente nuevo al lado, poner un desvío con señales antes de la entrada y pasar el tráfico carril por carril: primero las bicicletas, después los autos livianos, al final los camiones. Durante unos meses funcionan los dos puentes y los conductores casi no lo notan, porque el desvío los lleva solo. Si un carril nuevo se agrieta, se vuelve a mandar ese tráfico al puente viejo en minutos. Cuando el último camión cruza por el nuevo, se demuele el viejo.</p></div><div class="prose"><p>En un operador, los autos son los pedidos que llegan cada segundo (consultas, altas, cambios de plan, bajas), el puente viejo es el sistema que se reemplaza, el nuevo es el que se compró o se construyó, y el desvío con señales es una pieza de software llamada <b>fachada</b> (<i>facade</i>): un punto único al que le hablan los canales y que decide, con una regla, qué sistema atiende cada pedido. Este capítulo cuenta cómo se instala ese desvío, cómo conviven los dos puentes y qué se hace el día en que se pasa cada carril.</p></div></section>
+<section><h2>Todo de una vez, por segmentos o en convivencia</h2><div class="prose"><p>Hay tres maneras de cambiar un sistema y cada una paga el riesgo en un lugar distinto.</p><p><b>Todo de una vez</b> (<i>big bang</i>, el «gran estallido»). Se prepara el sistema nuevo durante meses, se elige un fin de semana, se migran todos los datos, se reconectan todas las integraciones y el lunes todo el operador trabaja en el nuevo. Es la más corta en el calendario y la más simple de explicar: no hay un período en que dos sistemas tengan el mismo dato. Pero concentra todo el riesgo en una sola noche. Si algo sale mal, la vuelta atrás es todo o nada, y casi siempre «nada», porque el lunes a las diez ya entraron pedidos al sistema nuevo que el viejo no conoce.</p><p><b>Por segmentos.</b> Se divide a los clientes en grupos que no se mezclan y se los pasa de a uno: primero Las Acacias, después Los Pinos, después el resto; o primero los clientes de prepago y después los de pospago. El riesgo de cada paso es más chico y lo aprendido con el primer grupo sirve para el segundo. Exige que los datos se puedan partir de verdad: si un cliente tiene un servicio en cada barrio, o si la facturación consolida varias cuentas, el corte por segmentos se complica.</p><p><b>En convivencia, flujo por flujo.</b> Los dos sistemas funcionan a la vez durante meses detrás de la fachada, y lo que se pasa de a uno no son clientes sino <b>flujos</b>: primero las consultas, después las altas, después los cambios de plan, al final las bajas. Cada paso es chico y se puede deshacer en minutos. El precio es la convivencia misma: mientras dure, hay que mantener sincronizados dos sistemas que tienen, en parte, los mismos datos.</p></div><figure class="fig fig-comparacion" id="19-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" style="min-width:760px" aria-label="Tres maneras de cambiar un sistema, sobre doce meses de proyecto. Arriba, todo de una vez: el sistema viejo atiende todo hasta el mes 9 y en un fin de semana todo pasa al nuevo. En el medio, por segmentos: Las Acacias pasa en el mes 5, Los Pinos en el 7 y el resto en el 9. Abajo, en convivencia: las consultas pasan en el mes 3, las altas en el 5, los cambios de plan en el 7 y las bajas en el 9, y el viejo se apaga en el mes 11. A la derecha, para cada estrategia, el riesgo del peor día, cómo se vuelve atrás y cuánto conviven los dos sistemas: alto, todo o nada y nada; medio, por segmento y meses; bajo, por flujo en minutos y meses con sincronización.">
+<defs><marker id="f191-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="270" y="22" class="t t-xs t-b t-m">Mes del proyecto</text>
+<text x="270" y="42" text-anchor="middle" class="t t-s t-m">0</text>
+<line x1="270" y1="48" x2="270" y2="420" class="vida" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="375" y="42" text-anchor="middle" class="t t-s t-m">3</text>
+<line x1="375" y1="48" x2="375" y2="420" class="vida" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="480" y="42" text-anchor="middle" class="t t-s t-m">6</text>
+<line x1="480" y1="48" x2="480" y2="420" class="vida" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="585" y="42" text-anchor="middle" class="t t-s t-m">9</text>
+<line x1="585" y1="48" x2="585" y2="420" class="vida" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="690" y="42" text-anchor="middle" class="t t-s t-m">12</text>
+<line x1="690" y1="48" x2="690" y2="420" class="vida" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="712" y="42" class="t t-xs t-b t-m">Peor día</text>
+<text x="790" y="42" class="t t-xs t-b t-m">Vuelta atrás</text>
+<text x="878" y="42" class="t t-xs t-b t-m">Conviven</text>
+<rect x="10" y="54" width="940" height="112" rx="10" class="caja"/>
+<text x="22" y="78" class="t t-b">Todo de una vez</text>
+<text x="22" y="96" class="t t-s t-m">un fin de semana para</text>
+<text x="22" y="110" class="t t-s t-m">todo el operador</text>
+<text x="262" y="110.84" text-anchor="end" class="t t-s">Todo el operador</text>
+<rect x="270" y="95" width="315" height="22" rx="3" class="d-inet"/>
+<rect x="585" y="95" width="105" height="22" rx="3" class="c-enl"/>
+<path d="M580 92L590 106L582 106L589 120" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<rect x="708" y="92" width="64" height="26" rx="13" class="caja" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="740" y="109" text-anchor="middle" class="t t-b t-s">Alto</text>
+<text x="790" y="102" class="t t-s">Todo o nada</text>
+<text x="878" y="102" class="t t-s">Nada</text>
+<rect x="10" y="176" width="940" height="112" rx="10" class="caja"/>
+<text x="22" y="200" class="t t-b">Por segmentos</text>
+<text x="22" y="218" class="t t-s t-m">una zona o un tipo de</text>
+<text x="22" y="232" class="t t-s t-m">cliente por vez</text>
+<text x="262" y="205.52" text-anchor="end" class="t t-s">Las Acacias</text>
+<rect x="270" y="194" width="175" height="16" rx="3" class="d-inet"/>
+<rect x="445" y="194" width="245" height="16" rx="3" class="c-enl"/>
+<path d="M440 191L450 202L442 202L449 213" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<text x="262" y="231.52" text-anchor="end" class="t t-s">Los Pinos</text>
+<rect x="270" y="220" width="245" height="16" rx="3" class="d-inet"/>
+<rect x="515" y="220" width="175" height="16" rx="3" class="c-enl"/>
+<path d="M510 217L520 228L512 228L519 239" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<text x="262" y="257.52" text-anchor="end" class="t t-s">El resto</text>
+<rect x="270" y="246" width="315" height="16" rx="3" class="d-inet"/>
+<rect x="585" y="246" width="105" height="16" rx="3" class="c-enl"/>
+<path d="M580 243L590 254L582 254L589 265" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<rect x="708" y="214" width="64" height="26" rx="13" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="740" y="231" text-anchor="middle" class="t t-b t-s">Medio</text>
+<text x="790" y="224" class="t t-s">Por segmento</text>
+<text x="878" y="224" class="t t-s">Meses</text>
+<rect x="10" y="298" width="940" height="112" rx="10" class="caja"/>
+<text x="22" y="322" class="t t-b">En convivencia</text>
+<text x="22" y="340" class="t t-s t-m">un flujo por vez, detrás</text>
+<text x="22" y="354" class="t t-s t-m">de una fachada</text>
+<text x="262" y="322.48" text-anchor="end" class="t t-s">Consultas</text>
+<rect x="270" y="312.4" width="105" height="14" rx="3" class="d-inet"/>
+<rect x="375" y="312.4" width="315" height="14" rx="3" class="c-enl"/>
+<path d="M370 309.4L380 319.4L372 319.4L379 329.4" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<text x="262" y="342.88" text-anchor="end" class="t t-s">Altas</text>
+<rect x="270" y="332.8" width="175" height="14" rx="3" class="d-inet"/>
+<rect x="445" y="332.8" width="245" height="14" rx="3" class="c-enl"/>
+<path d="M440 329.8L450 339.8L442 339.8L449 349.8" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<text x="262" y="363.28" text-anchor="end" class="t t-s">Cambios de plan</text>
+<rect x="270" y="353.2" width="245" height="14" rx="3" class="d-inet"/>
+<rect x="515" y="353.2" width="175" height="14" rx="3" class="c-enl"/>
+<path d="M510 350.2L520 360.2L512 360.2L519 370.2" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<text x="262" y="383.68" text-anchor="end" class="t t-s">Bajas</text>
+<rect x="270" y="373.6" width="315" height="14" rx="3" class="d-inet"/>
+<rect x="585" y="373.6" width="105" height="14" rx="3" class="c-enl"/>
+<path d="M580 370.6L590 380.6L582 380.6L589 390.6" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<line x1="655" y1="302" x2="655" y2="404" class="ln ln-d" style="stroke:var(--warm);stroke-width:1.6"/>
+<text x="649" y="405" text-anchor="end" class="t t-s k-warm">se apaga el viejo</text>
+<rect x="708" y="336" width="64" height="26" rx="13" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="740" y="353" text-anchor="middle" class="t t-b t-s">Bajo</text>
+<text x="790" y="346" class="t t-s">Por flujo, en</text>
+<text x="790" y="360" class="t t-s">minutos</text>
+<text x="878" y="346" class="t t-s">Meses, con</text>
+<text x="878" y="360" class="t t-s">copia</text>
+<rect x="20" y="435" width="22" height="14" rx="3" class="d-inet"/>
+<text x="48" y="446" class="t t-s">atiende el viejo</text>
+<rect x="170" y="435" width="22" height="14" rx="3" class="c-enl"/>
+<text x="198" y="446" class="t t-s">atiende el nuevo</text>
+<path d="M335 433L343 441L337 441L344 449" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>
+<text x="354" y="446" class="t t-s">momento del cambio</text>
+</svg></div><figcaption><b>Tres maneras de cambiar un sistema.</b> Doce meses de proyecto, de izquierda a derecha; el gris es el tiempo que atiende el viejo, el verde el que atiende el nuevo y el rayo, el momento de cada cambio. Arriba, todo de una vez: un solo rayo en el mes 9 para todo el operador. En el medio, por segmentos: un rayo por barrio. Abajo, en convivencia: un rayo por flujo (consultas, altas, cambios de plan y bajas) y una línea punteada cuando por fin se apaga el viejo. A la derecha, el riesgo del peor día, cómo se vuelve atrás y cuánto tiempo conviven los dos sistemas.</figcaption></figure><div class="prose"><p>Ninguna es siempre la mejor. Todo de una vez conviene para un sistema chico, con pocas integraciones, cuyos datos no se pueden partir y que se puede probar entero antes. Por segmentos conviene cuando los clientes se dividen limpiamente. La convivencia conviene para lo que está en el centro del mapa y tiene muchos canales e integraciones alrededor, como el pedido, el CRM, la facturación o el orquestador: justo los sistemas que más daño hacen si fallan una noche entera. Fibra Ejemplo eligió la convivencia para su sistema de clientes y pedidos, y el resto del capítulo la sigue.</p></div></section>
+<section><h2>El patrón de estrangulamiento: una fachada que desvía de a poco</h2><div class="prose"><p>El nombre lo puso Martin Fowler, un ingeniero de software británico, en 2004. En los bosques de Queensland, en Australia, vio una higuera que nace en la copa de otro árbol, baja sus raíces hasta el suelo y lo va envolviendo durante años, hasta que el árbol de adentro muere y la higuera queda en pie sola. Lo llamó <b>patrón de estrangulamiento</b> (<i>strangler fig pattern</i>, el patrón de la higuera estranguladora): el sistema nuevo crece alrededor del viejo, le va quitando funciones y, cuando el viejo ya no hace nada, se retira sin que nadie lo extrañe.</p><p>La pieza que lo hace posible es la fachada. Técnicamente es un <b>proxy inverso</b> (<i>reverse proxy</i>, intermediario inverso): un programa que recibe los pedidos de los clientes en nombre de uno o varios servidores y se los reenvía al que corresponde. En producción ese papel lo cumplen productos como nginx, Caddy o HAProxy, o la propia <b>pasarela de APIs</b> (<i>API gateway</i>) del operador. La fachada tiene tres trabajos:</p><ol class="steps"><li><span><b>Un contrato que no cambia.</b> Los canales le piden siempre lo mismo y de la misma forma (por ejemplo, <code>GET /clientes/48214</code>) y reciben siempre la misma respuesta. Ese contrato estable es lo que hace que el cliente no note nada.</span></li><li><span><b>Una regla de enrutamiento</b> (<i>routing rule</i>). Una tabla chica que dice qué sistema atiende cada tipo de pedido: «consultas → nuevo, altas → viejo». Cambiar la regla es cambiar el desvío.</span></li><li><span><b>Traducir.</b> Cada sistema guarda los datos a su manera. La fachada convierte el pedido del canal al formato de cada uno y la respuesta de cada uno al contrato público.</span></li></ol></div><figure class="fig fig-arquitectura" id="19-diagrama-2"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" style="min-width:780px" aria-label="El patrón de estrangulamiento en cuatro etapas. Uno, antes: los canales (web, app y centro de contacto) le hablan directo al sistema viejo. Dos, se pone la fachada en medio y todo sigue yendo al viejo: nadie nota nada. Tres, la fachada manda las consultas al nuevo y las altas todavía al viejo, y los dos sistemas se copian los datos. Cuatro, todo va al nuevo y el viejo se apaga; la fachada queda como la puerta de siempre.">
+<defs><marker id="f192-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f192-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker></defs>
+<rect x="8" y="8" width="232" height="404" rx="12" class="caja"/>
+<text x="20" y="30" class="t t-b">① Antes</text>
+<rect x="24" y="46" width="200" height="44" rx="8" class="d-casa"/>
+<text x="124" y="64.05" text-anchor="middle" class="t t-b">Canales</text>
+<text x="124" y="80.05" text-anchor="middle" class="t t-s t-m">web · app · Contacto Uno</text>
+<line x1="124" y1="90" x2="64" y2="296" class="ln" style="stroke:var(--d-sis);stroke-width:2.4" marker-end="url(#f192-sis)"/>
+<text x="72" y="196" text-anchor="middle" class="t t-s t-m">todo</text>
+<rect x="18" y="298" width="84" height="46" rx="8" class="d-sis" style="stroke-dasharray:5 3"/>
+<text x="60" y="324.05" text-anchor="middle" class="t t-b">Viejo</text>
+<text x="20" y="386" class="t t-s">Cada canal le habla al viejo a su manera</text>
+<rect x="246" y="8" width="232" height="404" rx="12" class="caja"/>
+<text x="258" y="30" class="t t-b">② Fachada en medio</text>
+<rect x="262" y="46" width="200" height="44" rx="8" class="d-casa"/>
+<text x="362" y="64.05" text-anchor="middle" class="t t-b">Canales</text>
+<text x="362" y="80.05" text-anchor="middle" class="t t-s t-m">web · app · Contacto Uno</text>
+<line x1="362" y1="90" x2="362" y2="146" class="ln" style="stroke:var(--muted);stroke-width:2.4" marker-end="url(#f192-mu)"/>
+<rect x="276" y="148" width="172" height="46" rx="8" class="c-tra"/>
+<text x="362" y="167.05" text-anchor="middle" class="t t-b">Fachada</text>
+<text x="362" y="183.05" text-anchor="middle" class="t t-s t-m">lee las reglas</text>
+<line x1="342" y1="194" x2="302" y2="296" class="ln" style="stroke:var(--d-sis);stroke-width:2.6" marker-end="url(#f192-sis)"/>
+<text x="286" y="246" class="t t-s t-m">todo</text>
+<rect x="256" y="298" width="84" height="46" rx="8" class="d-sis" style="stroke-dasharray:5 3"/>
+<text x="298" y="324.05" text-anchor="middle" class="t t-b">Viejo</text>
+<rect x="384" y="298" width="84" height="46" rx="8" class="d-sis"/>
+<text x="426" y="324.05" text-anchor="middle" class="t t-b">Nuevo</text>
+<text x="430" y="362" text-anchor="middle" class="t t-xs t-m">ya existe, sin tráfico</text>
+<text x="258" y="386" class="t t-s">Todo va al viejo; nadie nota el cambio</text>
+<rect x="484" y="8" width="232" height="404" rx="12" class="caja"/>
+<text x="496" y="30" class="t t-b">③ Conviven</text>
+<rect x="500" y="46" width="200" height="44" rx="8" class="d-casa"/>
+<text x="600" y="64.05" text-anchor="middle" class="t t-b">Canales</text>
+<text x="600" y="80.05" text-anchor="middle" class="t t-s t-m">web · app · Contacto Uno</text>
+<line x1="600" y1="90" x2="600" y2="146" class="ln" style="stroke:var(--muted);stroke-width:2.4" marker-end="url(#f192-mu)"/>
+<rect x="514" y="148" width="172" height="46" rx="8" class="c-tra"/>
+<text x="600" y="167.05" text-anchor="middle" class="t t-b">Fachada</text>
+<text x="600" y="183.05" text-anchor="middle" class="t t-s t-m">lee las reglas</text>
+<line x1="580" y1="194" x2="540" y2="296" class="ln" style="stroke:var(--d-sis);stroke-width:2.4" marker-end="url(#f192-sis)"/>
+<text x="498" y="244" class="t t-s">altas</text>
+<line x1="620" y1="194" x2="668" y2="296" class="ln" style="stroke:var(--d-sis);stroke-width:2.4" marker-end="url(#f192-sis)"/>
+<text x="652" y="244" class="t t-s">consultas</text>
+<rect x="494" y="298" width="84" height="46" rx="8" class="d-sis" style="stroke-dasharray:5 3"/>
+<text x="536" y="324.05" text-anchor="middle" class="t t-b">Viejo</text>
+<rect x="622" y="298" width="84" height="46" rx="8" class="d-sis"/>
+<text x="664" y="324.05" text-anchor="middle" class="t t-b">Nuevo</text>
+<line x1="580" y1="316" x2="620" y2="316" class="ln ln-d" style="stroke:var(--d-sis);stroke-width:1.6" marker-end="url(#f192-sis)"/>
+<line x1="620" y1="328" x2="580" y2="328" class="ln ln-d" style="stroke:var(--d-sis);stroke-width:1.6" marker-end="url(#f192-sis)"/>
+<text x="600" y="362" text-anchor="middle" class="t t-xs t-m">copias en los dos sentidos</text>
+<text x="496" y="386" class="t t-s">Consultas al nuevo, altas al viejo; se</text>
+<text x="496" y="400" class="t t-s">copian</text>
+<rect x="722" y="8" width="232" height="404" rx="12" class="caja"/>
+<text x="734" y="30" class="t t-b">④ El viejo se apaga</text>
+<rect x="738" y="46" width="200" height="44" rx="8" class="d-casa"/>
+<text x="838" y="64.05" text-anchor="middle" class="t t-b">Canales</text>
+<text x="838" y="80.05" text-anchor="middle" class="t t-s t-m">web · app · Contacto Uno</text>
+<line x1="838" y1="90" x2="838" y2="146" class="ln" style="stroke:var(--muted);stroke-width:2.4" marker-end="url(#f192-mu)"/>
+<rect x="752" y="148" width="172" height="46" rx="8" class="c-tra"/>
+<text x="838" y="167.05" text-anchor="middle" class="t t-b">Fachada</text>
+<text x="838" y="183.05" text-anchor="middle" class="t t-s t-m">lee las reglas</text>
+<line x1="858" y1="194" x2="906" y2="296" class="ln" style="stroke:var(--d-sis);stroke-width:2.8" marker-end="url(#f192-sis)"/>
+<text x="900" y="246" class="t t-s t-m">todo</text>
+<g class="apagado">
+<rect x="732" y="298" width="84" height="46" rx="8" class="d-sis" style="stroke-dasharray:5 3"/>
+<text x="774" y="324.05" text-anchor="middle" class="t t-b">Viejo</text>
+</g>
+<path d="M740 306L808 336M808 306L740 336" style="stroke:var(--warm);stroke-width:2;fill:none"/>
+<rect x="860" y="298" width="84" height="46" rx="8" class="d-sis"/>
+<text x="902" y="324.05" text-anchor="middle" class="t t-b">Nuevo</text>
+<text x="734" y="386" class="t t-s">Todo va al nuevo; la fachada se queda</text>
+</svg></div><figcaption><b>El estrangulamiento en cuatro etapas.</b> ① Antes: cada canal le habla directo al sistema viejo. ② Se pone la fachada en medio y todo sigue yendo al viejo; el nuevo ya existe, pero no recibe tráfico. ③ La fachada manda las consultas al nuevo y las altas todavía al viejo, y los dos se copian lo que escriben. ④ Todo va al nuevo, el viejo se apaga y la fachada se queda como la puerta de siempre. El paso de ① a ② parece no cambiar nada y es el más importante: desde ahí, cada desvío es cambiar una regla.</figcaption></figure><div class="prose"><p>Fíjate en el paso de ① a ②. Si cada canal le hablaba directo al sistema viejo, poner la fachada obliga a tocar todos los canales una vez, y es mejor hacerlo antes de empezar a migrar, cuando la fachada todavía no desvía nada. En Fibra Ejemplo ese trabajo ya está hecho: en el mapa, la web, la app y el centro de contacto le hablan a la pasarela de APIs y no a cada sistema (<a href="09-apis-eventos-y-buses.html">capítulo 9</a>). La capa de integración, que parecía un costo extra, es la que permite cambiar un sistema sin tocar los canales.</p><p>El orden de los desvíos importa:</p><ul><li><b>Primero las consultas.</b> Solo leen. Si el sistema nuevo contesta mal, nadie pierde un dato; el cliente vuelve a preguntar y la regla vuelve al viejo en un minuto. Además prueban la migración de datos con tráfico real: si un cliente no aparece en el nuevo, se nota de inmediato.</li><li><b>Después las altas.</b> Escriben, pero crean datos que no tienen historia: un cliente nuevo no tiene facturas viejas ni cambios pendientes.</li><li><b>Después los cambios de plan.</b> Tocan clientes que ya existen y que nacieron en el viejo. Con este paso, el dueño de esos clientes pasa a ser el nuevo.</li><li><b>Al final las bajas.</b> Cierran la facturación, liberan recursos de la red y recuperan equipos. Un error aquí cobra de más o deja puertos fantasma, que es lo que más cuesta encontrar después.</li></ul><p>Así se ve, mensaje por mensaje, la fachada de la práctica con las dos reglas ya desviadas al sistema nuevo.</p></div><figure class="fig fig-flujo" id="19-diagrama-3"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" role="img" style="min-width:780px" aria-label="Diagrama de secuencia de la práctica con las dos reglas desviadas al nuevo. Participantes: la app, la fachada, el sistema nuevo y el sistema viejo. Primero una consulta: la app pide el cliente 48214 a la fachada, la fachada lee sus reglas, pide al nuevo en su formato y devuelve a la app el mismo contrato de siempre. Después un alta: la app manda el alta de Inés Rivas, casa 225; la fachada la traduce y la manda al nuevo; el nuevo le asigna el número 60001, copia el alta al viejo para que los procesos que todavía leen de allí la vean, y responde; la fachada devuelve el número y el pedido. Las respuestas van en gris. A la derecha, una barra por fase: consulta, alta y copia.">
+<defs><marker id="f193-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f193-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--d-sis)"/></marker><marker id="f193-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker></defs>
+<rect x="30" y="14" width="120" height="40" rx="8" class="d-casa"/>
+<text x="90" y="37.05" text-anchor="middle" class="t t-b">App</text>
+<line x1="90" y1="54" x2="90" y2="545" class="vida" style="stroke:var(--muted);stroke-width:1.4"/>
+<rect x="270" y="14" width="120" height="40" rx="8" class="c-tra"/>
+<text x="330" y="37.05" text-anchor="middle" class="t t-b">Fachada</text>
+<line x1="330" y1="54" x2="330" y2="545" class="vida" style="stroke:var(--muted);stroke-width:1.4"/>
+<rect x="500" y="14" width="120" height="40" rx="8" class="d-sis"/>
+<text x="560" y="37.05" text-anchor="middle" class="t t-b">Nuevo</text>
+<line x1="560" y1="54" x2="560" y2="545" class="vida" style="stroke:var(--muted);stroke-width:1.4"/>
+<rect x="710" y="14" width="120" height="40" rx="8" class="d-sis" style="stroke-dasharray:5 3"/>
+<text x="770" y="37.05" text-anchor="middle" class="t t-b">Viejo</text>
+<line x1="770" y1="54" x2="770" y2="545" class="vida" style="stroke:var(--muted);stroke-width:1.4"/>
+<line x1="92" y1="92" x2="327" y2="92" class="ln" style="stroke:var(--c-tra);stroke-width:1.9" marker-end="url(#f193-tra)"/>
+<text x="210" y="85" text-anchor="middle" class="t t-s t-b">① GET /clientes/48214</text>
+<rect x="338" y="115" width="221.478" height="22" rx="6" class="caja" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/>
+<text x="348" y="130" class="t t-s">② lee reglas.json: consultas → nuevo</text>
+<line x1="332" y1="168" x2="557" y2="168" class="ln" style="stroke:var(--d-sis);stroke-width:1.9" marker-end="url(#f193-sis)"/>
+<text x="445" y="161" text-anchor="middle" class="t t-s t-b">③ GET /v2/clientes/48214</text>
+<line x1="558" y1="206" x2="333" y2="206" class="ln" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#f193-mu)"/>
+<text x="445" y="199" text-anchor="middle" class="t t-s">④ 200 · formato nuevo</text>
+<line x1="328" y1="244" x2="93" y2="244" class="ln" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#f193-mu)"/>
+<text x="210" y="237" text-anchor="middle" class="t t-s">⑤ 200 · el contrato de siempre</text>
+<line x1="92" y1="306" x2="327" y2="306" class="ln" style="stroke:var(--c-tra);stroke-width:1.9" marker-end="url(#f193-tra)"/>
+<text x="210" y="299" text-anchor="middle" class="t t-s t-b">⑥ POST /altas · Inés Rivas, casa 225</text>
+<line x1="332" y1="344" x2="557" y2="344" class="ln" style="stroke:var(--d-sis);stroke-width:1.9" marker-end="url(#f193-sis)"/>
+<text x="445" y="337" text-anchor="middle" class="t t-s t-b">⑦ POST /v2/altas (traducida)</text>
+<line x1="562" y1="400" x2="767" y2="400" class="ln" style="stroke:var(--d-sis);stroke-width:1.9" marker-end="url(#f193-sis)"/>
+<text x="665" y="393" text-anchor="middle" class="t t-s t-b">⑧ POST /replica · RIVAS INES</text>
+<line x1="768" y1="438" x2="563" y2="438" class="ln" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#f193-mu)"/>
+<text x="665" y="431" text-anchor="middle" class="t t-s">⑨ 200 · copia guardada</text>
+<line x1="558" y1="476" x2="333" y2="476" class="ln" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#f193-mu)"/>
+<text x="445" y="469" text-anchor="middle" class="t t-s">⑩ 201 · cliente 60001</text>
+<line x1="328" y1="514" x2="93" y2="514" class="ln" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#f193-mu)"/>
+<text x="210" y="507" text-anchor="middle" class="t t-s">⑪ 201 · número 60001, PC-70001</text>
+<rect x="892" y="78" width="8" height="180" rx="4" class="c-tra"/>
+<text x="908" y="164" class="t t-b">Consulta</text>
+<text x="908" y="181" class="t t-s t-m">5 mensajes</text>
+<rect x="892" y="290" width="8" height="238" rx="4" class="c-tra"/>
+<text x="908" y="405" class="t t-b">Alta</text>
+<text x="908" y="422" class="t t-s t-m">6 mensajes</text>
+<rect x="856" y="386" width="6" height="66" rx="3" class="d-sis"/>
+<text x="818" y="380" text-anchor="middle" class="t t-xs t-m">convivencia</text>
+<text x="450" y="576" text-anchor="middle" class="t t-s t-m">La app nunca supo qué sistema le contestó: el contrato es el mismo en ⑤ y en ⑪.</text>
+</svg></div><figcaption><b>Una consulta y un alta pasando por la fachada.</b> Participantes: la app, la fachada, el sistema nuevo y el viejo (borde punteado); el tiempo corre hacia abajo y las respuestas van en gris. En la consulta (① a ⑤), la fachada lee su regla, le pide el cliente 48214 al nuevo en su formato y le devuelve a la app el contrato de siempre. En el alta (⑥ a ⑪), la fachada traduce el pedido, el nuevo le asigna el número 60001 y, antes de responder, copia el alta al viejo (⑧), porque mientras conviven hay procesos que todavía leen de allí. La app nunca sabe qué sistema le contestó.</figcaption></figure><div class="prose"><p>Ahora prueba tú el orden. Mueve los flujos de un sistema al otro y mira el tráfico, el riesgo y lo que hay que sincronizar en cada paso.</p></div><div class="lab" id="19-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Estrangula el sistema viejo</h3></div><p class="hint">Pasa cada flujo (consultas, altas, cambios de plan, bajas) del viejo al nuevo con su botón y mira cómo cambia el grosor de cada flecha, el riesgo del paso y las copias que hacen falta entre los dos sistemas. Mueve el deslizador de fallas del nuevo y compara cuántas escrituras fallidas deja cada orden. Cuando todo vaya al nuevo, apaga el viejo, y después prueba a volver un flujo atrás.</p><style>
+[id="19-lab-1"] .a19e-flujos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+[id="19-lab-1"] .a19e-flujos .a19e-n{font:600 .9rem var(--f-display)}
+[id="19-lab-1"] .a19e-flujos .a19e-n small{display:block;font:500 .78rem var(--f-display);color:var(--muted)}
+[id="19-lab-1"] .a19e-flujos .btns{flex-wrap:nowrap}
+[id="19-lab-1"] .a19e-lienzo{overflow-x:auto}
+[id="19-lab-1"] svg{display:block;width:100%;min-width:480px;height:auto;font-family:var(--f-display)}
+[id="19-lab-1"] svg .a19e-t{fill:var(--ink);font-size:13px}
+[id="19-lab-1"] svg .a19e-tb{fill:var(--ink);font-size:14px;font-weight:700}
+[id="19-lab-1"] svg .a19e-tm{fill:var(--muted);font-size:12px}
+[id="19-lab-1"] svg .a19e-can{fill:var(--d-casa-s);stroke:var(--d-casa);stroke-width:1.4}
+[id="19-lab-1"] svg .a19e-fac{fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4}
+[id="19-lab-1"] svg .a19e-sis{fill:var(--d-sis-s);stroke:var(--d-sis);stroke-width:1.4}
+[id="19-lab-1"] svg .a19e-viejo{stroke-dasharray:6 4}
+[id="19-lab-1"] svg .a19e-off{opacity:.3}
+[id="19-lab-1"] svg .a19e-ln{stroke:var(--d-sis);fill:none;stroke-linecap:round}
+[id="19-lab-1"] svg .a19e-ln0{stroke:var(--line);fill:none}
+[id="19-lab-1"] svg .a19e-sync{stroke:var(--warm);stroke-width:2;stroke-dasharray:6 4;fill:none}
+[id="19-lab-1"] svg .a19e-syncT{fill:var(--warm);font-size:12px;font-weight:600}
+[id="19-lab-1"] svg .a19e-cruz{stroke:var(--warm);stroke-width:3}
+[id="19-lab-1"] .a19e-riesgo{display:flex;gap:4px;align-items:center;font:600 .86rem var(--f-display)}
+[id="19-lab-1"] .a19e-riesgo i{display:inline-block;width:26px;height:10px;border-radius:3px;background:var(--grid,var(--line))}
+[id="19-lab-1"] .a19e-riesgo i.on1{background:var(--good)}
+[id="19-lab-1"] .a19e-riesgo i.on2{background:var(--accent)}
+[id="19-lab-1"] .a19e-riesgo i.on3{background:var(--warm)}
+</style>
+<div class="a19e-flujos" role="group" aria-label="Qué sistema atiende cada flujo">
+  <div class="a19e-n">Consultas<small>12.000 por día · solo leen</small></div>
+  <div class="btns" data-flujo="consultas"><button type="button" data-a="viejo" aria-pressed="true">Viejo</button><button type="button" data-a="nuevo" aria-pressed="false">Nuevo</button></div>
+  <div class="a19e-n">Altas<small>60 por día · crean clientes</small></div>
+  <div class="btns" data-flujo="altas"><button type="button" data-a="viejo" aria-pressed="true">Viejo</button><button type="button" data-a="nuevo" aria-pressed="false">Nuevo</button></div>
+  <div class="a19e-n">Cambios de plan<small>400 por día · cambian clientes existentes</small></div>
+  <div class="btns" data-flujo="cambios"><button type="button" data-a="viejo" aria-pressed="true">Viejo</button><button type="button" data-a="nuevo" aria-pressed="false">Nuevo</button></div>
+  <div class="a19e-n">Bajas<small>40 por día · cierran la factura y liberan recursos</small></div>
+  <div class="btns" data-flujo="bajas"><button type="button" data-a="viejo" aria-pressed="true">Viejo</button><button type="button" data-a="nuevo" aria-pressed="false">Nuevo</button></div>
+</div>
+<div class="ctls">
+  <label class="ctl">El nuevo falla en <output id="a19e-ev">2 %</output><input type="range" id="a19e-e" min="0" max="20" step="1" value="2" aria-label="Porcentaje de pedidos en que falla el sistema nuevo"></label>
+  <div class="btns" style="align-self:end"><button type="button" id="a19e-apagar">Apagar el viejo</button><button type="button" id="a19e-reini">Empezar de nuevo</button></div>
+</div>
+<div class="a19e-lienzo"><svg id="a19e-svg" viewBox="0 0 640 336" role="img" aria-label="La fachada reparte los flujos entre el sistema viejo y el nuevo; el grosor de cada flecha es el tráfico"></svg></div>
+<div class="a19e-riesgo" aria-hidden="true">Riesgo del paso: <i></i><i></i><i></i> <span id="a19e-rt"></span></div>
+<div class="readout texto" id="a19e-out" aria-live="polite"></div>
+<p class="hint">Números de ejemplo para un día de Fibra Ejemplo. Prueba primero el orden del capítulo (consultas, altas, cambios, bajas) y después muévelo al revés.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una fachada de estrangulamiento en Python</h3></div><p>Vas a correr tres programas mínimos del curso: el sistema viejo (puerto 8101), el nuevo (8102) y la fachada (8100), y a desviar primero las consultas y luego las altas cambiando una regla. Solo necesitas Python 3.8 o más nuevo: usan la biblioteca estándar, no hay nada que instalar ni Docker. Descarga el código de las prácticas del curso y entra a la carpeta del capítulo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Invoke-WebRequest -Uri https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip -OutFile arquitectura-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive arquitectura-ejemplo.zip -DestinationPath .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd arquitectura-ejemplo\cap19</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python viejo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python nuevo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python fachada.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py consulta 48214</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py regla consultas nuevo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py consulta 48214</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py consulta 48211</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py alta "Inés Rivas" 225 "Hogar 500"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py regla altas nuevo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py alta "Inés Rivas" 226 "Hogar 500"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py directo viejo 60001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cliente.py estado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python probar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -LO https://aaramirez.github.io/arquitectura-de-sistemas-telco/arquitectura-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip arquitectura-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd arquitectura-ejemplo/cap19</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 viejo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 nuevo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 fachada.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py consulta 48214</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py regla consultas nuevo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py consulta 48214</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py consulta 48211</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py alta "Inés Rivas" 225 "Hogar 500"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py regla altas nuevo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py alta "Inés Rivas" 226 "Hogar 500"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py directo viejo 60001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cliente.py estado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 probar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre tres terminales en la carpeta <code>cap19</code> y arranca un servicio en cada una, en orden: <code>viejo.py</code>, <code>nuevo.py</code> y <code>fachada.py</code>. Al arrancar, el nuevo dice cuántos clientes migró del viejo y cuáles rechazó.</span></li><li><span>En una cuarta terminal, consulta a Carmen (48214) por la fachada. Debajo de <code>HTTP 200</code> verás qué sistema atendió.</span></li><li><span>Desvía las consultas al nuevo con <code>regla consultas nuevo</code> y repite la consulta. Compara las dos respuestas. Mira en la terminal de la fachada cómo cambia el sistema que atiende, sin reiniciar nada: la regla está en <code>reglas.json</code> y se lee en cada pedido.</span></li><li><span>Consulta a Elena (48211) y busca en la terminal de la fachada la línea del respaldo.</span></li><li><span>Da un alta: todavía entra por el viejo. Desvía las altas y da otra. Mira el número que recibe cada una y consulta al viejo directamente el cliente 60001.</span></li><li><span>Detén los servicios con Ctrl+C. <code>probar.py</code> hace todo el recorrido solo (incluida una vuelta atrás y una caída del nuevo) con una copia temporal de las reglas.</span></li></ol><p><b>Qué observar:</b> el cuerpo de la respuesta es idéntico atienda quien atienda, y eso es lo que hace que el cliente no note el cambio: un contrato que no se mueve y una fachada que traduce. Elena no pasó la migración porque su dirección vieja («CALLE LOS SAUCES 14») no tiene número de casa; la fachada la pide al viejo como respaldo y lo anota, para que el hueco se vea y se corrija. Los dos sistemas numeran en rangos distintos (48… y 60…) para que dos altas no reciban el mismo número mientras conviven, y cada alta del nuevo llega al viejo por <code>/replica</code>: eso es lo que hay que sincronizar mientras haya alguien que lea del viejo. Fíjate también en Carmen: sale «Carmen Diaz», sin tilde, porque el viejo nunca la guardó y la migración no puede inventarla. En producción, la fachada sería nginx, Caddy o la pasarela de APIs, y la copia viajaría por el bus de eventos, pero las preguntas son las mismas.</p></div></section>
+<section><h2>Convivencia: dos sistemas con el mismo dato y la regla que decide cuál manda</h2><div class="prose"><p>Durante la convivencia hay clientes cuyos datos están en los dos sistemas. Eso no rompe la regla del <a href="02-fuente-de-verdad.html">capítulo 2</a> (un dato, un dueño) siempre que se cumpla una condición: <b>en cada momento, cada dato tiene un solo dueño, y la copia va siempre del dueño hacia el otro sistema.</b> Lo que cambia de una fase a otra es quién es el dueño.</p></div><figure class="fig fig-comparacion" id="19-diagrama-4"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" style="min-width:760px" aria-label="Matriz de quién manda durante la convivencia, dato por dato y fase por fase. Columnas: antes, consultas al nuevo, altas al nuevo, cambios y bajas al nuevo, y el viejo apagado. Filas: cliente existente, cliente nuevo, producto contratado, pedido en curso y número de cliente. En cada celda, la estrella marca el sistema dueño en esa fase y la flecha dice hacia dónde va la copia. El cliente existente es del viejo hasta que los cambios pasan al nuevo; el cliente nuevo es del nuevo desde que las altas se desvían; un pedido en curso termina en el sistema donde nació; y los números de cliente salen de rangos separados para que no choquen.">
+<defs><marker id="f194-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="275" y="26" text-anchor="middle" class="t t-s t-b">Antes</text>
+<text x="425" y="26" text-anchor="middle" class="t t-s t-b">① Consultas al nuevo</text>
+<text x="575" y="26" text-anchor="middle" class="t t-s t-b">② Altas al nuevo</text>
+<text x="725" y="26" text-anchor="middle" class="t t-s t-b">③ Cambios y bajas</text>
+<text x="875" y="26" text-anchor="middle" class="t t-s t-b">④ Viejo apagado</text>
+<rect x="10" y="62" width="940" height="50" rx="8" class="caja"/>
+<text x="22" y="92" class="t t-b">Cliente existente</text>
+<rect x="206" y="70" width="138" height="34" rx="6" class="d-inet"/>
+<text x="275" y="91" text-anchor="middle" class="t t-s t-b">★ viejo</text>
+<rect x="356" y="70" width="138" height="34" rx="6" class="d-inet"/>
+<text x="425" y="91" text-anchor="middle" class="t t-s t-b">★ viejo → nuevo</text>
+<rect x="506" y="70" width="138" height="34" rx="6" class="d-inet"/>
+<text x="575" y="91" text-anchor="middle" class="t t-s t-b">★ viejo → nuevo</text>
+<rect x="656" y="70" width="138" height="34" rx="6" class="c-enl"/>
+<text x="725" y="91" text-anchor="middle" class="t t-s t-b">★ nuevo → viejo</text>
+<rect x="806" y="70" width="138" height="34" rx="6" class="c-enl"/>
+<text x="875" y="91" text-anchor="middle" class="t t-s t-b">★ nuevo</text>
+<rect x="10" y="118" width="940" height="50" rx="8" class="caja"/>
+<text x="22" y="148" class="t t-b">Cliente nuevo (alta)</text>
+<rect x="206" y="126" width="138" height="34" rx="6" class="d-inet"/>
+<text x="275" y="147" text-anchor="middle" class="t t-s t-b">★ viejo</text>
+<rect x="356" y="126" width="138" height="34" rx="6" class="d-inet"/>
+<text x="425" y="147" text-anchor="middle" class="t t-s t-b">★ viejo → nuevo</text>
+<rect x="506" y="126" width="138" height="34" rx="6" class="c-enl"/>
+<text x="575" y="147" text-anchor="middle" class="t t-s t-b">★ nuevo → viejo</text>
+<rect x="656" y="126" width="138" height="34" rx="6" class="c-enl"/>
+<text x="725" y="147" text-anchor="middle" class="t t-s t-b">★ nuevo → viejo</text>
+<rect x="806" y="126" width="138" height="34" rx="6" class="c-enl"/>
+<text x="875" y="147" text-anchor="middle" class="t t-s t-b">★ nuevo</text>
+<rect x="10" y="174" width="940" height="50" rx="8" class="caja"/>
+<text x="22" y="204" class="t t-b">Producto contratado</text>
+<rect x="206" y="182" width="138" height="34" rx="6" class="d-inet"/>
+<text x="275" y="203" text-anchor="middle" class="t t-s t-b">★ viejo</text>
+<rect x="356" y="182" width="138" height="34" rx="6" class="d-inet"/>
+<text x="425" y="203" text-anchor="middle" class="t t-s t-b">★ viejo → nuevo</text>
+<rect x="506" y="182" width="138" height="34" rx="6" class="d-inet"/>
+<text x="575" y="203" text-anchor="middle" class="t t-s t-b">★ viejo → nuevo</text>
+<rect x="656" y="182" width="138" height="34" rx="6" class="c-enl"/>
+<text x="725" y="203" text-anchor="middle" class="t t-s t-b">★ nuevo → viejo</text>
+<rect x="806" y="182" width="138" height="34" rx="6" class="c-enl"/>
+<text x="875" y="203" text-anchor="middle" class="t t-s t-b">★ nuevo</text>
+<rect x="10" y="230" width="940" height="50" rx="8" class="caja"/>
+<text x="22" y="260" class="t t-b">Pedido en curso</text>
+<rect x="206" y="238" width="138" height="34" rx="6" class="d-inet"/>
+<text x="275" y="259" text-anchor="middle" class="t t-s t-b">★ viejo</text>
+<rect x="356" y="238" width="138" height="34" rx="6" class="d-inet"/>
+<text x="425" y="259" text-anchor="middle" class="t t-s t-b">★ viejo</text>
+<rect x="506" y="238" width="138" height="34" rx="6" class="caja"/>
+<text x="575" y="259" text-anchor="middle" class="t t-s t-b">★ donde nació</text>
+<rect x="656" y="238" width="138" height="34" rx="6" class="caja"/>
+<text x="725" y="259" text-anchor="middle" class="t t-s t-b">★ donde nació</text>
+<rect x="806" y="238" width="138" height="34" rx="6" class="c-enl"/>
+<text x="875" y="259" text-anchor="middle" class="t t-s t-b">★ nuevo</text>
+<rect x="10" y="286" width="940" height="50" rx="8" class="caja"/>
+<text x="22" y="316" class="t t-b">Número de cliente</text>
+<rect x="206" y="294" width="138" height="34" rx="6" class="d-inet"/>
+<text x="275" y="315" text-anchor="middle" class="t t-s t-b">viejo: 48…</text>
+<rect x="356" y="294" width="138" height="34" rx="6" class="d-inet"/>
+<text x="425" y="315" text-anchor="middle" class="t t-s t-b">viejo: 48…</text>
+<rect x="506" y="294" width="138" height="34" rx="6" class="c-enl"/>
+<text x="575" y="315" text-anchor="middle" class="t t-s t-b">nuevo: 60…</text>
+<rect x="656" y="294" width="138" height="34" rx="6" class="c-enl"/>
+<text x="725" y="315" text-anchor="middle" class="t t-s t-b">nuevo: 60…</text>
+<rect x="806" y="294" width="138" height="34" rx="6" class="c-enl"/>
+<text x="875" y="315" text-anchor="middle" class="t t-s t-b">nuevo: 60…</text>
+<text x="22" y="360" class="t t-s t-m">★ el dueño en esa fase · → hacia dónde va la copia · verde: manda el nuevo, gris: manda el viejo</text>
+<text x="22" y="386" class="t">La regla de siempre sigue en pie durante la convivencia: en cada momento, cada dato tiene un solo dueño, y la copia va del dueño hacia el otro</text>
+<text x="22" y="403" class="t">sistema. Lo que cambia de una fase a otra es quién es el dueño.</text>
+</svg></div><figcaption><b>Quién manda durante la convivencia.</b> Una fila por dato (cliente existente, cliente nuevo, producto contratado, pedido en curso y número de cliente) y una columna por fase, de «antes» a «viejo apagado». En cada celda, la estrella marca al dueño en esa fase y la flecha, hacia dónde va la copia; el verde es el nuevo y el gris, el viejo. Un cliente nuevo es del nuevo desde que las altas se desvían; uno existente, desde que se desvían los cambios. Un pedido en curso termina en el sistema donde nació.</figcaption></figure><div class="prose"><p>Hay cuatro decisiones que no se pueden dejar para después:</p><p><b>Hacia dónde va cada copia.</b> Mientras los cambios de plan se hagan en el viejo, el viejo es dueño de los clientes existentes y le copia al nuevo cada modificación; cuando los cambios se desvían, la dirección se invierte. Si se copia en los dos sentidos a la vez sin una regla, tarde o temprano un cambio pisa a otro.</p><p><b>Cómo viaja la copia.</b> Hay tres formas, de mejor a peor. Un <b>evento</b> por el bus (<i>event</i>), como el <code>servicio.modificado</code> del <a href="09-apis-eventos-y-buses.html">capítulo 9</a>: el dueño avisa y el otro se entera, aunque esté apagado un rato. La <b>captura de cambios</b> (<i>Change Data Capture</i>, CDC): un programa lee el registro de transacciones de la base del viejo y publica cada cambio, sin tocar su código, que es útil cuando el viejo no sabe publicar eventos. Y la <b>escritura doble</b> (<i>dual write</i>): el canal o la fachada escriben en los dos sistemas a la vez. Parece la más simple y es la más peligrosa: si una escritura funciona y la otra falla, los dos sistemas quedan distintos y nadie sabe cuál tiene razón. En la práctica la copia la hace el sistema nuevo, que es el dueño de sus altas, y si el viejo no contesta la deja pendiente para reintentarla.</p><p><b>Quién reparte los identificadores.</b> Si los dos sistemas dan altas, los dos numeran. Para que no choquen se usan rangos separados (el viejo del 48403 en adelante, el nuevo desde el 60001) o un solo emisor de números al que los dos le piden. Un número de cliente repetido es de los errores más caros de deshacer, porque ya salió en un contrato, en una factura y en la cuenta RADIUS de la línea.</p><p><b>Qué pasa con lo que está a medio camino.</b> Un pedido que nació en el viejo y todavía no terminó (el alta de una casa con la visita del técnico agendada para el jueves) termina en el viejo. Moverlo a la mitad obliga a migrar también su estado y sus pasos, y es la fuente de las órdenes que se quedan a medias. Con la regla «termina donde nació», el viejo se vacía solo a medida que sus pedidos se cumplen.</p></div><div class="ml"><b>En la práctica</b><p>Durante la convivencia, la pantalla del agente de Contacto Uno tiene que mostrar lo mismo venga de donde venga, y Lucía no tiene por qué saber qué sistema atiende a cada cliente. Lo que sí conviene que sepa es qué hacer cuando algo no cuadra: si el plan que ve no es el que el cliente dice tener, no lo corrige a mano en ninguno de los dos sistemas (corregir la copia empeora la diferencia), sino que abre un caso con la etiqueta de la migración. Ese caso llega al equipo que concilia, que lo corrige en el dueño y deja que la copia se actualice sola.</p></div></section>
+<section><h2>Migrar datos: limpiar, mapear identificadores, cargar y conciliar</h2><div class="prose"><p>Los datos son la mitad del trabajo de una migración, y casi siempre la mitad más larga. El proceso tiene cinco etapas que se conocen por las siglas <b>ETL</b> (<i>Extract, Transform, Load</i>, extraer, transformar y cargar), con la conciliación al final.</p></div><figure class="fig fig-flujo" id="19-diagrama-5"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" role="img" style="min-width:780px" aria-label="Las cinco etapas de una migración de datos, de izquierda a derecha. Extraer: se sacan los clientes del sistema viejo. Limpiar: se normalizan las direcciones, se fusionan los duplicados y se rechaza lo que no se puede arreglar, como la dirección de Elena sin número de casa. Mapear identificadores: una tabla de equivalencias une el número viejo con el nuevo y cada servicio con su puerto, no con la dirección escrita. Cargar: se escribe en el sistema nuevo. Conciliar: se cuenta y se compara; lo que entró más lo rechazado más lo fusionado tiene que dar lo que salió. Una flecha vuelve de conciliar a limpiar: los rechazados se corrigen en el origen y entran en la siguiente corrida, la del delta.">
+<defs><marker id="f195-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f195-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="40" width="168" height="150" rx="10" class="c-red"/>
+<text x="98" y="66" text-anchor="middle" class="t t-b">1 · Extraer</text>
+<text x="98" y="100" text-anchor="middle" class="t t-s">sacar del viejo</text>
+<text x="98" y="122" text-anchor="middle" class="t t-s">/exportar</text>
+<text x="98" y="144" text-anchor="middle" class="t t-s">1.000 clientes</text>
+<line x1="184" y1="115" x2="205" y2="115" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f195-mu)"/>
+<rect x="208" y="40" width="168" height="150" rx="10" class="c-red"/>
+<text x="292" y="66" text-anchor="middle" class="t t-b">2 · Limpiar</text>
+<text x="292" y="100" text-anchor="middle" class="t t-s">direcciones a una sola forma</text>
+<text x="292" y="122" text-anchor="middle" class="t t-s">duplicados fusionados</text>
+<text x="292" y="144" text-anchor="middle" class="t t-s">rechazar lo imposible</text>
+<line x1="378" y1="115" x2="399" y2="115" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f195-mu)"/>
+<rect x="402" y="40" width="168" height="150" rx="10" class="c-tra"/>
+<text x="486" y="66" text-anchor="middle" class="t t-b">3 · Mapear</text>
+<text x="486" y="100" text-anchor="middle" class="t t-s">tabla de equivalencias</text>
+<text x="486" y="122" text-anchor="middle" class="t t-s">número viejo → nuevo</text>
+<text x="486" y="144" text-anchor="middle" class="t t-s">servicio → puerto</text>
+<line x1="572" y1="115" x2="593" y2="115" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f195-mu)"/>
+<rect x="596" y="40" width="168" height="150" rx="10" class="c-red"/>
+<text x="680" y="66" text-anchor="middle" class="t t-b">4 · Cargar</text>
+<text x="680" y="100" text-anchor="middle" class="t t-s">escribir en el nuevo</text>
+<text x="680" y="122" text-anchor="middle" class="t t-s">por lotes, con registro</text>
+<text x="680" y="144" text-anchor="middle" class="t t-s">se puede repetir</text>
+<line x1="766" y1="115" x2="787" y2="115" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f195-mu)"/>
+<rect x="790" y="40" width="168" height="150" rx="10" class="c-enl"/>
+<text x="874" y="66" text-anchor="middle" class="t t-b">5 · Conciliar</text>
+<text x="874" y="100" text-anchor="middle" class="t t-s">contar y comparar</text>
+<text x="874" y="122" text-anchor="middle" class="t t-s">salieron = entraron +</text>
+<text x="874" y="144" text-anchor="middle" class="t t-s">rechazados + fusionados</text>
+<rect x="14" y="212" width="168" height="52" rx="8" class="caja"/>
+<text x="22" y="232" class="t t-s t-mono">48214 · DIAZ CARMEN</text>
+<text x="22" y="252" class="t t-s t-mono">LAS ACACIAS CASA 214</text>
+<rect x="208" y="212" width="168" height="52" rx="8" class="caja"/>
+<text x="216" y="232" class="t t-s t-mono">→ Carmen Diaz (la tilde</text>
+<text x="216" y="252" class="t t-s t-mono">no estaba: no se inventa)</text>
+<rect x="402" y="212" width="168" height="52" rx="8" class="caja"/>
+<text x="410" y="232" class="t t-s t-mono">48214 → 48214</text>
+<text x="410" y="252" class="t t-s t-mono">0/5/3/5 de OLT-NORTE-1</text>
+<rect x="596" y="212" width="168" height="52" rx="8" class="caja"/>
+<text x="604" y="232" class="t t-s t-mono">cliente 48214 cargado</text>
+<text x="604" y="252" class="t t-s t-mono">en el sistema nuevo</text>
+<rect x="790" y="212" width="168" height="52" rx="8" class="caja"/>
+<text x="798" y="232" class="t t-s t-mono">48211 rechazado:</text>
+<text x="798" y="252" class="t t-s t-mono">dirección sin casa</text>
+<text x="14" y="206" class="t t-xs t-b t-m">Con los clientes de Fibra Ejemplo</text>
+<path d="M874.0 266 L874.0 300 L292.0 300 L292.0 268" class="ln ln-d" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f195-warm)"/>
+<text x="583" y="318" text-anchor="middle" class="t t-s k-warm">los rechazados se corrigen en el origen y entran en la próxima corrida (el delta)</text>
+<text x="14" y="352" class="t">La tabla de equivalencias es el producto más valioso de la migración: une cada número viejo con el nuevo y cada servicio con su recurso, y se guarda</text>
+<text x="14" y="369" class="t">después del cambio para poder responder «¿quién era este cliente en el sistema viejo?».</text>
+</svg></div><figcaption><b>Las cinco etapas de una migración de datos.</b> Extraer del viejo; limpiar (direcciones a una sola forma, duplicados fusionados, lo imposible rechazado); mapear los identificadores con una tabla de equivalencias; cargar en el nuevo; y conciliar, donde lo que salió tiene que ser igual a lo que entró, más lo rechazado, más lo fusionado. Debajo, lo que le pasa a cada cliente de Fibra Ejemplo en cada etapa. La flecha de vuelta lleva los rechazados al origen: se corrigen allí y entran en la próxima corrida, el delta.</figcaption></figure><div class="prose"><p><b>Extraer.</b> Se sacan los datos del viejo, si se puede por una API o una exportación, y si no, directo de su base. Se hace muchas veces: la primera <b>carga inicial</b> (<i>initial load</i>) trae todo, y después cada <b>delta</b> trae solo lo que cambió desde la anterior. En la práctica, el nuevo hace la carga inicial al arrancar y <code>cliente.py migrar</code> trae el delta.</p><p><b>Limpiar.</b> Lo que el viejo toleró durante años sale a la luz: la misma persona cargada dos veces con una coma de diferencia, direcciones escritas de cinco formas, códigos de plan que ya no existen, teléfonos con letras. Cada problema tiene tres salidas posibles: se arregla con una regla (normalizar la dirección contra el catálogo de calles del GIS), se fusiona (dos registros de una persona se vuelven uno) o se rechaza y se corrige en el origen. Nunca se inventa: si el viejo no guardó la tilde de «Díaz», la migración no la sabe.</p><p><b>Mapear identificadores.</b> El resultado más valioso de la migración es la <b>tabla de equivalencias</b> (<i>crosswalk</i>, tabla de cruce): para cada número viejo, el nuevo; para cada servicio, su cliente y su recurso en la red. Con ella se traducen las facturas viejas, los tickets abiertos y los servicios que apuntaban al cliente con su número anterior. Se guarda años después del cambio, porque alguien va a preguntar «¿quién era este cliente en el sistema viejo?». Aquí aparece la trampa del <a href="02-fuente-de-verdad.html">capítulo 2</a>: si el viejo unía el servicio al cliente por la dirección escrita y la limpieza corrige esa dirección, el servicio queda <b>huérfano</b> (<i>orphan</i>): un registro que apunta a algo que ya no existe. Por eso se une por el número de servicio, el puerto (<code>0/5/3/5</code> de la <code>OLT-NORTE-1</code> para Carmen) o la cuenta RADIUS, nunca por un texto.</p><p><b>Cargar.</b> Se escribe en el nuevo por lotes, con un registro de qué entró y qué no, de manera que la carga se pueda repetir sin duplicar nada.</p><p><b>Conciliar.</b> Se cuenta y se compara. La cuenta tiene que cerrar: los mil clientes que salieron son los que entraron, más los rechazados, más los que se fusionaron. Además se cruzan los datos que dependen de otros: ningún servicio sin cliente, ninguna factura sin cuenta, ninguna ONT activa sin servicio. Las técnicas son las de la reconciliación del <a href="02-fuente-de-verdad.html">capítulo 2</a>, ahora entre el sistema viejo y el nuevo.</p><p>Todo esto se ensaya varias veces antes del día del cambio, con copias completas de los datos de producción, hasta que la conciliación cierra sola. Una migración que se corre por primera vez el día del cambio es un salto al vacío.</p></div><div class="lab" id="19-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mapa de identificadores</h3></div><p class="hint">Migra mil clientes simulados del sistema viejo al nuevo. Activa las reglas de limpieza una por una (fusionar duplicados, normalizar direcciones, unir servicios por número, usar la tabla de equivalencias) y mira qué cuadros quedan huérfanos o rechazados y si la conciliación cierra. Fíjate en lo que pasa con los servicios unidos por la dirección cuando normalizas las direcciones sin unirlos por número. Busca a Elena y a Carmen en la lista.</p><style>
+[id="19-lab-2"] .a19i-lienzo{overflow-x:auto}
+[id="19-lab-2"] svg{display:block;width:100%;min-width:480px;height:auto;font-family:var(--f-display)}
+[id="19-lab-2"] svg rect.a19i-c{cursor:pointer;stroke-width:1}
+[id="19-lab-2"] svg .ok{fill:var(--c-enl-s);stroke:var(--c-enl)}
+[id="19-lab-2"] svg .fus{fill:var(--c-enl);stroke:var(--c-enl)}
+[id="19-lab-2"] svg .dup{fill:var(--accent-soft);stroke:var(--accent)}
+[id="19-lab-2"] svg .hue{fill:var(--warm);stroke:var(--warm)}
+[id="19-lab-2"] svg .rec{fill:var(--paper);stroke:var(--muted);stroke-dasharray:2 2}
+[id="19-lab-2"] svg .sel{stroke:var(--ink);stroke-width:2.5}
+[id="19-lab-2"] .a19i-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .82rem var(--f-display);color:var(--muted)}
+[id="19-lab-2"] .a19i-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid}
+[id="19-lab-2"] .a19i-ley .ok{background:var(--c-enl-s);border-color:var(--c-enl)}
+[id="19-lab-2"] .a19i-ley .fus{background:var(--c-enl);border-color:var(--c-enl)}
+[id="19-lab-2"] .a19i-ley .dup{background:var(--accent-soft);border-color:var(--accent)}
+[id="19-lab-2"] .a19i-ley .hue{background:var(--warm);border-color:var(--warm)}
+[id="19-lab-2"] .a19i-ley .rec{background:var(--paper);border-color:var(--muted);border-style:dashed}
+[id="19-lab-2"] .a19i-cuenta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
+[id="19-lab-2"] .a19i-cuenta div{background:var(--paper);border-radius:8px;padding:8px 10px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="19-lab-2"] .a19i-cuenta b{display:block;font:700 1.25rem var(--f-mono);color:var(--ink)}
+[id="19-lab-2"] .a19i-cuenta .malo b{color:var(--warm)}
+</style>
+<div class="btns" role="group" aria-label="Reglas de la migración">
+  <button type="button" data-r="fusionar" aria-pressed="false">Fusionar duplicados</button>
+  <button type="button" data-r="normalizar" aria-pressed="false">Normalizar direcciones</button>
+  <button type="button" data-r="servnum" aria-pressed="false">Servicios por número de servicio</button>
+  <button type="button" data-r="tabla" aria-pressed="false">Facturas y servicios con la tabla de equivalencias</button>
+</div>
+<div class="a19i-cuenta" id="a19i-cuenta"></div>
+<div class="a19i-lienzo"><svg id="a19i-svg" viewBox="0 0 600 382" role="img" aria-label="Mil clientes migrados, uno por cuadro, coloreados según cómo quedaron"></svg></div>
+<div class="a19i-ley"><span><i class="ok"></i>migrado</span><span><i class="fus"></i>fusionado con su gemelo</span><span><i class="dup"></i>duplicado cargado</span><span><i class="hue"></i>deja huérfanos</span><span><i class="rec"></i>rechazado</span></div>
+<div class="opciones">
+  <label>Ver un cliente
+    <select id="a19i-ver">
+      <option value="">Toca un cuadro o elige aquí…</option>
+    </select></label>
+</div>
+<div class="readout texto" id="a19i-out" aria-live="polite"></div>
+<p class="hint">Datos simulados de mil clientes del sistema viejo, numerados del 47500 al 48499, con 40 personas cargadas dos veces, 30 direcciones sin número de casa (20 se pueden arreglar con el catálogo de calles del GIS) y 60 servicios que el viejo une al cliente por la dirección escrita.</p></div></section>
+<section><h2>Correr en paralelo y comparar: facturas, órdenes y sesiones</h2><div class="prose"><p>La prueba más convincente de que el sistema nuevo hace lo mismo que el viejo es ponerlos a hacer lo mismo y comparar. Se llama <b>corrida en paralelo</b> (<i>parallel run</i>) o <b>modo sombra</b> (<i>shadow mode</i>): las mismas entradas entran a los dos sistemas, el viejo produce el resultado de verdad y el nuevo produce el suyo en la sombra, sin que salga hacia nadie.</p></div><figure class="fig fig-esquema" id="19-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" style="min-width:760px" aria-label="Correr en paralelo y comparar. A la izquierda, las mismas entradas del ciclo (uso, pagos, altas y cambios de plan) entran a los dos sistemas. El viejo produce las facturas que se mandan de verdad; el nuevo produce sus facturas en la sombra, que no se mandan. Un comparador las cruza por número de cuenta y clasifica cada diferencia en cuatro cajas: iguales, redondeo dentro de la tolerancia, error del nuevo, que se corrige antes del cambio, y diferencias que son mejoras o errores del viejo, que se documentan. Abajo, lo mismo se hace con órdenes y con sesiones.">
+<defs><marker id="f196-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f196-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f196-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f196-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="120" width="150" height="110" rx="8" class="c-red"/>
+<text x="89" y="156.05" text-anchor="middle" class="t t-b">Las mismas</text>
+<text x="89" y="172.05" text-anchor="middle" class="t t-b">entradas</text>
+<text x="89" y="188.05" text-anchor="middle" class="t t-s t-m">uso, pagos, altas y cambios</text>
+<text x="89" y="202.05" text-anchor="middle" class="t t-s t-m">de plan del ciclo</text>
+<rect x="250" y="60" width="170" height="70" rx="8" class="d-sis" style="stroke-dasharray:5 3"/>
+<text x="335" y="91.05" text-anchor="middle" class="t t-b">Viejo</text>
+<text x="335" y="107.05" text-anchor="middle" class="t t-s t-m">la factura que se manda</text>
+<rect x="250" y="220" width="170" height="70" rx="8" class="d-sis"/>
+<text x="335" y="244.05" text-anchor="middle" class="t t-b">Nuevo</text>
+<text x="335" y="260.05" text-anchor="middle" class="t t-s t-m">factura en la sombra (no se</text>
+<text x="335" y="274.05" text-anchor="middle" class="t t-s t-m">manda)</text>
+<line x1="164" y1="160" x2="248" y2="100" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f196-mu)"/>
+<line x1="164" y1="190" x2="248" y2="252" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f196-mu)"/>
+<line x1="420" y1="95" x2="506" y2="160" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f196-mu)"/>
+<line x1="420" y1="255" x2="506" y2="190" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f196-mu)"/>
+<rect x="508" y="130" width="140" height="90" rx="8" class="c-tra"/>
+<text x="578" y="164.05" text-anchor="middle" class="t t-b">Comparador</text>
+<text x="578" y="180.05" text-anchor="middle" class="t t-s t-m">cruza por número de</text>
+<text x="578" y="194.05" text-anchor="middle" class="t t-s t-m">cuenta</text>
+<rect x="712" y="30" width="234" height="60" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="726" y="55" class="t t-b">Iguales</text>
+<text x="726" y="75" class="t t-s">la gran mayoría</text>
+<line x1="648" y1="175" x2="709" y2="60" class="ln" style="stroke:var(--good);stroke-width:1.4" marker-end="url(#f196-good)"/>
+<rect x="712" y="102" width="234" height="60" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="726" y="127" class="t t-b">Redondeo</text>
+<text x="726" y="147" class="t t-s">dentro de la tolerancia</text>
+<line x1="648" y1="175" x2="709" y2="132" class="ln" style="stroke:var(--accent);stroke-width:1.4" marker-end="url(#f196-acc)"/>
+<rect x="712" y="174" width="234" height="60" rx="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="726" y="199" class="t t-b">Error del nuevo</text>
+<text x="726" y="219" class="t t-s">se corrige antes del cambio</text>
+<line x1="648" y1="175" x2="709" y2="204" class="ln" style="stroke:var(--warm);stroke-width:1.4" marker-end="url(#f196-warm)"/>
+<rect x="712" y="246" width="234" height="60" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="726" y="271" class="t t-b">Mejora o error del viejo</text>
+<text x="726" y="291" class="t t-s">se documenta y se avisa</text>
+<line x1="648" y1="175" x2="709" y2="276" class="ln" style="stroke:var(--accent);stroke-width:1.4" marker-end="url(#f196-acc)"/>
+<rect x="14" y="330" width="932" height="76" rx="10" class="caja"/>
+<text x="28" y="354" class="t t-b">No solo facturas</text>
+<text x="28" y="376" class="t">Órdenes: la misma orden debe terminar en el mismo estado en los dos. Sesiones: el perfil que el nuevo mandaría a RADIUS debe ser el que RADIUS</text>
+<text x="28" y="393" class="t">ya tiene (PLAN-500 para Carmen). Pedidos: los mismos productos contratados por cliente.</text>
+</svg></div><figcaption><b>Correr en paralelo y comparar.</b> Las mismas entradas del ciclo (uso, pagos, altas y cambios de plan) entran a los dos sistemas. El viejo produce la factura que se manda; el nuevo, una factura en la sombra que no sale. Un comparador las cruza por número de cuenta y reparte cada diferencia en cuatro cajas: iguales, redondeo dentro de la tolerancia, error del nuevo (se corrige antes del cambio) y diferencias que en realidad son mejoras o errores del viejo (se documentan). Abajo, lo mismo con órdenes, pedidos y sesiones.</figcaption></figure><div class="prose"><p>Tres comparaciones cubren casi todo lo que importa en un operador:</p><ul><li><b>Facturas.</b> Cuenta por cuenta, cargo por cargo. Se fija antes una <b>tolerancia</b> (<i>tolerance</i>): una diferencia de un centavo por redondeo se acepta, una de un mes de servicio no. La diferencia que más enseña es la que resulta ser un error del viejo, como un prorrateo que llevaba años mal calculado; no se copia en el nuevo, se documenta y se decide qué decirles a los clientes.</li><li><b>Órdenes.</b> La misma orden de servicio tiene que terminar en el mismo estado en los dos sistemas: si el viejo dice «cumplida» y el nuevo «esperando al técnico», hay una regla distinta en algún lugar.</li><li><b>Sesiones.</b> Lo que el sistema nuevo mandaría a la red tiene que ser lo que la red ya tiene: el perfil <code>PLAN-500</code> de la cuenta RADIUS de Carmen, la VLAN de su servicio, la configuración de su ONT. Se compara sin mandar nada, leyendo.</li></ul><p>La comparación se hace por identificador, y aquí vuelve a pagar la tabla de equivalencias: sin ella no se sabe qué factura del nuevo corresponde a qué factura del viejo. El paralelo dura lo suficiente para cubrir los casos raros: en facturación, al menos un ciclo completo, y mejor dos, para ver un cierre de mes con prorrateos, créditos y mora.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región reemplazó su sistema de órdenes y quiso ahorrarse la corrida en paralelo porque «las pruebas daban bien». A las tres semanas, el equipo de cobranza notó que los clientes que se mudaban seguían pagando dos servicios: el nuevo sistema creaba el servicio en la casa nueva pero no cerraba el de la casa vieja cuando la orden tenía dos visitas. El viejo lo hacía por una regla que nadie había documentado. Corrigieron el error, devolvieron lo cobrado de más y, para el siguiente sistema que reemplazaron, corrieron un mes en paralelo comparando orden por orden. Encontraron otras cuatro reglas escondidas antes del cambio.</p></div></section>
+<section><h2>El día del cambio y el plan de vuelta atrás</h2><div class="prose"><p>Con la convivencia, el «día del cambio» no es uno: hay uno por cada flujo que se desvía. Cada uno sigue el mismo guion, y el guion se escribe y se ensaya antes.</p></div><figure class="fig fig-flujo" id="19-diagrama-7"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 396" role="img" style="min-width:780px" aria-label="El día del cambio de las altas al sistema nuevo, en una línea de tiempo de un martes por la noche al jueves. A las 21:30 se revisa la lista de condiciones; a las 22:00 se decide seguir o no; a las 22:05 se cambia la regla de la fachada; a las 22:10 se hacen las pruebas de humo, un alta de prueba y una consulta; hasta las 23:00 se vigilan los indicadores (errores, demora, copias pendientes al viejo); a las 6:00 entra el primer turno de ventas; y durante 48 horas se sigue vigilando. Una rama roja muestra la vuelta atrás: si un indicador pasa su umbral, la regla vuelve al viejo en un minuto y las altas que alcanzaron a entrar al nuevo ya tienen su copia en el viejo, así que solo hay que conciliarlas.">
+<defs><marker id="f197-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f197-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<line x1="62" y1="120" x2="908" y2="120" class="ln" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f197-mu)"/>
+<circle cx="92" cy="120" r="7" class="caja" style="stroke-width:2"/>
+<text x="92" y="102" text-anchor="middle" class="t t-b t-mono t-s">21:30</text>
+<text x="92" y="150" text-anchor="middle" class="t t-b">Lista de</text>
+<text x="92" y="165" text-anchor="middle" class="t t-b">condiciones</text>
+<text x="92" y="183" text-anchor="middle" class="t t-s t-m">copias al día, equipo en</text>
+<text x="92" y="197" text-anchor="middle" class="t t-s t-m">la sala</text>
+<circle cx="224.667" cy="120" r="7" class="caja" style="stroke-width:2"/>
+<text x="224.667" y="102" text-anchor="middle" class="t t-b t-mono t-s">22:00</text>
+<text x="224.667" y="150" text-anchor="middle" class="t t-b">¿Seguimos?</text>
+<text x="224.667" y="168" text-anchor="middle" class="t t-s t-m">se decide con datos, no</text>
+<text x="224.667" y="182" text-anchor="middle" class="t t-s t-m">con ganas</text>
+<circle cx="357.333" cy="120" r="7" class="c-tra" style="stroke-width:2"/>
+<text x="357.333" y="102" text-anchor="middle" class="t t-b t-mono t-s">22:05</text>
+<text x="357.333" y="150" text-anchor="middle" class="t t-b">Cambiar la regla</text>
+<text x="357.333" y="168" text-anchor="middle" class="t t-s t-m">altas → nuevo</text>
+<circle cx="490" cy="120" r="7" class="caja" style="stroke-width:2"/>
+<text x="490" y="102" text-anchor="middle" class="t t-b t-mono t-s">22:10</text>
+<text x="490" y="150" text-anchor="middle" class="t t-b">Pruebas de humo</text>
+<text x="490" y="168" text-anchor="middle" class="t t-s t-m">un alta y una consulta</text>
+<text x="490" y="182" text-anchor="middle" class="t t-s t-m">de prueba</text>
+<circle cx="622.667" cy="120" r="7" class="caja" style="stroke-width:2"/>
+<text x="622.667" y="102" text-anchor="middle" class="t t-b t-mono t-s">22:10–23:00</text>
+<text x="622.667" y="150" text-anchor="middle" class="t t-b">Vigilar</text>
+<text x="622.667" y="168" text-anchor="middle" class="t t-s t-m">errores, demora,</text>
+<text x="622.667" y="182" text-anchor="middle" class="t t-s t-m">copias pendientes</text>
+<circle cx="755.333" cy="120" r="7" class="caja" style="stroke-width:2"/>
+<text x="755.333" y="102" text-anchor="middle" class="t t-b t-mono t-s">6:00</text>
+<text x="755.333" y="150" text-anchor="middle" class="t t-b">Primer turno</text>
+<text x="755.333" y="168" text-anchor="middle" class="t t-s t-m">ventas y tiendas</text>
+<text x="755.333" y="182" text-anchor="middle" class="t t-s t-m">abren</text>
+<circle cx="888" cy="120" r="7" class="caja" style="stroke-width:2"/>
+<text x="888" y="102" text-anchor="middle" class="t t-b t-mono t-s">48 h</text>
+<text x="888" y="150" text-anchor="middle" class="t t-b">Seguir mirando</text>
+<text x="888" y="168" text-anchor="middle" class="t t-s t-m">y recién ahí, la</text>
+<text x="888" y="182" text-anchor="middle" class="t t-s t-m">siguiente regla</text>
+<text x="20" y="40" class="t t-xs t-b t-m">Martes</text>
+<text x="735.333" y="40" class="t t-xs t-b t-m">Miércoles</text>
+<path d="M622.667 220 L622.667 262 L357.333 262 L357.333 220" class="ln ln-d" style="stroke:var(--warm);stroke-width:2" marker-end="url(#f197-warm)"/>
+<rect x="347.333" y="276" width="285.333" height="104" rx="10" class="caja" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="361.333" y="298" class="t t-b k-warm">Vuelta atrás</text>
+<text x="361.333" y="318" class="t t-s">Si los errores o la demora pasan su umbral: la</text>
+<text x="361.333" y="332" class="t t-s">regla vuelve al viejo en un minuto. Las altas que</text>
+<text x="361.333" y="346" class="t t-s">entraron al nuevo ya tienen su copia en el viejo;</text>
+<text x="361.333" y="360" class="t t-s">solo hay que conciliarlas.</text>
+<text x="20" y="296" class="t t-b">El plan de vuelta atrás se escribe</text>
+<text x="20" y="312" class="t t-b">y se prueba antes, no se</text>
+<text x="20" y="328" class="t t-b">improvisa a las 22:40.</text>
+</svg></div><figcaption><b>El día del cambio de las altas al sistema nuevo.</b> Una línea de tiempo del martes por la noche al jueves. A las 21:30, la lista de condiciones; a las 22:00, la decisión de seguir o no; a las 22:05, el cambio de la regla; a las 22:10, las pruebas de humo; hasta las 23:00, la vigilancia de los indicadores; a las 6:00, el primer turno de ventas; y 48 horas más de vigilancia antes de la siguiente regla. La rama roja es la vuelta atrás: si un indicador pasa su umbral, la regla vuelve al viejo en un minuto y las altas que alcanzaron a entrar al nuevo ya tienen su copia en el viejo.</figcaption></figure><div class="prose"><p><b>La lista de condiciones</b> (<i>go/no-go</i>, seguir o no seguir). Antes de tocar nada, se revisa una lista escrita: la última migración del delta cerró sin diferencias, las copias al viejo están al día, el paralelo de la semana no mostró errores nuevos, el equipo está en la sala, Contacto Uno sabe lo que va a pasar y no hay otro cambio grande esa noche. Si una condición no se cumple, no se sigue. Decidir con datos y no con ganas es lo que separa una migración aburrida de una heroica.</p><p><b>El cambio.</b> Con la fachada, es cambiar una línea de una regla. Se elige la hora de menos tráfico para el flujo que se desvía: las altas casi no ocurren de noche; la cobranza, en cambio, tiene su pico al empezar el día.</p><p><b>Las pruebas de humo</b> (<i>smoke tests</i>). Unas pocas operaciones reales que prueban que lo básico funciona: un alta de prueba con un cliente interno, una consulta, la copia que llega al viejo. Se llaman así por la vieja costumbre de encender un aparato recién armado y ver si sale humo.</p><p><b>La vigilancia.</b> Antes del cambio se fijan los indicadores y sus umbrales: porcentaje de errores de la fachada, demora de las respuestas, copias pendientes hacia el viejo, reclamos en Contacto Uno. La <a href="08-datos-y-transversales.html">observabilidad</a> los muestra en un tablero.</p><p><b>La vuelta atrás</b> (<i>rollback</i>). Es la razón de todo el método. Si un indicador pasa su umbral, la regla vuelve al viejo, y como cada alta del nuevo ya se copió al viejo, no se perdió nada: solo hay que conciliar las que entraron en esos minutos. La vuelta atrás tiene un <b>punto de no retorno</b> (<i>point of no return</i>): el momento después del cual volver cuesta más que arreglar hacia adelante. Para las altas casi no existe; para las bajas llega cuando la red ya liberó los puertos; para el sistema entero, cuando se apaga el viejo y deja de recibir copias. Ese momento se elige a propósito y se anuncia, no se descubre.</p><p>En el mapa, el día del cambio de un sistema central se parece mucho a apagarlo un rato. Si en la ventana del cambio no hay ni viejo ni nuevo, lo que le llega por API se corta y lo que le llega por eventos espera en el bus. Pruébalo.</p></div><div class="lab" id="19-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El día del cambio en el mapa</h3></div><p class="hint">Elige el sistema que Fibra Ejemplo está cambiando y cuántas horas dura la ventana en que ninguno de los dos atiende. El mapa lo muestra apagado y la tabla dice qué flujo se corta, cuál solo se atrasa y cuántas altas, cambios y bajas fallarían. Después convierte en eventos lo que le llega por API y mira cuántos cortes se vuelven esperas.</p><style>
+[id="19-lab-3"] .a19m-mapa{min-width:0}
+[id="19-lab-3"] .a19m-tabla td:first-child{font-weight:600}
+[id="19-lab-3"] .a19m-corta{color:var(--warm);font-weight:600}
+[id="19-lab-3"] .a19m-cola{color:var(--accent);font-weight:600}
+[id="19-lab-3"] .a19m-sigue{color:var(--good);font-weight:600}
+[id="19-lab-3"] .a19m-tabla button{padding:3px 8px;font-size:.78rem}
+</style>
+<div class="opciones">
+  <label>Sistema que se cambia
+    <select id="a19m-sis">
+      <option value="facturacion">Facturación</option>
+      <option value="pedido">Pedido comercial</option>
+      <option value="ordenes">Gestor de órdenes</option>
+      <option value="crm">CRM</option>
+    </select></label>
+  <label class="ctl" style="font:600 .82rem var(--f-display);color:var(--muted)">Horas de ventana sin ninguno de los dos <output id="a19m-hv">4 h</output><input type="range" id="a19m-h" min="1" max="12" step="1" value="4" aria-label="Horas de ventana del cambio"></label>
+</div>
+<div class="btns"><button type="button" id="a19m-ev" aria-pressed="false">Lo que le llega, por eventos y no por API</button></div>
+<div class="a19m-mapa"></div>
+<div class="readout texto" id="a19m-out" aria-live="polite"></div>
+<div class="tbl"><table class="a19m-tabla"><thead><tr><th>Flujo</th><th>Durante la ventana</th><th></th></tr></thead><tbody id="a19m-tb"></tbody></table></div>
+<p class="hint">El sistema elegido queda apagado en el mapa mientras dura la ventana. El botón convierte en eventos las llamadas que le llegan por API (sus propios avisos y lotes no cambian). Ritmo de un día típico: 60 altas, 400 cambios de plan y 40 bajas.</p>
+<script src="mapa/mapa.js"></script></div><div class="prose"><p>Las mismas ideas sirven para cambios que no son migraciones: el despliegue por etapas de la configuración de los BNG, que empieza por el equipo de respaldo, está en el capítulo <a href="https://aaramirez.github.io/automatizacion-del-bng/12-desplegar-sin-cortar.html" target="_blank" rel="noopener">«Validar y desplegar sin cortar a nadie» de Automatizar el BNG</a>, y la gestión de cambios con su comité, en el <a href="17-gestion-de-servicios-y-gobierno.html">capítulo 17</a>.</p></div></section>
+<section><h2>El caso de la facturación, a fondo en BSS</h2><div class="prose"><p>La facturación es el sistema más temido de migrar, por tres razones que no tienen los demás: tiene <b>saldos</b> que no pueden moverse ni un centavo, tiene <b>ciclos</b> (no se migra a mitad de un ciclo, sino al cierre) y tiene <b>facturas emitidas</b> que la ley obliga a conservar con su numeración. El método es el de este capítulo (convivencia, migración de datos, paralelo factura por factura y vuelta atrás), con esas tres restricciones encima. El detalle está en el curso BSS, en el capítulo 13, «Migrar el BSS sin dejar de facturar» (<a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">temario del curso BSS</a>). Para el lado de la red, el ciclo de vida de cada servicio durante las migraciones está en el <a href="https://aaramirez.github.io/oss/11-ciclo-de-vida-del-servicio.html" target="_blank" rel="noopener">capítulo 11 de OSS</a>.</p><p>Fernando ya tiene su respuesta. El sistema viejo de clientes y pedidos no se apaga en una fecha: se apaga cuando la fachada lleva un mes sin mandarle nada, la última copia ya no tiene quién la lea y la conciliación de la última semana dio cero. La fecha es una consecuencia.</p><p><b>Lo que te llevas:</b> se migra por flujos y con vuelta atrás, nunca de un golpe y a ciegas.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué hace una fachada de estrangulamiento y qué tres trabajos cumple?</summary><p>Recibe todos los pedidos de los canales y decide qué sistema atiende cada uno. Mantiene un contrato que no cambia, aplica una regla de enrutamiento y traduce entre el contrato y el formato de cada sistema.</p></details><details><summary>¿Por qué se desvían primero las consultas?</summary><p>Porque solo leen: si el nuevo se equivoca nadie pierde datos, la vuelta atrás es inmediata, y prueban la migración con tráfico real.</p></details><details><summary>Durante la convivencia, ¿cómo se cumple la regla «un dato, un dueño»?</summary><p>En cada momento, cada dato tiene un solo dueño y la copia va del dueño hacia el otro sistema; lo que cambia de una fase a otra es quién es el dueño.</p></details><details><summary>¿Por qué la escritura doble es peligrosa?</summary><p>Porque si una de las dos escrituras falla, los sistemas quedan distintos y nadie sabe cuál tiene razón.</p></details><details><summary>¿Para qué sirve la tabla de equivalencias y por qué se guarda después del cambio?</summary><p>Une cada identificador viejo con el nuevo (clientes, servicios, recursos), traduce facturas, tickets y servicios, permite comparar en el paralelo y responde años después quién era un cliente en el sistema viejo.</p></details><details><summary>La migración sacó 1.000 clientes; se cargaron 950 y se fusionaron 38. ¿Cuántos tienen que figurar como rechazados para que la conciliación cierre?</summary><p>12, porque 950 + 12 + 38 = 1.000.</p></details><details><summary>¿Qué es el punto de no retorno de una vuelta atrás?</summary><p>El momento después del cual volver al sistema viejo cuesta más que arreglar hacia adelante; se elige y se anuncia antes.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo lee una herramienta de captura de cambios, como Debezium, el registro de transacciones de una base de datos sin tocar el programa que la usa?<small>Pista: busca «Debezium change data capture binlog WAL».</small></li><li>¿Qué es un despliegue canario (<i>canary release</i>) y de dónde viene el nombre?<small>Pista: busca «canary release Martin Fowler».</small></li><li>¿Qué son las banderas de funcionalidad (<i>feature flags</i>) y en qué se parecen a la regla de la fachada?<small>Pista: busca «feature toggles Pete Hodgson».</small></li><li>¿Qué dice la ley de Conway y qué tiene que ver con los sistemas que se migran?<small>Pista: busca «Conway's law 1968».</small></li><li>¿Qué exigen las normas de facturación electrónica de tu país sobre la numeración y la conservación de las facturas emitidas?<small>Pista: busca el sitio de la autoridad tributaria de tu país y «facturación electrónica numeración».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/bliki/StranglerFigApplication.html" target="_blank" rel="noopener">Strangler Fig Application, de Martin Fowler (inglés) <small>lectura</small></a><a class="vid" href="https://martinfowler.com/articles/patterns-legacy-displacement/" target="_blank" rel="noopener">Patterns of Legacy Displacement, de Ian Cartwright, Rob Horn y James Lewis (inglés) <small>lectura</small></a><a class="vid" href="https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig" target="_blank" rel="noopener">El patrón Strangler Fig en el Centro de Arquitectura de Azure (inglés) <small>referencia</small></a><a class="vid" href="https://martinfowler.com/bliki/ParallelChange.html" target="_blank" rel="noopener">Parallel Change, de Danilo Sato (inglés) <small>lectura</small></a><a class="vid" href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html" target="_blank" rel="noopener">El módulo proxy de nginx (inglés) <small>referencia</small></a><a class="vid" href="https://docs.python.org/3/library/http.server.html" target="_blank" rel="noopener">http.server, la biblioteca de Python que usa la práctica (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="19-lab-1"]');
+  var F=[
+    {id:'consultas',n:'Consultas',dia:12000,r:1,esc:false},
+    {id:'altas',n:'Altas',dia:60,r:2,esc:true},
+    {id:'cambios',n:'Cambios de plan',dia:400,r:3,esc:true},
+    {id:'bajas',n:'Bajas',dia:40,r:3,esc:true}
+  ];
+  var dest={}, apagado=false, ultimo=null, nota='';
+  function reiniciar(){F.forEach(function(f){dest[f.id]='viejo';});apagado=false;ultimo=null;nota='';}
+  reiniciar();
+  var fmt=function(x){return Math.round(x).toLocaleString('es');};
+  function q(s){return raiz.querySelector(s);}
+  function el(tag,at,txt){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;return e;}
+  function caja(svg,x,y,w,h,cls,t,sub){svg.appendChild(el('rect',{x:x,y:y,width:w,height:h,rx:9,'class':cls}));svg.appendChild(el('text',{x:x+w/2,y:y+(sub?h/2-2:h/2+5),'text-anchor':'middle','class':'a19e-tb'},t));if(sub)svg.appendChild(el('text',{x:x+w/2,y:y+h/2+16,'text-anchor':'middle','class':'a19e-tm'},sub));}
+  function dibujar(){
+    var svg=q('#a19e-svg');svg.innerHTML='';
+    var total=0,tv=0,tn=0;F.forEach(function(f){total+=f.dia;if(dest[f.id]==='viejo')tv+=f.dia;else tn+=f.dia;});
+    caja(svg,220,10,200,46,'a19e-can','Canales','web · app · Contacto Uno');
+    svg.appendChild(el('line',{x1:320,y1:56,x2:320,y2:96,'class':'a19e-ln',style:'stroke:var(--muted);stroke-width:3'}));
+    var VX=40,NX=440,SY=236,SW=160,SH=60;
+    function rama(x2,parte,lista){
+      var w=parte?2+16*Math.sqrt(parte/total):1.5;
+      svg.appendChild(el('path',{d:'M320 144 C320 190 '+(x2+SW/2)+' 186 '+(x2+SW/2)+' '+(SY-2),'class':parte?'a19e-ln':'a19e-ln0',style:'stroke-width:'+w.toFixed(1)}));
+      svg.appendChild(el('text',{x:x2<300?x2:x2+SW,y:SY+SH+24,'text-anchor':x2<300?'start':'end','class':'a19e-t'},lista.length?lista.join(' · '):'sin tráfico'));
+    }
+    rama(VX,tv,F.filter(function(f){return dest[f.id]==='viejo';}).map(function(f){return f.n;}));
+    rama(NX,tn,F.filter(function(f){return dest[f.id]==='nuevo';}).map(function(f){return f.n;}));
+    caja(svg,230,98,180,46,'a19e-fac','Fachada','lee las reglas');
+    var gv=el('g',apagado?{'class':'a19e-off'}:{});svg.appendChild(gv);
+    caja(gv,VX,SY,SW,SH,'a19e-sis a19e-viejo','Viejo',Math.round(100*tv/total)+' % del tráfico');
+    if(apagado){svg.appendChild(el('path',{d:'M'+(VX+14)+' '+(SY+8)+'L'+(VX+SW-14)+' '+(SY+SH-8)+'M'+(VX+SW-14)+' '+(SY+8)+'L'+(VX+14)+' '+(SY+SH-8),'class':'a19e-cruz'}));}
+    caja(svg,NX,SY,SW,SH,'a19e-sis','Nuevo',Math.round(100*tn/total)+' % del tráfico');
+    var s=sync();
+    if(s.aViejo){svg.appendChild(el('path',{d:'M'+(NX-4)+' '+(SY+20)+'L'+(VX+SW+10)+' '+(SY+20),'class':'a19e-sync','marker-end':'url(#a19e-fl)'}));svg.appendChild(el('text',{x:320,y:SY+12,'text-anchor':'middle','class':'a19e-syncT'},'copia al viejo'));}
+    if(s.aNuevo){svg.appendChild(el('path',{d:'M'+(VX+SW+4)+' '+(SY+44)+'L'+(NX-10)+' '+(SY+44),'class':'a19e-sync','marker-end':'url(#a19e-fl)'}));svg.appendChild(el('text',{x:320,y:SY+60,'text-anchor':'middle','class':'a19e-syncT'},'copia al nuevo'));}
+    var defs=el('defs',{});var mk=el('marker',{id:'a19e-fl',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});mk.appendChild(el('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--warm)'}));defs.appendChild(mk);svg.insertBefore(defs,svg.firstChild);
+    svg.setAttribute('aria-label','La fachada manda al viejo '+Math.round(100*tv/total)+' por ciento del tráfico y al nuevo '+Math.round(100*tn/total)+' por ciento'+(apagado?'; el viejo está apagado':'')+(s.aViejo?'; el nuevo copia sus cambios al viejo':'')+(s.aNuevo?'; el viejo copia sus cambios al nuevo':''));
+    return {tv:tv,tn:tn,total:total,s:s};
+  }
+  function sync(){
+    var enNuevo=F.some(function(f){return dest[f.id]==='nuevo';});
+    var escNuevo=F.some(function(f){return f.esc&&dest[f.id]==='nuevo';});
+    var escViejo=F.some(function(f){return f.esc&&dest[f.id]==='viejo';});
+    return {aViejo:!apagado&&escNuevo, aNuevo:enNuevo&&escViejo};
+  }
+  function riesgo(){
+    var r=0,av=[];
+    F.forEach(function(f){if(dest[f.id]==='nuevo')r=Math.max(r,f.r);});
+    if(F.some(function(f){return f.esc&&dest[f.id]==='nuevo';})&&dest.consultas==='viejo'){r=3;av.push('Escribes en el nuevo sin haber comprobado que lee bien: por eso las consultas suelen ir primero.');}
+    if((dest.cambios==='nuevo'||dest.bajas==='nuevo')&&dest.altas==='viejo'){r=3;av.push('Los cambios o las bajas ya van al nuevo, pero los clientes siguen naciendo en el viejo: cada alta tiene que llegar al nuevo antes de que alguien la cambie.');}
+    if(dest.bajas==='nuevo'&&dest.cambios==='viejo'){av.push('Las bajas van al nuevo y los cambios al viejo: un cliente que cambia de plan y se da de baja el mismo día pasa por los dos sistemas.');}
+    return {r:r,av:av};
+  }
+  function render(){
+    F.forEach(function(f){raiz.querySelectorAll('[data-flujo="'+f.id+'"] button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-a')===dest[f.id]));});});
+    var e=+q('#a19e-e').value/100;q('#a19e-ev').textContent=Math.round(e*100)+' %';
+    var d=dibujar(),rr=riesgo();
+    var todos=F.every(function(f){return dest[f.id]==='nuevo';});
+    var ap=q('#a19e-apagar');ap.disabled=!todos||apagado;ap.setAttribute('aria-pressed',String(apagado));ap.textContent=apagado?'El viejo está apagado':'Apagar el viejo';
+    raiz.querySelectorAll('.a19e-riesgo i').forEach(function(i,k){i.className=k<rr.r?'on'+rr.r:'';});
+    q('#a19e-rt').textContent=['ninguno: todo sigue en el viejo','bajo','medio','alto'][rr.r];
+    var lect=0,esc=0;F.forEach(function(f){if(dest[f.id]==='nuevo'){if(f.esc)esc+=f.dia;else lect+=f.dia;}});
+    var h=[];
+    if(nota)h.push('<span class="warn">'+nota+'</span>');
+    h.push('Viejo: <b>'+fmt(d.tv)+'</b> pedidos por día · Nuevo: <b>'+fmt(d.tn)+'</b> por día.');
+    if(ultimo){var f=F.filter(function(x){return x.id===ultimo.id;})[0];h.push('Último cambio: <b>'+f.n+'</b> → '+ultimo.a+'. Para volver atrás basta el mismo botón: la fachada lee la regla en cada pedido.');}
+    if(d.tn){var partes=[];if(lect)partes.push('unas <b>'+fmt(lect*e)+'</b> consultas fallidas por día (el cliente reintenta, no se pierde nada)');if(esc)partes.push('unas <b>'+fmt(esc*e)+'</b> escrituras fallidas por día <span class="warn">que hay que revisar una por una</span>');h.push('Si el nuevo falla en el '+Math.round(e*100)+' % de los pedidos: '+partes.join(' y ')+'.');}
+    else h.push('El nuevo todavía no recibe tráfico: puedes probarlo sin riesgo.');
+    if(d.s.aViejo)h.push('Copia al viejo: lo que el nuevo escribe ('+F.filter(function(f){return f.esc&&dest[f.id]==='nuevo';}).map(function(f){return f.n.toLowerCase();}).join(', ')+') tiene que llegar al viejo, porque otros procesos todavía leen de ahí.');
+    if(d.s.aNuevo)h.push('Copia al nuevo: lo que todavía se escribe en el viejo ('+F.filter(function(f){return f.esc&&dest[f.id]==='viejo';}).map(function(f){return f.n.toLowerCase();}).join(', ')+') tiene que llegar al nuevo, o sus consultas no lo encontrarán.');
+    rr.av.forEach(function(a){h.push('<span class="warn">'+a+'</span>');});
+    if(todos&&!apagado)h.push('<span class="ok">Todo va al nuevo.</span> Cuando las copias al viejo ya no tengan quién las lea, se puede apagar el viejo.');
+    if(apagado)h.push('<span class="ok">El viejo está apagado y la fachada se queda como la puerta de siempre.</span> Ahora una vuelta atrás ya no es un clic: habría que encenderlo y ponerlo al día.');
+    q('#a19e-out').innerHTML='<div>'+h.join('</div><div>')+'</div>';
+  }
+  raiz.querySelectorAll('[data-flujo] button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var id=b.parentNode.getAttribute('data-flujo'),a=b.getAttribute('data-a');
+      if(dest[id]===a)return;
+      nota='';
+      if(apagado&&a==='viejo'){apagado=false;nota='Volviste un flujo al viejo después de apagarlo: hubo que encenderlo y cargarle lo que pasó mientras estuvo apagado.';}
+      dest[id]=a;ultimo={id:id,a:a};render();
+    });
+  });
+  q('#a19e-e').addEventListener('input',render);
+  q('#a19e-apagar').addEventListener('click',function(){apagado=true;nota='';render();});
+  q('#a19e-reini').addEventListener('click',function(){reiniciar();render();});
+  render();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="19-lab-2"]');
+  function q(s){return raiz.querySelector(s);}
+  var sem=19;function azar(){sem|=0;sem=sem+0x6D2B79F5|0;var t=Math.imul(sem^sem>>>15,1|sem);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+  var N=1000,BASE=47500;
+  var NOMBRES={48214:'Carmen Díaz',48211:'Elena Paredes',48037:'Marcos Ibáñez',48052:'Ana Torres',48355:'Raquel Montes',48402:'Óscar Villalba'};
+  var C=[];for(var i=0;i<N;i++)C.push({i:i,cod:BASE+i,dup:-1,dir:false,fix:false,addr:false});
+  var libres=C.filter(function(c){return !NOMBRES[c.cod];}).map(function(c){return c.i;});
+  for(var k=libres.length-1;k>0;k--){var j=Math.floor(azar()*(k+1));var t=libres[k];libres[k]=libres[j];libres[j]=t;}
+  var p=0;
+  for(k=0;k<40;k++){var d=libres[p++];C[d].dup=libres[400+k];}
+  for(k=0;k<29;k++){var x=libres[p++];C[x].dir=true;C[x].fix=k<19;}
+  var el=C[48211-BASE];el.dir=true;el.fix=true;
+  for(k=0;k<60;k++){C[libres[p++]].addr=true;}
+  var R={fusionar:false,normalizar:false,servnum:false,tabla:false};
+  var sel=null;
+  function nuevoId(c){return 'C-'+(100001+c.i);}
+  function evaluar(c){
+    var r={estado:'ok',motivos:[],id:nuevoId(c),hs:false,hf:false};
+    if(c.dir&&!(R.normalizar&&c.fix)){r.estado='rec';r.id=null;r.hs=true;r.hf=true;r.motivos.push('Dirección sin número de casa'+(c.fix?': se arregla con «Normalizar direcciones».':' que ni el catálogo de calles reconoce: se corrige en el origen y entra en el delta.')+' Su servicio y sus facturas esperan fuera del sistema nuevo hasta que entre.');return r;}
+    if(c.dup>=0){
+      if(!R.fusionar){r.estado='dup';r.motivos.push('Es la misma persona que el '+(BASE+c.dup)+', cargada otra vez en el viejo («IBARRA, JOSE» y «IBARRA JOSE»): en el nuevo quedan dos clientes para una persona.');}
+      else{r.estado='fus';r.id=nuevoId(C[c.dup]);r.motivos.push('Fusionado con el '+(BASE+c.dup)+': ahora es el '+r.id+'.');
+        if(!R.tabla){r.hs=true;r.hf=true;r.motivos.push('Su servicio y sus facturas siguen apuntando al número '+c.cod+', que ya no existe: hace falta la tabla de equivalencias.');}
+        else r.motivos.push('La tabla de equivalencias pasó su servicio y sus facturas al '+r.id+'.');}
+    }
+    if(c.addr){
+      if(R.normalizar&&!R.servnum){r.hs=true;r.motivos.push('El viejo une su servicio al cliente por la dirección escrita; al normalizarla, el texto ya no coincide y el servicio queda sin cliente. La solución es unirlos por el número de servicio.');}
+      else if(!R.servnum) r.motivos.push('Su servicio está unido por la dirección escrita: funciona solo mientras nadie la corrija.');
+      else r.motivos.push('Su servicio se une por el número de servicio, no por la dirección.');
+    }
+    if((r.hs||r.hf)&&r.estado!=='rec')r.estado='hue';
+    return r;
+  }
+  var opt=q('#a19i-ver');
+  Object.keys(NOMBRES).forEach(function(cod){var o=document.createElement('option');o.value=cod-BASE;o.textContent=NOMBRES[cod]+' ('+cod+')';opt.appendChild(o);});
+  [['hue','El primer cliente que deja huérfanos'],['rec','El primer rechazado'],['dup','El primer duplicado cargado']].forEach(function(v){var o=document.createElement('option');o.value=v[0];o.textContent=v[1];opt.appendChild(o);});
+  var NS='http://www.w3.org/2000/svg',svg=q('#a19i-svg'),celdas=[];
+  for(i=0;i<N;i++){var cx=i%40,cy=Math.floor(i/40);var r=document.createElementNS(NS,'rect');r.setAttribute('x',4+cx*14.8);r.setAttribute('y',4+cy*15.1);r.setAttribute('width',12.4);r.setAttribute('height',12.4);r.setAttribute('rx',2);r.setAttribute('data-i',i);svg.appendChild(r);celdas.push(r);}
+  svg.addEventListener('click',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-i');if(i!=null){sel=+i;opt.value='';render();}});
+  opt.addEventListener('change',function(){
+    var v=opt.value;if(v==='')return;
+    if(isNaN(+v)){var f=C.filter(function(c){return evaluar(c).estado===v;})[0];sel=f?f.i:null;if(!f){q('#a19i-out').textContent='Con estas reglas no queda ninguno de ese tipo.';}}
+    else sel=+v;render();
+  });
+  raiz.querySelectorAll('[data-r]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-r');R[k]=!R[k];b.setAttribute('aria-pressed',String(R[k]));render();});});
+  function render(){
+    var n={ok:0,fus:0,dup:0,hue:0,rec:0},hs=0,hf=0;
+    C.forEach(function(c,i){var r=evaluar(c);n[r.estado]++;if(r.estado!=='rec'){if(r.hs)hs++;if(r.hf)hf++;}celdas[i].setAttribute('class','a19i-c '+r.estado+(sel===i?' sel':''));});
+    var cargados=n.ok+n.hue+n.dup;
+    var html=[['Salieron del viejo',N,0],['Cargados',cargados,0],['Rechazados',n.rec,n.rec>10],['Fusionados',n.fus,0],['Duplicados cargados',n.dup,n.dup>0],['Servicios huérfanos',hs,hs>0],['Clientes con facturas huérfanas',hf,hf>0]];
+    q('#a19i-cuenta').innerHTML=html.map(function(h){return '<div'+(h[2]?' class="malo"':'')+'><b>'+h[1].toLocaleString('es')+'</b>'+h[0]+'</div>';}).join('');
+    var out=[];
+    out.push('Conciliación: '+N.toLocaleString('es')+' salieron = '+cargados+' cargados + '+n.rec+' rechazados + '+n.fus+' fusionados. '+(cargados+n.rec+n.fus===N?'<span class="ok">Cuadra: no se perdió nadie por el camino.</span>':'<span class="warn">No cuadra.</span>'));
+    if(hs||hf||n.dup){
+      var p=[];if(n.dup)p.push(n.dup+' personas con dos clientes');if(hs)p.push(hs+' servicios sin cliente');if(hf)p.push(hf+' clientes con facturas sin dueño');
+      out.push('<span class="warn">Todavía no se puede cambiar: '+p.join(', ')+'.</span>');
+    } else out.push('<span class="ok">Sin huérfanos ni duplicados.</span> Quedan '+n.rec+' rechazados que no se pueden arreglar aquí: se corrigen en el viejo y entran en la próxima corrida (el delta).');
+    if(sel!=null){
+      var c=C[sel],r=evaluar(c);
+      out.push('<b>'+(NOMBRES[c.cod]||'Cliente '+c.cod)+'</b> · número viejo <b>'+c.cod+'</b> → nuevo <b>'+(r.id||'ninguno')+'</b> · '+{ok:'migrado',fus:'fusionado',dup:'duplicado cargado',hue:'deja huérfanos',rec:'rechazado'}[r.estado]+'.');
+      if(r.motivos.length)out.push(r.motivos.join(' '));
+      else out.push('Sin problemas: el mismo cliente, el mismo servicio y sus facturas, con su número nuevo anotado en la tabla de equivalencias.');
+    }
+    q('#a19i-out').innerHTML='<div>'+out.join('</div><div>')+'</div>';
+  }
+  render();
+})();
+</script>
+<script>
+(function(){
+  var raiz=document.querySelector('[id="19-lab-3"]');
+  function q(s){return raiz.querySelector(s);}
+  var sis='facturacion',porEvento=false,guarda=false;
+  var DIA={'alta':60,'cambio-plan':400,'baja':40};
+  function tiposDe(fid){var t={};if(!porEvento)return t;MapaFibra.flujo(fid).pasos.forEach(function(p,i){if(p.a===sis&&p.tipo==='api')t[i]='evento';});return t;}
+  function aplicarTipos(m){
+    var est=m.estado();if(!est.flujo)return;
+    var t=tiposDe(est.flujo);guarda=true;
+    MapaFibra.flujo(est.flujo).pasos.forEach(function(p,i){var quiero=t[i]||p.tipo;var hoy=(est.tipos&&est.tipos[i])||p.tipo;if(quiero!==hoy)m.cambiarTipo(i,quiero);});
+    guarda=false;
+  }
+  var mapa=MapaFibra.dibujar(raiz.querySelector('.a19m-mapa'),{
+    version:'final',flujo:'alta',flujos:'todos',controles:['flujo','pasos'],apagados:[sis],ficha:'breve',
+    titulo:'Mapa de Fibra Ejemplo con el sistema que se cambia apagado durante la ventana',
+    alCambiar:function(est,m){if(!guarda)aplicarTipos(m);}
+  });
+  function render(){
+    var h=+q('#a19m-h').value;q('#a19m-hv').textContent=h+' h';
+    var tipos={};MapaFibra.datos.flujos.forEach(function(f){tipos[f.id]=tiposDe(f.id);});
+    var imp=MapaFibra.impacto([sis],tipos);
+    var nombre=MapaFibra.sistema(sis).nombre;
+    var tb=[],cortes=0,colas=0,perdidos=[],esperan=[],pendientes=[];
+    imp.forEach(function(r){
+      var txt,cls;
+      if(r.corte){cortes++;cls='a19m-corta';var p=r.pasos[r.corte-1];txt='Se corta en el paso '+r.corte+': '+p.motivo;}
+      else if(r.en_cola.length){colas++;cls='a19m-cola';txt='Sigue; '+(r.en_cola.length===1?'el paso '+r.en_cola[0]+' queda':'los pasos '+r.en_cola.join(', ')+' quedan')+' en cola hasta que vuelva.';}
+      else{cls='a19m-sigue';txt='No lo toca.';}
+      if(DIA[r.flujo]){var n=Math.round(DIA[r.flujo]*h/24);var nom=n+' '+(r.flujo==='alta'?'altas':r.flujo==='baja'?'bajas':'cambios de plan');if(r.corte&&r.pasos[r.corte-1].de===sis)pendientes.push(nom);else if(r.corte)perdidos.push(nom);else if(r.en_cola.length)esperan.push(nom);}
+      tb.push('<tr><td>'+r.nombre+'</td><td class="'+cls+'">'+txt+'</td><td><button type="button" data-f="'+r.flujo+'" data-p="'+(r.corte?r.corte-1:(r.en_cola[0]||1)-1)+'">Ver</button></td></tr>');
+    });
+    q('#a19m-tb').innerHTML=tb.join('');
+    var o=[];
+    o.push('<b>'+nombre+'</b> sin servicio durante <b>'+h+' h</b>: se cortan <b>'+cortes+'</b> flujos y en <b>'+colas+'</b> algún aviso queda en cola.');
+    if(perdidos.length)o.push('<span class="warn">En la ventana fallarían: '+perdidos.join(', ')+'</span>: el canal tiene que decir «intente más tarde» o guardarlas para después.');
+    if(pendientes.length)o.push('Quedarían a medias: '+pendientes.join(', ')+'. Llegan hasta el paso que hace el propio sistema, que se corre cuando vuelve.');
+    if(esperan.length)o.push('<span class="ok">Esperarían sin perderse: '+esperan.join(', ')+'</span>: el bus las guarda y el sistema nuevo las procesa al arrancar, si sabe leer desde donde quedó el viejo.');
+    if(!porEvento)o.push('Prueba el botón: si lo que le llega a '+nombre.toLowerCase()+' viaja por eventos, la ventana deja de cortar y solo atrasa.');
+    else o.push('Con eventos, lo que le llega espera en el bus. Lo que no se arregla con eventos es lo que el propio sistema tiene que hacer: sus pasos se corren después de la ventana.');
+    q('#a19m-out').innerHTML='<div>'+o.join('</div><div>')+'</div>';
+    raiz.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){mapa.flujo(b.getAttribute('data-f'),+b.getAttribute('data-p'));});});
+  }
+  q('#a19m-sis').addEventListener('change',function(e){sis=e.target.value;mapa.apagados([sis]);aplicarTipos(mapa);render();});
+  q('#a19m-h').addEventListener('input',render);
+  q('#a19m-ev').addEventListener('click',function(){porEvento=!porEvento;this.setAttribute('aria-pressed',String(porEvento));aplicarTipos(mapa);render();});
+  render();
+})();
+</script>
+</body>
+</html>

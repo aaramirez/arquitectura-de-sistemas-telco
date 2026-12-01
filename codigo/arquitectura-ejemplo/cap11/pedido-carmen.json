@@ -1,0 +1,27 @@
+{
+  "externalId": "PC-48213",
+  "description": "Alta de Hogar 500 + Voz para Carmen Díaz, casa 214 de Las Acacias",
+  "category": "residencial",
+  "relatedParty": [
+    {"id": "48214", "name": "Carmen Díaz", "role": "customer", "@referredType": "Individual"}
+  ],
+  "productOrderItem": [
+    {
+      "id": "1",
+      "action": "add",
+      "quantity": 1,
+      "productOffering": {"id": "hogar-500", "name": "Hogar 500"},
+      "product": {
+        "place": [
+          {"id": "DIR-CASA-214", "role": "installationAddress", "@referredType": "GeographicAddress"}
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "action": "add",
+      "quantity": 1,
+      "productOffering": {"id": "voz", "name": "+ Voz"}
+    }
+  ]
+}
