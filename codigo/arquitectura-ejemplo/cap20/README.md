@@ -8,7 +8,7 @@ cap20/
 ├── workspace.dsl                   C4 en Structurizr DSL: contexto y contenedores
 ├── matriz-fuentes-de-verdad.md     un dato, un dueño (★), su identificador y quién lo consulta (◇)
 ├── secuencias/                     los flujos en Mermaid (sequenceDiagram)
-│   ├── alta.mmd                    completa: el alta de Carmen, del mensaje por WhatsApp al primer pago
+│   ├── alta.mmd                    completa: el alta de Carmen, del correo en la web al primer cobro
 │   ├── corte.mmd                   completa: el corte por mora de Marcos
 │   ├── falla.mmd                   para completar: la luz roja de Carmen
 │   ├── cambio-de-plan.mmd          para completar: Elena, de 200 a 500 megas

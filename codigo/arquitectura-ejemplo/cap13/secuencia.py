@@ -10,7 +10,8 @@ from datetime import datetime
 from comun import AQUI, abrir_bus, fmt
 
 PARTICIPANTES = [("cliente", "Carmen"), ("crm", "CRM"), ("pedido", "Pedido"), ("orquestador", "Órdenes y orquestador"),
-                 ("fsm", "FSM"), ("activacion", "Activación"), ("facturacion", "Facturación")]
+                 ("fsm", "FSM"), ("activacion", "Activación"), ("facturacion", "Facturación"),
+                 ("pagos", "Pagos y cobranza")]
 
 
 def duracion(seg: float) -> str:
@@ -64,7 +65,7 @@ def main() -> None:
     (AQUI / "alta.mmd").write_text(texto, encoding="utf-8")
     print(texto)
     total = sum(esperas.values())
-    print(f"Del primer mensaje al último: {duracion(total)}")
+    print(f"Del clic en «Contratar» al cobro: {duracion(total)}")
     for tipo, seg in esperas.items():
         if total:
             print(f"  esperando a {tipo:10} {duracion(seg):>18}  ({100 * seg / total:4.1f} %)")

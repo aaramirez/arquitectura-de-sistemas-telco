@@ -13,7 +13,7 @@
       "productOffering": {"id": "hogar-500", "name": "Hogar 500"},
       "product": {
         "place": [
-          {"id": "DIR-CASA-214", "role": "installationAddress", "@referredType": "GeographicAddress"}
+          {"id": "DIR-ACA-14-214", "role": "installationAddress", "@referredType": "GeographicAddress"}
         ]
       }
     },

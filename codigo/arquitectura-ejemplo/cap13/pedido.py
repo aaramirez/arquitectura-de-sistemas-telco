@@ -5,7 +5,7 @@ from comun import ORDEN, PEDIDO, escuchar, hora, mas, publicar
 def recibir(bus, m):
     if m.tema == "pedido.solicitado":
         publicar(bus, "pedido", "pedido.creado", {"pedido": PEDIDO, "plan": m.datos["plan"], "casa": 214},
-                 mas(hora(m), seconds=2))
+                 mas(hora(m), seconds=20))  # aceptado a las 20:05
     elif m.tema == "servicio.activado":
         publicar(bus, "pedido", "pedido.completado",
                  {"pedido": PEDIDO, "orden": ORDEN, "plan": "Hogar 500 + Voz", "activo_desde": m.datos["hora"]},

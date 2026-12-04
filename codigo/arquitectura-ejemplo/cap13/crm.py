@@ -1,20 +1,21 @@
-"""El CRM: registra el prospecto, consulta factibilidad y oferta, crea el pedido cuando Carmen firma y guarda la
-historia. (La factibilidad y el catálogo se consultan por API; aquí se simulan dentro del CRM.)"""
+"""El CRM: reconoce al prospecto, valida a la clienta, abre su cuenta y guarda la historia. (La factibilidad, el
+catálogo y la validación de identidad se consultan por API; aquí se simulan dentro del CRM.)"""
 from comun import escuchar, hora, mas, publicar
 
 
 def recibir(bus, m):
-    if m.tema == "cliente.mensaje":
-        print("     CRM: prospecto Carmen Díaz, casa 214 · factibilidad: puerto 6 de NAP-ACA-14 (0/5/3) reservado")
-        print("     CRM: el catálogo ofrece Hogar 200, 500 y 1000 · Carmen elige Hogar 500 + Voz")
+    if m.tema == "web.contratar":
+        print("     CRM: el correo coincide con el prospecto de noviembre · clienta 48214, cuenta CF-48214 (ciclo del 8)")
+        print("     CRM: identidad verificada con el código al celular · crédito: riesgo bajo")
         publicar(bus, "crm", "pedido.solicitado",
-                 {"cliente": "Carmen Díaz", "casa": 214, "plan": "Hogar 500 + Voz", "puerto": "0/5/3"},
-                 mas(hora(m), minutes=25), "persona", "Carmen lee y firma el contrato")
+                 {"cliente": "48214", "cuenta": "CF-48214", "casa": 214, "plan": m.datos["plan"],
+                  "puerto": m.datos["puerto"], "canal": "web"},
+                 mas(hora(m), seconds=40))
     elif m.tema == "pedido.completado":
         print(f"     CRM: historia de Carmen · pedido {m.datos['pedido']} completado")
     elif m.tema == "pago.recibido":
-        print(f"     CRM: historia de Carmen · pagó la factura {m.datos['factura']}")
+        print(f"     CRM: historia de Carmen · débito de la factura {m.datos['factura']}")
 
 
 if __name__ == "__main__":
-    escuchar("crm", ["cliente.mensaje", "pedido.completado", "pago.recibido"], recibir)
+    escuchar("crm", ["web.contratar", "pedido.completado", "pago.recibido"], recibir)

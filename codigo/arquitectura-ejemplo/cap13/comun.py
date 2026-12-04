@@ -2,7 +2,8 @@
 
 Cada sistema es un proceso que escucha unos temas del bus y publica otros. Los mensajes llevan dos horas:
 la real (la del bus, cuando se publicó) y la simulada (`hora`), la del calendario de Fibra Ejemplo. Así el alta
-de Carmen, que en la vida dura un mes entre el primer mensaje y el primer pago, se corre en unos segundos.
+de Carmen, que en la vida dura casi tres semanas entre el clic en «Contratar» y el cobro de la primera factura, se
+corre en unos segundos.
 """
 import sys
 import time

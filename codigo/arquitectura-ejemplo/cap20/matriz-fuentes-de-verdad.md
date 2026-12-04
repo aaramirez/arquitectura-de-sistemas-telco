@@ -18,7 +18,7 @@ Regla de la plantilla: la columna «Dueño» lleva **un solo sistema**. `revisar
 | Cuenta de acceso, perfil y sesiones | RADIUS | `OLT-NORTE-1 xpon 0/5/3:5`, `PLAN-500` | Sistema de tickets, Mediación | RADIUS y lote | Lago (cada hora) |
 | Cuenta de facturación, facturas y saldo | Facturación | la cuenta de Carmen | CRM, Pagos y cobranza, Pasarela de APIs | API y evento | Lago (al cerrar el ciclo) |
 | Pagos y mora | Pagos y cobranza | el pago de la primera factura | Facturación, ERP, Gestor de órdenes | Evento `pago.recibido` y lote | Lago |
-| Visita y evidencias | FSM | la cita del jueves 9:00 de `OS-77120` | Gestor de órdenes, Sistema de tickets, ERP | Evento | — |
+| Visita y evidencias | FSM | la cita del viernes 5, de 9 a 12, de `OS-77120` | Gestor de órdenes, Sistema de tickets, ERP | Evento | — |
 | Ticket y causa del cierre | Sistema de tickets | el ticket de la luz roja | CRM, Facturación | Evento | Lago |
 | Contabilidad y stock de bodega | ERP | la ONT `EJMP0002D214` en el stock | Facturación, FSM | Lote | Lago |
 

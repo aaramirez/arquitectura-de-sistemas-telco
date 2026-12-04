@@ -7,7 +7,7 @@ def recibir(bus, m):
     if m.tema == "pedido.creado":
         print(f"     orquestador: orden {ORDEN} (acceso-500-250 y hogar-500-voz) · IP 100.64.12.142 anotada")
         publicar(bus, "orquestador", "visita.solicitada",
-                 {"orden": ORDEN, "trabajo": "instalar", "casa": 214, "ventana": "jueves 9:00 a 12:00"},
+                 {"orden": ORDEN, "trabajo": "instalar", "casa": 214, "ventana": "viernes 9:00 a 12:00"},
                  mas(hora(m), seconds=20))
     elif m.tema == "visita.terminada":
         publicar(bus, "orquestador", "activacion.solicitada",

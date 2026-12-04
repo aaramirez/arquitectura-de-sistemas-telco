@@ -14,7 +14,7 @@ from comun import abrir_bus
 PEDIDOS = {
     "carmen": {
         "pedido": "PC-48213", "cliente": "Carmen Díaz", "direccion": "Las Acacias, casa 214",
-        "productos": ["Hogar 500", "+ Voz"], "canal": "WhatsApp (Contacto Uno)", "tipo_pedido": "alta",
+        "productos": ["Hogar 500", "+ Voz"], "canal": "web", "tipo_pedido": "alta",
     },
     "casa219": {
         "pedido": "PC-48216", "cliente": "Casa 219", "direccion": "Las Acacias, casa 219",

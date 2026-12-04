@@ -1,8 +1,9 @@
-"""Corre el alta de Carmen de punta a punta: arranca un proceso por sistema, Carmen escribe, espera el pago y
-genera el diagrama de secuencia.
+"""Corre el alta de Carmen de punta a punta: arranca un proceso por sistema, Carmen contrata por la web, espera el
+cobro del débito automático y genera el diagrama de secuencia.
 
 Uso: python demo.py [--sin SISTEMA]
-  --sin fsm   deja apagado un sistema (crm, pedido, orquestador, fsm, activacion, facturacion o cliente) para ver
+  --sin fsm   deja apagado un sistema (crm, pedido, orquestador, fsm, activacion, facturacion,
+              pagos o cliente) para ver
               dónde se queda el pedido y qué mensajes quedan en cola
 """
 import argparse
@@ -12,7 +13,7 @@ import time
 
 from comun import AQUI, RUTA_BUS, abrir_bus
 
-SISTEMAS = ["crm", "pedido", "orquestador", "fsm", "activacion", "facturacion", "cliente"]
+SISTEMAS = ["crm", "pedido", "orquestador", "fsm", "activacion", "facturacion", "pagos", "cliente"]
 
 
 def main() -> None:
@@ -42,7 +43,7 @@ def main() -> None:
             break
         time.sleep(0.5)
     else:
-        print("\nEl alta no llegó al pago: algo quedó esperando.")
+        print("\nEl alta no llegó al cobro: algo quedó esperando.")
     for pr in procesos:
         pr.terminate()
     for pr in procesos:

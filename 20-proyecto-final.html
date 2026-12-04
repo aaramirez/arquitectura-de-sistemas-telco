@@ -29,7 +29,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
 <main>
 <header class="page-head"><span class="num">CAPÍTULO 20 DE 20</span><h1>Proyecto final: la arquitectura completa de Fibra Ejemplo</h1><p class="lede">El cierre del curso es un encargo real: Fibra Ejemplo pasa de un barrio a tres y suma televisión y voz para todos. Para contestarlo se usa todo lo anterior: el mapa completo, la matriz de fuentes de verdad, las integraciones, los flujos sometidos a fallas, las decisiones escritas y un plan de evolución. Al final, la arquitectura se entrega como un repositorio que cualquiera puede leer.</p></header>
-<section><div class="prose"><p>Diecinueve capítulos después, el mapa de Fibra Ejemplo tiene todas sus cajas encendidas. Ya sabes qué hace cada sistema, de qué datos es dueño, con quién habla y qué pasa en cada flujo, del primer mensaje de Carmen por WhatsApp a su baja en Los Pinos. Este capítulo no agrega sistemas nuevos: los usa todos a la vez para contestar un encargo, como lo haría Silvana Ocampo, la arquitecta de sistemas, frente al comité de Fernando.</p><p>El resultado no es un documento de cien páginas que nadie abre. Es un repositorio chico, de texto, con cuatro piezas: el mapa en C4, las secuencias de los flujos, la matriz de fuentes de verdad y las decisiones. La prueba de que está bien hecho es una sola: una persona de finanzas, de atención o de ventas tiene que poder abrirlo y contestar, sin ayuda, «¿qué sistema es dueño de este dato?» y «¿qué pasa si este sistema se cae?».</p></div></section>
+<section><div class="prose"><p>Diecinueve capítulos después, el mapa de Fibra Ejemplo tiene todas sus cajas encendidas. Ya sabes qué hace cada sistema, de qué datos es dueño, con quién habla y qué pasa en cada flujo, del correo que Carmen deja en la web a su baja en Los Pinos. Este capítulo no agrega sistemas nuevos: los usa todos a la vez para contestar un encargo, como lo haría Silvana Ocampo, la arquitecta de sistemas, frente al comité de Fernando.</p><p>El resultado no es un documento de cien páginas que nadie abre. Es un repositorio chico, de texto, con cuatro piezas: el mapa en C4, las secuencias de los flujos, la matriz de fuentes de verdad y las decisiones. La prueba de que está bien hecho es una sola: una persona de finanzas, de atención o de ventas tiene que poder abrirlo y contestar, sin ayuda, «¿qué sistema es dueño de este dato?» y «¿qué pasa si este sistema se cae?».</p></div></section>
 <section><h2>El encargo: tres barrios, con televisión y voz para todos</h2><div class="prose"><p>Fernando trae el encargo en una hoja: en dos años, Fibra Ejemplo quiere ofrecer en tres barrios lo que hoy ofrece bien en uno. Las Acacias, el barrio de 512 casas de la central Norte, ya funciona. Los Pinos, en la central Sur, tiene red (la <code>OLT-SUR-1</code> y el <code>BNG-SUR-1</code>) y es el barrio al que se mudó Carmen. Los Robles, el barrio sin red que hasta ahora servía de ejemplo de factibilidad negativa, entra con el flujo de zona nueva del <a href="12-construir-una-zona-nueva.html">capítulo 12</a>. Y en los tres, Internet, televisión y voz para todos los clientes, no como agregados opcionales.</p></div><figure class="fig fig-esquema" id="20-diagrama-1"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" role="img" style="min-width:780px" aria-label="El encargo del proyecto final, antes y después. A la izquierda, hoy: un barrio, Las Acacias, con 512 casas, la central Norte, la OLT-NORTE-1 y los BNG-NORTE-1 y 2, con Internet para todos y televisión y voz como opcionales. A la derecha, el encargo: tres barrios, Las Acacias en la central Norte, Los Pinos en la central Sur con la OLT-SUR-1 y el BNG-SUR-1, y Los Robles, hoy sin red, que entra con el flujo de zona nueva; los tres con Internet, televisión y voz. Abajo, las cinco preguntas que el encargo le hace a la arquitectura: qué sistema crece, qué sistema falta, qué dato cambia de dueño, qué flujo cambia y qué decisión hay que escribir.">
 <defs><marker id="f201-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f201-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
 <rect x="10" y="10" width="330" height="300" rx="12" class="caja"/>
@@ -416,7 +416,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <text x="706" y="986" text-anchor="middle" class="t t-m">◇</text>
 <rect x="6" y="994" width="908" height="25" rx="3" class="caja" style="stroke:none;fill:var(--paper)"/>
 <text x="10" y="1010" class="t t-s t-b">Visita y evidencias</text>
-<text x="186" y="1010" class="t t-s t-mono">la cita del jueves 9:00 de OS-77120</text>
+<text x="186" y="1010" class="t t-s t-mono">la cita del viernes 5 de OS-77120</text>
 <text x="562" y="1011" text-anchor="middle" class="t t-m">◇</text>
 <text x="706" y="1011" text-anchor="middle" class="t t-m">◇</text>
 <text x="754" y="1012" text-anchor="middle" class="t k-warm" style="font-size:16px">★</text>
@@ -578,75 +578,81 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <text x="10" y="699" class="t t-s t-m">Cada fila se lee «quien pide o avisa → a quién». El número es la cantidad de flechas distintas de cada forma en los diez flujos del curso. Pagos y cobranza → Órdenes aparece en dos</text>
 <text x="10" y="713" class="t t-s t-m">columnas: la suspensión se pide por API y la reconexión se avisa con un evento.</text>
 </svg></div><figcaption><b>Las integraciones de Fibra Ejemplo agrupadas por forma.</b> Tres columnas, sacadas de los diez flujos del curso: pide y espera por API (42 flechas distintas), avisa por evento (19) y por lotes (10). Cada fila se lee «quien pide o avisa → a quién»; el nombre del emisor lleva el color de su capa. El CRM, el orquestador y los tickets son los que más piden; el pedido, las órdenes y el FSM, los que más avisan; y casi todos los lotes terminan en el lago de datos. Una flecha aparece en dos columnas: la suspensión que pide cobranza va por API y la reconexión, por evento.</figcaption></figure><div class="prose"><p>Dos patrones saltan a la vista. Todo lo que cruza de <b>negocio a operación</b> va por evento (el pedido avisa, el gestor de órdenes escucha), y todo lo que <b>toca la red</b> va por API desde un solo punto, el orquestador, que necesita saber si cada paso se cumplió para seguir o deshacer. Es el principio «ningún cambio en la red sin orden» del <a href="16-marcos-de-arquitectura.html">capítulo 16</a>, visto en las flechas.</p><p>Para el encargo, las preguntas son concretas. La activación de la televisión de un cliente nuevo, ¿es un paso más del orquestador, por API, como la OLT, RADIUS y el ACS? Sí: hay que saber si se cumplió antes de dar la orden por verificada. El aviso a la facturación de que la televisión quedó activa, ¿por API o por evento? Por evento, como el <code>servicio.activado</code> de hoy: la facturación no tiene por qué estar despierta en el momento exacto. Y la lista de canales vistos para las estadísticas de audiencia, por lotes al lago.</p></div></section>
-<section><h2>Los diagramas de secuencia del alta, la falla, el cambio de plan, el corte y la baja</h2><div class="prose"><p>Los flujos son la prueba de que el mapa funciona. Los capítulos <a href="13-de-prospecto-a-cobro.html">13</a>, <a href="14-de-falla-a-solucion.html">14</a> y <a href="15-la-vida-del-cliente.html">15</a> los recorrieron paso a paso; en el proyecto se dibujan como <b>diagramas de secuencia</b> (<i>sequence diagrams</i>), uno por flujo, en Mermaid. La plantilla de la práctica trae el alta y el corte completos, generados con los mismos pasos del mapa, y los otros tres para completar.</p></div><figure class="fig fig-flujo" id="20-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 584" role="img" style="min-width:800px" aria-label="Los cinco flujos del proyecto en una lámina. Cada fila es un flujo: el alta de Carmen, la falla por reclamo, el cambio de plan de Elena, el corte por mora de Marcos y la baja de Carmen. En cada fila, los sistemas en el orden en que entran al flujo, con el color de su capa, y a la izquierda cuántos pasos tiene el flujo y cuántos son API, evento o lote. El alta es el más largo, con 29 pasos y 22 participantes; el corte, el más corto, con 10.">
+<section><h2>Los diagramas de secuencia del alta, la falla, el cambio de plan, el corte y la baja</h2><div class="prose"><p>Los flujos son la prueba de que el mapa funciona. Los capítulos <a href="13-de-prospecto-a-cobro.html">13</a>, <a href="14-de-falla-a-solucion.html">14</a> y <a href="15-la-vida-del-cliente.html">15</a> los recorrieron paso a paso; en el proyecto se dibujan como <b>diagramas de secuencia</b> (<i>sequence diagrams</i>), uno por flujo, en Mermaid. La plantilla de la práctica trae el alta y el corte completos, generados con los mismos pasos del mapa, y los otros tres para completar.</p></div><figure class="fig fig-flujo" id="20-diagrama-6"><div class="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 584" role="img" style="min-width:800px" aria-label="Los cinco flujos del proyecto en una lámina. Cada fila es un flujo: el alta de Carmen, la falla por reclamo, el cambio de plan de Elena, el corte por mora de Marcos y la baja de Carmen. En cada fila, los sistemas en el orden en que entran al flujo, con el color de su capa, y a la izquierda cuántos pasos tiene el flujo y cuántos son API, evento o lote. El alta es el más largo, con 33 pasos y 24 participantes; el corte, el más corto, con 10.">
 <defs><marker id="f206-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
 <rect x="10" y="20" width="960" height="122" rx="10" class="caja"/>
 <text x="24" y="44" class="t t-b">Alta de Carmen</text>
-<text x="24" y="64" class="t t-s">29 pasos</text>
-<text x="24" y="80" class="t t-s t-m">20 API · 7 eventos · 2 lotes</text>
+<text x="24" y="64" class="t t-s">33 pasos</text>
+<text x="24" y="80" class="t t-s t-m">23 API · 7 eventos · 3 lotes</text>
 <rect x="230" y="34" width="55.7056" height="26" rx="6" class="caja" style="stroke-dasharray:4 3"/>
-<text x="257.853" y="51" text-anchor="middle" class="t t-s t-b">Cliente</text>
-<line x1="286.706" y1="47" x2="297.706" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="299.706" y="34" width="133.146" height="26" rx="6" class="d-casa"/>
-<text x="366.278" y="51" text-anchor="middle" class="t t-s t-b">Centro de contacto</text>
-<line x1="433.851" y1="47" x2="444.851" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="446.851" y="34" width="36.064" height="26" rx="6" class="d-sis"/>
-<text x="464.883" y="51" text-anchor="middle" class="t t-s t-b">CRM</text>
-<line x1="483.915" y1="47" x2="494.915" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="496.915" y="34" width="81.3312" height="26" rx="6" class="c-red"/>
-<text x="537.581" y="51" text-anchor="middle" class="t t-s t-b">Factibilidad</text>
-<line x1="579.246" y1="47" x2="590.246" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="592.246" y="34" width="37.12" height="26" rx="6" class="c-red"/>
-<text x="610.806" y="51" text-anchor="middle" class="t t-s t-b">GIS</text>
-<line x1="630.366" y1="47" x2="641.366" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="643.366" y="34" width="81.6128" height="26" rx="6" class="c-red"/>
-<text x="684.173" y="51" text-anchor="middle" class="t t-s t-b">Inventario</text>
-<line x1="725.979" y1="47" x2="736.979" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="738.979" y="34" width="67.5328" height="26" rx="6" class="d-sis"/>
-<text x="772.746" y="51" text-anchor="middle" class="t t-s t-b">Catálogo</text>
-<line x1="807.512" y1="47" x2="818.512" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="820.512" y="34" width="53.4528" height="26" rx="6" class="d-sis"/>
-<text x="847.238" y="51" text-anchor="middle" class="t t-s t-b">Pedido</text>
-<line x1="874.965" y1="47" x2="885.965" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="887.965" y="34" width="65.28" height="26" rx="6" class="c-red"/>
-<text x="920.605" y="51" text-anchor="middle" class="t t-s t-b">Órdenes</text>
-<rect x="230" y="68" width="93.44" height="26" rx="6" class="c-red"/>
-<text x="276.72" y="85" text-anchor="middle" class="t t-s t-b">Orquestador</text>
-<line x1="324.44" y1="81" x2="335.44" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="337.44" y="68" width="43.104" height="26" rx="6" class="c-red"/>
-<text x="358.992" y="85" text-anchor="middle" class="t t-s t-b">IPAM</text>
-<line x1="381.544" y1="81" x2="392.544" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="394.544" y="68" width="36.064" height="26" rx="6" class="c-red"/>
-<text x="412.576" y="85" text-anchor="middle" class="t t-s t-b">FSM</text>
-<line x1="431.608" y1="81" x2="442.608" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="444.608" y="68" width="60.4928" height="26" rx="6" class="caja" style="stroke-dasharray:4 3"/>
-<text x="474.854" y="85" text-anchor="middle" class="t t-s t-b">Técnico</text>
-<line x1="506.101" y1="81" x2="517.101" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="519.101" y="68" width="97.9456" height="26" rx="6" class="c-red"/>
-<text x="568.074" y="85" text-anchor="middle" class="t t-s t-b">Gestor de OLT</text>
-<line x1="618.046" y1="81" x2="629.046" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="631.046" y="68" width="93.44" height="26" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
-<text x="677.766" y="85" text-anchor="middle" class="t t-s t-b">OLT-NORTE-1</text>
-<line x1="725.486" y1="81" x2="736.486" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="738.486" y="68" width="58.24" height="26" rx="6" class="c-red"/>
-<text x="767.606" y="85" text-anchor="middle" class="t t-s t-b">RADIUS</text>
-<line x1="797.726" y1="81" x2="808.726" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="810.726" y="68" width="37.12" height="26" rx="6" class="c-red"/>
-<text x="829.286" y="85" text-anchor="middle" class="t t-s t-b">ACS</text>
-<line x1="848.846" y1="81" x2="859.846" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="861.846" y="68" width="37.12" height="26" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
-<text x="880.406" y="85" text-anchor="middle" class="t t-s t-b">ONT</text>
-<rect x="230" y="102" width="107.52" height="26" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
-<text x="283.76" y="119" text-anchor="middle" class="t t-s t-b">BNG-NORTE-1/2</text>
-<line x1="338.52" y1="115" x2="349.52" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="351.52" y="102" width="88.6528" height="26" rx="6" class="d-sis"/>
-<text x="395.846" y="119" text-anchor="middle" class="t t-s t-b">Facturación</text>
-<line x1="441.173" y1="115" x2="452.173" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="454.173" y="102" width="119.066" height="26" rx="6" class="d-sis"/>
-<text x="513.706" y="119" text-anchor="middle" class="t t-s t-b">Pagos y cobranza</text>
-<line x1="574.238" y1="115" x2="585.238" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
-<rect x="587.238" y="102" width="37.12" height="26" rx="6" class="d-sis"/>
-<text x="605.798" y="119" text-anchor="middle" class="t t-s t-b">ERP</text>
+<text x="257.8528" y="51" text-anchor="middle" class="t t-s t-b">Cliente</text>
+<line x1="286.7056" y1="47" x2="297.7056" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="299.7056" y="34" width="36.064" height="26" rx="6" class="d-casa"/>
+<text x="317.7376" y="51" text-anchor="middle" class="t t-s t-b">Web</text>
+<line x1="336.7696" y1="47" x2="347.7696" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="349.7696" y="34" width="44.16" height="26" rx="6" class="c-tra"/>
+<text x="371.8496" y="51" text-anchor="middle" class="t t-s t-b">APIs</text>
+<line x1="394.9296" y1="47" x2="405.9296" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="407.9296" y="34" width="36.064" height="26" rx="6" class="d-sis"/>
+<text x="425.9616" y="51" text-anchor="middle" class="t t-s t-b">CRM</text>
+<line x1="444.9936" y1="47" x2="455.9936" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="457.9936" y="34" width="81.3312" height="26" rx="6" class="c-red"/>
+<text x="498.6592" y="51" text-anchor="middle" class="t t-s t-b">Factibilidad</text>
+<line x1="540.3248" y1="47" x2="551.3248" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="553.3248" y="34" width="37.12" height="26" rx="6" class="c-red"/>
+<text x="571.8848" y="51" text-anchor="middle" class="t t-s t-b">GIS</text>
+<line x1="591.4448" y1="47" x2="602.4448" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="604.4448" y="34" width="81.6128" height="26" rx="6" class="c-red"/>
+<text x="645.2512" y="51" text-anchor="middle" class="t t-s t-b">Inventario</text>
+<line x1="687.0576" y1="47" x2="698.0576" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="700.0576" y="34" width="67.5328" height="26" rx="6" class="d-sis"/>
+<text x="733.824" y="51" text-anchor="middle" class="t t-s t-b">Catálogo</text>
+<line x1="768.5904" y1="47" x2="779.5904" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="781.5904" y="34" width="72" height="26" rx="6" class="c-apl"/>
+<text x="817.5904" y="51" text-anchor="middle" class="t t-s t-b">Identidad</text>
+<line x1="854.5904" y1="47" x2="865.5904" y2="47" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="867.5904" y="34" width="53.4528" height="26" rx="6" class="d-sis"/>
+<text x="894.3168" y="51" text-anchor="middle" class="t t-s t-b">Pedido</text>
+<rect x="230" y="68" width="65.28" height="26" rx="6" class="c-red"/>
+<text x="262.64" y="85" text-anchor="middle" class="t t-s t-b">Órdenes</text>
+<line x1="296.28" y1="81" x2="307.28" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="309.28" y="68" width="93.44" height="26" rx="6" class="c-red"/>
+<text x="356" y="85" text-anchor="middle" class="t t-s t-b">Orquestador</text>
+<line x1="403.72" y1="81" x2="414.72" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="416.72" y="68" width="43.104" height="26" rx="6" class="c-red"/>
+<text x="438.272" y="85" text-anchor="middle" class="t t-s t-b">IPAM</text>
+<line x1="460.824" y1="81" x2="471.824" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="473.824" y="68" width="36.064" height="26" rx="6" class="c-red"/>
+<text x="491.856" y="85" text-anchor="middle" class="t t-s t-b">FSM</text>
+<line x1="510.888" y1="81" x2="521.888" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="523.888" y="68" width="60.4928" height="26" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="554.1344" y="85" text-anchor="middle" class="t t-s t-b">Técnico</text>
+<line x1="585.3808" y1="81" x2="596.3808" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="598.3808" y="68" width="97.9456" height="26" rx="6" class="c-red"/>
+<text x="647.3536" y="85" text-anchor="middle" class="t t-s t-b">Gestor de OLT</text>
+<line x1="697.3264" y1="81" x2="708.3264" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="710.3264" y="68" width="93.44" height="26" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
+<text x="757.0464" y="85" text-anchor="middle" class="t t-s t-b">OLT-NORTE-1</text>
+<line x1="804.7664" y1="81" x2="815.7664" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="817.7664" y="68" width="58.24" height="26" rx="6" class="c-red"/>
+<text x="846.8864" y="85" text-anchor="middle" class="t t-s t-b">RADIUS</text>
+<line x1="877.0064" y1="81" x2="888.0064" y2="81" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="890.0064" y="68" width="37.12" height="26" rx="6" class="c-red"/>
+<text x="908.5664" y="85" text-anchor="middle" class="t t-s t-b">ACS</text>
+<rect x="230" y="102" width="37.12" height="26" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
+<text x="248.56" y="119" text-anchor="middle" class="t t-s t-b">ONT</text>
+<line x1="268.12" y1="115" x2="279.12" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="281.12" y="102" width="107.52" height="26" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
+<text x="334.88" y="119" text-anchor="middle" class="t t-s t-b">BNG-NORTE-1/2</text>
+<line x1="389.64" y1="115" x2="400.64" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="402.64" y="102" width="88.6528" height="26" rx="6" class="d-sis"/>
+<text x="446.9664" y="119" text-anchor="middle" class="t t-s t-b">Facturación</text>
+<line x1="492.2928" y1="115" x2="503.2928" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="505.2928" y="102" width="119.066" height="26" rx="6" class="d-sis"/>
+<text x="564.8258" y="119" text-anchor="middle" class="t t-s t-b">Pagos y cobranza</text>
+<line x1="625.3588" y1="115" x2="636.3588" y2="115" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f206-mu)"/>
+<rect x="638.3588" y="102" width="37.12" height="26" rx="6" class="d-sis"/>
+<text x="656.9188" y="119" text-anchor="middle" class="t t-s t-b">ERP</text>
 <rect x="10" y="154" width="960" height="88" rx="10" class="caja"/>
 <text x="24" y="178" class="t t-b">Falla: la luz roja</text>
 <text x="24" y="198" class="t t-s">13 pasos</text>
@@ -803,7 +809,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <rect x="670.339" y="502" width="88.6528" height="26" rx="6" class="d-sis"/>
 <text x="714.666" y="519" text-anchor="middle" class="t t-s t-b">Facturación</text>
 <text x="10" y="568" class="t t-s t-m">El orden es el de la primera aparición de cada sistema en el flujo; el detalle paso a paso está en el laboratorio y en las secuencias de la plantilla.</text>
-</svg></div><figcaption><b>Cinco flujos en una lámina.</b> Una fila por flujo: el alta de Carmen, la falla por reclamo, el cambio de plan de Elena, el corte por mora de Marcos y la baja de Carmen. En cada fila, los sistemas en el orden en que entran al flujo, con el color de su capa, y a la izquierda cuántos pasos tiene y cuántos son API, evento o lote. El alta es el flujo más largo, con 29 pasos y 22 participantes; el corte, el más corto, con 10.</figcaption></figure><div class="prose"><p>Un diagrama de secuencia muestra el camino feliz. La arquitectura se prueba en el camino triste: <b>someter cada flujo a fallas</b>. Hay tres que cubren casi todo lo que sale mal en un operador:</p><ul><li><b>Un sistema caído.</b> Se apaga una caja y se recorre cada flujo con la regla del mapa: si el emisor está apagado, el paso no ocurre; si el receptor de una API está apagado, el emisor recibe un error y el flujo se detiene; si el receptor de un evento o de un lote está apagado, el aviso espera en el bus o en el archivo. Sin el bus, ningún evento se reparte.</li><li><b>Un evento perdido.</b> El aviso salió y no llegó, por un error del bus o del receptor. Es peor que un sistema caído porque <b>nadie recibe un error</b>: el flujo queda a medias en silencio. Solo lo encuentra una reconciliación.</li><li><b>Un dato en dos lugares.</b> Dos sistemas guardan versiones distintas de algo que debería ser uno: lo contratado y lo aplicado, el saldo y su copia de anoche, la dirección del GIS y la que tipeó un agente.</li></ul><p>El laboratorio final usa todo lo que sabe hacer el mapa para que pruebes las tres.</p></div><div class="lab" id="20-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión final</h3></div><p class="hint">El mapa con todos los sistemas encendidos. Elige cualquiera de los diez flujos y avánzalo paso a paso; toca una caja para ver su ficha; cambia la flecha del paso actual entre API y evento. Después somételo a fallas con las tres pestañas: apaga un sistema y mira en la tabla qué flujos se cortan y en qué paso; pierde un evento y mira qué queda sin hacer; escribe un dato en dos lugares y mira el síntoma que nota el cliente.</p><style>
+</svg></div><figcaption><b>Cinco flujos en una lámina.</b> Una fila por flujo: el alta de Carmen, la falla por reclamo, el cambio de plan de Elena, el corte por mora de Marcos y la baja de Carmen. En cada fila, los sistemas en el orden en que entran al flujo, con el color de su capa, y a la izquierda cuántos pasos tiene y cuántos son API, evento o lote. El alta es el flujo más largo, con 33 pasos y 24 participantes; el corte, el más corto, con 10.</figcaption></figure><div class="prose"><p>Un diagrama de secuencia muestra el camino feliz. La arquitectura se prueba en el camino triste: <b>someter cada flujo a fallas</b>. Hay tres que cubren casi todo lo que sale mal en un operador:</p><ul><li><b>Un sistema caído.</b> Se apaga una caja y se recorre cada flujo con la regla del mapa: si el emisor está apagado, el paso no ocurre; si el receptor de una API está apagado, el emisor recibe un error y el flujo se detiene; si el receptor de un evento o de un lote está apagado, el aviso espera en el bus o en el archivo. Sin el bus, ningún evento se reparte.</li><li><b>Un evento perdido.</b> El aviso salió y no llegó, por un error del bus o del receptor. Es peor que un sistema caído porque <b>nadie recibe un error</b>: el flujo queda a medias en silencio. Solo lo encuentra una reconciliación.</li><li><b>Un dato en dos lugares.</b> Dos sistemas guardan versiones distintas de algo que debería ser uno: lo contratado y lo aplicado, el saldo y su copia de anoche, la dirección del GIS y la que tipeó un agente.</li></ul><p>El laboratorio final usa todo lo que sabe hacer el mapa para que pruebes las tres.</p></div><div class="lab" id="20-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de Fibra Ejemplo, versión final</h3></div><p class="hint">El mapa con todos los sistemas encendidos. Elige cualquiera de los diez flujos y avánzalo paso a paso; toca una caja para ver su ficha; cambia la flecha del paso actual entre API y evento. Después somételo a fallas con las tres pestañas: apaga un sistema y mira en la tabla qué flujos se cortan y en qué paso; pierde un evento y mira qué queda sin hacer; escribe un dato en dos lugares y mira el síntoma que nota el cliente.</p><style>
 [id="20-lab-1"] .a20f-mapa{min-width:0}
 [id="20-lab-1"] .a20f-tabs{display:flex;flex-wrap:wrap;gap:6px}
 [id="20-lab-1"] .a20f-panel{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
@@ -1451,7 +1457,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       txt:'Elena pidió Hogar 500 (<code>OS-80455</code>). El pedido, dueño de lo contratado, dice 500; RADIUS, dueño del perfil que se aplica, sigue en <code>PLAN-200</code> porque el CoA del viernes a las 20:30 volvió con un NAK y nadie lo reintentó. <span class="warn">Elena paga 500 y navega a 200.</span> Ninguno de los dos está «mal»: cada uno es dueño de su dato, pero los dos datos tienen que decir lo mismo. Remedio: la orden no se cierra hasta que el orquestador verifica el perfil en RADIUS, y una reconciliación diaria compara lo contratado con lo aplicado.'},
     saldo:{flujo:'reconexion',paso:3,duenio:'facturacion',copia:'lago',fl:{de:'facturacion',a:'lago',dato:'saldo 0 ≠ copia de anoche'},
       txt:'Marcos pagó a las 10:12 y la facturación, dueña del saldo, ya dice 0. Si la web mostrara la copia del lago de datos, que se cargó anoche, Marcos seguiría viendo su deuda y llamaría a Contacto Uno para reclamar un pago que sí se hizo. <span class="warn">La copia no está mal: es de ayer.</span> Remedio: los canales piden el saldo a la pasarela de APIs, que pregunta a la facturación (el ADR 0004 de la plantilla); el lago sirve para los tableros, no para atender.'},
-    direccion:{flujo:'alta',paso:3,duenio:'gis',copia:'crm',fl:{de:'gis',a:'crm',dato:'casa 214 ≠ «LAS ACACIAS 214»'},
+    direccion:{flujo:'alta',paso:5,duenio:'gis',copia:'crm',fl:{de:'gis',a:'crm',dato:'casa 214 ≠ «LAS ACACIAS 214»'},
       txt:'El GIS, dueño de la dirección normalizada, sabe que la casa 214 cuelga de la caja <code>NAP-ACA-14</code>. Si el CRM guarda su propio texto («Las Acacias 214, frente al parque»), la factibilidad contesta con la del GIS y el FSM manda a Jorge con la del CRM. <span class="warn">Un error de tipeo y el técnico va a otra casa.</span> Remedio: el CRM guarda el identificador de la dirección del GIS y muestra el texto que el GIS le da, nunca uno propio.'}
   };
   function mostrarDoble(){
