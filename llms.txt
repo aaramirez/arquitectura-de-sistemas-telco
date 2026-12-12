@@ -1,0 +1,46 @@
+# Arquitectura de los sistemas de un telco: qué hace cada uno y cómo se hablan
+
+> El curso puerta de los sistemas de un operador: canales, negocio, operación, integración, datos y lo que lo cruza todo, con la función de cada sistema, los datos de los que es dueño, cómo se habla con los demás y los flujos de punta a punta, del prospecto al cobro y de la falla a la solución, con los marcos que la ordenan: TM Forum, TOGAF y ArchiMate, ITIL 4, COBIT y las normas ISO.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/arquitectura-de-sistemas-telco/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/arquitectura-de-sistemas-telco/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/arquitectura-de-sistemas-telco/temario.md)
+
+## Parte 1 · El mapa
+
+- [01. El mapa completo](https://aaramirez.github.io/arquitectura-de-sistemas-telco/01-el-mapa-completo.md)
+- [02. De quién es cada dato](https://aaramirez.github.io/arquitectura-de-sistemas-telco/02-fuente-de-verdad.md)
+
+## Parte 2 · Una ficha por familia
+
+- [03. Canales y CRM](https://aaramirez.github.io/arquitectura-de-sistemas-telco/03-canales-y-crm.md)
+- [04. Catálogo, pedido y dinero](https://aaramirez.github.io/arquitectura-de-sistemas-telco/04-catalogo-pedido-y-dinero.md)
+- [05. Inventario y factibilidad](https://aaramirez.github.io/arquitectura-de-sistemas-telco/05-inventario-y-factibilidad.md)
+- [06. Órdenes y activación](https://aaramirez.github.io/arquitectura-de-sistemas-telco/06-ordenes-y-activacion.md)
+- [07. Vigilar, atender y reparar](https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.md)
+- [08. Datos y transversales](https://aaramirez.github.io/arquitectura-de-sistemas-telco/08-datos-y-transversales.md)
+
+## Parte 3 · Cómo se hablan
+
+- [09. APIs, eventos y buses](https://aaramirez.github.io/arquitectura-de-sistemas-telco/09-apis-eventos-y-buses.md)
+- [10. Orquestación y sagas](https://aaramirez.github.io/arquitectura-de-sistemas-telco/10-orquestacion-y-sagas.md)
+- [11. TM Forum y contratos](https://aaramirez.github.io/arquitectura-de-sistemas-telco/11-tm-forum-y-contratos.md)
+
+## Parte 4 · Los flujos de punta a punta
+
+- [12. Construir una zona nueva](https://aaramirez.github.io/arquitectura-de-sistemas-telco/12-construir-una-zona-nueva.md)
+- [13. De prospecto a cobro](https://aaramirez.github.io/arquitectura-de-sistemas-telco/13-de-prospecto-a-cobro.md)
+- [14. De falla a solución](https://aaramirez.github.io/arquitectura-de-sistemas-telco/14-de-falla-a-solucion.md)
+- [15. La vida del cliente](https://aaramirez.github.io/arquitectura-de-sistemas-telco/15-la-vida-del-cliente.md)
+
+## Parte 5 · Decidir y cambiar
+
+- [16. Marcos de arquitectura](https://aaramirez.github.io/arquitectura-de-sistemas-telco/16-marcos-de-arquitectura.md)
+- [17. ITIL, COBIT e ISO](https://aaramirez.github.io/arquitectura-de-sistemas-telco/17-gestion-de-servicios-y-gobierno.md)
+- [18. Arquitectura empresarial](https://aaramirez.github.io/arquitectura-de-sistemas-telco/18-arquitectura-empresarial.md)
+- [19. Migrar sin dejar de operar](https://aaramirez.github.io/arquitectura-de-sistemas-telco/19-migrar-sin-dejar-de-operar.md)
+- [20. Proyecto final](https://aaramirez.github.io/arquitectura-de-sistemas-telco/20-proyecto-final.md)
